@@ -1,0 +1,59 @@
+<svg width="920" height="420" viewBox="0 0 920 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="920" y2="420" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#eef2ec"/><stop offset=".55" stop-color="#e5ebe5"/><stop offset="1" stop-color="#dce8ec"/>
+  </linearGradient>
+  <linearGradient id="panel" x1="0" y1="0" x2="520" y2="620" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#fcfcfa" stop-opacity=".94"/><stop offset="1" stop-color="#eef4f2" stop-opacity=".86"/>
+  </linearGradient>
+  <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%" color-interpolation-filters="sRGB">
+    <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#2b3b43" flood-opacity=".22"/>
+  </filter>
+  <filter id="soft"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#2b3b43" flood-opacity=".16"/></filter>
+  <style>
+    .ui{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .mono{font-family:"SF Mono","Cascadia Mono",ui-monospace,monospace}
+    .title{font-size:18px;font-weight:760;fill:#1d2832}
+    .h2{font-size:14px;font-weight:740;fill:#25323c}
+    .label{font-size:11px;font-weight:650;fill:#5d6a73}
+    .small{font-size:10px;font-weight:620;fill:#6b7780}
+    .tiny{font-size:9px;font-weight:620;fill:#68747d}
+    .value{font-size:12px;font-weight:760;fill:#202932}
+    .micro{font-size:8px;font-weight:700;fill:#66737d;letter-spacing:.2px}
+    .ok{fill:#12845d}.work{fill:#2f6feb}.warn{fill:#bd7400}.bad{fill:#bd3d31}.idle{fill:#7f8a93}
+    .btnText{font-size:11px;font-weight:760;fill:#f8faf8}
+    .darkText{font-size:11px;font-weight:760;fill:#25313a}
+    </style>
+</defs>
+
+<rect width="920" height="420" fill="url(#bg)"/>
+<g opacity=".35">
+  <circle cx="132" cy="120" r="72" fill="#c9e5d4"/>
+  <circle cx="800" cy="170" r="92" fill="#bfd7e3"/>
+  <circle cx="230" cy="270" r="118" fill="#d8cfb8"/>
+  <path d="M0 298C130 266 240 328 382 282C520 236 612 316 920 270V420H0V298Z" fill="#cbd9d2"/>
+</g>
+<g class="ui">
+  <rect width="920" height="30" fill="#fafaf8" fill-opacity=".78"/>
+  <circle cx="18" cy="15" r="5" fill="#d34c3f"/>
+  <circle cx="35" cy="15" r="5" fill="#e5b13b"/>
+  <circle cx="52" cy="15" r="5" fill="#35a66f"/>
+  <text x="84" y="19" class="small">Desktop</text>
+  <text x="808" y="19" class="small">Wed 22:42</text>
+</g>
+
+<g class="ui" filter="url(#shadow)" transform="translate(420 275)">
+  <rect width="420" height="62" rx="22" fill="#f9faf7" fill-opacity=".92" stroke="#fff"/>
+  <circle cx="30" cy="31" r="8" class="work"/><circle cx="56" cy="31" r="8" class="ok"/><circle cx="82" cy="31" r="8" class="warn"/><circle cx="108" cy="31" r="8" class="idle"/>
+  <text x="136" y="28" class="value">3 working · 1 blocked</text>
+  <text x="136" y="45" class="tiny">click pill to expand · drag from empty area</text>
+  <rect x="330" y="13" width="42" height="36" rx="12" fill="#eef3f0" stroke="#cfd8d3"/>
+  <path d="M342 25L351 35L360 25" stroke="#26313b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="388" cy="31" r="5" class="warn"/>
+</g>
+<g class="ui" transform="translate(420 355)">
+  <path d="M345 -22C345 0 345 0 345 20" stroke="#bd7400" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="0" y="18" class="small">点击展开。橙点表示有 agent 需要人工确认。</text>
+</g>
+
+</svg>

@@ -1,0 +1,156 @@
+<svg width="960" height="720" viewBox="0 0 960 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <radialGradient id="screenGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(691 180) rotate(130) scale(816 518)">
+    <stop stop-color="#173b57"/><stop offset=".45" stop-color="#08131d"/><stop offset="1" stop-color="#03070d"/>
+  </radialGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="560" y2="620" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#132536" stop-opacity=".94"/><stop offset=".5" stop-color="#081724" stop-opacity=".90"/><stop offset="1" stop-color="#07111d" stop-opacity=".96"/>
+  </linearGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="560" y2="620" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#18d8ff" stop-opacity=".78"/><stop offset=".45" stop-color="#9b7bff" stop-opacity=".24"/><stop offset="1" stop-color="#24f3a0" stop-opacity=".62"/>
+  </linearGradient>
+  <filter id="panelShadow" x="-18%" y="-18%" width="136%" height="145%" color-interpolation-filters="sRGB">
+    <feDropShadow dx="0" dy="20" stdDeviation="24" flood-color="#00060b" flood-opacity=".62"/>
+    <feDropShadow dx="0" dy="0" stdDeviation="12" flood-color="#18d8ff" flood-opacity=".18"/>
+  </filter>
+  <filter id="neon" x="-80%" y="-80%" width="260%" height="260%">
+    <feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+    <path d="M28 0H0V28" stroke="#2b5368" stroke-opacity=".35" stroke-width="1"/>
+  </pattern>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L0 6L9 3Z" fill="#18d8ff"/></marker>
+  <style>
+    .ui{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .mono{font-family:"SF Mono","Cascadia Mono",ui-monospace,monospace}
+    .brand{font-size:19px;font-weight:780;fill:#eaf7ff;letter-spacing:.1px}
+    .title{font-size:16px;font-weight:760;fill:#eaf7ff}
+    .h2{font-size:13px;font-weight:740;fill:#dcefff}
+    .label{font-size:10px;font-weight:700;fill:#7ea0b8;letter-spacing:.55px}
+    .small{font-size:10px;font-weight:620;fill:#9ab2c3}
+    .tiny{font-size:9px;font-weight:620;fill:#8199aa}
+    .value{font-size:12px;font-weight:760;fill:#eaf7ff}
+    .micro{font-size:8px;font-weight:760;fill:#7ea0b8;letter-spacing:.6px}
+    .cyan{fill:#18d8ff}.green{fill:#24f3a0}.amber{fill:#ffb84d}.red{fill:#ff5f73}.violet{fill:#9b7bff}.muted{fill:#718696}
+    .strokeCyan{stroke:#18d8ff}.strokeGreen{stroke:#24f3a0}.strokeAmber{stroke:#ffb84d}.strokeRed{stroke:#ff5f73}.strokeViolet{stroke:#9b7bff}
+    .btnText{font-size:10px;font-weight:760;fill:#061016}
+    .btnDark{font-size:10px;font-weight:760;fill:#dff6ff}
+    </style>
+  
+</defs>
+
+<rect width="960" height="720" fill="url(#screenGlow)"/>
+<rect width="960" height="720" fill="url(#grid)" opacity=".30"/>
+<g opacity=".75"><circle cx="0" cy="38" r="0.55" fill="#b7eaff" opacity="0.16"/><circle cx="97" cy="91" r="0.77" fill="#b7eaff" opacity="0.21"/><circle cx="194" cy="144" r="0.99" fill="#b7eaff" opacity="0.26"/><circle cx="291" cy="197" r="0.55" fill="#b7eaff" opacity="0.31"/><circle cx="388" cy="250" r="0.77" fill="#b7eaff" opacity="0.36"/><circle cx="485" cy="303" r="0.99" fill="#b7eaff" opacity="0.16"/><circle cx="582" cy="356" r="0.55" fill="#b7eaff" opacity="0.21"/><circle cx="679" cy="409" r="0.77" fill="#b7eaff" opacity="0.26"/><circle cx="776" cy="462" r="0.99" fill="#b7eaff" opacity="0.31"/><circle cx="873" cy="515" r="0.55" fill="#b7eaff" opacity="0.36"/><circle cx="10" cy="568" r="0.77" fill="#b7eaff" opacity="0.16"/><circle cx="107" cy="621" r="0.99" fill="#b7eaff" opacity="0.21"/><circle cx="204" cy="46" r="0.55" fill="#b7eaff" opacity="0.26"/><circle cx="301" cy="99" r="0.77" fill="#b7eaff" opacity="0.31"/><circle cx="398" cy="152" r="0.99" fill="#b7eaff" opacity="0.36"/><circle cx="495" cy="205" r="0.55" fill="#b7eaff" opacity="0.16"/><circle cx="592" cy="258" r="0.77" fill="#b7eaff" opacity="0.21"/><circle cx="689" cy="311" r="0.99" fill="#b7eaff" opacity="0.26"/><circle cx="786" cy="364" r="0.55" fill="#b7eaff" opacity="0.31"/><circle cx="883" cy="417" r="0.77" fill="#b7eaff" opacity="0.36"/><circle cx="20" cy="470" r="0.99" fill="#b7eaff" opacity="0.16"/><circle cx="117" cy="523" r="0.55" fill="#b7eaff" opacity="0.21"/><circle cx="214" cy="576" r="0.77" fill="#b7eaff" opacity="0.26"/><circle cx="311" cy="629" r="0.99" fill="#b7eaff" opacity="0.31"/><circle cx="408" cy="54" r="0.55" fill="#b7eaff" opacity="0.36"/><circle cx="505" cy="107" r="0.77" fill="#b7eaff" opacity="0.16"/><circle cx="602" cy="160" r="0.99" fill="#b7eaff" opacity="0.21"/><circle cx="699" cy="213" r="0.55" fill="#b7eaff" opacity="0.26"/><circle cx="796" cy="266" r="0.77" fill="#b7eaff" opacity="0.31"/><circle cx="893" cy="319" r="0.99" fill="#b7eaff" opacity="0.36"/><circle cx="30" cy="372" r="0.55" fill="#b7eaff" opacity="0.16"/><circle cx="127" cy="425" r="0.77" fill="#b7eaff" opacity="0.21"/><circle cx="224" cy="478" r="0.99" fill="#b7eaff" opacity="0.26"/><circle cx="321" cy="531" r="0.55" fill="#b7eaff" opacity="0.31"/><circle cx="418" cy="584" r="0.77" fill="#b7eaff" opacity="0.36"/><circle cx="515" cy="637" r="0.99" fill="#b7eaff" opacity="0.16"/><circle cx="612" cy="62" r="0.55" fill="#b7eaff" opacity="0.21"/><circle cx="709" cy="115" r="0.77" fill="#b7eaff" opacity="0.26"/><circle cx="806" cy="168" r="0.99" fill="#b7eaff" opacity="0.31"/><circle cx="903" cy="221" r="0.55" fill="#b7eaff" opacity="0.36"/><circle cx="40" cy="274" r="0.77" fill="#b7eaff" opacity="0.16"/><circle cx="137" cy="327" r="0.99" fill="#b7eaff" opacity="0.21"/><circle cx="234" cy="380" r="0.55" fill="#b7eaff" opacity="0.26"/><circle cx="331" cy="433" r="0.77" fill="#b7eaff" opacity="0.31"/><circle cx="428" cy="486" r="0.99" fill="#b7eaff" opacity="0.36"/><circle cx="525" cy="539" r="0.55" fill="#b7eaff" opacity="0.16"/><circle cx="622" cy="592" r="0.77" fill="#b7eaff" opacity="0.21"/><circle cx="719" cy="645" r="0.99" fill="#b7eaff" opacity="0.26"/><circle cx="816" cy="70" r="0.55" fill="#b7eaff" opacity="0.31"/><circle cx="913" cy="123" r="0.77" fill="#b7eaff" opacity="0.36"/><circle cx="50" cy="176" r="0.99" fill="#b7eaff" opacity="0.16"/><circle cx="147" cy="229" r="0.55" fill="#b7eaff" opacity="0.21"/><circle cx="244" cy="282" r="0.77" fill="#b7eaff" opacity="0.26"/><circle cx="341" cy="335" r="0.99" fill="#b7eaff" opacity="0.31"/><circle cx="438" cy="388" r="0.55" fill="#b7eaff" opacity="0.36"/><circle cx="535" cy="441" r="0.77" fill="#b7eaff" opacity="0.16"/><circle cx="632" cy="494" r="0.99" fill="#b7eaff" opacity="0.21"/><circle cx="729" cy="547" r="0.55" fill="#b7eaff" opacity="0.26"/><circle cx="826" cy="600" r="0.77" fill="#b7eaff" opacity="0.31"/><circle cx="923" cy="653" r="0.99" fill="#b7eaff" opacity="0.36"/><circle cx="60" cy="78" r="0.55" fill="#b7eaff" opacity="0.16"/><circle cx="157" cy="131" r="0.77" fill="#b7eaff" opacity="0.21"/><circle cx="254" cy="184" r="0.99" fill="#b7eaff" opacity="0.26"/><circle cx="351" cy="237" r="0.55" fill="#b7eaff" opacity="0.31"/><circle cx="448" cy="290" r="0.77" fill="#b7eaff" opacity="0.36"/><circle cx="545" cy="343" r="0.99" fill="#b7eaff" opacity="0.16"/><circle cx="642" cy="396" r="0.55" fill="#b7eaff" opacity="0.21"/><circle cx="739" cy="449" r="0.77" fill="#b7eaff" opacity="0.26"/><circle cx="836" cy="502" r="0.99" fill="#b7eaff" opacity="0.31"/><circle cx="933" cy="555" r="0.55" fill="#b7eaff" opacity="0.36"/></g>
+<g class="ui">
+  <rect width="960" height="30" fill="#071018" fill-opacity=".82"/>
+  <circle cx="18" cy="15" r="5" fill="#ff5f57"/><circle cx="35" cy="15" r="5" fill="#ffbd2e"/><circle cx="52" cy="15" r="5" fill="#28c840"/>
+  <text x="84" y="19" class="tiny">DESKTOP SPACE 07</text>
+  <text x="834" y="19" class="tiny">22:58 / LOCAL</text>
+</g>
+
+<g class="ui" filter="url(#panelShadow)" transform="translate(376 58)">
+  <rect width="540" height="604" rx="22" fill="url(#rim)" opacity=".92"/>
+  <rect x="1.2" y="1.2" width="537.6" height="601.6" rx="21" fill="url(#glass)"/>
+  <path d="M24 1.5H148M392 1.5H516M1.5 110V24Q1.5 1.5 24 1.5M538.5 110V24Q538.5 1.5 516 1.5" stroke="#18d8ff" stroke-opacity=".55"/>
+  <circle cx="28" cy="32" r="4.8" fill="#ff5f57"/><circle cx="46" cy="32" r="4.8" fill="#ffbd2e"/><circle cx="64" cy="32" r="4.8" fill="#28c840"/>
+  <text x="88" y="39" class="brand">ClawPerch</text>
+  <text x="386" y="35" class="micro">OPENCLAW</text>
+  <rect x="448" y="20" width="70" height="24" rx="12" fill="#0b201c" stroke="#24f3a0" stroke-opacity=".75"/>
+  <circle cx="465" cy="32" r="5" class="green" filter="url(#neon)"/>
+  <text x="476" y="36" class="micro" fill="#baffdf">SYNC</text>
+
+<g transform="translate(24 66)">
+  <rect width="492" height="66" rx="16" fill="#0b1b29" stroke="#28465a"/>
+  <path d="M22 33L32 43L50 22" stroke="#24f3a0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon)"/>
+  <text x="70" y="28" class="label">FLEET STATUS</text>
+  <text x="70" y="49" class="value">3 active / 1 blocked / 2 idle</text>
+  <line x1="267" y1="15" x2="267" y2="51" stroke="#28465a"/>
+  <text x="292" y="28" class="label">TOKENS</text><text x="292" y="49" class="value mono">184K</text>
+  <text x="386" y="28" class="label">BURN</text><text x="386" y="49" class="value mono">$3.82</text>
+</g>
+
+<g transform="translate(24 158)">
+  <text x="0" y="0" class="h2">Holographic Agent Deck</text>
+  <text x="355" y="0" class="tiny">12 sec refresh</text>
+  <rect x="0" y="18" width="492" height="294" rx="18" fill="#06131e" stroke="#244f65"/>
+  <path d="M55 217L246 93L440 218L248 259L55 217Z" fill="#0a2433" stroke="#1e6f85"/>
+  <path d="M56 99L244 34L438 101L247 160L56 99Z" fill="#0b2f42" stroke="#2489a2"/>
+  <path d="M56 99V217L248 259V160L56 99Z" fill="#0a1f2e"/>
+  <path d="M438 101V218L248 259V160L438 101Z" fill="#0d2937"/>
+  <path d="M82 118L246 68L408 120M106 194L247 112L386 196M248 160V250" stroke="#18d8ff" stroke-opacity=".18"/>
+  <ellipse cx="178" cy="178" rx="58" ry="31" stroke="#ffb84d" stroke-width="2" stroke-dasharray="5 6" filter="url(#neon)"/>
+  
+<g transform="translate(132 82)">
+  <circle cx="0" cy="0" r="23" fill="#07131d" stroke="#18d8ff" stroke-width="2" filter="url(#neon)"/>
+  <path d="M-9 3C-4 14 4 14 9 3M-12 -5C-6 -14 6 -14 12 -5" stroke="#18d8ff" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="-7" cy="-2" r="2.6" fill="#18d8ff"/><circle cx="7" cy="-2" r="2.6" fill="#18d8ff"/>
+  <rect x="-46" y="31" width="92" height="38" rx="10" fill="#07131d" stroke="#18d8ff" stroke-opacity=".62"/>
+  <text x="-34" y="49" class="micro" fill="#18d8ff">CODEX-1</text>
+  <text x="-34" y="63" class="tiny">Editing tests</text>
+</g>
+
+  
+<g transform="translate(352 82)">
+  <circle cx="0" cy="0" r="23" fill="#07131d" stroke="#24f3a0" stroke-width="2" filter="url(#neon)"/>
+  <path d="M-9 3C-4 14 4 14 9 3M-12 -5C-6 -14 6 -14 12 -5" stroke="#24f3a0" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="-7" cy="-2" r="2.6" fill="#24f3a0"/><circle cx="7" cy="-2" r="2.6" fill="#24f3a0"/>
+  <rect x="-46" y="31" width="92" height="38" rx="10" fill="#07131d" stroke="#24f3a0" stroke-opacity=".62"/>
+  <text x="-34" y="49" class="micro" fill="#24f3a0">OPENCLAW</text>
+  <text x="-34" y="63" class="tiny">Gateway OK</text>
+</g>
+
+  
+<g transform="translate(178 162)">
+  <circle cx="0" cy="0" r="23" fill="#07131d" stroke="#ffb84d" stroke-width="2" filter="url(#neon)"/>
+  <path d="M-9 3C-4 14 4 14 9 3M-12 -5C-6 -14 6 -14 12 -5" stroke="#ffb84d" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="-7" cy="-2" r="2.6" fill="#ffb84d"/><circle cx="7" cy="-2" r="2.6" fill="#ffb84d"/>
+  <rect x="-46" y="31" width="92" height="38" rx="10" fill="#07131d" stroke="#ffb84d" stroke-opacity=".62"/>
+  <text x="-34" y="49" class="micro" fill="#ffb84d">SCOUT</text>
+  <text x="-34" y="63" class="tiny">Needs decision</text>
+</g>
+
+  
+<g transform="translate(350 176)">
+  <circle cx="0" cy="0" r="23" fill="#07131d" stroke="#718696" stroke-width="2" filter="none"/>
+  <path d="M-9 3C-4 14 4 14 9 3M-12 -5C-6 -14 6 -14 12 -5" stroke="#718696" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="-7" cy="-2" r="2.6" fill="#718696"/><circle cx="7" cy="-2" r="2.6" fill="#718696"/>
+  <rect x="-46" y="31" width="92" height="38" rx="10" fill="#07131d" stroke="#718696" stroke-opacity=".62"/>
+  <text x="-34" y="49" class="micro" fill="#718696">REVIEWER</text>
+  <text x="-34" y="63" class="tiny">Idle</text>
+</g>
+
+  <path d="M156 96C212 64 292 62 350 94" stroke="#18d8ff" stroke-width="2.2" stroke-dasharray="4 7" opacity=".7"/>
+  <path d="M198 177C246 140 296 142 350 184" stroke="#ffb84d" stroke-width="2.2" stroke-dasharray="4 7" opacity=".66"/>
+  <circle cx="248" cy="93" r="5" class="violet" filter="url(#neon)"/>
+  <circle cx="246" cy="160" r="4" class="cyan" filter="url(#neon)"/>
+</g>
+
+<g transform="translate(24 494)">
+  <rect width="492" height="82" rx="16" fill="#101823" stroke="#ffb84d" stroke-opacity=".62"/>
+  <circle cx="26" cy="27" r="7" class="amber" filter="url(#neon)"/>
+  <text x="48" y="27" class="h2">SCOUT BLOCKED</text>
+  <text x="48" y="48" class="small">Select whether to claim Linux/RISC-V issue candidate A.</text>
+  <rect x="320" y="17" width="44" height="38" rx="11" fill="#18d8ff"/><text x="337" y="41" class="btnText">+</text>
+  <rect x="374" y="17" width="44" height="38" rx="11" fill="#0d2533" stroke="#18d8ff"/><path d="M388 36H404M398 28L406 36L398 44" stroke="#dff6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="428" y="17" width="38" height="38" rx="11" fill="#24121a" stroke="#ff5f73"/><path d="M440 28L454 42M454 28L440 42" stroke="#ff8b9a" stroke-width="2" stroke-linecap="round"/>
+  <line x1="20" y1="62" x2="472" y2="62" stroke="#29465b"/>
+  <text x="20" y="77" class="tiny mono">gateway ok | codex 6 sessions | latest tool_call.done | privacy summary mode</text>
+</g>
+</g><rect x="376" y="58" width="540" height="604" rx="22" fill="#01070d" fill-opacity=".62"/>
+<g class="ui" transform="translate(406 342)">
+  <rect width="480" height="286" rx="20" fill="#081724" stroke="#18d8ff" stroke-opacity=".58" filter="url(#panelShadow)"/>
+  <text x="26" y="42" class="title">Command Palette</text>
+  <text x="26" y="65" class="small">Safe templates are first. Destructive commands require a second confirmation.</text>
+  <rect x="26" y="88" width="428" height="48" rx="13" fill="#0b1b29" stroke="#18d8ff" stroke-opacity=".48"/>
+  <text x="48" y="118" class="h2">Claim candidate A and write risk summary</text>
+  <rect x="26" y="148" width="428" height="48" rx="13" fill="#0b1b29" stroke="#29465b"/>
+  <text x="48" y="178" class="h2">Skip candidates and search for smaller issue</text>
+  <rect x="26" y="208" width="292" height="44" rx="13" fill="#06131e" stroke="#29465b"/>
+  <text x="48" y="235" class="small">Custom instruction...</text>
+  <rect x="332" y="208" width="58" height="44" rx="13" fill="#18d8ff"/><text x="350" y="236" class="btnText">SEND</text>
+  <rect x="402" y="208" width="52" height="44" rx="13" fill="#0d2533" stroke="#29465b"/><text x="417" y="236" class="btnDark">ESC</text>
+  <text x="26" y="272" class="tiny">Default command goes through OpenClaw/Codex connector; raw shell is never exposed here.</text>
+</g>
+
+</svg>

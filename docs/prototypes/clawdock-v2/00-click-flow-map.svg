@@ -1,0 +1,41 @@
+<svg width="1420" height="920" viewBox="0 0 1420 920" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1420" y2="920" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#eef2ec"/><stop offset=".55" stop-color="#e5ebe5"/><stop offset="1" stop-color="#dce8ec"/>
+  </linearGradient>
+  <linearGradient id="panel" x1="0" y1="0" x2="520" y2="620" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#fcfcfa" stop-opacity=".94"/><stop offset="1" stop-color="#eef4f2" stop-opacity=".86"/>
+  </linearGradient>
+  <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%" color-interpolation-filters="sRGB">
+    <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#2b3b43" flood-opacity=".22"/>
+  </filter>
+  <filter id="soft"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#2b3b43" flood-opacity=".16"/></filter>
+  <style>
+    .ui{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .mono{font-family:"SF Mono","Cascadia Mono",ui-monospace,monospace}
+    .title{font-size:18px;font-weight:760;fill:#1d2832}
+    .h2{font-size:14px;font-weight:740;fill:#25323c}
+    .label{font-size:11px;font-weight:650;fill:#5d6a73}
+    .small{font-size:10px;font-weight:620;fill:#6b7780}
+    .tiny{font-size:9px;font-weight:620;fill:#68747d}
+    .value{font-size:12px;font-weight:760;fill:#202932}
+    .micro{font-size:8px;font-weight:700;fill:#66737d;letter-spacing:.2px}
+    .ok{fill:#12845d}.work{fill:#2f6feb}.warn{fill:#bd7400}.bad{fill:#bd3d31}.idle{fill:#7f8a93}
+    .btnText{font-size:11px;font-weight:760;fill:#f8faf8}
+    .darkText{font-size:11px;font-weight:760;fill:#25313a}
+    </style>
+</defs>
+<rect width="1420" height="920" fill="#eef2ec"/><g class="ui"><text x="48" y="58" class="title">ClawDock 前端点击流与主要功能</text><text x="48" y="84" class="small">桌面挂件采用“收起常驻 + 展开监控 + 局部抽屉/底部面板”的导航，不进入完整后台。</text></g><g class="ui" transform="translate(60 130)"><rect width="270" height="230" rx="22" fill="#fbfcfa" filter="url(#shadow)" stroke="#fff"/><text x="24" y="42" class="h2">1 收起态</text><text x="24" y="82" class="value">状态胶囊
+点击展开
+橙点提醒</text><rect x="24" y="172" width="222" height="32" rx="10" fill="#eef3f0" stroke="#cfd8d3"/><text x="48" y="193" class="tiny">primary click target >= 44px</text></g><g class="ui" transform="translate(382 130)"><rect width="270" height="230" rx="22" fill="#fbfcfa" filter="url(#shadow)" stroke="#fff"/><text x="24" y="42" class="h2">2 展开态</text><text x="24" y="82" class="value">办公室小人
+队列摘要
+阻塞提醒</text><rect x="24" y="172" width="222" height="32" rx="10" fill="#eef3f0" stroke="#cfd8d3"/><text x="48" y="193" class="tiny">primary click target >= 44px</text></g><g class="ui" transform="translate(704 130)"><rect width="270" height="230" rx="22" fill="#fbfcfa" filter="url(#shadow)" stroke="#fff"/><text x="24" y="42" class="h2">3 Agent 详情</text><text x="24" y="82" class="value">任务/指标
+事件时间线
+继续/日志/暂停</text><rect x="24" y="172" width="222" height="32" rx="10" fill="#eef3f0" stroke="#cfd8d3"/><text x="48" y="193" class="tiny">primary click target >= 44px</text></g><g class="ui" transform="translate(1026 130)"><rect width="270" height="230" rx="22" fill="#fbfcfa" filter="url(#shadow)" stroke="#fff"/><text x="24" y="42" class="h2">4 操作面板</text><text x="24" y="82" class="value">模板回复
+自定义消息
+危险动作隐藏</text><rect x="24" y="172" width="222" height="32" rx="10" fill="#eef3f0" stroke="#cfd8d3"/><text x="48" y="193" class="tiny">primary click target >= 44px</text></g><g class="ui" transform="translate(382 500)"><rect width="270" height="230" rx="22" fill="#fbfcfa" filter="url(#shadow)" stroke="#fff"/><text x="24" y="42" class="h2">5 日志模式</text><text x="24" y="82" class="value">终端/事件流
+筛选/复制
+打开原会话</text><rect x="24" y="172" width="222" height="32" rx="10" fill="#eef3f0" stroke="#cfd8d3"/><text x="48" y="193" class="tiny">primary click target >= 44px</text></g><g class="ui" transform="translate(704 500)"><rect width="270" height="230" rx="22" fill="#fbfcfa" filter="url(#shadow)" stroke="#fff"/><text x="24" y="42" class="h2">6 设置模式</text><text x="24" y="82" class="value">OpenClaw/Codex
+隐私/弹窗
+权限开关</text><rect x="24" y="172" width="222" height="32" rx="10" fill="#eef3f0" stroke="#cfd8d3"/><text x="48" y="193" class="tiny">primary click target >= 44px</text></g><g class="ui"><path d="M330 245C356.0 245 356.0 245 382 245" stroke="#2f6feb" stroke-width="3" fill="none" marker-end="url(#arrow)"/><text x="318.0" y="237.0" class="tiny">click pill</text></g><g class="ui"><path d="M652 245C678.0 245 678.0 245 704 245" stroke="#2f6feb" stroke-width="3" fill="none" marker-end="url(#arrow)"/><text x="640.0" y="237.0" class="tiny">click agent</text></g><g class="ui"><path d="M974 245C1000.0 245 1000.0 245 1026 245" stroke="#2f6feb" stroke-width="3" fill="none" marker-end="url(#arrow)"/><text x="962.0" y="237.0" class="tiny">click continue</text></g><g class="ui"><path d="M840 360C679.0 360 679.0 500 518 500" stroke="#2f6feb" stroke-width="3" fill="none" marker-end="url(#arrow)"/><text x="641.0" y="422.0" class="tiny">click logs</text></g><g class="ui"><path d="M840 360C840.0 360 840.0 500 840 500" stroke="#2f6feb" stroke-width="3" fill="none" marker-end="url(#arrow)"/><text x="802.0" y="422.0" class="tiny">click settings</text></g><g class="ui"><path d="M1090 500C1090.0 500 1090.0 360 1090 360" stroke="#2f6feb" stroke-width="3" fill="none" marker-end="url(#arrow)"/><text x="1052.0" y="422.0" class="tiny">send/cancel returns</text></g>
+</svg>
