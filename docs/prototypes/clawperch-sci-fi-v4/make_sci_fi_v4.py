@@ -259,24 +259,38 @@ def command_result() -> str:
     return svg(960, 720, body)
 
 
-def agent_status_card(
+def agent_status_row(
     x: int,
     y: int,
+    width: int,
     name: str,
     status: str,
     task: str,
-    meta: str,
+    heartbeat: str,
+    cost: str,
     event: str,
     color: str,
+    selected: bool = False,
 ) -> str:
+    height = 86 if selected else 52
+    fill = "#122030" if selected else "#071724"
+    stroke_width = 1.8 if selected else 1
+    details = ""
+    if selected:
+        details = f"""
+<rect x="42" y="54" width="{width - 64}" height="20" rx="10" fill="#2a1d0d" stroke="{color}" stroke-opacity=".48"/>
+<text x="54" y="68" class="tiny">已展开：阻塞 18 分钟 · 需决策 · 可查看任务 / 日志 / 恢复</text>"""
     return f"""<g transform="translate({x} {y})">
-<rect width="168" height="132" rx="16" fill="#071724" stroke="{color}" stroke-opacity=".62"/>
-<circle cx="22" cy="24" r="7" fill="{color}" filter="url(#neon)"/>
-<text x="38" y="28" class="h2">{html.escape(name)}</text>
-<text x="18" y="54" class="label">状态</text><text x="70" y="54" class="small">{html.escape(status)}</text>
-<text x="18" y="78" class="label">当前任务</text><text x="70" y="78" class="small">{html.escape(task)}</text>
-<text x="18" y="102" class="label">心跳</text><text x="70" y="102" class="small">{html.escape(meta)}</text>
-<text x="18" y="122" class="tiny">{html.escape(event)}</text>
+<rect width="{width}" height="{height}" rx="14" fill="{fill}" stroke="{color}" stroke-opacity=".66" stroke-width="{stroke_width}"/>
+<circle cx="20" cy="26" r="7" fill="{color}" filter="url(#neon)"/>
+<text x="38" y="25" class="h2">{html.escape(name)}</text>
+<text x="38" y="43" class="tiny">{html.escape(event)}</text>
+<text x="146" y="25" class="small">{html.escape(status)}</text>
+<text x="146" y="43" class="tiny">{html.escape(task)}</text>
+<text x="246" y="25" class="small">{html.escape(heartbeat)}</text>
+<text x="246" y="43" class="tiny mono">{html.escape(cost)}</text>
+<text x="{width - 22}" y="34" class="h2">{'收起' if selected else '展开'}</text>
+{details}
 </g>"""
 
 
@@ -291,19 +305,22 @@ def agent_fleet() -> str:
 <text x="378" y="26" class="label">Token / 成本</text><text x="378" y="48" class="value mono">184K · $3.82</text>
 </g>
 <g transform="translate(24 154)">
-<text x="0" y="0" class="h2">OpenClaw Agents</text><text x="234" y="0" class="tiny">按运行状态排序</text>
-<rect x="0" y="24" width="372" height="430" rx="18" fill="#06131e" stroke="#244f65"/>
+<text x="0" y="0" class="h2">OpenClaw Agent 横条列表</text><text x="238" y="0" class="tiny">阻塞优先 · 点击横条展开详情</text>
+<rect x="0" y="24" width="394" height="430" rx="18" fill="#06131e" stroke="#244f65"/>
+<text x="18" y="48" class="label">Agent</text><text x="146" y="48" class="label">状态 / 任务</text><text x="246" y="48" class="label">心跳 / 成本</text>
 """
-        + agent_status_card(18, 48, "CODEX-1", "运行中", "codex-tests", "6 秒前", "最近：pytest running", "#18d8ff")
-        + agent_status_card(194, 48, "SCOUT", "阻塞", "scout-analysis", "11 秒前", "原因：缺少确认", "#ffb84d")
-        + agent_status_card(18, 196, "PLANNER", "恢复中", "plan-refine", "5 秒前", "进度：12%", "#24f3a0")
-        + agent_status_card(194, 196, "REVIEWER", "空闲", "等待分配", "9 秒前", "能力：patch review", "#718696")
+        + agent_status_row(14, 64, 366, "SCOUT", "阻塞", "scout-analysis", "11 秒前", "41K · $0.86", "原因：缺少确认", "#ffb84d", selected=True)
+        + agent_status_row(14, 160, 366, "CODEX-1", "运行中", "codex-tests", "6 秒前", "52K · $1.02", "最近：pytest running", "#18d8ff")
+        + agent_status_row(14, 222, 366, "PLANNER", "恢复中", "plan-refine", "5 秒前", "33K · $0.64", "进度：12%", "#24f3a0")
+        + agent_status_row(14, 284, 366, "BENCH", "运行中", "benchmark", "8 秒前", "26K · $0.48", "最近：eval running", "#18d8ff")
+        + agent_status_row(14, 346, 366, "REVIEWER", "空闲", "等待分配", "9 秒前", "18K · $0.32", "能力：patch review", "#718696")
+        + agent_status_row(14, 400, 366, "DOCS", "空闲", "docs-scan", "24 秒前", "14K · $0.20", "等待调度", "#718696")
         + """</g>
-<g transform="translate(414 154)">
-<rect width="248" height="454" rx="18" fill="#0b1722" stroke="#18d8ff" stroke-opacity=".55"/>
-<text x="22" y="34" class="title">Agent 详情</text><text x="190" y="34" class="tiny">Esc</text>
+<g transform="translate(438 154)">
+<rect width="224" height="454" rx="18" fill="#0b1722" stroke="#18d8ff" stroke-opacity=".55"/>
+<text x="22" y="34" class="title">Agent 详情</text><text x="170" y="34" class="tiny">Esc</text>
 <text x="22" y="66" class="h2">SCOUT · 阻塞</text>
-<rect x="22" y="88" width="204" height="72" rx="14" fill="#2a1d0d" stroke="#ffb84d" stroke-opacity=".72"/>
+<rect x="22" y="88" width="180" height="72" rx="14" fill="#2a1d0d" stroke="#ffb84d" stroke-opacity=".72"/>
 <text x="40" y="118" class="label">当前任务</text><text x="106" y="118" class="small">scout-analysis</text>
 <text x="40" y="142" class="label">等待</text><text x="106" y="142" class="small">18 分钟 · 需决策</text>
 <text x="22" y="198" class="h2">运行指标</text>
@@ -313,9 +330,9 @@ def agent_fleet() -> str:
 <text x="22" y="318" class="h2">最近事件</text>
 <text x="22" y="344" class="small">blocked · 等待任务分配确认</text>
 <text x="22" y="368" class="small">tool_call.done · 候选补丁已评分</text>
-<rect x="22" y="402" width="64" height="36" rx="12" fill="#18d8ff"/><text x="38" y="425" class="btnText">任务</text>
-<rect x="94" y="402" width="64" height="36" rx="12" fill="#0d2533" stroke="#18d8ff"/><text x="110" y="425" class="btnDark">日志</text>
-<rect x="166" y="402" width="60" height="36" rx="12" fill="#2a1d0d" stroke="#ffb84d"/><text x="176" y="425" class="btnDark">恢复</text>
+<rect x="22" y="402" width="56" height="36" rx="12" fill="#18d8ff"/><text x="34" y="425" class="btnText">任务</text>
+<rect x="86" y="402" width="56" height="36" rx="12" fill="#0d2533" stroke="#18d8ff"/><text x="98" y="425" class="btnDark">日志</text>
+<rect x="150" y="402" width="52" height="36" rx="12" fill="#2a1d0d" stroke="#ffb84d"/><text x="158" y="425" class="btnDark">恢复</text>
 </g>
 <rect x="24" y="628" width="132" height="40" rx="12" fill="#102433" stroke="#24f3a0"/><text x="56" y="653" class="btnDark">返回巡检</text>
 <rect x="174" y="628" width="132" height="40" rx="12" fill="#0d2533" stroke="#18d8ff"/><text x="206" y="653" class="btnDark">进入队列</text>"""
@@ -388,7 +405,7 @@ def flow_map() -> str:
         (400, 150, "L1 巡检层", ["巡检面板", "队列摘要", "进入队列"], "#24f3a0"),
         (730, 150, "L2 工作层", ["任务队列", "运行 / 阻塞 / 空闲", "返回巡检"], "#ffb84d"),
         (1060, 150, "任务详情", ["右侧任务抽屉", "任务详情", "返回队列"], "#18d8ff"),
-        (70, 530, "Agent Fleet", ["Agent 卡片矩阵", "心跳 / Token / 成本", "Agent 详情"], "#18d8ff"),
+        (70, 530, "Agent Fleet", ["Agent 横条列表", "点击展开详情", "心跳 / Token / 成本"], "#18d8ff"),
         (400, 530, "命令结果", ["命令已发送", "恢复中", "返回队列"], "#24f3a0"),
         (730, 530, "安全命令", ["命令面板", "安全模板", "发送给 agent"], "#9b7bff"),
         (1060, 530, "日志抽屉", ["任务日志", "任务过滤", "回到队列"], "#718696"),

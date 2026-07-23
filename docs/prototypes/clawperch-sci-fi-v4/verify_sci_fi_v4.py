@@ -27,7 +27,7 @@ REQUIRED_MARKERS = {
     "06-queue-board.svg": ["运行中", "阻塞", "空闲", "返回巡检"],
     "08-alert-overlay.svg": ["高优先级异常", "回到队列", "稍后处理"],
     "09-command-result.svg": ["命令已发送", "恢复中", "撤回指令", "查看日志"],
-    "10-agent-fleet.svg": ["Agent Fleet", "最后心跳", "当前任务", "Token / 成本", "Agent 详情"],
+    "10-agent-fleet.svg": ["Agent Fleet", "横条列表", "点击横条展开详情", "已展开", "Agent 详情"],
     "storyboard.svg": ["常驻巡检", "巡检面板", "任务队列", "Agent Fleet"],
     "README.md": ["V4", "双层结构", "日常巡检", "任务队列", "命令结果", "Agent Fleet"],
 }

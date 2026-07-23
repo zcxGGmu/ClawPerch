@@ -60,4 +60,20 @@
 
 - Current V4 shows multiple agents in the巡检面板, but the task queue remains the dominant object model.
 - V4.2 should make each OpenClaw Agent visible as a card with status, current task, runtime, heartbeat, Token / 成本, and recent event.
-- V4.2 adds `10-agent-fleet` with Agent 状态矩阵、选中 Agent 详情抽屉、运行指标、最近事件、任务/日志/恢复动作，并把巡检面板到 Agent Fleet 的入口补进 flow map 和 storyboard。
+- V4.2 adds `10-agent-fleet` with the initial Agent status card view, selected Agent detail drawer, runtime metrics, recent events, task/log/recover actions, and the patrol-to-Agent-Fleet entry in flow map and storyboard.
+
+# ClawPerch V4.3 Agent Fleet Horizontal Rows
+
+## Plan
+
+- [x] Review current Agent Fleet card matrix and define the horizontal-row interaction target.
+- [x] Replace the Agent card matrix with compact horizontal Agent rows that can scale to many agents.
+- [x] Add selected/expanded row affordance and keep the right-side detail drawer for the active Agent.
+- [x] Update README and verifier to describe/test row-based Agent state presentation.
+- [x] Regenerate SVG/PNG assets, visually inspect the Agent Fleet and storyboard, run final verification, and commit.
+
+## Review
+
+- User feedback: if OpenClaw creates many Agents, the 2x2 card matrix can become crowded.
+- V4.3 should default to horizontal Agent status rows, with click-to-expand behavior represented by selected row state plus the existing detail drawer.
+- V4.3 replaces the Agent Fleet card matrix with a compact horizontal row list: blocked Agent first, selected row expanded inline, and the detail drawer synchronized to the selected Agent.
