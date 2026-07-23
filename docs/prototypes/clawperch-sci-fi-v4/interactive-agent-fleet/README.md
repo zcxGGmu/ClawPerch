@@ -31,6 +31,27 @@
 - Agent 指令台暴露 Wake / Spawn / Hide / Sync Config 原型动作。
 - 键盘可用：Agent 行支持 Tab 聚焦、上下方向键移动、Enter/Space 选择。
 
+
+## V4.7 Runtime Contract
+
+V4.7 将 mock 数据升级为 `clawperch.agent-runtime-state.v2`。这个契约把展示数据拆成 Runtime Snapshot、Agent、Task、Event、Command、Cost 和 Governance signals，便于后续接入 OpenClaw / Codex runtime 前先验证状态语义。
+
+### Agent / Task / Event / Command 实体关系
+
+- Agent 表示 OpenClaw / Codex / local runtime 中的执行单元。
+- Task 表示用户真正追踪的工作对象。
+- Event 同时服务活动流、日志证据和详情抽屉。
+- Command 仍是原型动作，不执行真实命令；每个命令都声明 risk level、approval 和 expected transition。
+
+### 异常场景
+
+- 心跳延迟：Agent row 显示短标记，详情解释 stale / offline 阈值。
+- Agent 离线：详情显示最后在线时间，并提供重连与日志动作。
+- 命令发送失败：任务保持原状态，详情显示失败原因、重试、撤回和日志动作。
+- 日志证据缺失：详情显示 `日志证据缺失`，不伪造证据。
+- 成本风险：顶部状态和展开态显示 `成本风险`。
+- 当前筛选未包含此 Agent：右侧详情保留，并提示清除筛选或选择可见 Agent。
+
 ## 验证方式
 
 ```bash

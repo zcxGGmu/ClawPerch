@@ -141,11 +141,11 @@
 - [x] Self-review the spec for placeholders, scope creep, contradictions, and compact-row rule regressions.
 - [x] Ask for user review before writing the implementation plan.
 - [x] Create the V4.7 implementation plan after spec approval.
-- [ ] Execute the approved V4.7 implementation plan.
+- [x] Execute the approved V4.7 implementation plan.
 - [x] Strengthen the interactive verifier so the current V1 mock fails against V4.7 contract requirements.
 - [x] Upgrade `agent_runtime_state.json` to `clawperch.agent-runtime-state.v2`.
 - [x] Update the interactive prototype to render V2 runtime fields and edge-case UI states.
-- [ ] Update V4.7 documentation and run final verification.
+- [x] Update V4.7 documentation and run final verification.
 
 ## Review
 
@@ -154,3 +154,7 @@
 - Written spec saved at `docs/superpowers/specs/2026-07-23-clawperch-v4-7-runtime-contract-design.md`.
 - User approved the V4.7 spec and asked to continue into implementation planning.
 - Implementation plan saved at `docs/superpowers/plans/2026-07-23-clawperch-v4-7-runtime-contract.md`.
+
+- V4.7 upgrades the interactive Agent Fleet mock data into a V2 runtime snapshot contract.
+- The prototype now shows edge cases for stale heartbeat, offline Agent, command failure, missing log evidence, cost risk, approval block, and filtered-out selected detail.
+- Final verification covered interactive verifier, V4 static verifier, Python compile, JavaScript syntax extraction check, and git diff whitespace check.

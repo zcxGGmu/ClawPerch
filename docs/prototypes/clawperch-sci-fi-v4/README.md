@@ -31,7 +31,7 @@ V4 聚焦“日常巡检 + 任务队列管理”。相比 V3，V4 保留科幻 H
 | `08-alert-overlay.png` | 高优先级异常入口，处理后回到队列。 |
 | `09-command-result.png` | 安全命令发送后的队列回流和状态反馈。 |
 | `10-agent-fleet.png` | OpenClaw 多 Agent 横条列表和选中 Agent 详情。 |
-| `interactive-agent-fleet/index.html` | V4.5 可点击 Agent Mission Control 原型，用于验证全局跳转、任务管线、活动流、质量门禁，以及 6 / 20 / 50 Agents 横条密度。 |
+| `interactive-agent-fleet/index.html` | V4.7 可点击 Agent Mission Control 原型，用于验证全局跳转、任务管线、活动流、质量门禁、V2 runtime contract，以及 6 / 20 / 50 / Edge Cases Agent 横条密度。 |
 
 ## 核心屏幕
 
@@ -59,6 +59,8 @@ V4 聚焦“日常巡检 + 任务队列管理”。相比 V3，V4 保留科幻 H
 ### 可点击 Agent Fleet
 
 V4.4 在 `interactive-agent-fleet/index.html` 中提供可交互原型。用户可以切换 6 / 20 / 50 Agents、按状态筛选、搜索 Agent，并点击横条验证“展开行 + 右侧详情同步”的交互。
+
+V4.7 进一步把 mock runtime state 升级为 `clawperch.agent-runtime-state.v2`，用于验证 Agent、Task、Event、Command、Cost、Governance、刷新策略、隐私模式和异常状态的关系。互动原型现在覆盖心跳延迟、Agent 离线、命令发送失败、日志证据缺失、成本风险和筛选隐藏详情提示。
 
 ### 任务队列
 
