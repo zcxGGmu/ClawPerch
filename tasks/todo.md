@@ -139,8 +139,8 @@
 - [x] Select the recommended V4.7 scope: runtime contract 与异常场景验证.
 - [x] Draft the V4.7 runtime contract and edge case design spec.
 - [x] Self-review the spec for placeholders, scope creep, contradictions, and compact-row rule regressions.
-- [ ] Ask for user review before writing the implementation plan.
-- [ ] Create the V4.7 implementation plan after spec approval.
+- [x] Ask for user review before writing the implementation plan.
+- [x] Create the V4.7 implementation plan after spec approval.
 - [ ] Execute the approved V4.7 implementation plan.
 
 ## Review
@@ -148,3 +148,5 @@
 - V4.6 already validates the compact Agent row interaction model; the next risk is whether the mock runtime state can support real OpenClaw / Codex runtime semantics.
 - V4.7 should not jump directly into a desktop app MVP. It should first make Agent, Task, Event, Command, Cost, Governance, refresh, privacy, and abnormal states explicit and testable.
 - Written spec saved at `docs/superpowers/specs/2026-07-23-clawperch-v4-7-runtime-contract-design.md`.
+- User approved the V4.7 spec and asked to continue into implementation planning.
+- Implementation plan saved at `docs/superpowers/plans/2026-07-23-clawperch-v4-7-runtime-contract.md`.
