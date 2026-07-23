@@ -97,7 +97,8 @@ def agent_node(x: int, y: int, name: str, color: str, sub: str) -> str:
 
 
 def hologrid() -> str:
-    return f"""<g transform="translate(24 158)"><text x="0" y="0" class="h2">Agent 巡检台</text><text x="354" y="0" class="tiny">12 秒刷新</text>
+    return f"""<g transform="translate(24 158)"><text x="0" y="0" class="h2">Agent 巡检台</text><text x="324" y="0" class="tiny">12 秒刷新</text>
+<rect x="384" y="-17" width="98" height="26" rx="10" fill="#0d2533" stroke="#18d8ff"/><text x="404" y="0" class="tiny">Agent Fleet</text>
 <rect x="0" y="18" width="492" height="250" rx="18" fill="#06131e" stroke="#244f65"/>
 <path d="M55 191L246 83L440 192L248 232L55 191Z" fill="#0a2433" stroke="#1e6f85"/>
 <path d="M56 91L244 34L438 93L247 145L56 91Z" fill="#0b2f42" stroke="#2489a2"/>
@@ -258,6 +259,71 @@ def command_result() -> str:
     return svg(960, 720, body)
 
 
+def agent_status_card(
+    x: int,
+    y: int,
+    name: str,
+    status: str,
+    task: str,
+    meta: str,
+    event: str,
+    color: str,
+) -> str:
+    return f"""<g transform="translate({x} {y})">
+<rect width="168" height="132" rx="16" fill="#071724" stroke="{color}" stroke-opacity=".62"/>
+<circle cx="22" cy="24" r="7" fill="{color}" filter="url(#neon)"/>
+<text x="38" y="28" class="h2">{html.escape(name)}</text>
+<text x="18" y="54" class="label">状态</text><text x="70" y="54" class="small">{html.escape(status)}</text>
+<text x="18" y="78" class="label">当前任务</text><text x="70" y="78" class="small">{html.escape(task)}</text>
+<text x="18" y="102" class="label">心跳</text><text x="70" y="102" class="small">{html.escape(meta)}</text>
+<text x="18" y="122" class="tiny">{html.escape(event)}</text>
+</g>"""
+
+
+def agent_fleet() -> str:
+    body = (
+        bg(960, 720)
+        + panel(230, 58, w=686, title="Agent Fleet", mode="OpenClaw Agent 状态")
+        + """<g transform="translate(24 66)">
+<rect width="638" height="64" rx="16" fill="#0b1b29" stroke="#28465a"/>
+<text x="24" y="26" class="label">Agent 总览</text><text x="24" y="48" class="value">运行中 3 · 阻塞 1 · 恢复中 1 · 空闲 2</text>
+<line x1="352" y1="13" x2="352" y2="51" stroke="#28465a"/>
+<text x="378" y="26" class="label">Token / 成本</text><text x="378" y="48" class="value mono">184K · $3.82</text>
+</g>
+<g transform="translate(24 154)">
+<text x="0" y="0" class="h2">OpenClaw Agents</text><text x="234" y="0" class="tiny">按运行状态排序</text>
+<rect x="0" y="24" width="372" height="430" rx="18" fill="#06131e" stroke="#244f65"/>
+"""
+        + agent_status_card(18, 48, "CODEX-1", "运行中", "codex-tests", "6 秒前", "最近：pytest running", "#18d8ff")
+        + agent_status_card(194, 48, "SCOUT", "阻塞", "scout-analysis", "11 秒前", "原因：缺少确认", "#ffb84d")
+        + agent_status_card(18, 196, "PLANNER", "恢复中", "plan-refine", "5 秒前", "进度：12%", "#24f3a0")
+        + agent_status_card(194, 196, "REVIEWER", "空闲", "等待分配", "9 秒前", "能力：patch review", "#718696")
+        + """</g>
+<g transform="translate(414 154)">
+<rect width="248" height="454" rx="18" fill="#0b1722" stroke="#18d8ff" stroke-opacity=".55"/>
+<text x="22" y="34" class="title">Agent 详情</text><text x="190" y="34" class="tiny">Esc</text>
+<text x="22" y="66" class="h2">SCOUT · 阻塞</text>
+<rect x="22" y="88" width="204" height="72" rx="14" fill="#2a1d0d" stroke="#ffb84d" stroke-opacity=".72"/>
+<text x="40" y="118" class="label">当前任务</text><text x="106" y="118" class="small">scout-analysis</text>
+<text x="40" y="142" class="label">等待</text><text x="106" y="142" class="small">18 分钟 · 需决策</text>
+<text x="22" y="198" class="h2">运行指标</text>
+<text x="22" y="224" class="small">最后心跳：11 秒前</text>
+<text x="22" y="248" class="small">工具调用：4 次 · 最近 1 次成功</text>
+<text x="22" y="272" class="small">Token / 成本：41K · $0.86</text>
+<text x="22" y="318" class="h2">最近事件</text>
+<text x="22" y="344" class="small">blocked · 等待任务分配确认</text>
+<text x="22" y="368" class="small">tool_call.done · 候选补丁已评分</text>
+<rect x="22" y="402" width="64" height="36" rx="12" fill="#18d8ff"/><text x="38" y="425" class="btnText">任务</text>
+<rect x="94" y="402" width="64" height="36" rx="12" fill="#0d2533" stroke="#18d8ff"/><text x="110" y="425" class="btnDark">日志</text>
+<rect x="166" y="402" width="60" height="36" rx="12" fill="#2a1d0d" stroke="#ffb84d"/><text x="176" y="425" class="btnDark">恢复</text>
+</g>
+<rect x="24" y="628" width="132" height="40" rx="12" fill="#102433" stroke="#24f3a0"/><text x="56" y="653" class="btnDark">返回巡检</text>
+<rect x="174" y="628" width="132" height="40" rx="12" fill="#0d2533" stroke="#18d8ff"/><text x="206" y="653" class="btnDark">进入队列</text>"""
+        + end()
+    )
+    return svg(960, 720, body)
+
+
 def settings() -> str:
     toggles = "".join(
         [
@@ -322,6 +388,7 @@ def flow_map() -> str:
         (400, 150, "L1 巡检层", ["巡检面板", "队列摘要", "进入队列"], "#24f3a0"),
         (730, 150, "L2 工作层", ["任务队列", "运行 / 阻塞 / 空闲", "返回巡检"], "#ffb84d"),
         (1060, 150, "任务详情", ["右侧任务抽屉", "任务详情", "返回队列"], "#18d8ff"),
+        (70, 530, "Agent Fleet", ["Agent 卡片矩阵", "心跳 / Token / 成本", "Agent 详情"], "#18d8ff"),
         (400, 530, "命令结果", ["命令已发送", "恢复中", "返回队列"], "#24f3a0"),
         (730, 530, "安全命令", ["命令面板", "安全模板", "发送给 agent"], "#9b7bff"),
         (1060, 530, "日志抽屉", ["任务日志", "任务过滤", "回到队列"], "#718696"),
@@ -331,6 +398,8 @@ def flow_map() -> str:
     arrows = [
         (340, 260, 400, 260, "常驻巡检 -> 巡检面板"),
         (670, 260, 730, 260, "巡检面板 -> 任务队列"),
+        (535, 370, 205, 530, "巡检面板 -> Agent Fleet"),
+        (340, 620, 730, 380, "Agent Fleet -> 任务队列"),
         (1000, 260, 1060, 260, "任务队列 -> 任务详情"),
         (865, 370, 865, 530, "任务队列 -> 命令面板"),
         (730, 620, 670, 620, "命令面板 -> 命令结果"),
@@ -363,6 +432,7 @@ def storyboard() -> None:
         ("00-click-flow-map.svg", flow_map()),
         ("01-collapsed-perch.svg", collapsed()),
         ("02-mission-deck.svg", expanded()),
+        ("10-agent-fleet.svg", agent_fleet()),
         ("03-agent-inspector.svg", agent_detail()),
         ("04-command-palette.svg", command_palette()),
         ("05-telemetry-logs.svg", logs()),
@@ -381,8 +451,8 @@ def storyboard() -> None:
         '<defs><filter id="panelShadow"><feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#00060b" flood-opacity=".5"/></filter></defs>'
         '<rect width="1740" height="3060" fill="#03070d"/><style>' + styles() + "</style>"
     )
-    positions = [(50, 70), (900, 70), (50, 610), (900, 610), (50, 1150), (900, 1150), (50, 1690), (900, 1690), (50, 2230)]
-    labels = ["常驻巡检", "巡检面板", "任务详情", "命令面板", "任务日志", "任务队列", "设置", "异常提醒", "命令结果"]
+    positions = [(50, 70), (900, 70), (50, 610), (900, 610), (50, 1150), (900, 1150), (50, 1690), (900, 1690), (50, 2230), (900, 2230)]
+    labels = ["常驻巡检", "巡检面板", "Agent Fleet", "任务详情", "命令面板", "任务日志", "任务队列", "设置", "异常提醒", "命令结果"]
     for idx, (_name, content) in enumerate(screens[1:]):
         x, y = positions[idx]
         inner = content.split("</defs>", 1)[1].rsplit("</svg>", 1)[0]

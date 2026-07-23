@@ -45,3 +45,19 @@
 - V4 already explains L0/L1/L2 entry and task drill-in well.
 - The clearest remaining gap is post-command feedback: after the user sends a safe command, the prototype should show the task returning to the queue with a visible state change.
 - V4.1 adds `09-command-result` so the safe-command flow now shows command sent, task recovery, rollback option, log access, and return-to-patrol.
+
+# ClawPerch V4.2 Agent Fleet Status
+
+## Plan
+
+- [x] Review current V4/V4.1 assets, verifier, lessons, and UI/UX rules.
+- [x] Add an Agent Fleet status screen where OpenClaw-created agents are first-class objects.
+- [x] Add an Agent Fleet entry point from the patrol layer and update the click-flow map/storyboard.
+- [x] Update README and verifier so Agent state presentation is documented and testable.
+- [x] Regenerate assets, run verification, visually inspect the new Agent Fleet screen, and commit.
+
+## Review
+
+- Current V4 shows multiple agents in the巡检面板, but the task queue remains the dominant object model.
+- V4.2 should make each OpenClaw Agent visible as a card with status, current task, runtime, heartbeat, Token / 成本, and recent event.
+- V4.2 adds `10-agent-fleet` with Agent 状态矩阵、选中 Agent 详情抽屉、运行指标、最近事件、任务/日志/恢复动作，并把巡检面板到 Agent Fleet 的入口补进 flow map 和 storyboard。
