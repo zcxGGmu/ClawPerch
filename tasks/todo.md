@@ -128,3 +128,23 @@
 - Initial Agent Fleet state is fully collapsed; clicking a row selects and toggles expanded context while the right drawer remains synchronized.
 - Expanded context now carries recent event, Token / cost, tool/runtime counts, queue, and next-step actions.
 - Verification covered interactive verifier, V4 verifier, Python compile, JS syntax, HTTP markers, dynamic collapsed/expanded behavior, diff check, and Quick Look preview.
+
+# ClawPerch V4.7 Runtime Contract & Edge Cases
+
+## Plan
+
+- [x] Review project lessons, V4.6 progress, current runtime mock contract, interactive verifier, and git status.
+- [x] Confirm next-stage direction: Runtime Contract + Edge Case Pass before app implementation.
+- [x] Compare V4.7 options: runtime contract pass, visual polish, or direct desktop app MVP.
+- [x] Select the recommended V4.7 scope: runtime contract 与异常场景验证.
+- [x] Draft the V4.7 runtime contract and edge case design spec.
+- [x] Self-review the spec for placeholders, scope creep, contradictions, and compact-row rule regressions.
+- [ ] Ask for user review before writing the implementation plan.
+- [ ] Create the V4.7 implementation plan after spec approval.
+- [ ] Execute the approved V4.7 implementation plan.
+
+## Review
+
+- V4.6 already validates the compact Agent row interaction model; the next risk is whether the mock runtime state can support real OpenClaw / Codex runtime semantics.
+- V4.7 should not jump directly into a desktop app MVP. It should first make Agent, Task, Event, Command, Cost, Governance, refresh, privacy, and abnormal states explicit and testable.
+- Written spec saved at `docs/superpowers/specs/2026-07-23-clawperch-v4-7-runtime-contract-design.md`.
