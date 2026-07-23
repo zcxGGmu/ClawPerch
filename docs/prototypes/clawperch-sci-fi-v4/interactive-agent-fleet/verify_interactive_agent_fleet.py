@@ -10,6 +10,10 @@ ROOT = Path(__file__).resolve().parent
 INDEX = ROOT / "index.html"
 CONTRACT = ROOT / "agent_runtime_state.json"
 README = ROOT / "README.md"
+ADAPTER = ROOT / "runtime_adapter"
+ADAPTER_GENERATOR = ADAPTER / "generate_runtime_state.py"
+ADAPTER_TEST = ADAPTER / "test_runtime_adapter.py"
+ADAPTER_FIXTURES = ADAPTER / "fixtures"
 
 
 REQUIRED_HTML_MARKERS = [
@@ -265,6 +269,10 @@ def assert_readme() -> None:
         "clawperch.agent-runtime-state.v2",
         "Runtime Snapshot",
         "Agent / Task / Event / Command",
+        "V4.8 Runtime Adapter",
+        "runtime_adapter/generate_runtime_state.py",
+        "runtime_adapter/test_runtime_adapter.py",
+        "adapter-generated",
         "心跳延迟",
         "命令发送失败",
         "日志证据缺失",
@@ -277,9 +285,31 @@ def assert_readme() -> None:
             raise AssertionError(f"README.md missing marker: {marker}")
 
 
+def assert_adapter() -> None:
+    for path in (ADAPTER_GENERATOR, ADAPTER_TEST, ADAPTER_FIXTURES):
+        if not path.exists():
+            raise AssertionError(f"Missing runtime adapter artifact: {path.relative_to(ROOT)}")
+
+    payload = json.loads(read_text(CONTRACT))
+    if "adapter-generated" not in payload.get("purpose", ""):
+        raise AssertionError("Runtime Snapshot should be adapter-generated in V4.8")
+
+    generated_text = read_text(ADAPTER_GENERATOR)
+    required_functions = [
+        "def load_sources",
+        "def build_runtime_snapshot",
+        "def write_runtime_snapshot",
+        "def build_governance_signals",
+    ]
+    missing = [marker for marker in required_functions if marker not in generated_text]
+    if missing:
+        raise AssertionError(f"generate_runtime_state.py missing functions: {missing}")
+
+
 def main() -> None:
     assert_html()
     assert_contract()
+    assert_adapter()
     assert_readme()
     print("Interactive Agent Fleet verification passed")
 

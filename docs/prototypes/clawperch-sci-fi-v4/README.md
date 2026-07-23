@@ -62,6 +62,8 @@ V4.4 在 `interactive-agent-fleet/index.html` 中提供可交互原型。用户�
 
 V4.7 进一步把 mock runtime state 升级为 `clawperch.agent-runtime-state.v2`，用于验证 Agent、Task、Event、Command、Cost、Governance、刷新策略、隐私模式和异常状态的关系。互动原型现在覆盖心跳延迟、Agent 离线、命令发送失败、日志证据缺失、成本风险和筛选隐藏详情提示。
 
+V4.8 新增 Runtime Adapter spike：`interactive-agent-fleet/runtime_adapter/` 使用 fake/local source fixtures 生成 `clawperch.agent-runtime-state.v2`，让互动原型先验证 OpenClaw / Codex / local scanner / logs source 的归一化边界，而不是直接进入桌面 app 实现。
+
 ### 任务队列
 
 用户进入任务队列后按运行中、阻塞、空闲三栏扫描任务。点击任务卡打开任务详情；需要指令时打开命令面板；需要证据时打开任务日志。完成操作后回到任务队列。
@@ -102,6 +104,8 @@ flowchart LR
 
 ```bash
 python3 docs/prototypes/clawperch-sci-fi-v4/make_sci_fi_v4.py
+python3 docs/prototypes/clawperch-sci-fi-v4/interactive-agent-fleet/runtime_adapter/test_runtime_adapter.py
+python3 docs/prototypes/clawperch-sci-fi-v4/interactive-agent-fleet/runtime_adapter/generate_runtime_state.py
 python3 docs/prototypes/clawperch-sci-fi-v4/verify_sci_fi_v4.py
 python3 docs/prototypes/clawperch-sci-fi-v4/interactive-agent-fleet/verify_interactive_agent_fleet.py
 ```

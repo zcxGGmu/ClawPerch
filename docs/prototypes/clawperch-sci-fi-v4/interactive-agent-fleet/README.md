@@ -52,6 +52,24 @@ V4.7 将 mock 数据升级为 `clawperch.agent-runtime-state.v2`。这个契约�
 - 成本风险：顶部状态和展开态显示 `成本风险`。
 - 当前筛选未包含此 Agent：右侧详情保留，并提示清除筛选或选择可见 Agent。
 
+## V4.8 Runtime Adapter
+
+V4.8 将 `agent_runtime_state.json` 从手写 mock 推进为 adapter-generated Runtime Snapshot。`runtime_adapter/fixtures/` 中的 OpenClaw、Codex、本地扫描器和日志 source fixtures 会通过 `runtime_adapter/generate_runtime_state.py` 归一化为 `clawperch.agent-runtime-state.v2`。
+
+运行顺序：
+
+```bash
+python3 docs/prototypes/clawperch-sci-fi-v4/interactive-agent-fleet/runtime_adapter/test_runtime_adapter.py
+python3 docs/prototypes/clawperch-sci-fi-v4/interactive-agent-fleet/runtime_adapter/generate_runtime_state.py
+python3 docs/prototypes/clawperch-sci-fi-v4/interactive-agent-fleet/verify_interactive_agent_fleet.py
+```
+
+边界：
+
+- 只使用 fake/local fixtures，不连接真实 OpenClaw API 或 Codex session store。
+- Adapter 负责隐私清洗；UI 不展示 raw prompt、secret 或完整 shell command。
+- 桌面壳选型仍保持开放，V4.8 只验证数据接入边界。
+
 ## 验证方式
 
 ```bash
