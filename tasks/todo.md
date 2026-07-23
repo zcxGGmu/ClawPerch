@@ -171,10 +171,10 @@
 - [x] Self-review the spec for placeholders, scope creep, contradictions, and privacy-boundary regressions.
 - [x] Ask for user review before writing the implementation plan.
 - [x] Create the V4.8 runtime adapter spike implementation plan after spec approval.
-- [ ] Add fake/local runtime source fixtures and failing adapter tests.
-- [ ] Implement the Runtime Adapter generator and regenerate `agent_runtime_state.json`.
-- [ ] Wire adapter generation into verifier and documentation.
-- [ ] Run final verification and commit the V4.8 adapter spike.
+- [x] Add fake/local runtime source fixtures and failing adapter tests.
+- [x] Implement the Runtime Adapter generator and regenerate `agent_runtime_state.json`.
+- [x] Wire adapter generation into verifier and documentation.
+- [x] Run final verification and commit the V4.8 adapter spike.
 
 ## Review
 
@@ -183,3 +183,7 @@
 - Written spec saved at `docs/superpowers/specs/2026-07-23-clawperch-v4-8-runtime-adapter-spike-design.md`.
 - User approved the V4.8 Runtime Adapter Spike spec and requested moving into implementation planning.
 - Implementation plan saved at `docs/superpowers/plans/2026-07-23-clawperch-v4-8-runtime-adapter-spike.md`.
+- V4.8 keeps the project in prototype/spike mode while moving `agent_runtime_state.json` from hand-maintained mock data to adapter-generated Runtime Snapshot output.
+- The adapter fixtures cover OpenClaw Agents, Codex session state, local scanner heartbeat/offline status, and logs/evidence availability.
+- The adapter tests prove source mapping, edge-case coverage, generated output stability, and privacy cleaning before the prototype verifier runs.
+- Final verification covered adapter tests, adapter generation, interactive verifier, V4 verifier, Python compile, JavaScript syntax extraction check, and git diff whitespace check.
