@@ -1,9 +1,9 @@
 {
   "schemaVersion": "clawperch.agent-runtime-state.v2",
   "updatedAt": "2026-07-23T16:45:00+08:00",
-  "purpose": "V4.7 mock runtime snapshot for validating ClawPerch Agent Mission Control contract and edge-case interactions before binding to OpenClaw or Codex runtime data.",
+  "purpose": "V4.8 adapter-generated runtime snapshot for validating ClawPerch Agent Mission Control source mapping before binding to real OpenClaw or Codex runtime data.",
   "refreshPolicy": {
-    "mode": "polling-prototype",
+    "mode": "adapter-fixture-generation",
     "intervalSeconds": 15,
     "staleAfterSeconds": 30,
     "offlineAfterSeconds": 90
@@ -17,22 +17,22 @@
   "sourceHealth": {
     "openclaw": {
       "state": "healthy",
-      "label": "OpenClaw Gateway",
+      "label": "OpenClaw Fixture Source",
       "latencyMs": 42
     },
     "codex": {
       "state": "healthy",
-      "label": "Codex Session Scanner",
+      "label": "Codex Fixture Source",
       "latencyMs": 38
     },
     "localScanner": {
       "state": "warn",
-      "label": "Local Runtime Scanner",
+      "label": "Local Scanner Fixture",
       "latencyMs": 75
     },
     "logs": {
       "state": "degraded",
-      "label": "Evidence Logs",
+      "label": "Evidence Logs Fixture",
       "reason": "ROUTER 最近日志缺失"
     }
   },
@@ -95,7 +95,10 @@
         "offline": false
       },
       "workspace": "openclaw-routing",
-      "capabilities": ["research", "triage"],
+      "capabilities": [
+        "research",
+        "triage"
+      ],
       "runtime": {
         "runtimeMinutes": 18,
         "toolCalls": 4,
@@ -108,7 +111,11 @@
         "thresholdState": "warn"
       },
       "lastEventId": "evt-approval-block",
-      "allowedActionIds": ["open-task", "open-logs", "approve-resume"]
+      "allowedActionIds": [
+        "open-task",
+        "open-logs",
+        "approve-resume"
+      ]
     },
     {
       "id": "router",
@@ -124,7 +131,10 @@
         "offline": false
       },
       "workspace": "gateway",
-      "capabilities": ["routing", "ops"],
+      "capabilities": [
+        "routing",
+        "ops"
+      ],
       "runtime": {
         "runtimeMinutes": 24,
         "toolCalls": 9,
@@ -137,123 +147,11 @@
         "thresholdState": "risk"
       },
       "lastEventId": "evt-command-failed",
-      "allowedActionIds": ["retry-command", "open-logs", "rollback-command"]
-    },
-    {
-      "id": "ops-1",
-      "name": "OPS-1",
-      "provider": "local",
-      "status": "offline",
-      "statusReason": "心跳超过 90 秒",
-      "currentTaskId": "task-runtime-reconnect",
-      "heartbeat": {
-        "lastSeenAt": "2026-07-23T16:43:16+08:00",
-        "secondsAgo": 104,
-        "stale": true,
-        "offline": true
-      },
-      "workspace": "runtime-watch",
-      "capabilities": ["ops", "monitoring"],
-      "runtime": {
-        "runtimeMinutes": 31,
-        "toolCalls": 2,
-        "successCalls": 1,
-        "failureCalls": 1
-      },
-      "spend": {
-        "tokens": 17000,
-        "costUsd": 0.31,
-        "thresholdState": "normal"
-      },
-      "lastEventId": "evt-agent-offline",
-      "allowedActionIds": ["reconnect-agent", "open-logs"]
-    },
-    {
-      "id": "codex-1",
-      "name": "CODEX-1",
-      "provider": "codex",
-      "status": "running",
-      "statusReason": "pytest running",
-      "currentTaskId": "task-codex-tests",
-      "heartbeat": {
-        "lastSeenAt": "2026-07-23T16:44:54+08:00",
-        "secondsAgo": 6,
-        "stale": false,
-        "offline": false
-      },
-      "workspace": "test-runner",
-      "capabilities": ["code", "test"],
-      "runtime": {
-        "runtimeMinutes": 9,
-        "toolCalls": 8,
-        "successCalls": 7,
-        "failureCalls": 0
-      },
-      "spend": {
-        "tokens": 52000,
-        "costUsd": 1.02,
-        "thresholdState": "normal"
-      },
-      "lastEventId": "evt-tests-running",
-      "allowedActionIds": ["open-task", "open-logs", "sync-status"]
-    },
-    {
-      "id": "planner",
-      "name": "PLANNER",
-      "provider": "codex",
-      "status": "recovering",
-      "statusReason": "恢复进度 12%",
-      "currentTaskId": "task-plan-refine",
-      "heartbeat": {
-        "lastSeenAt": "2026-07-23T16:44:55+08:00",
-        "secondsAgo": 5,
-        "stale": false,
-        "offline": false
-      },
-      "workspace": "planning",
-      "capabilities": ["planning", "review"],
-      "runtime": {
-        "runtimeMinutes": 12,
-        "toolCalls": 3,
-        "successCalls": 3,
-        "failureCalls": 0
-      },
-      "spend": {
-        "tokens": 33000,
-        "costUsd": 0.64,
-        "thresholdState": "normal"
-      },
-      "lastEventId": "evt-plan-recovering",
-      "allowedActionIds": ["open-task", "open-logs"]
-    },
-    {
-      "id": "critic",
-      "name": "CRITIC",
-      "provider": "codex",
-      "status": "running",
-      "statusReason": "正在审查 V4.7 契约边界",
-      "currentTaskId": "task-quality-review",
-      "heartbeat": {
-        "lastSeenAt": "2026-07-23T16:44:50+08:00",
-        "secondsAgo": 10,
-        "stale": false,
-        "offline": false
-      },
-      "workspace": "quality-gate",
-      "capabilities": ["review", "risk"],
-      "runtime": {
-        "runtimeMinutes": 7,
-        "toolCalls": 5,
-        "successCalls": 5,
-        "failureCalls": 0
-      },
-      "spend": {
-        "tokens": 22000,
-        "costUsd": 0.48,
-        "thresholdState": "normal"
-      },
-      "lastEventId": "evt-quality-review",
-      "allowedActionIds": ["open-task", "open-logs"]
+      "allowedActionIds": [
+        "retry-command",
+        "open-logs",
+        "rollback-command"
+      ]
     },
     {
       "id": "writer",
@@ -269,7 +167,10 @@
         "offline": false
       },
       "workspace": "docs",
-      "capabilities": ["docs", "summary"],
+      "capabilities": [
+        "docs",
+        "summary"
+      ],
       "runtime": {
         "runtimeMinutes": 5,
         "toolCalls": 2,
@@ -282,14 +183,160 @@
         "thresholdState": "normal"
       },
       "lastEventId": "evt-docs-update",
-      "allowedActionIds": ["open-task", "open-logs"]
+      "allowedActionIds": [
+        "open-task",
+        "open-logs"
+      ]
+    },
+    {
+      "id": "critic",
+      "name": "CRITIC",
+      "provider": "openclaw",
+      "status": "running",
+      "statusReason": "审查测试覆盖",
+      "currentTaskId": "task-quality-review",
+      "heartbeat": {
+        "lastSeenAt": "2026-07-23T16:44:42+08:00",
+        "secondsAgo": 18,
+        "stale": false,
+        "offline": false
+      },
+      "workspace": "quality",
+      "capabilities": [
+        "review",
+        "test"
+      ],
+      "runtime": {
+        "runtimeMinutes": 9,
+        "toolCalls": 3,
+        "successCalls": 3,
+        "failureCalls": 0
+      },
+      "spend": {
+        "tokens": 21000,
+        "costUsd": 0.43,
+        "thresholdState": "normal"
+      },
+      "lastEventId": "evt-quality-review",
+      "allowedActionIds": [
+        "open-task",
+        "open-logs",
+        "sync-status"
+      ]
+    },
+    {
+      "id": "codex-1",
+      "name": "CODEX-1",
+      "provider": "codex",
+      "status": "running",
+      "statusReason": "pytest scaffold 正在运行，等待输出。",
+      "currentTaskId": "task-codex-tests",
+      "heartbeat": {
+        "lastSeenAt": "2026-07-23T16:44:37+08:00",
+        "secondsAgo": 23,
+        "stale": false,
+        "offline": false
+      },
+      "workspace": "adapter-spike",
+      "capabilities": [
+        "code",
+        "test"
+      ],
+      "runtime": {
+        "runtimeMinutes": 16,
+        "toolCalls": 7,
+        "successCalls": 6,
+        "failureCalls": 0
+      },
+      "spend": {
+        "tokens": 46000,
+        "costUsd": 0.95,
+        "thresholdState": "normal"
+      },
+      "lastEventId": "evt-tests-running",
+      "allowedActionIds": [
+        "open-task",
+        "open-logs",
+        "sync-status"
+      ]
+    },
+    {
+      "id": "planner",
+      "name": "PLANNER",
+      "provider": "openclaw",
+      "status": "recovering",
+      "statusReason": "等待验证回执",
+      "currentTaskId": "task-plan-refine",
+      "heartbeat": {
+        "lastSeenAt": "2026-07-23T16:44:33+08:00",
+        "secondsAgo": 27,
+        "stale": false,
+        "offline": false
+      },
+      "workspace": "planning",
+      "capabilities": [
+        "planning",
+        "review"
+      ],
+      "runtime": {
+        "runtimeMinutes": 11,
+        "toolCalls": 5,
+        "successCalls": 4,
+        "failureCalls": 0
+      },
+      "spend": {
+        "tokens": 24000,
+        "costUsd": 0.49,
+        "thresholdState": "normal"
+      },
+      "lastEventId": "evt-plan-recovering",
+      "allowedActionIds": [
+        "open-task",
+        "open-logs",
+        "sync-status"
+      ]
+    },
+    {
+      "id": "ops-1",
+      "name": "OPS-1",
+      "provider": "local",
+      "status": "offline",
+      "statusReason": "心跳超过 90 秒",
+      "currentTaskId": "task-runtime-reconnect",
+      "heartbeat": {
+        "lastSeenAt": "2026-07-23T16:43:16+08:00",
+        "secondsAgo": 104,
+        "stale": true,
+        "offline": true
+      },
+      "workspace": "runtime-watch",
+      "capabilities": [
+        "ops",
+        "monitoring"
+      ],
+      "runtime": {
+        "runtimeMinutes": 31,
+        "toolCalls": 2,
+        "successCalls": 1,
+        "failureCalls": 1
+      },
+      "spend": {
+        "tokens": 17000,
+        "costUsd": 0.31,
+        "thresholdState": "normal"
+      },
+      "lastEventId": "evt-agent-offline",
+      "allowedActionIds": [
+        "reconnect-agent",
+        "open-logs"
+      ]
     },
     {
       "id": "idle-1",
       "name": "IDLE-1",
       "provider": "openclaw",
       "status": "idle",
-      "statusReason": "等待新任务",
+      "statusReason": "可分配",
       "currentTaskId": null,
       "heartbeat": {
         "lastSeenAt": "2026-07-23T16:44:58+08:00",
@@ -298,7 +345,9 @@
         "offline": false
       },
       "workspace": "standby",
-      "capabilities": ["code", "ops"],
+      "capabilities": [
+        "general"
+      ],
       "runtime": {
         "runtimeMinutes": 0,
         "toolCalls": 0,
@@ -307,11 +356,15 @@
       },
       "spend": {
         "tokens": 0,
-        "costUsd": 0,
+        "costUsd": 0.0,
         "thresholdState": "normal"
       },
       "lastEventId": "evt-agent-idle",
-      "allowedActionIds": ["open-task", "sync-status"]
+      "allowedActionIds": [
+        "open-task",
+        "open-logs",
+        "sync-status"
+      ]
     }
   ],
   "tasks": [
@@ -325,7 +378,9 @@
       "phase": "review",
       "blockedReason": "等待 owner approval",
       "requiresApproval": true,
-      "evidenceEventIds": ["evt-approval-block"],
+      "evidenceEventIds": [
+        "evt-approval-block"
+      ],
       "nextActionId": "approve-resume"
     },
     {
@@ -338,38 +393,15 @@
       "phase": "recovery",
       "blockedReason": "命令发送失败",
       "requiresApproval": false,
-      "evidenceEventIds": ["evt-command-failed", "evt-log-missing"],
+      "evidenceEventIds": [
+        "evt-command-failed",
+        "evt-log-missing"
+      ],
       "nextActionId": "retry-command"
     },
     {
-      "id": "task-runtime-reconnect",
-      "title": "重连本地运行时",
-      "state": "failed",
-      "priority": "high",
-      "ownerAgentId": "ops-1",
-      "queue": "runtime-watch",
-      "phase": "reconnect",
-      "blockedReason": "Agent 离线",
-      "requiresApproval": false,
-      "evidenceEventIds": ["evt-agent-offline"],
-      "nextActionId": "reconnect-agent"
-    },
-    {
-      "id": "task-codex-tests",
-      "title": "运行 V4.7 原型校验",
-      "state": "running",
-      "priority": "normal",
-      "ownerAgentId": "codex-1",
-      "queue": "test-runner",
-      "phase": "verification",
-      "blockedReason": null,
-      "requiresApproval": false,
-      "evidenceEventIds": ["evt-tests-running"],
-      "nextActionId": "open-logs"
-    },
-    {
       "id": "task-plan-refine",
-      "title": "修订运行时契约计划",
+      "title": "收敛 V4.8 adapter plan",
       "state": "running",
       "priority": "normal",
       "ownerAgentId": "planner",
@@ -377,25 +409,59 @@
       "phase": "implementation",
       "blockedReason": null,
       "requiresApproval": false,
-      "evidenceEventIds": ["evt-plan-recovering"],
+      "evidenceEventIds": [
+        "evt-plan-recovering"
+      ],
       "nextActionId": "open-task"
     },
     {
       "id": "task-quality-review",
-      "title": "审查异常状态覆盖",
+      "title": "审查 adapter 验证覆盖",
       "state": "review",
       "priority": "normal",
       "ownerAgentId": "critic",
-      "queue": "quality-gate",
+      "queue": "quality",
       "phase": "review",
       "blockedReason": null,
       "requiresApproval": false,
-      "evidenceEventIds": ["evt-quality-review"],
+      "evidenceEventIds": [
+        "evt-quality-review"
+      ],
+      "nextActionId": "open-task"
+    },
+    {
+      "id": "task-runtime-reconnect",
+      "title": "重连本地 runtime watcher",
+      "state": "blocked",
+      "priority": "high",
+      "ownerAgentId": "ops-1",
+      "queue": "runtime-watch",
+      "phase": "recovery",
+      "blockedReason": "Agent 离线",
+      "requiresApproval": false,
+      "evidenceEventIds": [
+        "evt-agent-offline"
+      ],
+      "nextActionId": "reconnect-agent"
+    },
+    {
+      "id": "task-codex-tests",
+      "title": "运行 adapter pytest scaffold",
+      "state": "running",
+      "priority": "normal",
+      "ownerAgentId": "codex-1",
+      "queue": "codex/clawperch-v4-8-runtime-adapter-spike",
+      "phase": "verification",
+      "blockedReason": null,
+      "requiresApproval": false,
+      "evidenceEventIds": [
+        "evt-tests-running"
+      ],
       "nextActionId": "open-task"
     },
     {
       "id": "task-readme-update",
-      "title": "更新 V4.7 文档",
+      "title": "更新 V4.8 adapter 文档",
       "state": "assigned",
       "priority": "normal",
       "ownerAgentId": "writer",
@@ -403,7 +469,9 @@
       "phase": "documentation",
       "blockedReason": null,
       "requiresApproval": false,
-      "evidenceEventIds": ["evt-docs-update"],
+      "evidenceEventIds": [
+        "evt-docs-update"
+      ],
       "nextActionId": "open-task"
     }
   ],
@@ -412,32 +480,32 @@
       "id": "evt-approval-block",
       "type": "governance",
       "severity": "warn",
-      "timestamp": "2026-07-23T16:44:40+08:00",
+      "timestamp": "2026-07-23T16:45:00+08:00",
       "actorId": "scout",
       "targetType": "task",
       "targetId": "task-scout-analysis",
-      "summary": "SCOUT 等待 owner approval，审批未处理。",
-      "evidence": "审批上下文已摘要，原始提示与敏感内容默认隐藏。"
+      "summary": "SCOUT 请求 owner approval 后继续。",
+      "evidence": "审批上下文已摘要化。"
     },
     {
       "id": "evt-command-failed",
       "type": "command",
       "severity": "error",
-      "timestamp": "2026-07-23T16:44:28+08:00",
+      "timestamp": "2026-07-23T16:45:00+08:00",
       "actorId": "router",
       "targetType": "command",
       "targetId": "retry-command",
-      "summary": "命令发送失败：ROUTER 收到 gateway 502。",
-      "evidence": "失败原因来自连接器摘要日志，可重试或撤回。"
+      "summary": "命令发送失败，ROUTER 保持 failed 状态。",
+      "evidence": "Gateway 返回 502 摘要。"
     },
     {
       "id": "evt-log-missing",
       "type": "log",
-      "severity": "risk",
-      "timestamp": "2026-07-23T16:44:20+08:00",
+      "severity": "warn",
+      "timestamp": "2026-07-23T16:45:00+08:00",
       "actorId": "router",
-      "targetType": "task",
-      "targetId": "task-router-recover",
+      "targetType": "agent",
+      "targetId": "router",
       "summary": "日志证据缺失：ROUTER 最近事件没有完整回执。",
       "evidence": ""
     },
@@ -445,140 +513,140 @@
       "id": "evt-cost-risk",
       "type": "cost",
       "severity": "risk",
-      "timestamp": "2026-07-23T16:44:18+08:00",
+      "timestamp": "2026-07-23T16:45:00+08:00",
       "actorId": "system",
       "targetType": "system",
-      "targetId": "cost-summary",
-      "summary": "成本风险：今日成本超过 V4.7 mock 阈值。",
-      "evidence": "今日 $4.27 / 阈值 $4.00。"
+      "targetId": "cost",
+      "summary": "成本风险：今日成本超过 V4.8 mock 阈值。",
+      "evidence": "今日成本 $4.67，高于 $4.00 阈值。"
     },
     {
       "id": "evt-agent-offline",
       "type": "agent",
-      "severity": "error",
-      "timestamp": "2026-07-23T16:43:20+08:00",
+      "severity": "risk",
+      "timestamp": "2026-07-23T16:45:00+08:00",
       "actorId": "ops-1",
       "targetType": "agent",
       "targetId": "ops-1",
-      "summary": "OPS-1 离线，最后心跳超过 90 秒。",
-      "evidence": "最后在线 2026-07-23T16:43:16+08:00。"
+      "summary": "OPS-1 心跳超过 90 秒，标记离线。",
+      "evidence": "local scanner 最近一次看到 OPS-1 是 16:43:16。"
     },
     {
       "id": "evt-tests-running",
       "type": "task",
       "severity": "info",
-      "timestamp": "2026-07-23T16:44:54+08:00",
+      "timestamp": "2026-07-23T16:45:00+08:00",
       "actorId": "codex-1",
       "targetType": "task",
       "targetId": "task-codex-tests",
-      "summary": "CODEX-1 正在运行 V4.7 verifier。",
-      "evidence": "测试进度摘要可用于质量门禁。"
+      "summary": "CODEX-1 正在运行 adapter pytest scaffold。",
+      "evidence": "测试输出等待中。"
     },
     {
       "id": "evt-plan-recovering",
       "type": "task",
       "severity": "success",
-      "timestamp": "2026-07-23T16:44:55+08:00",
+      "timestamp": "2026-07-23T16:45:00+08:00",
       "actorId": "planner",
       "targetType": "task",
       "targetId": "task-plan-refine",
-      "summary": "PLANNER 已恢复计划上下文。",
-      "evidence": "恢复进度 12%。"
+      "summary": "PLANNER 正在收敛 adapter plan。",
+      "evidence": "计划审查摘要已记录。"
     },
     {
       "id": "evt-quality-review",
       "type": "task",
       "severity": "info",
-      "timestamp": "2026-07-23T16:44:50+08:00",
+      "timestamp": "2026-07-23T16:45:00+08:00",
       "actorId": "critic",
       "targetType": "task",
       "targetId": "task-quality-review",
-      "summary": "CRITIC 正在检查异常状态覆盖。",
-      "evidence": "关注心跳、命令、日志和成本状态。"
+      "summary": "CRITIC 审查 adapter 验证覆盖。",
+      "evidence": "审查范围为映射、隐私和生成物一致性。"
     },
     {
       "id": "evt-docs-update",
       "type": "task",
-      "severity": "info",
-      "timestamp": "2026-07-23T16:44:46+08:00",
+      "severity": "success",
+      "timestamp": "2026-07-23T16:45:00+08:00",
       "actorId": "writer",
       "targetType": "task",
       "targetId": "task-readme-update",
-      "summary": "WRITER 正在整理 V4.7 README。",
-      "evidence": "文档更新等待最终 verifier 结果。"
+      "summary": "WRITER 正在整理 V4.8 adapter 文档。",
+      "evidence": "文档更新摘要已记录。"
     },
     {
       "id": "evt-agent-idle",
       "type": "agent",
-      "severity": "success",
-      "timestamp": "2026-07-23T16:44:58+08:00",
+      "severity": "info",
+      "timestamp": "2026-07-23T16:45:00+08:00",
       "actorId": "idle-1",
       "targetType": "agent",
       "targetId": "idle-1",
-      "summary": "IDLE-1 等待新任务。",
-      "evidence": "可分配 code 或 ops 类型任务。"
+      "summary": "IDLE-1 可分配。",
+      "evidence": "无活动任务。"
     }
   ],
   "commandTemplates": [
     {
       "id": "open-task",
-      "label": "任务",
+      "label": "打开任务",
       "targetKind": "task",
       "riskLevel": "safe",
       "requiresApproval": false,
-      "expectedTransition": "Open task context without changing runtime state.",
+      "expectedTransition": "Open the selected task detail without changing runtime state.",
       "rollbackActionId": null,
-      "copy": "查看任务上下文，不执行运行时命令。"
+      "copy": "打开任务详情，不执行命令。"
     },
     {
       "id": "open-logs",
-      "label": "日志",
-      "targetKind": "task",
+      "label": "查看日志",
+      "targetKind": "agent",
       "riskLevel": "safe",
       "requiresApproval": false,
-      "expectedTransition": "Open summarized evidence logs.",
+      "expectedTransition": "Open summarized evidence logs for the selected Agent.",
       "rollbackActionId": null,
-      "copy": "仅展示摘要证据，默认隐藏敏感内容。"
+      "copy": "只展示摘要化日志证据。"
     },
     {
       "id": "approve-resume",
-      "label": "批准恢复",
+      "label": "批准继续",
       "targetKind": "task",
       "riskLevel": "guarded",
       "requiresApproval": true,
-      "expectedTransition": "task-scout-analysis moves from blocked to running.",
+      "expectedTransition": "Blocked task moves to running after owner approval.",
       "rollbackActionId": "rollback-command",
-      "copy": "批准 SCOUT 继续执行当前分析任务。"
+      "copy": "需要 owner approval 后继续。"
     },
     {
       "id": "retry-command",
       "label": "重试命令",
-      "targetKind": "agent",
-      "riskLevel": "guarded",
-      "requiresApproval": false,
-      "expectedTransition": "router moves from failed to recovering if gateway accepts retry.",
-      "rollbackActionId": "rollback-command",
-      "copy": "重试 ROUTER 的安全恢复命令。"
-    },
-    {
-      "id": "rollback-command",
-      "label": "撤回",
       "targetKind": "command",
       "riskLevel": "guarded",
       "requiresApproval": false,
-      "expectedTransition": "Previous command intent is cancelled and task remains failed.",
+      "expectedTransition": "Failed command retries while task remains recoverable.",
+      "rollbackActionId": "rollback-command",
+      "copy": "重试最近失败命令，只显示安全摘要。"
+    },
+    {
+      "id": "rollback-command",
+      "label": "撤回命令",
+      "targetKind": "command",
+      "riskLevel": "guarded",
+      "requiresApproval": true,
+      "expectedTransition": "Command result rolls back to the previous safe task state.",
       "rollbackActionId": null,
-      "copy": "撤回最近一次命令意图，不伪造成功状态。"
+      "copy": "撤回失败命令并保留回滚记录。"
     },
     {
       "id": "reconnect-agent",
-      "label": "重连",
+      "label": "重连 Agent",
       "targetKind": "agent",
-      "riskLevel": "safe",
+      "riskLevel": "guarded",
       "requiresApproval": false,
-      "expectedTransition": "offline Agent moves to recovering when heartbeat returns.",
+      "expectedTransition": "Offline Agent moves to recovering when heartbeat returns.",
       "rollbackActionId": null,
-      "copy": "尝试重连本地运行时并刷新心跳。"
+      "copy": "尝试重连离线 Agent，不读取未授权文件。"
     },
     {
       "id": "pause-cost-risk",
@@ -586,7 +654,7 @@
       "targetKind": "fleet",
       "riskLevel": "guarded",
       "requiresApproval": true,
-      "expectedTransition": "High-spend agents pause new work assignment.",
+      "expectedTransition": "High-cost Agents stop receiving new tasks.",
       "rollbackActionId": null,
       "copy": "暂停成本风险 Agent 的新增任务分配。"
     },
@@ -598,15 +666,15 @@
       "requiresApproval": false,
       "expectedTransition": "Refresh current Agent heartbeat and source health.",
       "rollbackActionId": null,
-      "copy": "刷新当前 Agent 状态，不改变任务执行。"
+      "copy": "刷新状态，不执行运行时命令。"
     }
   ],
   "costSummary": {
-    "tokensToday": 219000,
-    "costUsdToday": 4.27,
-    "thresholdUsd": 4,
+    "tokensToday": 226000,
+    "costUsdToday": 4.67,
+    "thresholdUsd": 4.0,
     "thresholdState": "risk",
-    "riskReason": "今日成本超过 V4.7 mock 阈值"
+    "riskReason": "今日成本超过 V4.8 mock 阈值"
   },
   "governanceSignals": [
     {
@@ -622,7 +690,7 @@
     {
       "state": "risk",
       "title": "成本风险",
-      "body": "今日成本超过 V4.7 mock 阈值。"
+      "body": "今日成本超过 V4.8 mock 阈值。"
     },
     {
       "state": "warn",
