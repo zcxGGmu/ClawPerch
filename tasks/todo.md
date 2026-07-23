@@ -171,6 +171,10 @@
 - [x] Self-review the spec for placeholders, scope creep, contradictions, and privacy-boundary regressions.
 - [x] Ask for user review before writing the implementation plan.
 - [x] Create the V4.8 runtime adapter spike implementation plan after spec approval.
+- [ ] Add fake/local runtime source fixtures and failing adapter tests.
+- [ ] Implement the Runtime Adapter generator and regenerate `agent_runtime_state.json`.
+- [ ] Wire adapter generation into verifier and documentation.
+- [ ] Run final verification and commit the V4.8 adapter spike.
 
 ## Review
 

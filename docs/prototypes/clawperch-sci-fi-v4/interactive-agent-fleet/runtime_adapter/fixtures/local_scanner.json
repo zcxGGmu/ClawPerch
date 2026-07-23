@@ -1,0 +1,31 @@
+{
+  "source": "local-scanner",
+  "updatedAt": "2026-07-23T16:45:00+08:00",
+  "workspacePath": "runtime-watch",
+  "processes": [
+    {
+      "agentId": "ops-1",
+      "displayName": "OPS-1",
+      "processState": "missing",
+      "lastSeenAt": "2026-07-23T16:43:16+08:00",
+      "scannerWarnings": ["心跳超过 90 秒"],
+      "currentTask": {
+        "id": "task-runtime-reconnect",
+        "title": "重连本地 runtime watcher",
+        "state": "blocked",
+        "priority": "high",
+        "queue": "runtime-watch",
+        "phase": "recovery",
+        "requiresApproval": false,
+        "blockedReason": "Agent 离线",
+        "nextActionId": "reconnect-agent"
+      },
+      "runtimeMinutes": 31,
+      "toolCalls": 2,
+      "successCalls": 1,
+      "failureCalls": 1,
+      "tokens": 17000,
+      "costUsd": 0.31
+    }
+  ]
+}

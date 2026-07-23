@@ -1,0 +1,16 @@
+{
+  "source": "logs",
+  "updatedAt": "2026-07-23T16:45:00+08:00",
+  "events": [
+    {"eventId": "evt-approval-block", "type": "governance", "severity": "warn", "actorId": "scout", "targetType": "task", "targetId": "task-scout-analysis", "summary": "SCOUT 请求 owner approval 后继续。", "evidenceSummary": "审批上下文已摘要化。", "available": true},
+    {"eventId": "evt-command-failed", "type": "command", "severity": "error", "actorId": "router", "targetType": "command", "targetId": "retry-command", "summary": "命令发送失败，ROUTER 保持 failed 状态。", "evidenceSummary": "Gateway 返回 502 摘要。", "available": true},
+    {"eventId": "evt-log-missing", "type": "log", "severity": "warn", "actorId": "router", "targetType": "agent", "targetId": "router", "summary": "日志证据缺失：ROUTER 最近事件没有完整回执。", "evidenceSummary": "", "available": false},
+    {"eventId": "evt-cost-risk", "type": "cost", "severity": "risk", "actorId": "system", "targetType": "system", "targetId": "cost", "summary": "成本风险：今日成本超过 V4.8 mock 阈值。", "evidenceSummary": "今日成本 $4.67，高于 $4.00 阈值。", "available": true},
+    {"eventId": "evt-agent-offline", "type": "agent", "severity": "risk", "actorId": "ops-1", "targetType": "agent", "targetId": "ops-1", "summary": "OPS-1 心跳超过 90 秒，标记离线。", "evidenceSummary": "local scanner 最近一次看到 OPS-1 是 16:43:16。", "available": true},
+    {"eventId": "evt-tests-running", "type": "task", "severity": "info", "actorId": "codex-1", "targetType": "task", "targetId": "task-codex-tests", "summary": "CODEX-1 正在运行 adapter pytest scaffold。", "evidenceSummary": "测试输出等待中。", "available": true},
+    {"eventId": "evt-plan-recovering", "type": "task", "severity": "success", "actorId": "planner", "targetType": "task", "targetId": "task-plan-refine", "summary": "PLANNER 正在收敛 adapter plan。", "evidenceSummary": "计划审查摘要已记录。", "available": true},
+    {"eventId": "evt-quality-review", "type": "task", "severity": "info", "actorId": "critic", "targetType": "task", "targetId": "task-quality-review", "summary": "CRITIC 审查 adapter 验证覆盖。", "evidenceSummary": "审查范围为映射、隐私和生成物一致性。", "available": true},
+    {"eventId": "evt-docs-update", "type": "task", "severity": "success", "actorId": "writer", "targetType": "task", "targetId": "task-readme-update", "summary": "WRITER 正在整理 V4.8 adapter 文档。", "evidenceSummary": "文档更新摘要已记录。", "available": true},
+    {"eventId": "evt-agent-idle", "type": "agent", "severity": "info", "actorId": "idle-1", "targetType": "agent", "targetId": "idle-1", "summary": "IDLE-1 可分配。", "evidenceSummary": "无活动任务。", "available": true}
+  ]
+}

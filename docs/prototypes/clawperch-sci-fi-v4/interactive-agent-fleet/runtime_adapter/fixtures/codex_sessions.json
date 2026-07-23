@@ -1,0 +1,72 @@
+{
+  "source": "codex",
+  "updatedAt": "2026-07-23T16:45:00+08:00",
+  "sessions": [
+    {
+      "sessionId": "codex-1",
+      "displayName": "CODEX-1",
+      "threadOrTaskTitle": "运行 adapter pytest scaffold",
+      "branch": "codex/clawperch-v4-8-runtime-adapter-spike",
+      "phase": "verification",
+      "status": "running",
+      "statusReason": "pytest scaffold 正在运行，等待输出。",
+      "currentTask": {
+        "id": "task-codex-tests",
+        "title": "运行 adapter pytest scaffold",
+        "state": "running",
+        "priority": "normal",
+        "queue": "codex/clawperch-v4-8-runtime-adapter-spike",
+        "phase": "verification",
+        "requiresApproval": false,
+        "blockedReason": null,
+        "nextActionId": "open-task"
+      },
+      "lastActivityAt": "2026-07-23T16:44:37+08:00",
+      "workspace": "adapter-spike",
+      "capabilities": ["code", "test"],
+      "verificationSummary": "pytest scaffold 正在运行，等待输出。",
+      "gitState": "clean",
+      "runtimeMinutes": 16,
+      "tokens": 46000,
+      "costUsd": 0.95,
+      "toolCalls": 7,
+      "successCalls": 6,
+      "failureCalls": 0,
+      "lastEventId": "evt-tests-running",
+      "allowedActions": ["open-task", "open-logs", "sync-status"]
+    },
+    {
+      "sessionId": "writer",
+      "displayName": "WRITER",
+      "threadOrTaskTitle": "更新 V4.8 adapter 文档",
+      "branch": "docs",
+      "phase": "documentation",
+      "status": "running",
+      "statusReason": "整理 README 更新",
+      "currentTask": {
+        "id": "task-readme-update",
+        "title": "更新 V4.8 adapter 文档",
+        "state": "assigned",
+        "priority": "normal",
+        "queue": "docs",
+        "phase": "documentation",
+        "requiresApproval": false,
+        "blockedReason": null,
+        "nextActionId": "open-task"
+      },
+      "lastActivityAt": "2026-07-23T16:44:46+08:00",
+      "workspace": "docs",
+      "capabilities": ["docs", "summary"],
+      "verificationSummary": "整理 README 更新",
+      "gitState": "clean",
+      "runtimeMinutes": 5,
+      "tokens": 14000,
+      "costUsd": 0.22,
+      "toolCalls": 2,
+      "successCalls": 2,
+      "failureCalls": 0,
+      "lastEventId": "evt-docs-update",
+      "allowedActions": ["open-task", "open-logs"]
+    }
+  ]
+}
