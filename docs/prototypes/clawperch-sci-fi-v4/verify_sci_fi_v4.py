@@ -18,13 +18,13 @@ EXPECTED_BASES = [
 
 REQUIRED_MARKERS = {
     "01-collapsed-perch.svg": ["巡检", "队列", "阻塞"],
-    "02-mission-deck.svg": ["Mission Deck", "队列摘要", "进入队列"],
-    "03-agent-inspector.svg": ["任务详情", "Queue Board", "Esc"],
-    "04-command-palette.svg": ["发送给", "风险说明", "安全模板"],
-    "05-telemetry-logs.svg": ["任务过滤", "最近事件", "复制摘要"],
-    "06-queue-board.svg": ["Running", "Blocked", "Idle", "返回巡检"],
+    "02-mission-deck.svg": ["巡检面板", "队列摘要", "进入队列"],
+    "03-agent-inspector.svg": ["任务详情", "任务队列", "Esc"],
+    "04-command-palette.svg": ["命令面板", "发送给", "风险说明", "安全模板"],
+    "05-telemetry-logs.svg": ["任务过滤", "最近事件", "工具调用", "复制摘要"],
+    "06-queue-board.svg": ["运行中", "阻塞", "空闲", "返回巡检"],
     "08-alert-overlay.svg": ["高优先级异常", "回到队列", "稍后处理"],
-    "storyboard.svg": ["collapsed perch", "mission deck", "queue board"],
+    "storyboard.svg": ["常驻巡检", "巡检面板", "任务队列"],
     "README.md": ["V4", "双层结构", "日常巡检", "任务队列"],
 }
 
@@ -32,6 +32,10 @@ FORBIDDEN_MARKERS = [
     "Claim " + "candidate A",
     "Select whether to claim " + "Linux/RISC-V",
     "SCOUT " + "BLOCKED",
+    "V4 focuses on",
+    "FLEET SUMMARY",
+    "DESKTOP SPACE",
+    "Running / Blocked / Idle",
 ]
 
 

@@ -27,4 +27,5 @@
 - User selected Subagent-Driven execution; implementation proceeded in the isolated `codex/clawperch-v4-prototype` worktree.
 - V4 prototype assets now have a dedicated sibling directory, verifier, generated SVG/PNG exports, and Chinese README.
 - Final V4 pass keeps V3 visual direction but clarifies the L0/L1/L2 patrol-to-queue interaction model.
+- Follow-up polish localized the visible V4 copy, strengthened stale-copy checks, and made the generator easier to edit than the first compact inline-SVG pass.
 - Final verification passed: generator compile, asset regeneration, content verifier, stale-copy scan, and visual storyboard review.
