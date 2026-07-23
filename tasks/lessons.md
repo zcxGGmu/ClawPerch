@@ -1,0 +1,7 @@
+# Lessons
+
+- When the user says the product interaction prototype needs more polish, treat the next step as design/spec refinement, not implementation scaffolding.
+- Use Chinese for ClawPerch-facing prototype copy, design specs, and planning docs unless the user asks otherwise.
+- For ClawPerch V4, prioritize the combined daily patrol monitoring and task queue management journeys over the blocked-intervention journey.
+- Before sharing or reusing a Visual Companion URL, verify the server with a real GET request; if it has timed out, restart it and provide the new port.
+
