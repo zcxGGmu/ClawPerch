@@ -27,6 +27,11 @@ REQUIRED_HTML_MARKERS = [
     "data-scenario=\"fifty\"",
     "data-filter=\"blocked\"",
     "data-testid=\"agent-row\"",
+    "默认只显示单行横条",
+    "row-status",
+    "row-heartbeat",
+    "expandedId",
+    "aria-expanded=\"false\"",
     "aria-expanded",
     "keydown",
     "ArrowDown",
@@ -132,7 +137,7 @@ def assert_contract() -> None:
 
 def assert_readme() -> None:
     readme = read_text(README)
-    for marker in ["6 / 20 / 50 Agents", "点击 Agent 横条", "任务管线", "活动流", "质量门禁", "verify_interactive_agent_fleet.py"]:
+    for marker in ["6 / 20 / 50 Agents", "默认 Agent 条目是单行横条", "点击 Agent 横条", "任务管线", "活动流", "质量门禁", "verify_interactive_agent_fleet.py"]:
         if marker not in readme:
             raise AssertionError(f"README.md missing marker: {marker}")
 

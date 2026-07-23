@@ -111,3 +111,20 @@
 - Runtime contract advanced to `clawperch.agent-runtime-state.v1` with control-plane surfaces, task pipeline, activity events, governance signals, and mission commands.
 - Static HTML includes meaningful fallback content so preview tools that do not execute JavaScript still show the core surface.
 - Verification passed: interactive prototype verifier, V4 verifier, Python compile, JS syntax check, HTTP marker check, dynamic render check, and Quick Look visual preview.
+
+# ClawPerch V4.6 Compact Agent Rows
+
+## Plan
+
+- [x] Interpret user feedback: default Agent entries should be single-line bars; rich details belong to expanded state and right drawer.
+- [x] Compress the default Agent row layout and move secondary details into the expanded context.
+- [x] Update fallback HTML, docs, lessons, and verifier markers for the compact-row rule.
+- [x] Run static, syntax, HTTP, dynamic render, and visual preview checks.
+
+## Review
+
+- User clarified that the content previously shown inside each Agent row should belong to the expanded state.
+- V4.6 changes default Agent rows to compact single-line bars showing only Agent, status, task short name, heartbeat, and expand affordance.
+- Initial Agent Fleet state is fully collapsed; clicking a row selects and toggles expanded context while the right drawer remains synchronized.
+- Expanded context now carries recent event, Token / cost, tool/runtime counts, queue, and next-step actions.
+- Verification covered interactive verifier, V4 verifier, Python compile, JS syntax, HTTP markers, dynamic collapsed/expanded behavior, diff check, and Quick Look preview.

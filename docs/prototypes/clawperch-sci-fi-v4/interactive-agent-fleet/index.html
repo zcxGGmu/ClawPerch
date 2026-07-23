@@ -524,8 +524,8 @@
 
     .table-head {
       display: grid;
-      grid-template-columns: minmax(136px, 1.2fr) minmax(140px, 1fr) minmax(120px, 0.9fr) minmax(140px, 1.2fr) 72px;
-      gap: 12px;
+      grid-template-columns: minmax(132px, 1.1fr) 76px minmax(120px, 1fr) 88px 64px;
+      gap: 8px;
       padding: 14px 18px 8px;
       color: var(--subtle);
       font-size: 11px;
@@ -534,10 +534,10 @@
 
     .agent-list {
       padding: 0 18px 18px;
-      max-height: 520px;
+      max-height: 460px;
       overflow: auto;
       display: grid;
-      gap: 10px;
+      gap: 8px;
       scroll-padding: 16px;
     }
 
@@ -550,11 +550,11 @@
       background: rgba(7, 23, 36, 0.9);
       color: var(--text);
       cursor: pointer;
-      padding: 13px 14px;
-      min-height: 70px;
+      padding: 0 12px;
+      min-height: 46px;
       display: grid;
-      grid-template-columns: minmax(136px, 1.2fr) minmax(140px, 1fr) minmax(120px, 0.9fr) minmax(140px, 1.2fr) 72px;
-      gap: 12px;
+      grid-template-columns: minmax(132px, 1.1fr) 76px minmax(120px, 1fr) 88px 64px;
+      gap: 8px;
       align-items: center;
       transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
     }
@@ -582,9 +582,46 @@
       min-width: 0;
     }
 
+    .agent-name-text,
+    .row-task,
+    .row-heartbeat {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .row-status {
+      min-height: 26px;
+      width: fit-content;
+      max-width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--row-color, var(--gray));
+      border-radius: 999px;
+      padding: 0 9px;
+      color: var(--text);
+      background: color-mix(in srgb, var(--row-color, var(--cyan)) 15%, transparent);
+      font-size: 12px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .row-task {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 760;
+    }
+
+    .row-heartbeat {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 760;
+    }
+
     .status-light {
-      width: 12px;
-      height: 12px;
+      width: 10px;
+      height: 10px;
       border-radius: 999px;
       background: var(--row-color, var(--gray));
       box-shadow: 0 0 14px var(--row-color, var(--gray));
@@ -611,15 +648,16 @@
       justify-self: end;
       color: #dff6ff;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12px;
+      white-space: nowrap;
     }
 
     .expanded-context {
       grid-column: 1 / -1;
       border-top: 1px solid rgba(126, 160, 184, 0.22);
-      padding-top: 12px;
+      padding: 12px 0 13px;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
       color: var(--muted);
       font-size: 12px;
@@ -1029,7 +1067,7 @@
             <div class="toolbar-row">
               <div>
                 <h2 class="toolbar-title" id="fleet-title">OpenClaw Agent 横条列表</h2>
-                <p class="hint">阻塞和失败 Agent 置顶；点击横条展开，右侧详情同步，并暴露 Wake / Spawn / Hide / Sync Config 指令。</p>
+                <p class="hint">阻塞和失败 Agent 置顶；默认只显示单行横条，点击后才展开事件、成本、工具调用和指令上下文。</p>
               </div>
               <div class="control-group segmented" aria-label="Agent 数量场景">
                 <button type="button" data-scenario="six" aria-pressed="true">6 Agents</button>
@@ -1052,9 +1090,9 @@
           </div>
           <div class="table-head" aria-hidden="true">
             <span>Agent</span>
-            <span>状态 / 任务</span>
-            <span>心跳 / 成本</span>
-            <span>最近事件</span>
+            <span>状态</span>
+            <span>任务</span>
+            <span>心跳</span>
             <span>详情</span>
           </div>
           <div class="agent-list" id="agent-list" data-testid="agent-list" role="listbox" aria-label="Agent 横条列表">
@@ -1065,31 +1103,16 @@
               data-agent-id="scout"
               role="option"
               aria-selected="true"
-              aria-expanded="true"
+              aria-expanded="false"
               data-testid="agent-row"
             >
               <span class="row-main">
-                <span class="agent-name"><span class="status-light" aria-hidden="true"></span>SCOUT</span>
-                <span class="muted-line">openclaw-routing</span>
+                <span class="agent-name"><span class="status-light" aria-hidden="true"></span><span class="agent-name-text">SCOUT</span></span>
               </span>
-              <span class="row-cell">
-                <strong>阻塞</strong>
-                <span class="fine-line">scout-analysis</span>
-              </span>
-              <span class="row-cell">
-                <strong>11 秒前</strong>
-                <span class="fine-line">41K · $0.86</span>
-              </span>
-              <span class="row-cell">
-                <strong>等待任务分配确认</strong>
-                <span class="fine-line">工具 1/4 · 18 分钟</span>
-              </span>
-              <span class="row-action">收起</span>
-              <span class="expanded-context" data-testid="expanded-context">
-                <span><strong>为什么要看</strong>等待任务分配确认</span>
-                <span><strong>下一步</strong>任务 / 日志 / 恢复 · Wake / Spawn</span>
-                <span><strong>队列上下文</strong>openclaw-routing · scout-analysis</span>
-              </span>
+              <span class="row-status">阻塞</span>
+              <span class="row-task">scout-analysis</span>
+              <span class="row-heartbeat">11 秒前</span>
+              <span class="row-action">展开</span>
             </button>
             <button
               type="button"
@@ -1102,21 +1125,11 @@
               data-testid="agent-row"
             >
               <span class="row-main">
-                <span class="agent-name"><span class="status-light" aria-hidden="true"></span>ROUTER</span>
-                <span class="muted-line">gateway</span>
+                <span class="agent-name"><span class="status-light" aria-hidden="true"></span><span class="agent-name-text">ROUTER</span></span>
               </span>
-              <span class="row-cell">
-                <strong>失败</strong>
-                <span class="fine-line">route-sync</span>
-              </span>
-              <span class="row-cell">
-                <strong>39 秒前</strong>
-                <span class="fine-line">24K · $0.44</span>
-              </span>
-              <span class="row-cell">
-                <strong>连接器返回 502</strong>
-                <span class="fine-line">工具 4/6 · 16 分钟</span>
-              </span>
+              <span class="row-status">失败</span>
+              <span class="row-task">route-sync</span>
+              <span class="row-heartbeat">39 秒前</span>
               <span class="row-action">展开</span>
             </button>
           </div>
@@ -1206,7 +1219,8 @@
       scenario: "six",
       filter: "all",
       query: "",
-      selectedId: "scout"
+      selectedId: "scout",
+      expandedId: null
     };
 
     function agent(id, name, status, task, heartbeat, tokens, cost, runtime, event, queue, toolCalls, successCalls, actions) {
@@ -1372,35 +1386,26 @@
       list.innerHTML = agents.map((item) => {
         const meta = statusMeta[item.status];
         const isSelected = item.id === selectedAgent().id;
+        const isExpanded = item.id === state.expandedId;
         return `
           <button
             type="button"
-            class="agent-row${isSelected ? " is-selected" : ""}"
+            class="agent-row${isSelected ? " is-selected" : ""}${isExpanded ? " is-expanded" : ""}"
             style="--row-color: ${meta.color};"
             data-agent-id="${item.id}"
             role="option"
             aria-selected="${isSelected}"
-            aria-expanded="${isSelected}"
+            aria-expanded="${isExpanded}"
             data-testid="agent-row"
           >
             <span class="row-main">
-              <span class="agent-name"><span class="status-light" aria-hidden="true"></span>${item.name}</span>
-              <span class="muted-line">${item.queue}</span>
+              <span class="agent-name"><span class="status-light" aria-hidden="true"></span><span class="agent-name-text">${item.name}</span></span>
             </span>
-            <span class="row-cell">
-              <strong>${meta.label}</strong>
-              <span class="fine-line">${item.task}</span>
-            </span>
-            <span class="row-cell">
-              <strong>${formatHeartbeat(item.heartbeat)}</strong>
-              <span class="fine-line">${formatTokenCost(item.tokens, item.cost)}</span>
-            </span>
-            <span class="row-cell">
-              <strong>${item.event}</strong>
-              <span class="fine-line">工具 ${item.successCalls}/${item.toolCalls} · ${item.runtime ? `${item.runtime} 分钟` : "待命"}</span>
-            </span>
-            <span class="row-action">${isSelected ? "收起" : "展开"}</span>
-            ${isSelected ? renderExpandedContext(item) : ""}
+            <span class="row-status">${meta.label}</span>
+            <span class="row-task">${item.task}</span>
+            <span class="row-heartbeat">${formatHeartbeat(item.heartbeat)}</span>
+            <span class="row-action">${isExpanded ? "收起" : "展开"}</span>
+            ${isExpanded ? renderExpandedContext(item) : ""}
           </button>
         `;
       }).join("");
@@ -1409,9 +1414,10 @@
     function renderExpandedContext(item) {
       return `
         <span class="expanded-context" data-testid="expanded-context">
-          <span><strong>为什么要看</strong>${item.event}</span>
-          <span><strong>下一步</strong>${item.actions.join(" / ")} · ${missionCommands.slice(0, 2).join(" / ")}</span>
-          <span><strong>队列上下文</strong>${item.queue} · ${item.task}</span>
+          <span><strong>最近事件</strong>${item.event}</span>
+          <span><strong>Token / 成本</strong>${formatTokenCost(item.tokens, item.cost)}</span>
+          <span><strong>工具 / 运行</strong>工具 ${item.successCalls}/${item.toolCalls} · ${item.runtime ? `${item.runtime} 分钟` : "待命"}</span>
+          <span><strong>队列 / 下一步</strong>${item.queue} · ${item.actions.join(" / ")} · ${missionCommands.slice(0, 2).join(" / ")}</span>
         </span>
       `;
     }
@@ -1463,6 +1469,7 @@
       const agents = visibleAgents();
       if (!agents.find((item) => item.id === state.selectedId) && agents[0]) {
         state.selectedId = agents[0].id;
+        state.expandedId = null;
       }
     }
 
@@ -1482,6 +1489,7 @@
       state.filter = "all";
       state.query = "";
       state.selectedId = "scout";
+      state.expandedId = null;
     }
 
     document.querySelector("[data-testid='agent-search']").addEventListener("input", (event) => {
@@ -1515,6 +1523,7 @@
       const row = event.target.closest("[data-agent-id]");
       if (!row) return;
       state.selectedId = row.dataset.agentId;
+      state.expandedId = state.expandedId === row.dataset.agentId ? null : row.dataset.agentId;
       render();
     });
 

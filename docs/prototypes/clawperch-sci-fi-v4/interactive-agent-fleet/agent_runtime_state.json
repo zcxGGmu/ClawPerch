@@ -210,6 +210,7 @@
   ],
   "interactionRules": [
     "Agents sort by statusDefinitions.sortRank, then by heartbeat recency.",
+    "Collapsed Agent rows must remain single-line bars showing only Agent, status, task short name, heartbeat, and the expand affordance; no Agent row is expanded by default.",
     "Clicking an Agent row selects it, expands inline context, and syncs the detail drawer.",
     "Blocked and failed Agents must stay discoverable within the first visible rows.",
     "Filters never hide the active detail drawer until a new Agent is selected.",
