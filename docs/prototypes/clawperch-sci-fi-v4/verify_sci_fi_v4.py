@@ -29,9 +29,9 @@ REQUIRED_MARKERS = {
 }
 
 FORBIDDEN_MARKERS = [
-    "Claim candidate A",
-    "Select whether to claim Linux/RISC-V",
-    "SCOUT BLOCKED",
+    "Claim " + "candidate A",
+    "Select whether to claim " + "Linux/RISC-V",
+    "SCOUT " + "BLOCKED",
 ]
 
 

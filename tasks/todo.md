@@ -14,7 +14,7 @@
 - [x] Self-review the spec for ambiguity, contradictions, and scope creep.
 - [x] Ask for user review before implementation planning.
 - [x] Create the V4 prototype polish implementation plan.
-- [ ] Await user choice for execution mode: Subagent-Driven or Inline Execution.
+- [x] Execute V4 prototype polish plan in isolated worktree.
 
 ## Review
 
@@ -24,3 +24,7 @@
 - User approved the V4 interaction spec and requested moving into implementation planning.
 - Implementation plan saved at `docs/superpowers/plans/2026-07-23-clawperch-v4-prototype-polish.md`.
 - V4 implementation started with a verifier so asset generation can be checked after each screen pass.
+- User selected Subagent-Driven execution; implementation proceeded in the isolated `codex/clawperch-v4-prototype` worktree.
+- V4 prototype assets now have a dedicated sibling directory, verifier, generated SVG/PNG exports, and Chinese README.
+- Final V4 pass keeps V3 visual direction but clarifies the L0/L1/L2 patrol-to-queue interaction model.
+- Final verification passed: generator compile, asset regeneration, content verifier, stale-copy scan, and visual storyboard review.
