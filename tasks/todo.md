@@ -143,7 +143,7 @@
 - [x] Create the V4.7 implementation plan after spec approval.
 - [ ] Execute the approved V4.7 implementation plan.
 - [x] Strengthen the interactive verifier so the current V1 mock fails against V4.7 contract requirements.
-- [ ] Upgrade `agent_runtime_state.json` to `clawperch.agent-runtime-state.v2`.
+- [x] Upgrade `agent_runtime_state.json` to `clawperch.agent-runtime-state.v2`.
 - [ ] Update the interactive prototype to render V2 runtime fields and edge-case UI states.
 - [ ] Update V4.7 documentation and run final verification.
 
