@@ -1,0 +1,138 @@
+{
+  "schemaVersion": "clawperch.agent-runtime-state.v0",
+  "updatedAt": "2026-07-23T13:30:00+08:00",
+  "purpose": "Mock contract for validating ClawPerch Agent Fleet interactions before binding to OpenClaw runtime data.",
+  "statusDefinitions": [
+    {
+      "status": "blocked",
+      "label": "阻塞",
+      "sortRank": 0,
+      "colorToken": "amber",
+      "defaultAction": "恢复"
+    },
+    {
+      "status": "failed",
+      "label": "失败",
+      "sortRank": 1,
+      "colorToken": "red",
+      "defaultAction": "查看日志"
+    },
+    {
+      "status": "running",
+      "label": "运行中",
+      "sortRank": 2,
+      "colorToken": "cyan",
+      "defaultAction": "任务"
+    },
+    {
+      "status": "recovering",
+      "label": "恢复中",
+      "sortRank": 3,
+      "colorToken": "green",
+      "defaultAction": "任务"
+    },
+    {
+      "status": "idle",
+      "label": "空闲",
+      "sortRank": 4,
+      "colorToken": "muted",
+      "defaultAction": "分配"
+    },
+    {
+      "status": "offline",
+      "label": "离线",
+      "sortRank": 5,
+      "colorToken": "violet",
+      "defaultAction": "重连"
+    }
+  ],
+  "agentShape": {
+    "id": "stable string key",
+    "name": "display name",
+    "status": "blocked | failed | running | recovering | idle | offline",
+    "task": "current task id or waiting state",
+    "heartbeatSeconds": "number of seconds since last heartbeat",
+    "tokens": "integer token count",
+    "costUsd": "number cost in USD",
+    "runtimeMinutes": "number runtime or waiting time",
+    "event": "latest summarized event",
+    "toolCalls": "integer total tool calls in current task",
+    "successCalls": "integer successful calls in current task",
+    "queue": "task queue or workspace name",
+    "actions": "ordered action labels shown in detail panel"
+  },
+  "scenarioPresets": [
+    {
+      "id": "six",
+      "label": "6 Agents",
+      "agentCount": 6,
+      "intent": "Base review density; all core states visible without scrolling."
+    },
+    {
+      "id": "twenty",
+      "label": "20 Agents",
+      "agentCount": 20,
+      "intent": "Normal team density; filters and search should keep blocked agents discoverable."
+    },
+    {
+      "id": "fifty",
+      "label": "50 Agents",
+      "agentCount": 50,
+      "intent": "Stress density; vertical row list must remain scannable without card crowding."
+    }
+  ],
+  "exampleAgents": [
+    {
+      "id": "scout",
+      "name": "SCOUT",
+      "status": "blocked",
+      "task": "scout-analysis",
+      "heartbeatSeconds": 11,
+      "tokens": 41000,
+      "costUsd": 0.86,
+      "runtimeMinutes": 18,
+      "event": "等待任务分配确认",
+      "toolCalls": 4,
+      "successCalls": 1,
+      "queue": "openclaw-routing",
+      "actions": ["任务", "日志", "恢复"]
+    },
+    {
+      "id": "codex-1",
+      "name": "CODEX-1",
+      "status": "running",
+      "task": "codex-tests",
+      "heartbeatSeconds": 6,
+      "tokens": 52000,
+      "costUsd": 1.02,
+      "runtimeMinutes": 9,
+      "event": "pytest running",
+      "toolCalls": 8,
+      "successCalls": 7,
+      "queue": "test-runner",
+      "actions": ["任务", "日志"]
+    },
+    {
+      "id": "planner",
+      "name": "PLANNER",
+      "status": "recovering",
+      "task": "plan-refine",
+      "heartbeatSeconds": 5,
+      "tokens": 33000,
+      "costUsd": 0.64,
+      "runtimeMinutes": 12,
+      "event": "恢复进度 12%",
+      "toolCalls": 3,
+      "successCalls": 3,
+      "queue": "planning",
+      "actions": ["任务", "日志"]
+    }
+  ],
+  "interactionRules": [
+    "Agents sort by statusDefinitions.sortRank, then by heartbeat recency.",
+    "Clicking an Agent row selects it, expands inline context, and syncs the detail drawer.",
+    "Blocked and failed Agents must stay discoverable within the first visible rows.",
+    "Filters never hide the active detail drawer until a new Agent is selected.",
+    "Search matches Agent name, task, queue, and latest event."
+  ]
+}

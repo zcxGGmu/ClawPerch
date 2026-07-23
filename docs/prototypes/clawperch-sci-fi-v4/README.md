@@ -31,6 +31,7 @@ V4 聚焦“日常巡检 + 任务队列管理”。相比 V3，V4 保留科幻 H
 | `08-alert-overlay.png` | 高优先级异常入口，处理后回到队列。 |
 | `09-command-result.png` | 安全命令发送后的队列回流和状态反馈。 |
 | `10-agent-fleet.png` | OpenClaw 多 Agent 横条列表和选中 Agent 详情。 |
+| `interactive-agent-fleet/index.html` | V4.4 可点击 Agent Fleet 原型，用于验证 6 / 20 / 50 Agents 密度、筛选和详情展开。 |
 
 ## 核心屏幕
 
@@ -54,6 +55,10 @@ V4 聚焦“日常巡检 + 任务队列管理”。相比 V3，V4 保留科幻 H
 ### 多 Agent 状态
 
 用户从巡检面板进入 Agent Fleet，先看所有 OpenClaw Agent 的横条列表：阻塞 Agent 置顶，运行中、恢复中和空闲 Agent 继续向下排列。每条横条展示状态、当前任务、最后心跳、Token / 成本和最近事件；点击横条后，该行进入展开态，右侧详情抽屉同步显示运行指标、工具调用和可执行动作。
+
+### 可点击 Agent Fleet
+
+V4.4 在 `interactive-agent-fleet/index.html` 中提供可交互原型。用户可以切换 6 / 20 / 50 Agents、按状态筛选、搜索 Agent，并点击横条验证“展开行 + 右侧详情同步”的交互。
 
 ### 任务队列
 
@@ -96,6 +101,7 @@ flowchart LR
 ```bash
 python3 docs/prototypes/clawperch-sci-fi-v4/make_sci_fi_v4.py
 python3 docs/prototypes/clawperch-sci-fi-v4/verify_sci_fi_v4.py
+python3 docs/prototypes/clawperch-sci-fi-v4/interactive-agent-fleet/verify_interactive_agent_fleet.py
 ```
 
 期望输出：

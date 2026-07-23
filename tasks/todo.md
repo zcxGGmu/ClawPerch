@@ -77,3 +77,19 @@
 - User feedback: if OpenClaw creates many Agents, the 2x2 card matrix can become crowded.
 - V4.3 should default to horizontal Agent status rows, with click-to-expand behavior represented by selected row state plus the existing detail drawer.
 - V4.3 replaces the Agent Fleet card matrix with a compact horizontal row list: blocked Agent first, selected row expanded inline, and the detail drawer synchronized to the selected Agent.
+
+# ClawPerch V4.4 Interactive Agent Fleet Prototype
+
+## Plan
+
+- [x] Create a standalone interactive HTML prototype for Agent Fleet row selection, expansion, filtering, and density switching.
+- [x] Add a mock Agent runtime state JSON contract covering status definitions and 6/20/50-Agent scenarios.
+- [x] Add a local verifier for required files, schema markers, accessibility markers, and prototype interaction hooks.
+- [x] Update the V4 README with the interactive prototype entry and verification command.
+- [x] Run static verifier plus browser interaction checks, visually inspect the prototype, and commit.
+
+## Review
+
+- Next-stage goal: move from static SVG review to a clickable prototype that validates whether horizontal Agent rows remain usable as Agent count grows.
+- The prototype should keep the existing sci-fi HUD direction, but prioritize operational scan speed: blocked Agent first, filters visible, selected detail synchronized, and density scenarios one click away.
+- Browser regression covered default 6-Agent render, 20-Agent failed filter, ROUTER detail selection, and 50-Agent reset back to all filters with SCOUT selected.

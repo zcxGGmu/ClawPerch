@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClawPerch V4.4 Agent Fleet Interactive Prototype</title>
+  <style>
+    :root {
+      --bg: #03070d;
+      --panel: #0a1420;
+      --panel-strong: #101d2c;
+      --panel-soft: #071724;
+      --line: #244f65;
+      --line-soft: rgba(126, 160, 184, 0.25);
+      --text: #eaf7ff;
+      --muted: #9ab2c3;
+      --subtle: #7ea0b8;
+      --cyan: #18d8ff;
+      --green: #24f3a0;
+      --amber: #ffb84d;
+      --red: #ff5f73;
+      --violet: #9b7bff;
+      --gray: #718696;
+      --shadow: rgba(0, 6, 11, 0.62);
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 72% 16%, rgba(24, 216, 255, 0.22), transparent 34rem),
+        linear-gradient(135deg, #03070d 0%, #06111b 48%, #03070d 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(43, 83, 104, 0.18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(43, 83, 104, 0.18) 1px, transparent 1px);
+      background-size: 32px 32px;
+      opacity: 0.45;
+    }
+
+    .shell {
+      position: relative;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 32px 28px;
+    }
+
+    .window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 32px;
+      color: var(--subtle);
+      font-size: 12px;
+    }
+
+    .traffic {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .traffic span {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .traffic span:nth-child(1) { background: #ff5f57; }
+    .traffic span:nth-child(2) { background: #ffbd2e; }
+    .traffic span:nth-child(3) { background: #28c840; }
+
+    .panel {
+      margin-top: 18px;
+      border: 1px solid rgba(24, 216, 255, 0.48);
+      border-radius: 24px;
+      background: linear-gradient(142deg, rgba(19, 37, 54, 0.96), rgba(7, 17, 29, 0.98));
+      box-shadow: 0 28px 58px var(--shadow), 0 0 28px rgba(24, 216, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 24px 28px 18px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .sync-pill {
+      min-height: 36px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(36, 243, 160, 0.65);
+      color: #dff6ff;
+      background: rgba(11, 32, 28, 0.78);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--green);
+      box-shadow: 0 0 14px currentColor;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 12px;
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .metric {
+      min-height: 70px;
+      padding: 14px 16px;
+      border: 1px solid rgba(126, 160, 184, 0.22);
+      border-radius: 16px;
+      background: rgba(7, 23, 36, 0.78);
+    }
+
+    .metric-label {
+      margin: 0 0 8px;
+      color: var(--subtle);
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .metric-value {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 18px;
+      padding: 22px 28px 28px;
+      min-height: 680px;
+    }
+
+    .fleet-area,
+    .detail-panel {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(6, 19, 30, 0.88);
+      min-width: 0;
+    }
+
+    .toolbar {
+      padding: 18px;
+      border-bottom: 1px solid var(--line-soft);
+      display: grid;
+      gap: 14px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .hint {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .control-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .segmented button,
+    .filter-button {
+      min-height: 36px;
+      border-radius: 12px;
+      border: 1px solid rgba(24, 216, 255, 0.42);
+      background: rgba(13, 37, 51, 0.72);
+      color: #dff6ff;
+      padding: 0 12px;
+      cursor: pointer;
+      transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+    }
+
+    .segmented button:hover,
+    .filter-button:hover {
+      border-color: rgba(24, 216, 255, 0.8);
+      background: rgba(18, 49, 66, 0.92);
+    }
+
+    .segmented button:focus-visible,
+    .filter-button:focus-visible,
+    .agent-row:focus-visible,
+    .action-button:focus-visible,
+    .search-input:focus-visible {
+      outline: 3px solid rgba(24, 216, 255, 0.55);
+      outline-offset: 2px;
+    }
+
+    .segmented button[aria-pressed="true"],
+    .filter-button[aria-pressed="true"] {
+      color: #061016;
+      background: var(--cyan);
+      border-color: var(--cyan);
+    }
+
+    .search-input {
+      min-height: 40px;
+      width: min(100%, 280px);
+      border-radius: 12px;
+      border: 1px solid rgba(126, 160, 184, 0.42);
+      background: rgba(5, 14, 23, 0.8);
+      color: var(--text);
+      padding: 0 12px;
+    }
+
+    .table-head {
+      display: grid;
+      grid-template-columns: minmax(136px, 1.2fr) minmax(140px, 1fr) minmax(120px, 0.9fr) minmax(140px, 1.2fr) 72px;
+      gap: 12px;
+      padding: 14px 18px 8px;
+      color: var(--subtle);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .agent-list {
+      padding: 0 18px 18px;
+      max-height: 520px;
+      overflow: auto;
+      display: grid;
+      gap: 10px;
+      scroll-padding: 16px;
+    }
+
+    .agent-row {
+      width: 100%;
+      text-align: left;
+      border: 1px solid rgba(126, 160, 184, 0.35);
+      border-left: 4px solid var(--row-color, var(--gray));
+      border-radius: 16px;
+      background: rgba(7, 23, 36, 0.9);
+      color: var(--text);
+      cursor: pointer;
+      padding: 13px 14px;
+      min-height: 70px;
+      display: grid;
+      grid-template-columns: minmax(136px, 1.2fr) minmax(140px, 1fr) minmax(120px, 0.9fr) minmax(140px, 1.2fr) 72px;
+      gap: 12px;
+      align-items: center;
+      transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+    }
+
+    .agent-row:hover {
+      background: rgba(11, 31, 45, 0.96);
+    }
+
+    .agent-row.is-selected {
+      border-color: var(--row-color, var(--cyan));
+      background: rgba(16, 29, 44, 0.98);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 0 18px rgba(24, 216, 255, 0.08);
+    }
+
+    .row-main,
+    .row-cell {
+      min-width: 0;
+    }
+
+    .agent-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 850;
+      min-width: 0;
+    }
+
+    .status-light {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--row-color, var(--gray));
+      box-shadow: 0 0 14px var(--row-color, var(--gray));
+      flex: 0 0 auto;
+    }
+
+    .muted-line,
+    .fine-line {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fine-line {
+      color: var(--subtle);
+      font-size: 11px;
+    }
+
+    .row-action {
+      justify-self: end;
+      color: #dff6ff;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .expanded-context {
+      grid-column: 1 / -1;
+      border-top: 1px solid rgba(126, 160, 184, 0.22);
+      padding-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .expanded-context strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .detail-panel {
+      padding: 22px;
+      align-self: start;
+      position: sticky;
+      top: 24px;
+    }
+
+    .detail-kicker {
+      margin: 0 0 8px;
+      color: var(--subtle);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .detail-title {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.25;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      margin-top: 14px;
+      padding: 0 12px;
+      border: 1px solid var(--detail-color, var(--cyan));
+      border-radius: 999px;
+      color: var(--text);
+      background: color-mix(in srgb, var(--detail-color, var(--cyan)) 18%, transparent);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .detail-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .detail-item {
+      border: 1px solid rgba(126, 160, 184, 0.22);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(7, 23, 36, 0.7);
+    }
+
+    .detail-item span {
+      display: block;
+      color: var(--subtle);
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .detail-item strong {
+      font-size: 14px;
+    }
+
+    .event-log {
+      margin: 20px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .event-log li {
+      padding-left: 14px;
+      border-left: 2px solid var(--detail-color, var(--cyan));
+    }
+
+    .actions {
+      margin-top: 22px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-button {
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(24, 216, 255, 0.58);
+      background: rgba(13, 37, 51, 0.72);
+      color: #dff6ff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .action-button.primary {
+      color: #061016;
+      background: var(--cyan);
+      border-color: var(--cyan);
+    }
+
+    .empty-state {
+      padding: 36px 18px;
+      color: var(--muted);
+      text-align: center;
+      border: 1px dashed rgba(126, 160, 184, 0.28);
+      border-radius: 16px;
+    }
+
+    @media (max-width: 980px) {
+      .summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        padding: 18px 14px;
+      }
+
+      .panel-head,
+      .summary,
+      .workspace {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .summary {
+        grid-template-columns: 1fr;
+      }
+
+      .table-head {
+        display: none;
+      }
+
+      .agent-row {
+        grid-template-columns: 1fr;
+      }
+
+      .row-action {
+        justify-self: start;
+      }
+
+      .expanded-context {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="window-bar" aria-label="桌面窗口状态">
+      <div class="traffic" aria-hidden="true"><span></span><span></span><span></span></div>
+      <span>桌面空间 07</span>
+      <span>23:18 / 本地</span>
+    </div>
+
+    <section class="panel" aria-labelledby="page-title">
+      <header class="panel-head">
+        <div>
+          <h1 id="page-title">Agent Fleet 可交互原型</h1>
+          <p class="subtitle">验证 OpenClaw 多 Agent 横条列表、点击展开详情、筛选和密度切换。</p>
+        </div>
+        <div class="sync-pill"><span class="dot" aria-hidden="true"></span>OpenClaw Agent 同步</div>
+      </header>
+
+      <section class="summary" aria-label="Agent 汇总指标">
+        <article class="metric">
+          <p class="metric-label">Agent 总数</p>
+          <p class="metric-value" data-testid="agent-total">0</p>
+        </article>
+        <article class="metric">
+          <p class="metric-label">需处理</p>
+          <p class="metric-value" data-testid="attention-total">0</p>
+        </article>
+        <article class="metric">
+          <p class="metric-label">Token / 成本</p>
+          <p class="metric-value" data-testid="token-cost">0K · $0.00</p>
+        </article>
+        <article class="metric">
+          <p class="metric-label">发现阻塞</p>
+          <p class="metric-value" data-testid="blocked-position">首屏第 1 行</p>
+        </article>
+      </section>
+
+      <div class="workspace">
+        <section class="fleet-area" aria-labelledby="fleet-title">
+          <div class="toolbar">
+            <div class="toolbar-row">
+              <div>
+                <h2 class="toolbar-title" id="fleet-title">OpenClaw Agent 横条列表</h2>
+                <p class="hint">阻塞和失败 Agent 置顶；点击横条展开，右侧详情同步。</p>
+              </div>
+              <div class="control-group segmented" aria-label="Agent 数量场景">
+                <button type="button" data-scenario="six" aria-pressed="true">6 Agents</button>
+                <button type="button" data-scenario="twenty" aria-pressed="false">20 Agents</button>
+                <button type="button" data-scenario="fifty" aria-pressed="false">50 Agents</button>
+              </div>
+            </div>
+            <div class="toolbar-row">
+              <div class="control-group" aria-label="状态筛选">
+                <button type="button" class="filter-button" data-filter="all" aria-pressed="true">全部</button>
+                <button type="button" class="filter-button" data-filter="blocked" aria-pressed="false">阻塞</button>
+                <button type="button" class="filter-button" data-filter="running" aria-pressed="false">运行中</button>
+                <button type="button" class="filter-button" data-filter="recovering" aria-pressed="false">恢复中</button>
+                <button type="button" class="filter-button" data-filter="idle" aria-pressed="false">空闲</button>
+                <button type="button" class="filter-button" data-filter="failed" aria-pressed="false">失败</button>
+                <button type="button" class="filter-button" data-filter="offline" aria-pressed="false">离线</button>
+              </div>
+              <input class="search-input" data-testid="agent-search" type="search" placeholder="搜索 Agent、任务或事件" aria-label="搜索 Agent、任务或事件">
+            </div>
+          </div>
+          <div class="table-head" aria-hidden="true">
+            <span>Agent</span>
+            <span>状态 / 任务</span>
+            <span>心跳 / 成本</span>
+            <span>最近事件</span>
+            <span>详情</span>
+          </div>
+          <div class="agent-list" id="agent-list" data-testid="agent-list" role="listbox" aria-label="Agent 横条列表"></div>
+        </section>
+
+        <aside class="detail-panel" id="detail-panel" data-testid="detail-panel" aria-live="polite"></aside>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const statusMeta = {
+      blocked: { label: "阻塞", rank: 0, color: "#ffb84d" },
+      failed: { label: "失败", rank: 1, color: "#ff5f73" },
+      running: { label: "运行中", rank: 2, color: "#18d8ff" },
+      recovering: { label: "恢复中", rank: 3, color: "#24f3a0" },
+      idle: { label: "空闲", rank: 4, color: "#718696" },
+      offline: { label: "离线", rank: 5, color: "#9b7bff" }
+    };
+
+    const seedAgents = [
+      agent("scout", "SCOUT", "blocked", "scout-analysis", 11, 41000, 0.86, 18, "等待任务分配确认", "openclaw-routing", 4, 1, ["任务", "日志", "恢复"]),
+      agent("codex-1", "CODEX-1", "running", "codex-tests", 6, 52000, 1.02, 9, "pytest running", "test-runner", 8, 7, ["任务", "日志"]),
+      agent("planner", "PLANNER", "recovering", "plan-refine", 5, 33000, 0.64, 12, "恢复进度 12%", "planning", 3, 3, ["任务", "日志"]),
+      agent("bench", "BENCH", "running", "benchmark", 8, 26000, 0.48, 7, "eval running", "eval-lab", 5, 5, ["任务", "日志"]),
+      agent("reviewer", "REVIEWER", "idle", "等待分配", 9, 18000, 0.32, 0, "能力：patch review", "review", 0, 0, ["分配", "日志"]),
+      agent("docs", "DOCS", "idle", "docs-scan", 24, 14000, 0.20, 0, "等待调度", "docs", 0, 0, ["分配", "日志"]),
+      agent("router", "ROUTER", "failed", "route-sync", 39, 24000, 0.44, 16, "连接器返回 502", "gateway", 6, 4, ["日志", "重试"]),
+      agent("ops-1", "OPS-1", "offline", "heartbeat", 188, 9000, 0.14, 0, "最后心跳超时", "ops", 1, 0, ["重连", "日志"])
+    ];
+
+    const state = {
+      scenario: "six",
+      filter: "all",
+      query: "",
+      selectedId: "scout"
+    };
+
+    function agent(id, name, status, task, heartbeat, tokens, cost, runtime, event, queue, toolCalls, successCalls, actions) {
+      return { id, name, status, task, heartbeat, tokens, cost, runtime, event, queue, toolCalls, successCalls, actions };
+    }
+
+    function generatedAgents(count) {
+      const agents = seedAgents.slice(0, Math.min(count, seedAgents.length));
+      const statusCycle = ["running", "idle", "running", "recovering", "idle", "offline", "running", "blocked", "idle", "failed"];
+      const taskCycle = ["repo-scan", "patch-build", "test-run", "docs-index", "log-trace", "queue-sync", "review-loop"];
+
+      for (let i = agents.length + 1; i <= count; i += 1) {
+        const status = statusCycle[i % statusCycle.length];
+        const task = status === "idle" ? "等待分配" : taskCycle[i % taskCycle.length];
+        const id = `worker-${String(i).padStart(2, "0")}`;
+        agents.push(agent(
+          id,
+          `WORKER-${String(i).padStart(2, "0")}`,
+          status,
+          task,
+          4 + ((i * 7) % 130),
+          9000 + (i * 1700),
+          Number((0.13 + i * 0.027).toFixed(2)),
+          status === "idle" ? 0 : 3 + (i % 28),
+          eventFor(status, i),
+          ["analysis", "build", "review", "ops"][i % 4],
+          status === "idle" ? 0 : 1 + (i % 9),
+          status === "idle" ? 0 : Math.max(0, i % 8),
+          actionsFor(status)
+        ));
+      }
+
+      return agents.sort(agentSort);
+    }
+
+    function eventFor(status, index) {
+      const events = {
+        blocked: "等待用户确认",
+        failed: "工具调用失败",
+        running: "任务执行中",
+        recovering: "恢复检查中",
+        idle: "等待调度",
+        offline: "心跳超时"
+      };
+      return `${events[status]} · 批次 ${index}`;
+    }
+
+    function actionsFor(status) {
+      if (status === "blocked") return ["任务", "日志", "恢复"];
+      if (status === "failed") return ["日志", "重试"];
+      if (status === "offline") return ["重连", "日志"];
+      if (status === "idle") return ["分配", "日志"];
+      return ["任务", "日志"];
+    }
+
+    function scenarioCount() {
+      return state.scenario === "six" ? 6 : state.scenario === "twenty" ? 20 : 50;
+    }
+
+    function agentSort(a, b) {
+      return statusMeta[a.status].rank - statusMeta[b.status].rank || a.heartbeat - b.heartbeat || a.name.localeCompare(b.name);
+    }
+
+    function allAgents() {
+      return generatedAgents(scenarioCount());
+    }
+
+    function visibleAgents() {
+      const query = state.query.trim().toLowerCase();
+      return allAgents().filter((item) => {
+        const matchesFilter = state.filter === "all" || item.status === state.filter;
+        const searchable = `${item.name} ${item.task} ${item.queue} ${item.event}`.toLowerCase();
+        return matchesFilter && (!query || searchable.includes(query));
+      });
+    }
+
+    function selectedAgent() {
+      const agents = allAgents();
+      return agents.find((item) => item.id === state.selectedId) || agents[0];
+    }
+
+    function formatTokenCost(tokens, cost) {
+      return `${Math.round(tokens / 1000)}K · $${cost.toFixed(2)}`;
+    }
+
+    function formatHeartbeat(seconds) {
+      return seconds < 60 ? `${seconds} 秒前` : `${Math.round(seconds / 60)} 分钟前`;
+    }
+
+    function renderSummary() {
+      const agents = allAgents();
+      const counts = agents.reduce((acc, item) => {
+        acc[item.status] = (acc[item.status] || 0) + 1;
+        return acc;
+      }, {});
+      const attention = (counts.blocked || 0) + (counts.failed || 0) + (counts.offline || 0);
+      const tokens = agents.reduce((sum, item) => sum + item.tokens, 0);
+      const cost = agents.reduce((sum, item) => sum + item.cost, 0);
+      const firstAttentionIndex = agents.findIndex((item) => ["blocked", "failed", "offline"].includes(item.status));
+
+      document.querySelector('[data-testid="agent-total"]').textContent = `${agents.length}`;
+      document.querySelector('[data-testid="attention-total"]').textContent = `${attention}`;
+      document.querySelector('[data-testid="token-cost"]').textContent = `${Math.round(tokens / 1000)}K · $${cost.toFixed(2)}`;
+      document.querySelector('[data-testid="blocked-position"]').textContent = firstAttentionIndex === -1 ? "无阻塞" : `首屏第 ${firstAttentionIndex + 1} 行`;
+    }
+
+    function renderRows() {
+      const list = document.getElementById("agent-list");
+      const agents = visibleAgents();
+
+      if (!agents.length) {
+        list.innerHTML = '<div class="empty-state">没有匹配的 Agent。调整筛选或搜索条件。</div>';
+        return;
+      }
+
+      list.innerHTML = agents.map((item) => {
+        const meta = statusMeta[item.status];
+        const isSelected = item.id === selectedAgent().id;
+        return `
+          <button
+            type="button"
+            class="agent-row${isSelected ? " is-selected" : ""}"
+            style="--row-color: ${meta.color};"
+            data-agent-id="${item.id}"
+            role="option"
+            aria-selected="${isSelected}"
+            aria-expanded="${isSelected}"
+            data-testid="agent-row"
+          >
+            <span class="row-main">
+              <span class="agent-name"><span class="status-light" aria-hidden="true"></span>${item.name}</span>
+              <span class="muted-line">${item.queue}</span>
+            </span>
+            <span class="row-cell">
+              <strong>${meta.label}</strong>
+              <span class="fine-line">${item.task}</span>
+            </span>
+            <span class="row-cell">
+              <strong>${formatHeartbeat(item.heartbeat)}</strong>
+              <span class="fine-line">${formatTokenCost(item.tokens, item.cost)}</span>
+            </span>
+            <span class="row-cell">
+              <strong>${item.event}</strong>
+              <span class="fine-line">工具 ${item.successCalls}/${item.toolCalls} · ${item.runtime ? `${item.runtime} 分钟` : "待命"}</span>
+            </span>
+            <span class="row-action">${isSelected ? "收起" : "展开"}</span>
+            ${isSelected ? renderExpandedContext(item) : ""}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderExpandedContext(item) {
+      return `
+        <span class="expanded-context" data-testid="expanded-context">
+          <span><strong>为什么要看</strong>${item.event}</span>
+          <span><strong>下一步</strong>${item.actions.join(" / ")}</span>
+          <span><strong>队列上下文</strong>${item.queue} · ${item.task}</span>
+        </span>
+      `;
+    }
+
+    function renderDetail() {
+      const item = selectedAgent();
+      const meta = statusMeta[item.status];
+      const detail = document.getElementById("detail-panel");
+      detail.style.setProperty("--detail-color", meta.color);
+      detail.innerHTML = `
+        <p class="detail-kicker">Agent 详情</p>
+        <h2 class="detail-title">${item.name} · ${meta.label}</h2>
+        <span class="status-badge">${item.event}</span>
+        <div class="detail-grid">
+          <div class="detail-item"><span>当前任务</span><strong>${item.task}</strong></div>
+          <div class="detail-item"><span>最后心跳</span><strong>${formatHeartbeat(item.heartbeat)}</strong></div>
+          <div class="detail-item"><span>Token / 成本</span><strong>${formatTokenCost(item.tokens, item.cost)}</strong></div>
+          <div class="detail-item"><span>工具调用</span><strong>${item.toolCalls} 次 · 成功 ${item.successCalls} 次</strong></div>
+        </div>
+        <ul class="event-log">
+          <li>${item.event}</li>
+          <li>队列：${item.queue}</li>
+          <li>${item.runtime ? `运行 / 等待：${item.runtime} 分钟` : "当前待命，可直接分配任务"}</li>
+        </ul>
+        <div class="actions">
+          ${item.actions.map((action, index) => `<button class="action-button${index === 0 ? " primary" : ""}" type="button">${action}</button>`).join("")}
+        </div>
+      `;
+    }
+
+    function renderControls() {
+      document.querySelectorAll("[data-scenario]").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.scenario === state.scenario));
+      });
+      document.querySelectorAll("[data-filter]").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.filter === state.filter));
+      });
+      document.querySelector("[data-testid='agent-search']").value = state.query;
+    }
+
+    function ensureSelectedVisible() {
+      const agents = visibleAgents();
+      if (!agents.find((item) => item.id === state.selectedId) && agents[0]) {
+        state.selectedId = agents[0].id;
+      }
+    }
+
+    function render() {
+      ensureSelectedVisible();
+      renderControls();
+      renderSummary();
+      renderRows();
+      renderDetail();
+    }
+
+    function resetScenarioState(nextScenario) {
+      state.scenario = nextScenario;
+      state.filter = "all";
+      state.query = "";
+      state.selectedId = "scout";
+    }
+
+    document.querySelector("[data-testid='agent-search']").addEventListener("input", (event) => {
+      state.query = event.target.value;
+      render();
+    });
+
+    document.querySelectorAll("[data-scenario]").forEach((button) => {
+      button.addEventListener("click", () => {
+        resetScenarioState(button.dataset.scenario);
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-filter]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.filter = button.dataset.filter;
+        render();
+      });
+    });
+
+    document.getElementById("agent-list").addEventListener("click", (event) => {
+      const row = event.target.closest("[data-agent-id]");
+      if (!row) return;
+      state.selectedId = row.dataset.agentId;
+      render();
+    });
+
+    document.getElementById("agent-list").addEventListener("keydown", (event) => {
+      if (!["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key)) return;
+      const rows = Array.from(document.querySelectorAll("[data-agent-id]"));
+      const index = rows.indexOf(document.activeElement);
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        document.activeElement.click();
+        return;
+      }
+      if (index === -1) return;
+      event.preventDefault();
+      const nextIndex = event.key === "ArrowDown" ? Math.min(index + 1, rows.length - 1) : Math.max(index - 1, 0);
+      rows[nextIndex].focus();
+    });
+
+    render();
+  </script>
+</body>
+</html>
