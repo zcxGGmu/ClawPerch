@@ -169,10 +169,13 @@
 - [x] Select the recommended V4.8 scope: Runtime Adapter Spike + Desktop Shell Decision.
 - [x] Draft the V4.8 runtime adapter spike design spec.
 - [x] Self-review the spec for placeholders, scope creep, contradictions, and privacy-boundary regressions.
-- [ ] Ask for user review before writing the implementation plan.
+- [x] Ask for user review before writing the implementation plan.
+- [x] Create the V4.8 runtime adapter spike implementation plan after spec approval.
 
 ## Review
 
 - V4.7 made `clawperch.agent-runtime-state.v2` explicit and testable; V4.8 should now prevent UI, runtime sources, and desktop shell concerns from becoming tightly coupled.
 - V4.8 should not start with a full Tauri / Electron app. It should first define a Runtime Adapter boundary that can generate the V2 Runtime Snapshot from fake/local fixtures.
 - Written spec saved at `docs/superpowers/specs/2026-07-23-clawperch-v4-8-runtime-adapter-spike-design.md`.
+- User approved the V4.8 Runtime Adapter Spike spec and requested moving into implementation planning.
+- Implementation plan saved at `docs/superpowers/plans/2026-07-23-clawperch-v4-8-runtime-adapter-spike.md`.
