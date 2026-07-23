@@ -29,3 +29,19 @@
 - Final V4 pass keeps V3 visual direction but clarifies the L0/L1/L2 patrol-to-queue interaction model.
 - Follow-up polish localized the visible V4 copy, strengthened stale-copy checks, and made the generator easier to edit than the first compact inline-SVG pass.
 - Final verification passed: generator compile, asset regeneration, content verifier, stale-copy scan, and visual storyboard review.
+
+# ClawPerch V4.1 User Path Review
+
+## Plan
+
+- [x] Re-review project lessons, current V4 README, generator, verifier, and git status.
+- [x] Identify the highest-impact interaction gap in the patrol-to-queue path.
+- [x] Add a V4.1 command-result screen showing what happens after a safe command is sent.
+- [x] Update README and verifier so the command-result path is documented and testable.
+- [x] Regenerate SVG/PNG assets and run final verification.
+
+## Review
+
+- V4 already explains L0/L1/L2 entry and task drill-in well.
+- The clearest remaining gap is post-command feedback: after the user sends a safe command, the prototype should show the task returning to the queue with a visible state change.
+- V4.1 adds `09-command-result` so the safe-command flow now shows command sent, task recovery, rollback option, log access, and return-to-patrol.

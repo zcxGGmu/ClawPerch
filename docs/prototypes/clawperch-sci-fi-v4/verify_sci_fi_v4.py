@@ -13,6 +13,7 @@ EXPECTED_BASES = [
     "06-queue-board",
     "07-settings",
     "08-alert-overlay",
+    "09-command-result",
     "storyboard",
 ]
 
@@ -24,8 +25,9 @@ REQUIRED_MARKERS = {
     "05-telemetry-logs.svg": ["任务过滤", "最近事件", "工具调用", "复制摘要"],
     "06-queue-board.svg": ["运行中", "阻塞", "空闲", "返回巡检"],
     "08-alert-overlay.svg": ["高优先级异常", "回到队列", "稍后处理"],
+    "09-command-result.svg": ["命令已发送", "恢复中", "撤回指令", "查看日志"],
     "storyboard.svg": ["常驻巡检", "巡检面板", "任务队列"],
-    "README.md": ["V4", "双层结构", "日常巡检", "任务队列"],
+    "README.md": ["V4", "双层结构", "日常巡检", "任务队列", "命令结果"],
 }
 
 FORBIDDEN_MARKERS = [

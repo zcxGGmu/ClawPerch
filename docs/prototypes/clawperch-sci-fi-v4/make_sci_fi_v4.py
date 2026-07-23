@@ -223,6 +223,41 @@ def queue() -> str:
     return svg(960, 720, body)
 
 
+def command_result() -> str:
+    body = (
+        bg(960, 720)
+        + panel(286, 58, w=630, title="任务队列", mode="命令已发送")
+        + """<g transform="translate(24 68)">
+<rect width="582" height="70" rx="16" fill="#0b201c" stroke="#24f3a0" stroke-opacity=".72"/>
+<circle cx="30" cy="35" r="10" class="green" filter="url(#neon)"/>
+<text x="52" y="30" class="h2">指令已发送 · SCOUT 正在恢复</text>
+<text x="52" y="52" class="small">安全模板已进入队列，任务状态从阻塞切换为恢复中。</text>
+</g>
+<g transform="translate(24 166)"><text x="0" y="0" class="h2">任务队列</text><text x="438" y="0" class="tiny">返回巡检</text>
+<rect x="0" y="20" width="582" height="306" rx="18" fill="#06131e" stroke="#244f65"/>
+<g transform="translate(18 42)"><rect width="168" height="236" rx="16" fill="#071724" stroke="#18d8ff" stroke-opacity=".45"/>
+<text x="18" y="30" class="h2">运行中</text><text x="18" y="58" class="small">4 个进行中任务</text>
+<rect x="18" y="82" width="132" height="92" rx="12" fill="#0d2533" stroke="#24f3a0"/>
+<text x="32" y="108" class="small">scout-analysis</text><text x="32" y="132" class="tiny">恢复中 · 12%</text><text x="32" y="154" class="tiny">等待 agent 回执</text></g>
+<g transform="translate(207 42)"><rect width="168" height="236" rx="16" fill="#11130f" stroke="#24f3a0" stroke-opacity=".45"/>
+<text x="18" y="30" class="h2">阻塞</text><text x="18" y="58" class="small">0 个需处理</text>
+<rect x="18" y="90" width="132" height="54" rx="12" fill="#0b201c" stroke="#24f3a0" stroke-opacity=".45"/>
+<text x="34" y="122" class="tiny">阻塞已转入恢复中</text></g>
+<g transform="translate(396 42)"><rect width="168" height="236" rx="16" fill="#071724" stroke="#718696" stroke-opacity=".45"/>
+<text x="18" y="30" class="h2">空闲</text><text x="18" y="58" class="small">2 个 agent 可用</text>
+<rect x="18" y="82" width="132" height="78" rx="12" fill="#111b24" stroke="#718696"/>
+<text x="32" y="110" class="small">reviewer</text><text x="32" y="134" class="tiny">可审查补丁</text></g></g>
+<g transform="translate(24 512)"><text x="0" y="0" class="h2">最近事件</text>
+<text x="0" y="26" class="small">23:18:12 命令已发送 · 使用安全模板恢复任务</text>
+<text x="0" y="50" class="small">23:18:19 工具调用启动 · 等待 agent 回执</text></g>
+<rect x="24" y="604" width="118" height="40" rx="12" fill="#0d2533" stroke="#18d8ff"/><text x="52" y="629" class="btnDark">查看日志</text>
+<rect x="158" y="604" width="118" height="40" rx="12" fill="#24121a" stroke="#ff5f73"/><text x="186" y="629" class="btnDark">撤回指令</text>
+<rect x="450" y="604" width="156" height="40" rx="12" fill="#102433" stroke="#24f3a0"/><text x="490" y="629" class="btnDark">返回巡检</text>"""
+        + end()
+    )
+    return svg(960, 720, body)
+
+
 def settings() -> str:
     toggles = "".join(
         [
@@ -287,6 +322,7 @@ def flow_map() -> str:
         (400, 150, "L1 巡检层", ["巡检面板", "队列摘要", "进入队列"], "#24f3a0"),
         (730, 150, "L2 工作层", ["任务队列", "运行 / 阻塞 / 空闲", "返回巡检"], "#ffb84d"),
         (1060, 150, "任务详情", ["右侧任务抽屉", "任务详情", "返回队列"], "#18d8ff"),
+        (400, 530, "命令结果", ["命令已发送", "恢复中", "返回队列"], "#24f3a0"),
         (730, 530, "安全命令", ["命令面板", "安全模板", "发送给 agent"], "#9b7bff"),
         (1060, 530, "日志抽屉", ["任务日志", "任务过滤", "回到队列"], "#718696"),
     ]
@@ -297,6 +333,8 @@ def flow_map() -> str:
         (670, 260, 730, 260, "巡检面板 -> 任务队列"),
         (1000, 260, 1060, 260, "任务队列 -> 任务详情"),
         (865, 370, 865, 530, "任务队列 -> 命令面板"),
+        (730, 620, 670, 620, "命令面板 -> 命令结果"),
+        (535, 530, 730, 380, "命令结果 -> 任务队列"),
         (1000, 620, 1060, 620, "任务队列 -> 任务日志"),
         (730, 380, 535, 380, "任务队列 -> 巡检面板"),
     ]
@@ -331,6 +369,7 @@ def storyboard() -> None:
         ("06-queue-board.svg", queue()),
         ("07-settings.svg", settings()),
         ("08-alert-overlay.svg", alert_overlay()),
+        ("09-command-result.svg", command_result()),
     ]
     for name, content in screens:
         svg_path = OUT / name
@@ -338,12 +377,12 @@ def storyboard() -> None:
         export_png(svg_path)
 
     combined = (
-        '<svg width="1740" height="2520" viewBox="0 0 1740 2520" xmlns="http://www.w3.org/2000/svg">'
+        '<svg width="1740" height="3060" viewBox="0 0 1740 3060" xmlns="http://www.w3.org/2000/svg">'
         '<defs><filter id="panelShadow"><feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#00060b" flood-opacity=".5"/></filter></defs>'
-        '<rect width="1740" height="2520" fill="#03070d"/><style>' + styles() + "</style>"
+        '<rect width="1740" height="3060" fill="#03070d"/><style>' + styles() + "</style>"
     )
-    positions = [(50, 70), (900, 70), (50, 610), (900, 610), (50, 1150), (900, 1150), (50, 1690), (900, 1690)]
-    labels = ["常驻巡检", "巡检面板", "任务详情", "命令面板", "任务日志", "任务队列", "设置", "异常提醒"]
+    positions = [(50, 70), (900, 70), (50, 610), (900, 610), (50, 1150), (900, 1150), (50, 1690), (900, 1690), (50, 2230)]
+    labels = ["常驻巡检", "巡检面板", "任务详情", "命令面板", "任务日志", "任务队列", "设置", "异常提醒", "命令结果"]
     for idx, (_name, content) in enumerate(screens[1:]):
         x, y = positions[idx]
         inner = content.split("</defs>", 1)[1].rsplit("</svg>", 1)[0]
