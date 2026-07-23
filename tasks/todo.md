@@ -93,3 +93,21 @@
 - Next-stage goal: move from static SVG review to a clickable prototype that validates whether horizontal Agent rows remain usable as Agent count grows.
 - The prototype should keep the existing sci-fi HUD direction, but prioritize operational scan speed: blocked Agent first, filters visible, selected detail synchronized, and density scenarios one click away.
 - Browser regression covered default 6-Agent render, 20-Agent failed filter, ROUTER detail selection, and 50-Agent reset back to all filters with SCOUT selected.
+
+# ClawPerch V4.5 Mission Control Reference Pass
+
+## Plan
+
+- [x] Review Mission Control reference patterns and map them to ClawPerch's desktop patrol / Agent Fleet scope.
+- [x] Add a control-plane shell to the interactive prototype: left rail, global command bar, status strip, task pipeline, activity stream, and governance signals.
+- [x] Preserve the scalable horizontal Agent rows while adding row actions inspired by agent operation workflows.
+- [x] Extend the mock runtime-state contract and README docs for the new overview / operations surfaces.
+- [x] Update static verification, run prototype checks, inspect the browser surface, and commit the V4.5 pass.
+
+## Review
+
+- V4.5 references Mission Control at the information-architecture level: global command/search, task pipeline, activity stream, quality gates, and agent operation controls.
+- The interactive prototype now presents ClawPerch as an Agent Mission Control workbench while preserving the scalable horizontal Agent row model.
+- Runtime contract advanced to `clawperch.agent-runtime-state.v1` with control-plane surfaces, task pipeline, activity events, governance signals, and mission commands.
+- Static HTML includes meaningful fallback content so preview tools that do not execute JavaScript still show the core surface.
+- Verification passed: interactive prototype verifier, V4 verifier, Python compile, JS syntax check, HTTP marker check, dynamic render check, and Quick Look visual preview.

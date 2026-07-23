@@ -1,7 +1,15 @@
 {
-  "schemaVersion": "clawperch.agent-runtime-state.v0",
-  "updatedAt": "2026-07-23T13:30:00+08:00",
-  "purpose": "Mock contract for validating ClawPerch Agent Fleet interactions before binding to OpenClaw runtime data.",
+  "schemaVersion": "clawperch.agent-runtime-state.v1",
+  "updatedAt": "2026-07-23T14:30:00+08:00",
+  "purpose": "Mock contract for validating ClawPerch Agent Mission Control interactions before binding to OpenClaw runtime data.",
+  "controlPlaneSurfaces": [
+    "globalCommand",
+    "taskPipeline",
+    "activityStream",
+    "governanceSignals",
+    "agentFleetRows",
+    "agentCommandDock"
+  ],
   "statusDefinitions": [
     {
       "status": "blocked",
@@ -81,6 +89,78 @@
       "intent": "Stress density; vertical row list must remain scannable without card crowding."
     }
   ],
+  "taskPipeline": [
+    {
+      "id": "inbox",
+      "label": "Inbox",
+      "count": 4,
+      "intent": "New user or system work that is not assigned to an Agent yet."
+    },
+    {
+      "id": "assigned",
+      "label": "已分配",
+      "count": 9,
+      "intent": "Work already routed to a named Agent or workspace."
+    },
+    {
+      "id": "running",
+      "label": "执行中",
+      "count": 7,
+      "intent": "Active Agent sessions that should stay visible in patrol mode."
+    },
+    {
+      "id": "review",
+      "label": "待复核",
+      "count": 3,
+      "intent": "Quality gate, approval, or owner-review states."
+    },
+    {
+      "id": "done",
+      "label": "完成",
+      "count": 18,
+      "intent": "Completed work with receipts available for later audit."
+    }
+  ],
+  "activityEvents": [
+    {
+      "type": "agent",
+      "title": "SCOUT 请求任务确认",
+      "body": "scout-analysis 阻塞在 owner approval，等待人工确认。"
+    },
+    {
+      "type": "task",
+      "title": "CODEX-1 写入测试结果",
+      "body": "codex-tests 已上传 pytest 片段，等待质量门禁收敛。"
+    },
+    {
+      "type": "log",
+      "title": "ROUTER 连接器异常",
+      "body": "gateway 返回 502，已归档到最近活动和 Agent 详情。"
+    },
+    {
+      "type": "system",
+      "title": "成本阈值更新",
+      "body": "今日 Token / 成本视图同步到桌面巡检层。"
+    }
+  ],
+  "governanceSignals": [
+    {
+      "state": "warn",
+      "title": "1 个审批未处理",
+      "body": "SCOUT 需要用户批准后才能继续写入队列。"
+    },
+    {
+      "state": "good",
+      "title": "质量门禁在线",
+      "body": "测试、日志、回执都保留在当前任务上下文。"
+    },
+    {
+      "state": "risk",
+      "title": "1 个运行时离线",
+      "body": "OPS-1 心跳超时，建议先重连再调度新任务。"
+    }
+  ],
+  "missionCommands": ["Wake", "Spawn", "Hide", "Sync Config"],
   "exampleAgents": [
     {
       "id": "scout",
@@ -133,6 +213,9 @@
     "Clicking an Agent row selects it, expands inline context, and syncs the detail drawer.",
     "Blocked and failed Agents must stay discoverable within the first visible rows.",
     "Filters never hide the active detail drawer until a new Agent is selected.",
-    "Search matches Agent name, task, queue, and latest event."
+    "Search matches Agent name, task, queue, and latest event.",
+    "The global command bar can pass a query into Agent Fleet search without changing the selected Agent unless the visible result set changes.",
+    "Task pipeline, activity stream, and governance signals summarize fleet operations above the row list.",
+    "Agent command dock exposes Wake, Spawn, Hide, and Sync Config as prototype actions; real execution must pass approval and quality gates."
   ]
 }

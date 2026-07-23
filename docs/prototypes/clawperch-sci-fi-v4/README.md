@@ -31,7 +31,7 @@ V4 聚焦“日常巡检 + 任务队列管理”。相比 V3，V4 保留科幻 H
 | `08-alert-overlay.png` | 高优先级异常入口，处理后回到队列。 |
 | `09-command-result.png` | 安全命令发送后的队列回流和状态反馈。 |
 | `10-agent-fleet.png` | OpenClaw 多 Agent 横条列表和选中 Agent 详情。 |
-| `interactive-agent-fleet/index.html` | V4.4 可点击 Agent Fleet 原型，用于验证 6 / 20 / 50 Agents 密度、筛选和详情展开。 |
+| `interactive-agent-fleet/index.html` | V4.5 可点击 Agent Mission Control 原型，用于验证全局跳转、任务管线、活动流、质量门禁，以及 6 / 20 / 50 Agents 横条密度。 |
 
 ## 核心屏幕
 
@@ -44,7 +44,7 @@ V4 聚焦“日常巡检 + 任务队列管理”。相比 V3，V4 保留科幻 H
 7. 设置：控制自动收起、仅异常弹出、隐私摘要和危险操作。
 8. 异常提醒：仅用于高优先级异常，提供查看原因、回到队列和稍后处理。
 9. 命令结果：发送安全命令后回到任务队列，显示任务从阻塞切换为恢复中。
-10. Agent Fleet：把 OpenClaw 中创建的多个 Agent 作为一等对象展示，每条横条显示状态、当前任务、心跳、Token / 成本和最近事件。
+10. Agent Fleet：把 OpenClaw 中创建的多个 Agent 作为一等对象展示，每条横条显示状态、当前任务、心跳、Token / 成本和最近事件。V4.5 进一步加入 Mission Control 参考过的全局跳转、任务管线、活动流、质量门禁和 Agent 指令台。
 
 ## 主要用户旅程
 

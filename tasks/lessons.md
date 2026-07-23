@@ -5,3 +5,4 @@
 - For ClawPerch V4, prioritize the combined daily patrol monitoring and task queue management journeys over the blocked-intervention journey.
 - Before sharing or reusing a Visual Companion URL, verify the server with a real GET request; if it has timed out, restart it and provide the new port.
 - For ClawPerch Agent Fleet, prefer compact horizontal status rows over dense card grids when the design must scale to many OpenClaw-created Agents; use click/selection to reveal details.
+- When referencing Mission Control, borrow control-plane information architecture patterns such as global command/search, task pipeline, activity stream, and governance gates; do not copy its code, assets, or product scope wholesale.

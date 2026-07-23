@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ClawPerch V4.4 Agent Fleet Interactive Prototype</title>
+  <title>ClawPerch V4.5 Mission Control Prototype</title>
   <style>
     :root {
       --bg: #03070d;
@@ -54,7 +54,7 @@
 
     .shell {
       position: relative;
-      max-width: 1240px;
+      max-width: 1480px;
       margin: 0 auto;
       padding: 32px 28px;
     }
@@ -95,6 +95,88 @@
       overflow: hidden;
     }
 
+    .mission-console {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+    }
+
+    .left-rail {
+      padding: 22px 14px;
+      border-right: 1px solid var(--line-soft);
+      background: linear-gradient(180deg, rgba(5, 16, 25, 0.96), rgba(4, 10, 17, 0.98));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .rail-brand {
+      width: 48px;
+      min-height: 48px;
+      border-radius: 16px;
+      border: 1px solid rgba(24, 216, 255, 0.58);
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+      font-weight: 900;
+      letter-spacing: 0;
+      box-shadow: inset 0 0 20px rgba(24, 216, 255, 0.12);
+    }
+
+    .rail-group {
+      display: grid;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .rail-button {
+      min-height: 58px;
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid rgba(126, 160, 184, 0.2);
+      background: rgba(7, 23, 36, 0.6);
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      padding: 8px 4px;
+      transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
+    }
+
+    .rail-button:hover,
+    .rail-button.is-active {
+      border-color: rgba(24, 216, 255, 0.72);
+      background: rgba(14, 42, 58, 0.88);
+      color: var(--text);
+    }
+
+    .rail-glyph {
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .rail-label {
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .rail-status {
+      margin-top: auto;
+      border: 1px solid rgba(36, 243, 160, 0.28);
+      border-radius: 16px;
+      padding: 10px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.45;
+      background: rgba(4, 24, 20, 0.45);
+    }
+
+    .console-main {
+      min-width: 0;
+    }
+
     .panel-head {
       display: flex;
       align-items: center;
@@ -102,6 +184,14 @@
       gap: 20px;
       padding: 24px 28px 18px;
       border-bottom: 1px solid var(--line-soft);
+    }
+
+    .mission-head {
+      align-items: stretch;
+    }
+
+    .head-copy {
+      min-width: min(100%, 360px);
     }
 
     h1 {
@@ -131,6 +221,52 @@
       white-space: nowrap;
     }
 
+    .head-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .command-bar {
+      min-width: min(420px, 100%);
+      position: relative;
+    }
+
+    .global-command {
+      min-height: 44px;
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(126, 160, 184, 0.42);
+      background: rgba(5, 14, 23, 0.82);
+      color: var(--text);
+      padding: 0 14px 0 44px;
+    }
+
+    .command-prefix {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 900;
+      pointer-events: none;
+    }
+
+    .screen-reader-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     .dot {
       width: 10px;
       height: 10px;
@@ -141,7 +277,7 @@
 
     .summary {
       display: grid;
-      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
       gap: 12px;
       padding: 18px 28px;
       border-bottom: 1px solid var(--line-soft);
@@ -168,9 +304,124 @@
       font-weight: 800;
     }
 
+    .mission-ops {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.95fr) minmax(250px, 0.85fr);
+      gap: 14px;
+      padding: 18px 28px 0;
+    }
+
+    .ops-card {
+      border: 1px solid rgba(126, 160, 184, 0.24);
+      border-radius: 18px;
+      background: rgba(6, 19, 30, 0.82);
+      padding: 16px;
+      min-width: 0;
+    }
+
+    .ops-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .ops-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 850;
+    }
+
+    .section-label {
+      color: var(--subtle);
+      font-size: 11px;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pipeline-track {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(90px, 1fr));
+      gap: 8px;
+    }
+
+    .pipeline-chip {
+      min-height: 66px;
+      border: 1px solid rgba(24, 216, 255, 0.26);
+      border-radius: 14px;
+      padding: 10px;
+      background: rgba(7, 23, 36, 0.72);
+    }
+
+    .pipeline-chip strong {
+      display: block;
+      color: var(--text);
+      font-size: 20px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .pipeline-chip span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .activity-list,
+    .governance-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .activity-item,
+    .governance-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .activity-dot,
+    .gate-dot {
+      width: 9px;
+      height: 9px;
+      margin-top: 5px;
+      border-radius: 999px;
+      background: var(--cyan);
+      box-shadow: 0 0 12px currentColor;
+    }
+
+    .activity-item strong,
+    .governance-item strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 2px;
+      font-size: 12px;
+    }
+
+    .gate-dot.warn {
+      background: var(--amber);
+    }
+
+    .gate-dot.good {
+      background: var(--green);
+    }
+
+    .gate-dot.risk {
+      background: var(--red);
+    }
+
     .workspace {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 340px;
+      grid-template-columns: minmax(0, 1fr) 360px;
       gap: 18px;
       padding: 22px 28px 28px;
       min-height: 680px;
@@ -244,8 +495,11 @@
 
     .segmented button:focus-visible,
     .filter-button:focus-visible,
+    .rail-button:focus-visible,
     .agent-row:focus-visible,
     .action-button:focus-visible,
+    .command-button:focus-visible,
+    .global-command:focus-visible,
     .search-input:focus-visible {
       outline: 3px solid rgba(24, 216, 255, 0.55);
       outline-offset: 2px;
@@ -477,12 +731,80 @@
       border-color: var(--cyan);
     }
 
+    .command-dock {
+      margin-top: 18px;
+      border: 1px solid rgba(126, 160, 184, 0.22);
+      border-radius: 16px;
+      padding: 14px;
+      background: rgba(5, 14, 23, 0.68);
+    }
+
+    .command-dock-title {
+      margin: 0 0 10px;
+      color: var(--subtle);
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .command-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .command-button {
+      min-height: 38px;
+      border-radius: 12px;
+      border: 1px solid rgba(126, 160, 184, 0.3);
+      background: rgba(11, 31, 45, 0.92);
+      color: #dff6ff;
+      cursor: pointer;
+      font-weight: 780;
+    }
+
+    .operator-note {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
     .empty-state {
       padding: 36px 18px;
       color: var(--muted);
       text-align: center;
       border: 1px dashed rgba(126, 160, 184, 0.28);
       border-radius: 16px;
+    }
+
+    @media (max-width: 1180px) {
+      .mission-console {
+        grid-template-columns: 1fr;
+      }
+
+      .left-rail {
+        flex-direction: row;
+        align-items: center;
+        overflow-x: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      .rail-group {
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(76px, 1fr);
+        margin-top: 0;
+      }
+
+      .rail-status {
+        margin-top: 0;
+        margin-left: auto;
+        min-width: 140px;
+      }
+
+      .mission-ops {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media (max-width: 980px) {
@@ -513,6 +835,24 @@
 
       .summary {
         grid-template-columns: 1fr;
+      }
+
+      .mission-head,
+      .head-actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .command-bar {
+        min-width: 100%;
+      }
+
+      .pipeline-track {
+        grid-template-columns: 1fr;
+      }
+
+      .left-rail {
+        padding: 14px;
       }
 
       .table-head {
@@ -551,41 +891,145 @@
       <span>23:18 / 本地</span>
     </div>
 
-    <section class="panel" aria-labelledby="page-title">
-      <header class="panel-head">
-        <div>
-          <h1 id="page-title">Agent Fleet 可交互原型</h1>
-          <p class="subtitle">验证 OpenClaw 多 Agent 横条列表、点击展开详情、筛选和密度切换。</p>
+    <section class="panel mission-console" aria-labelledby="page-title">
+      <nav class="left-rail" aria-label="ClawPerch 主导航">
+        <div class="rail-brand" aria-label="ClawPerch">CP</div>
+        <div class="rail-group">
+          <button class="rail-button is-active" type="button" aria-current="page">
+            <span class="rail-glyph">OV</span>
+            <span class="rail-label">总览</span>
+          </button>
+          <button class="rail-button" type="button">
+            <span class="rail-glyph">AG</span>
+            <span class="rail-label">Agents</span>
+          </button>
+          <button class="rail-button" type="button">
+            <span class="rail-glyph">TK</span>
+            <span class="rail-label">任务</span>
+          </button>
+          <button class="rail-button" type="button">
+            <span class="rail-glyph">LG</span>
+            <span class="rail-label">活动</span>
+          </button>
+          <button class="rail-button" type="button">
+            <span class="rail-glyph">ME</span>
+            <span class="rail-label">记忆</span>
+          </button>
+          <button class="rail-button" type="button">
+            <span class="rail-glyph">ST</span>
+            <span class="rail-label">设置</span>
+          </button>
         </div>
-        <div class="sync-pill"><span class="dot" aria-hidden="true"></span>OpenClaw Agent 同步</div>
-      </header>
+        <div class="rail-status">
+          <strong>控制台模式</strong><br>
+          巡检、任务、活动和门禁统一收束到 Agent Fleet。
+        </div>
+      </nav>
 
-      <section class="summary" aria-label="Agent 汇总指标">
-        <article class="metric">
-          <p class="metric-label">Agent 总数</p>
-          <p class="metric-value" data-testid="agent-total">0</p>
-        </article>
-        <article class="metric">
-          <p class="metric-label">需处理</p>
-          <p class="metric-value" data-testid="attention-total">0</p>
-        </article>
-        <article class="metric">
-          <p class="metric-label">Token / 成本</p>
-          <p class="metric-value" data-testid="token-cost">0K · $0.00</p>
-        </article>
-        <article class="metric">
-          <p class="metric-label">发现阻塞</p>
-          <p class="metric-value" data-testid="blocked-position">首屏第 1 行</p>
-        </article>
-      </section>
+      <div class="console-main">
+        <header class="panel-head mission-head">
+          <div class="head-copy">
+            <h1 id="page-title">ClawPerch Agent Mission Control</h1>
+            <p class="subtitle">参考 Mission Control 的控制台信息架构：全局跳转、任务管线、活动流和质量门禁围绕 OpenClaw Agent 横条列表展开。</p>
+          </div>
+          <div class="head-actions">
+            <div class="command-bar">
+              <label class="screen-reader-only" for="global-command">全局跳转</label>
+              <span class="command-prefix" aria-hidden="true">⌘K</span>
+              <input id="global-command" class="global-command" data-testid="global-command" type="search" placeholder="全局跳转：Agent、任务、日志或审批" aria-label="全局跳转：Agent、任务、日志或审批">
+            </div>
+            <div class="sync-pill"><span class="dot" aria-hidden="true"></span>OpenClaw Agent 同步</div>
+          </div>
+        </header>
 
-      <div class="workspace">
+        <section class="summary" aria-label="控制台汇总指标">
+          <article class="metric">
+            <p class="metric-label">Sessions</p>
+            <p class="metric-value" data-testid="session-total">2 / 4</p>
+          </article>
+          <article class="metric">
+            <p class="metric-label">Agent 总数</p>
+            <p class="metric-value" data-testid="agent-total">6</p>
+          </article>
+          <article class="metric">
+            <p class="metric-label">需处理</p>
+            <p class="metric-value" data-testid="attention-total">3</p>
+          </article>
+          <article class="metric">
+            <p class="metric-label">Token / 成本</p>
+            <p class="metric-value" data-testid="token-cost">177K · $3.42</p>
+          </article>
+          <article class="metric">
+            <p class="metric-label">发现阻塞</p>
+            <p class="metric-value" data-testid="blocked-position">首屏第 1 行</p>
+          </article>
+        </section>
+
+        <section class="mission-ops" aria-label="任务管线、活动流和治理门禁">
+          <article class="ops-card" aria-labelledby="task-pipeline-title">
+            <div class="ops-head">
+              <h2 class="ops-title" id="task-pipeline-title">任务管线</h2>
+              <span class="section-label">Pipeline</span>
+            </div>
+            <div class="pipeline-track" id="task-pipeline" data-testid="task-pipeline">
+              <div class="pipeline-chip" data-pipeline-stage="inbox"><strong>2</strong><span>Inbox</span></div>
+              <div class="pipeline-chip" data-pipeline-stage="assigned"><strong>3</strong><span>已分配</span></div>
+              <div class="pipeline-chip" data-pipeline-stage="running"><strong>1</strong><span>执行中</span></div>
+              <div class="pipeline-chip" data-pipeline-stage="review"><strong>2</strong><span>待复核</span></div>
+              <div class="pipeline-chip" data-pipeline-stage="done"><strong>20</strong><span>完成</span></div>
+            </div>
+          </article>
+
+          <article class="ops-card" aria-labelledby="activity-stream-title">
+            <div class="ops-head">
+              <h2 class="ops-title" id="activity-stream-title">活动流</h2>
+              <span class="section-label">Live Ops</span>
+            </div>
+            <ul class="activity-list" id="activity-stream" data-testid="activity-stream">
+              <li class="activity-item" data-activity-type="agent">
+                <span class="activity-dot" aria-hidden="true"></span>
+                <span><strong>SCOUT 请求任务确认</strong>scout-analysis 阻塞在 owner approval，等待人工确认。</span>
+              </li>
+              <li class="activity-item" data-activity-type="task">
+                <span class="activity-dot" aria-hidden="true"></span>
+                <span><strong>CODEX-1 写入测试结果</strong>codex-tests 已上传 pytest 片段，等待质量门禁收敛。</span>
+              </li>
+              <li class="activity-item" data-activity-type="log">
+                <span class="activity-dot" aria-hidden="true"></span>
+                <span><strong>ROUTER 连接器异常</strong>gateway 返回 502，已归档到最近活动和 Agent 详情。</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="ops-card" aria-labelledby="governance-title">
+            <div class="ops-head">
+              <h2 class="ops-title" id="governance-title">质量门禁</h2>
+              <span class="section-label">Governance</span>
+            </div>
+            <ul class="governance-list" id="governance-signals" data-testid="governance-signals">
+              <li class="governance-item" data-governance-state="warn">
+                <span class="gate-dot warn" aria-hidden="true"></span>
+                <span><strong>1 个审批未处理</strong>SCOUT 需要用户批准后才能继续写入队列。</span>
+              </li>
+              <li class="governance-item" data-governance-state="good">
+                <span class="gate-dot good" aria-hidden="true"></span>
+                <span><strong>质量门禁在线</strong>测试、日志、回执都保留在当前任务上下文。</span>
+              </li>
+              <li class="governance-item" data-governance-state="risk">
+                <span class="gate-dot risk" aria-hidden="true"></span>
+                <span><strong>1 个运行时离线</strong>OPS-1 心跳超时，建议先重连再调度新任务。</span>
+              </li>
+            </ul>
+          </article>
+        </section>
+
+        <div class="workspace">
         <section class="fleet-area" aria-labelledby="fleet-title">
           <div class="toolbar">
             <div class="toolbar-row">
               <div>
                 <h2 class="toolbar-title" id="fleet-title">OpenClaw Agent 横条列表</h2>
-                <p class="hint">阻塞和失败 Agent 置顶；点击横条展开，右侧详情同步。</p>
+                <p class="hint">阻塞和失败 Agent 置顶；点击横条展开，右侧详情同步，并暴露 Wake / Spawn / Hide / Sync Config 指令。</p>
               </div>
               <div class="control-group segmented" aria-label="Agent 数量场景">
                 <button type="button" data-scenario="six" aria-pressed="true">6 Agents</button>
@@ -613,10 +1057,103 @@
             <span>最近事件</span>
             <span>详情</span>
           </div>
-          <div class="agent-list" id="agent-list" data-testid="agent-list" role="listbox" aria-label="Agent 横条列表"></div>
+          <div class="agent-list" id="agent-list" data-testid="agent-list" role="listbox" aria-label="Agent 横条列表">
+            <button
+              type="button"
+              class="agent-row is-selected"
+              style="--row-color: #ffb84d;"
+              data-agent-id="scout"
+              role="option"
+              aria-selected="true"
+              aria-expanded="true"
+              data-testid="agent-row"
+            >
+              <span class="row-main">
+                <span class="agent-name"><span class="status-light" aria-hidden="true"></span>SCOUT</span>
+                <span class="muted-line">openclaw-routing</span>
+              </span>
+              <span class="row-cell">
+                <strong>阻塞</strong>
+                <span class="fine-line">scout-analysis</span>
+              </span>
+              <span class="row-cell">
+                <strong>11 秒前</strong>
+                <span class="fine-line">41K · $0.86</span>
+              </span>
+              <span class="row-cell">
+                <strong>等待任务分配确认</strong>
+                <span class="fine-line">工具 1/4 · 18 分钟</span>
+              </span>
+              <span class="row-action">收起</span>
+              <span class="expanded-context" data-testid="expanded-context">
+                <span><strong>为什么要看</strong>等待任务分配确认</span>
+                <span><strong>下一步</strong>任务 / 日志 / 恢复 · Wake / Spawn</span>
+                <span><strong>队列上下文</strong>openclaw-routing · scout-analysis</span>
+              </span>
+            </button>
+            <button
+              type="button"
+              class="agent-row"
+              style="--row-color: #ff5f73;"
+              data-agent-id="router"
+              role="option"
+              aria-selected="false"
+              aria-expanded="false"
+              data-testid="agent-row"
+            >
+              <span class="row-main">
+                <span class="agent-name"><span class="status-light" aria-hidden="true"></span>ROUTER</span>
+                <span class="muted-line">gateway</span>
+              </span>
+              <span class="row-cell">
+                <strong>失败</strong>
+                <span class="fine-line">route-sync</span>
+              </span>
+              <span class="row-cell">
+                <strong>39 秒前</strong>
+                <span class="fine-line">24K · $0.44</span>
+              </span>
+              <span class="row-cell">
+                <strong>连接器返回 502</strong>
+                <span class="fine-line">工具 4/6 · 16 分钟</span>
+              </span>
+              <span class="row-action">展开</span>
+            </button>
+          </div>
         </section>
 
-        <aside class="detail-panel" id="detail-panel" data-testid="detail-panel" aria-live="polite"></aside>
+        <aside class="detail-panel" id="detail-panel" data-testid="detail-panel" aria-live="polite">
+          <p class="detail-kicker">Agent 详情</p>
+          <h2 class="detail-title">SCOUT · 阻塞</h2>
+          <span class="status-badge">等待任务分配确认</span>
+          <div class="detail-grid">
+            <div class="detail-item"><span>当前任务</span><strong>scout-analysis</strong></div>
+            <div class="detail-item"><span>最后心跳</span><strong>11 秒前</strong></div>
+            <div class="detail-item"><span>Token / 成本</span><strong>41K · $0.86</strong></div>
+            <div class="detail-item"><span>工具调用</span><strong>4 次 · 成功 1 次</strong></div>
+          </div>
+          <ul class="event-log">
+            <li>等待任务分配确认</li>
+            <li>队列：openclaw-routing</li>
+            <li>运行 / 等待：18 分钟</li>
+          </ul>
+          <div class="actions">
+            <button class="action-button primary" type="button">任务</button>
+            <button class="action-button" type="button">日志</button>
+            <button class="action-button" type="button">恢复</button>
+          </div>
+          <div class="command-dock" data-testid="agent-command-dock">
+            <p class="command-dock-title">Agent 操作指令</p>
+            <div class="command-grid">
+              <button class="command-button" type="button" aria-label="Wake SCOUT">Wake</button>
+              <button class="command-button" type="button" aria-label="Spawn SCOUT">Spawn</button>
+              <button class="command-button" type="button" aria-label="Hide SCOUT">Hide</button>
+              <button class="command-button" type="button" aria-label="Sync Config SCOUT">Sync Config</button>
+            </div>
+            <p class="operator-note">指令台用于表达 Wake / Spawn / Hide / Sync Config 等运行态动作，真正执行前仍需经过质量门禁和审批。</p>
+          </div>
+        </aside>
+      </div>
       </div>
     </section>
   </main>
@@ -633,14 +1170,37 @@
 
     const seedAgents = [
       agent("scout", "SCOUT", "blocked", "scout-analysis", 11, 41000, 0.86, 18, "等待任务分配确认", "openclaw-routing", 4, 1, ["任务", "日志", "恢复"]),
+      agent("router", "ROUTER", "failed", "route-sync", 39, 24000, 0.44, 16, "连接器返回 502", "gateway", 6, 4, ["日志", "重试"]),
       agent("codex-1", "CODEX-1", "running", "codex-tests", 6, 52000, 1.02, 9, "pytest running", "test-runner", 8, 7, ["任务", "日志"]),
       agent("planner", "PLANNER", "recovering", "plan-refine", 5, 33000, 0.64, 12, "恢复进度 12%", "planning", 3, 3, ["任务", "日志"]),
-      agent("bench", "BENCH", "running", "benchmark", 8, 26000, 0.48, 7, "eval running", "eval-lab", 5, 5, ["任务", "日志"]),
       agent("reviewer", "REVIEWER", "idle", "等待分配", 9, 18000, 0.32, 0, "能力：patch review", "review", 0, 0, ["分配", "日志"]),
-      agent("docs", "DOCS", "idle", "docs-scan", 24, 14000, 0.20, 0, "等待调度", "docs", 0, 0, ["分配", "日志"]),
-      agent("router", "ROUTER", "failed", "route-sync", 39, 24000, 0.44, 16, "连接器返回 502", "gateway", 6, 4, ["日志", "重试"]),
-      agent("ops-1", "OPS-1", "offline", "heartbeat", 188, 9000, 0.14, 0, "最后心跳超时", "ops", 1, 0, ["重连", "日志"])
+      agent("ops-1", "OPS-1", "offline", "heartbeat", 188, 9000, 0.14, 0, "最后心跳超时", "ops", 1, 0, ["重连", "日志"]),
+      agent("bench", "BENCH", "running", "benchmark", 8, 26000, 0.48, 7, "eval running", "eval-lab", 5, 5, ["任务", "日志"]),
+      agent("docs", "DOCS", "idle", "docs-scan", 24, 14000, 0.20, 0, "等待调度", "docs", 0, 0, ["分配", "日志"])
     ];
+
+    const baseTaskPipeline = [
+      { id: "inbox", label: "Inbox", count: 4 },
+      { id: "assigned", label: "已分配", count: 9 },
+      { id: "running", label: "执行中", count: 7 },
+      { id: "review", label: "待复核", count: 3 },
+      { id: "done", label: "完成", count: 18 }
+    ];
+
+    const baseActivityStream = [
+      { type: "agent", title: "SCOUT 请求任务确认", body: "scout-analysis 阻塞在 owner approval，等待人工确认。" },
+      { type: "task", title: "CODEX-1 写入测试结果", body: "codex-tests 已上传 pytest 片段，等待质量门禁收敛。" },
+      { type: "log", title: "ROUTER 连接器异常", body: "gateway 返回 502，已归档到最近活动和 Agent 详情。" },
+      { type: "system", title: "成本阈值更新", body: "今日 Token / 成本视图同步到桌面巡检层。" }
+    ];
+
+    const baseGovernanceSignals = [
+      { state: "warn", title: "1 个审批未处理", body: "SCOUT 需要用户批准后才能继续写入队列。" },
+      { state: "good", title: "质量门禁在线", body: "测试、日志、回执都保留在当前任务上下文。" },
+      { state: "risk", title: "1 个运行时离线", body: "OPS-1 心跳超时，建议先重连再调度新任务。" }
+    ];
+
+    const missionCommands = ["Wake", "Spawn", "Hide", "Sync Config"];
 
     const state = {
       scenario: "six",
@@ -747,10 +1307,57 @@
       const cost = agents.reduce((sum, item) => sum + item.cost, 0);
       const firstAttentionIndex = agents.findIndex((item) => ["blocked", "failed", "offline"].includes(item.status));
 
+      document.querySelector('[data-testid="session-total"]').textContent = `${Math.min(4, Math.max(2, counts.running || 0))} / 4`;
       document.querySelector('[data-testid="agent-total"]').textContent = `${agents.length}`;
       document.querySelector('[data-testid="attention-total"]').textContent = `${attention}`;
       document.querySelector('[data-testid="token-cost"]').textContent = `${Math.round(tokens / 1000)}K · $${cost.toFixed(2)}`;
       document.querySelector('[data-testid="blocked-position"]').textContent = firstAttentionIndex === -1 ? "无阻塞" : `首屏第 ${firstAttentionIndex + 1} 行`;
+    }
+
+    function renderTaskPipeline() {
+      const agents = allAgents();
+      const counts = agents.reduce((acc, item) => {
+        acc[item.status] = (acc[item.status] || 0) + 1;
+        return acc;
+      }, {});
+      const dynamicCounts = {
+        inbox: Math.max(2, Math.round(agents.length / 9)),
+        assigned: Math.max(3, Math.round(agents.length / 4)),
+        running: counts.running || 0,
+        review: (counts.blocked || 0) + (counts.failed || 0),
+        done: 18 + Math.round(agents.length / 3)
+      };
+
+      document.getElementById("task-pipeline").innerHTML = baseTaskPipeline.map((stage) => `
+        <div class="pipeline-chip" data-pipeline-stage="${stage.id}">
+          <strong>${dynamicCounts[stage.id] ?? stage.count}</strong>
+          <span>${stage.label}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderActivityStream() {
+      const selected = selectedAgent();
+      const events = [
+        { type: "focus", title: `${selected.name} 已选中`, body: `${selected.task} · ${selected.event}` },
+        ...baseActivityStream
+      ];
+
+      document.getElementById("activity-stream").innerHTML = events.slice(0, 4).map((event) => `
+        <li class="activity-item" data-activity-type="${event.type}">
+          <span class="activity-dot" aria-hidden="true"></span>
+          <span><strong>${event.title}</strong>${event.body}</span>
+        </li>
+      `).join("");
+    }
+
+    function renderGovernanceSignals() {
+      document.getElementById("governance-signals").innerHTML = baseGovernanceSignals.map((gate) => `
+        <li class="governance-item" data-governance-state="${gate.state}">
+          <span class="gate-dot ${gate.state}" aria-hidden="true"></span>
+          <span><strong>${gate.title}</strong>${gate.body}</span>
+        </li>
+      `).join("");
     }
 
     function renderRows() {
@@ -803,7 +1410,7 @@
       return `
         <span class="expanded-context" data-testid="expanded-context">
           <span><strong>为什么要看</strong>${item.event}</span>
-          <span><strong>下一步</strong>${item.actions.join(" / ")}</span>
+          <span><strong>下一步</strong>${item.actions.join(" / ")} · ${missionCommands.slice(0, 2).join(" / ")}</span>
           <span><strong>队列上下文</strong>${item.queue} · ${item.task}</span>
         </span>
       `;
@@ -832,6 +1439,13 @@
         <div class="actions">
           ${item.actions.map((action, index) => `<button class="action-button${index === 0 ? " primary" : ""}" type="button">${action}</button>`).join("")}
         </div>
+        <div class="command-dock" data-testid="agent-command-dock">
+          <p class="command-dock-title">Agent 操作指令</p>
+          <div class="command-grid">
+            ${missionCommands.map((command) => `<button class="command-button" type="button" aria-label="${command} ${item.name}">${command}</button>`).join("")}
+          </div>
+          <p class="operator-note">指令台用于表达 Wake / Spawn / Hide / Sync Config 等运行态动作，真正执行前仍需经过质量门禁和审批。</p>
+        </div>
       `;
     }
 
@@ -856,8 +1470,11 @@
       ensureSelectedVisible();
       renderControls();
       renderSummary();
+      renderTaskPipeline();
       renderRows();
       renderDetail();
+      renderActivityStream();
+      renderGovernanceSignals();
     }
 
     function resetScenarioState(nextScenario) {
@@ -870,6 +1487,14 @@
     document.querySelector("[data-testid='agent-search']").addEventListener("input", (event) => {
       state.query = event.target.value;
       render();
+    });
+
+    document.querySelector("[data-testid='global-command']").addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      state.query = event.currentTarget.value;
+      render();
+      document.querySelector("[data-testid='agent-search']").focus();
     });
 
     document.querySelectorAll("[data-scenario]").forEach((button) => {

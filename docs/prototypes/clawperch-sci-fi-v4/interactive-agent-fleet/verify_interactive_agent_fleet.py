@@ -12,7 +12,16 @@ README = ROOT / "README.md"
 
 
 REQUIRED_HTML_MARKERS = [
-    "Agent Fleet 可交互原型",
+    "ClawPerch Agent Mission Control",
+    "全局跳转",
+    "任务管线",
+    "活动流",
+    "质量门禁",
+    "data-testid=\"global-command\"",
+    "data-testid=\"task-pipeline\"",
+    "data-testid=\"activity-stream\"",
+    "data-testid=\"governance-signals\"",
+    "data-testid=\"agent-command-dock\"",
     "data-scenario=\"six\"",
     "data-scenario=\"twenty\"",
     "data-scenario=\"fifty\"",
@@ -22,7 +31,14 @@ REQUIRED_HTML_MARKERS = [
     "keydown",
     "ArrowDown",
     "renderDetail",
+    "renderTaskPipeline",
+    "renderActivityStream",
+    "renderGovernanceSignals",
     "resetScenarioState",
+    "Wake",
+    "Spawn",
+    "Hide",
+    "Sync Config",
 ]
 
 REQUIRED_CONTRACT_STATUSES = {
@@ -66,17 +82,17 @@ def assert_html() -> None:
 
     parser = ButtonCounter()
     parser.feed(html)
-    if parser.buttons < 10:
-        raise AssertionError("index.html should expose scenario, filter, row, and action buttons")
-    if parser.inputs < 1:
-        raise AssertionError("index.html should include a search input")
-    if parser.aria_labels < 3:
+    if parser.buttons < 16:
+        raise AssertionError("index.html should expose navigation, scenario, and filter buttons before runtime rendering")
+    if parser.inputs < 2:
+        raise AssertionError("index.html should include global command and Agent search inputs")
+    if parser.aria_labels < 5:
         raise AssertionError("index.html should include accessible labels for major controls")
 
 
 def assert_contract() -> None:
     payload = json.loads(read_text(CONTRACT))
-    if payload.get("schemaVersion") != "clawperch.agent-runtime-state.v0":
+    if payload.get("schemaVersion") != "clawperch.agent-runtime-state.v1":
         raise AssertionError("Unexpected schemaVersion")
 
     statuses = {item["status"] for item in payload["statusDefinitions"]}
@@ -86,6 +102,23 @@ def assert_contract() -> None:
     scenarios = {item["id"]: item["agentCount"] for item in payload["scenarioPresets"]}
     if scenarios != {"six": 6, "twenty": 20, "fifty": 50}:
         raise AssertionError(f"Unexpected scenario presets: {scenarios}")
+
+    surfaces = set(payload.get("controlPlaneSurfaces", []))
+    expected_surfaces = {"globalCommand", "taskPipeline", "activityStream", "governanceSignals", "agentFleetRows", "agentCommandDock"}
+    if surfaces != expected_surfaces:
+        raise AssertionError(f"Unexpected controlPlaneSurfaces: {surfaces}")
+
+    expected_collections = {
+        "taskPipeline": 5,
+        "activityEvents": 4,
+        "governanceSignals": 3,
+    }
+    for key, minimum in expected_collections.items():
+        if len(payload.get(key, [])) < minimum:
+            raise AssertionError(f"Contract should include at least {minimum} {key} entries")
+
+    if payload.get("missionCommands") != ["Wake", "Spawn", "Hide", "Sync Config"]:
+        raise AssertionError("Contract should expose the expected missionCommands")
 
     if len(payload["exampleAgents"]) < 3:
         raise AssertionError("Contract should include representative exampleAgents")
@@ -99,7 +132,7 @@ def assert_contract() -> None:
 
 def assert_readme() -> None:
     readme = read_text(README)
-    for marker in ["6 / 20 / 50 Agents", "点击 Agent 横条", "verify_interactive_agent_fleet.py"]:
+    for marker in ["6 / 20 / 50 Agents", "点击 Agent 横条", "任务管线", "活动流", "质量门禁", "verify_interactive_agent_fleet.py"]:
         if marker not in readme:
             raise AssertionError(f"README.md missing marker: {marker}")
 

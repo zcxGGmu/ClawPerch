@@ -1,21 +1,33 @@
-# ClawPerch V4.4 Agent Fleet Interactive Prototype
+# ClawPerch V4.5 Agent Mission Control Interactive Prototype
 
-这是 V4.3 横条列表后的下一阶段：用一个可点击的静态 HTML 原型验证多 Agent 场景下的列表密度、筛选和详情同步。
+这是 V4.4 横条 Agent Fleet 后的下一阶段：在保留横条列表、筛选、搜索和右侧详情的基础上，参考 Mission Control 的控制面信息架构，加入全局跳转、任务管线、活动流、质量门禁和 Agent 指令台。
+
+## 参考边界
+
+- 借鉴 Mission Control 的产品组织方式：任务、Agent、活动、成本和治理信号集中到一个控制面。
+- 不复制 Mission Control 的代码、截图素材或完整后台范围。
+- ClawPerch 仍然聚焦 OpenClaw / Codex Agent 桌面巡检和轻量调度，而不是完整团队后台。
 
 ## 文件
 
 | 文件 | 用途 |
 | --- | --- |
 | `index.html` | 零依赖可交互原型，可直接用浏览器打开。 |
-| `agent_runtime_state.json` | OpenClaw Agent runtime state 的 mock 数据契约。 |
+| `agent_runtime_state.json` | OpenClaw Agent runtime state 与控制面摘要的 mock 数据契约。 |
 | `verify_interactive_agent_fleet.py` | 本地静态校验脚本。 |
 
 ## 交互点
 
+- 左侧控制台导航：总览、Agents、任务、活动、记忆、设置。
+- 全局跳转输入框：可输入 Agent、任务、日志或审批关键词，按 Enter 后同步到 Agent 搜索。
+- 任务管线：Inbox / 已分配 / 执行中 / 待复核 / 完成，用于模拟任务从收件到回执的运营视图。
+- 活动流：展示当前选中 Agent、任务事件、日志异常和成本阈值更新。
+- 质量门禁：展示审批、测试/日志回执和离线运行时风险。
 - 6 / 20 / 50 Agents 场景切换，用于验证不同密度。
 - 状态筛选：全部、阻塞、运行中、恢复中、空闲、失败、离线。
 - 搜索 Agent、任务、队列或最近事件。
 - 点击 Agent 横条后，该行展开，并同步右侧 Agent 详情。
+- Agent 指令台暴露 Wake / Spawn / Hide / Sync Config 原型动作。
 - 键盘可用：Agent 行支持 Tab 聚焦、上下方向键移动、Enter/Space 选择。
 
 ## 验证方式
