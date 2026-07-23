@@ -158,3 +158,21 @@
 - V4.7 upgrades the interactive Agent Fleet mock data into a V2 runtime snapshot contract.
 - The prototype now shows edge cases for stale heartbeat, offline Agent, command failure, missing log evidence, cost risk, approval block, and filtered-out selected detail.
 - Final verification covered interactive verifier, V4 static verifier, Python compile, JavaScript syntax extraction check, and git diff whitespace check.
+
+# ClawPerch V4.8 Runtime Adapter Spike
+
+## Plan
+
+- [x] Review project lessons, V4.7 completion state, runtime contract spec, and git status.
+- [x] Confirm next-stage direction: Adapter-first spike before desktop app MVP.
+- [x] Compare V4.8 options: adapter-first spike, desktop-shell-first MVP, or spec-only architecture pass.
+- [x] Select the recommended V4.8 scope: Runtime Adapter Spike + Desktop Shell Decision.
+- [x] Draft the V4.8 runtime adapter spike design spec.
+- [x] Self-review the spec for placeholders, scope creep, contradictions, and privacy-boundary regressions.
+- [ ] Ask for user review before writing the implementation plan.
+
+## Review
+
+- V4.7 made `clawperch.agent-runtime-state.v2` explicit and testable; V4.8 should now prevent UI, runtime sources, and desktop shell concerns from becoming tightly coupled.
+- V4.8 should not start with a full Tauri / Electron app. It should first define a Runtime Adapter boundary that can generate the V2 Runtime Snapshot from fake/local fixtures.
+- Written spec saved at `docs/superpowers/specs/2026-07-23-clawperch-v4-8-runtime-adapter-spike-design.md`.
