@@ -12,10 +12,14 @@
 - [x] Review the two-layer interaction design: patrol layer + queue work layer.
 - [x] Draft the V4 interaction design spec.
 - [x] Self-review the spec for ambiguity, contradictions, and scope creep.
-- [ ] Ask for user review before implementation planning.
+- [x] Ask for user review before implementation planning.
+- [x] Create the V4 prototype polish implementation plan.
+- [ ] Await user choice for execution mode: Subagent-Driven or Inline Execution.
 
 ## Review
 
 - Current repo contains prototype assets and generation scripts, not a runnable app.
 - V4 should focus on making the desktop widget's routine monitoring and queue operations feel coherent before further visual polish.
 - Written spec saved at `docs/superpowers/specs/2026-07-23-clawperch-v4-interaction-design.md`.
+- User approved the V4 interaction spec and requested moving into implementation planning.
+- Implementation plan saved at `docs/superpowers/plans/2026-07-23-clawperch-v4-prototype-polish.md`.
