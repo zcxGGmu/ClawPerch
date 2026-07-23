@@ -7,3 +7,4 @@
 - For ClawPerch Agent Fleet, prefer compact horizontal status rows over dense card grids when the design must scale to many OpenClaw-created Agents; use click/selection to reveal details.
 - When referencing Mission Control, borrow control-plane information architecture patterns such as global command/search, task pipeline, activity stream, and governance gates; do not copy its code, assets, or product scope wholesale.
 - For ClawPerch Agent Fleet, the default Agent list item must read as one compact horizontal bar; queue, cost, recent event, tool-call counts, and explanatory context belong in the expanded row or detail drawer.
+- After each completed project phase, commit the finished changes with a detailed Chinese commit message so restarted Codex sessions preserve the same checkpointing habit without a reminder.
