@@ -815,6 +815,83 @@
       border-radius: 16px;
     }
 
+
+    .runtime-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 0.9fr);
+      gap: 12px;
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--line-soft);
+      background: rgba(5, 14, 23, 0.52);
+    }
+
+    .runtime-card {
+      border: 1px solid rgba(126, 160, 184, 0.24);
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(7, 23, 36, 0.68);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .runtime-card strong {
+      display: block;
+      color: var(--text);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .source-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .source-chip,
+    .row-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(126, 160, 184, 0.26);
+      padding: 0 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .source-healthy { border-color: rgba(36, 243, 160, 0.42); color: var(--green); }
+    .source-warn { border-color: rgba(255, 184, 77, 0.48); color: var(--amber); }
+    .source-degraded,
+    .source-risk { border-color: rgba(255, 95, 115, 0.48); color: var(--red); }
+
+    .row-badges {
+      display: inline-flex;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .risk-panel,
+    .filtered-warning {
+      margin-top: 12px;
+      border: 1px solid rgba(255, 184, 77, 0.42);
+      border-radius: 14px;
+      padding: 11px;
+      color: #ffe8be;
+      background: rgba(42, 26, 8, 0.52);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .risk-panel.error {
+      border-color: rgba(255, 95, 115, 0.5);
+      color: #ffd6dc;
+      background: rgba(42, 8, 14, 0.52);
+    }
+
     @media (max-width: 1180px) {
       .mission-console {
         grid-template-columns: 1fr;
@@ -1003,6 +1080,24 @@
           </article>
         </section>
 
+        <section class="runtime-strip" aria-label="Runtime Snapshot 与来源健康">
+          <article class="runtime-card" id="runtime-snapshot" data-testid="runtime-snapshot">
+            <strong>Runtime Snapshot</strong>
+            <span>刷新策略：15s polling，30s 心跳延迟，90s 离线。</span>
+          </article>
+          <article class="runtime-card">
+            <strong>Source Health</strong>
+            <div class="source-list" id="source-health" data-testid="source-health">
+              <span class="source-chip source-healthy">OpenClaw Gateway: healthy</span>
+              <span class="source-chip source-degraded">Evidence Logs: degraded · 日志证据缺失</span>
+            </div>
+          </article>
+          <article class="runtime-card" id="privacy-mode" data-testid="privacy-mode">
+            <strong>隐私模式</strong>
+            <span>默认隐藏 raw prompt、secret 和 full command，仅展示摘要证据。</span>
+          </article>
+        </section>
+
         <section class="mission-ops" aria-label="任务管线、活动流和治理门禁">
           <article class="ops-card" aria-labelledby="task-pipeline-title">
             <div class="ops-head">
@@ -1073,6 +1168,7 @@
                 <button type="button" data-scenario="six" aria-pressed="true">6 Agents</button>
                 <button type="button" data-scenario="twenty" aria-pressed="false">20 Agents</button>
                 <button type="button" data-scenario="fifty" aria-pressed="false">50 Agents</button>
+                <button type="button" data-scenario="edge" aria-pressed="false">Edge Cases</button>
               </div>
             </div>
             <div class="toolbar-row">
@@ -1155,6 +1251,8 @@
             <button class="action-button" type="button">日志</button>
             <button class="action-button" type="button">恢复</button>
           </div>
+          <div class="risk-panel error" id="command-failure" data-testid="command-failure">命令发送失败：ROUTER 保持失败状态，可重试、撤回或查看日志。</div>
+          <div class="filtered-warning" id="filtered-detail-warning" data-testid="filtered-detail-warning">当前筛选未包含此 Agent。可清除筛选或选择一个可见 Agent。</div>
           <div class="command-dock" data-testid="agent-command-dock">
             <p class="command-dock-title">Agent 操作指令</p>
             <div class="command-grid">
@@ -1172,48 +1270,759 @@
   </main>
 
   <script>
-    const statusMeta = {
-      blocked: { label: "阻塞", rank: 0, color: "#ffb84d" },
-      failed: { label: "失败", rank: 1, color: "#ff5f73" },
-      running: { label: "运行中", rank: 2, color: "#18d8ff" },
-      recovering: { label: "恢复中", rank: 3, color: "#24f3a0" },
-      idle: { label: "空闲", rank: 4, color: "#718696" },
-      offline: { label: "离线", rank: 5, color: "#9b7bff" }
-    };
+    const runtimeSnapshot = {
+      "schemaVersion": "clawperch.agent-runtime-state.v2",
+      "updatedAt": "2026-07-23T16:45:00+08:00",
+      "purpose": "V4.7 mock runtime snapshot for validating ClawPerch Agent Mission Control contract and edge-case interactions before binding to OpenClaw or Codex runtime data.",
+      "refreshPolicy": {
+            "mode": "polling-prototype",
+            "intervalSeconds": 15,
+            "staleAfterSeconds": 30,
+            "offlineAfterSeconds": 90
+      },
+      "privacyMode": {
+            "hideRawPrompt": true,
+            "hideSecrets": true,
+            "hideFullCommand": true,
+            "visibleEvidence": "summaries-only"
+      },
+      "sourceHealth": {
+            "openclaw": {
+                  "state": "healthy",
+                  "label": "OpenClaw Gateway",
+                  "latencyMs": 42
+            },
+            "codex": {
+                  "state": "healthy",
+                  "label": "Codex Session Scanner",
+                  "latencyMs": 38
+            },
+            "localScanner": {
+                  "state": "warn",
+                  "label": "Local Runtime Scanner",
+                  "latencyMs": 75
+            },
+            "logs": {
+                  "state": "degraded",
+                  "label": "Evidence Logs",
+                  "reason": "ROUTER 最近日志缺失"
+            }
+      },
+      "statusDefinitions": [
+            {
+                  "status": "blocked",
+                  "label": "阻塞",
+                  "sortRank": 0,
+                  "colorToken": "amber",
+                  "defaultAction": "恢复"
+            },
+            {
+                  "status": "failed",
+                  "label": "失败",
+                  "sortRank": 1,
+                  "colorToken": "red",
+                  "defaultAction": "查看日志"
+            },
+            {
+                  "status": "running",
+                  "label": "运行中",
+                  "sortRank": 2,
+                  "colorToken": "cyan",
+                  "defaultAction": "任务"
+            },
+            {
+                  "status": "recovering",
+                  "label": "恢复中",
+                  "sortRank": 3,
+                  "colorToken": "green",
+                  "defaultAction": "任务"
+            },
+            {
+                  "status": "offline",
+                  "label": "离线",
+                  "sortRank": 4,
+                  "colorToken": "violet",
+                  "defaultAction": "重连"
+            },
+            {
+                  "status": "idle",
+                  "label": "空闲",
+                  "sortRank": 5,
+                  "colorToken": "muted",
+                  "defaultAction": "分配"
+            }
+      ],
+      "agents": [
+            {
+                  "id": "scout",
+                  "name": "SCOUT",
+                  "provider": "openclaw",
+                  "status": "blocked",
+                  "statusReason": "等待 owner approval",
+                  "currentTaskId": "task-scout-analysis",
+                  "heartbeat": {
+                        "lastSeenAt": "2026-07-23T16:44:49+08:00",
+                        "secondsAgo": 11,
+                        "stale": false,
+                        "offline": false
+                  },
+                  "workspace": "openclaw-routing",
+                  "capabilities": [
+                        "research",
+                        "triage"
+                  ],
+                  "runtime": {
+                        "runtimeMinutes": 18,
+                        "toolCalls": 4,
+                        "successCalls": 1,
+                        "failureCalls": 1
+                  },
+                  "spend": {
+                        "tokens": 41000,
+                        "costUsd": 0.86,
+                        "thresholdState": "warn"
+                  },
+                  "lastEventId": "evt-approval-block",
+                  "allowedActionIds": [
+                        "open-task",
+                        "open-logs",
+                        "approve-resume"
+                  ]
+            },
+            {
+                  "id": "router",
+                  "name": "ROUTER",
+                  "provider": "openclaw",
+                  "status": "failed",
+                  "statusReason": "Gateway 502，命令发送失败",
+                  "currentTaskId": "task-router-recover",
+                  "heartbeat": {
+                        "lastSeenAt": "2026-07-23T16:44:21+08:00",
+                        "secondsAgo": 39,
+                        "stale": true,
+                        "offline": false
+                  },
+                  "workspace": "gateway",
+                  "capabilities": [
+                        "routing",
+                        "ops"
+                  ],
+                  "runtime": {
+                        "runtimeMinutes": 24,
+                        "toolCalls": 9,
+                        "successCalls": 6,
+                        "failureCalls": 3
+                  },
+                  "spend": {
+                        "tokens": 63000,
+                        "costUsd": 1.41,
+                        "thresholdState": "risk"
+                  },
+                  "lastEventId": "evt-command-failed",
+                  "allowedActionIds": [
+                        "retry-command",
+                        "open-logs",
+                        "rollback-command"
+                  ]
+            },
+            {
+                  "id": "ops-1",
+                  "name": "OPS-1",
+                  "provider": "local",
+                  "status": "offline",
+                  "statusReason": "心跳超过 90 秒",
+                  "currentTaskId": "task-runtime-reconnect",
+                  "heartbeat": {
+                        "lastSeenAt": "2026-07-23T16:43:16+08:00",
+                        "secondsAgo": 104,
+                        "stale": true,
+                        "offline": true
+                  },
+                  "workspace": "runtime-watch",
+                  "capabilities": [
+                        "ops",
+                        "monitoring"
+                  ],
+                  "runtime": {
+                        "runtimeMinutes": 31,
+                        "toolCalls": 2,
+                        "successCalls": 1,
+                        "failureCalls": 1
+                  },
+                  "spend": {
+                        "tokens": 17000,
+                        "costUsd": 0.31,
+                        "thresholdState": "normal"
+                  },
+                  "lastEventId": "evt-agent-offline",
+                  "allowedActionIds": [
+                        "reconnect-agent",
+                        "open-logs"
+                  ]
+            },
+            {
+                  "id": "codex-1",
+                  "name": "CODEX-1",
+                  "provider": "codex",
+                  "status": "running",
+                  "statusReason": "pytest running",
+                  "currentTaskId": "task-codex-tests",
+                  "heartbeat": {
+                        "lastSeenAt": "2026-07-23T16:44:54+08:00",
+                        "secondsAgo": 6,
+                        "stale": false,
+                        "offline": false
+                  },
+                  "workspace": "test-runner",
+                  "capabilities": [
+                        "code",
+                        "test"
+                  ],
+                  "runtime": {
+                        "runtimeMinutes": 9,
+                        "toolCalls": 8,
+                        "successCalls": 7,
+                        "failureCalls": 0
+                  },
+                  "spend": {
+                        "tokens": 52000,
+                        "costUsd": 1.02,
+                        "thresholdState": "normal"
+                  },
+                  "lastEventId": "evt-tests-running",
+                  "allowedActionIds": [
+                        "open-task",
+                        "open-logs",
+                        "sync-status"
+                  ]
+            },
+            {
+                  "id": "planner",
+                  "name": "PLANNER",
+                  "provider": "codex",
+                  "status": "recovering",
+                  "statusReason": "恢复进度 12%",
+                  "currentTaskId": "task-plan-refine",
+                  "heartbeat": {
+                        "lastSeenAt": "2026-07-23T16:44:55+08:00",
+                        "secondsAgo": 5,
+                        "stale": false,
+                        "offline": false
+                  },
+                  "workspace": "planning",
+                  "capabilities": [
+                        "planning",
+                        "review"
+                  ],
+                  "runtime": {
+                        "runtimeMinutes": 12,
+                        "toolCalls": 3,
+                        "successCalls": 3,
+                        "failureCalls": 0
+                  },
+                  "spend": {
+                        "tokens": 33000,
+                        "costUsd": 0.64,
+                        "thresholdState": "normal"
+                  },
+                  "lastEventId": "evt-plan-recovering",
+                  "allowedActionIds": [
+                        "open-task",
+                        "open-logs"
+                  ]
+            },
+            {
+                  "id": "critic",
+                  "name": "CRITIC",
+                  "provider": "codex",
+                  "status": "running",
+                  "statusReason": "正在审查 V4.7 契约边界",
+                  "currentTaskId": "task-quality-review",
+                  "heartbeat": {
+                        "lastSeenAt": "2026-07-23T16:44:50+08:00",
+                        "secondsAgo": 10,
+                        "stale": false,
+                        "offline": false
+                  },
+                  "workspace": "quality-gate",
+                  "capabilities": [
+                        "review",
+                        "risk"
+                  ],
+                  "runtime": {
+                        "runtimeMinutes": 7,
+                        "toolCalls": 5,
+                        "successCalls": 5,
+                        "failureCalls": 0
+                  },
+                  "spend": {
+                        "tokens": 22000,
+                        "costUsd": 0.48,
+                        "thresholdState": "normal"
+                  },
+                  "lastEventId": "evt-quality-review",
+                  "allowedActionIds": [
+                        "open-task",
+                        "open-logs"
+                  ]
+            },
+            {
+                  "id": "writer",
+                  "name": "WRITER",
+                  "provider": "codex",
+                  "status": "running",
+                  "statusReason": "整理 README 更新",
+                  "currentTaskId": "task-readme-update",
+                  "heartbeat": {
+                        "lastSeenAt": "2026-07-23T16:44:46+08:00",
+                        "secondsAgo": 14,
+                        "stale": false,
+                        "offline": false
+                  },
+                  "workspace": "docs",
+                  "capabilities": [
+                        "docs",
+                        "summary"
+                  ],
+                  "runtime": {
+                        "runtimeMinutes": 5,
+                        "toolCalls": 2,
+                        "successCalls": 2,
+                        "failureCalls": 0
+                  },
+                  "spend": {
+                        "tokens": 14000,
+                        "costUsd": 0.22,
+                        "thresholdState": "normal"
+                  },
+                  "lastEventId": "evt-docs-update",
+                  "allowedActionIds": [
+                        "open-task",
+                        "open-logs"
+                  ]
+            },
+            {
+                  "id": "idle-1",
+                  "name": "IDLE-1",
+                  "provider": "openclaw",
+                  "status": "idle",
+                  "statusReason": "等待新任务",
+                  "currentTaskId": null,
+                  "heartbeat": {
+                        "lastSeenAt": "2026-07-23T16:44:58+08:00",
+                        "secondsAgo": 2,
+                        "stale": false,
+                        "offline": false
+                  },
+                  "workspace": "standby",
+                  "capabilities": [
+                        "code",
+                        "ops"
+                  ],
+                  "runtime": {
+                        "runtimeMinutes": 0,
+                        "toolCalls": 0,
+                        "successCalls": 0,
+                        "failureCalls": 0
+                  },
+                  "spend": {
+                        "tokens": 0,
+                        "costUsd": 0,
+                        "thresholdState": "normal"
+                  },
+                  "lastEventId": "evt-agent-idle",
+                  "allowedActionIds": [
+                        "open-task",
+                        "sync-status"
+                  ]
+            }
+      ],
+      "tasks": [
+            {
+                  "id": "task-scout-analysis",
+                  "title": "整理 OpenClaw Agent 状态",
+                  "state": "blocked",
+                  "priority": "high",
+                  "ownerAgentId": "scout",
+                  "queue": "openclaw-routing",
+                  "phase": "review",
+                  "blockedReason": "等待 owner approval",
+                  "requiresApproval": true,
+                  "evidenceEventIds": [
+                        "evt-approval-block"
+                  ],
+                  "nextActionId": "approve-resume"
+            },
+            {
+                  "id": "task-router-recover",
+                  "title": "恢复 ROUTER 连接器",
+                  "state": "failed",
+                  "priority": "urgent",
+                  "ownerAgentId": "router",
+                  "queue": "gateway",
+                  "phase": "recovery",
+                  "blockedReason": "命令发送失败",
+                  "requiresApproval": false,
+                  "evidenceEventIds": [
+                        "evt-command-failed",
+                        "evt-log-missing"
+                  ],
+                  "nextActionId": "retry-command"
+            },
+            {
+                  "id": "task-runtime-reconnect",
+                  "title": "重连本地运行时",
+                  "state": "failed",
+                  "priority": "high",
+                  "ownerAgentId": "ops-1",
+                  "queue": "runtime-watch",
+                  "phase": "reconnect",
+                  "blockedReason": "Agent 离线",
+                  "requiresApproval": false,
+                  "evidenceEventIds": [
+                        "evt-agent-offline"
+                  ],
+                  "nextActionId": "reconnect-agent"
+            },
+            {
+                  "id": "task-codex-tests",
+                  "title": "运行 V4.7 原型校验",
+                  "state": "running",
+                  "priority": "normal",
+                  "ownerAgentId": "codex-1",
+                  "queue": "test-runner",
+                  "phase": "verification",
+                  "blockedReason": null,
+                  "requiresApproval": false,
+                  "evidenceEventIds": [
+                        "evt-tests-running"
+                  ],
+                  "nextActionId": "open-logs"
+            },
+            {
+                  "id": "task-plan-refine",
+                  "title": "修订运行时契约计划",
+                  "state": "running",
+                  "priority": "normal",
+                  "ownerAgentId": "planner",
+                  "queue": "planning",
+                  "phase": "implementation",
+                  "blockedReason": null,
+                  "requiresApproval": false,
+                  "evidenceEventIds": [
+                        "evt-plan-recovering"
+                  ],
+                  "nextActionId": "open-task"
+            },
+            {
+                  "id": "task-quality-review",
+                  "title": "审查异常状态覆盖",
+                  "state": "review",
+                  "priority": "normal",
+                  "ownerAgentId": "critic",
+                  "queue": "quality-gate",
+                  "phase": "review",
+                  "blockedReason": null,
+                  "requiresApproval": false,
+                  "evidenceEventIds": [
+                        "evt-quality-review"
+                  ],
+                  "nextActionId": "open-task"
+            },
+            {
+                  "id": "task-readme-update",
+                  "title": "更新 V4.7 文档",
+                  "state": "assigned",
+                  "priority": "normal",
+                  "ownerAgentId": "writer",
+                  "queue": "docs",
+                  "phase": "documentation",
+                  "blockedReason": null,
+                  "requiresApproval": false,
+                  "evidenceEventIds": [
+                        "evt-docs-update"
+                  ],
+                  "nextActionId": "open-task"
+            }
+      ],
+      "events": [
+            {
+                  "id": "evt-approval-block",
+                  "type": "governance",
+                  "severity": "warn",
+                  "timestamp": "2026-07-23T16:44:40+08:00",
+                  "actorId": "scout",
+                  "targetType": "task",
+                  "targetId": "task-scout-analysis",
+                  "summary": "SCOUT 等待 owner approval，审批未处理。",
+                  "evidence": "审批上下文已摘要，原始提示与敏感内容默认隐藏。"
+            },
+            {
+                  "id": "evt-command-failed",
+                  "type": "command",
+                  "severity": "error",
+                  "timestamp": "2026-07-23T16:44:28+08:00",
+                  "actorId": "router",
+                  "targetType": "command",
+                  "targetId": "retry-command",
+                  "summary": "命令发送失败：ROUTER 收到 gateway 502。",
+                  "evidence": "失败原因来自连接器摘要日志，可重试或撤回。"
+            },
+            {
+                  "id": "evt-log-missing",
+                  "type": "log",
+                  "severity": "risk",
+                  "timestamp": "2026-07-23T16:44:20+08:00",
+                  "actorId": "router",
+                  "targetType": "task",
+                  "targetId": "task-router-recover",
+                  "summary": "日志证据缺失：ROUTER 最近事件没有完整回执。",
+                  "evidence": ""
+            },
+            {
+                  "id": "evt-cost-risk",
+                  "type": "cost",
+                  "severity": "risk",
+                  "timestamp": "2026-07-23T16:44:18+08:00",
+                  "actorId": "system",
+                  "targetType": "system",
+                  "targetId": "cost-summary",
+                  "summary": "成本风险：今日成本超过 V4.7 mock 阈值。",
+                  "evidence": "今日 $4.27 / 阈值 $4.00。"
+            },
+            {
+                  "id": "evt-agent-offline",
+                  "type": "agent",
+                  "severity": "error",
+                  "timestamp": "2026-07-23T16:43:20+08:00",
+                  "actorId": "ops-1",
+                  "targetType": "agent",
+                  "targetId": "ops-1",
+                  "summary": "OPS-1 离线，最后心跳超过 90 秒。",
+                  "evidence": "最后在线 2026-07-23T16:43:16+08:00。"
+            },
+            {
+                  "id": "evt-tests-running",
+                  "type": "task",
+                  "severity": "info",
+                  "timestamp": "2026-07-23T16:44:54+08:00",
+                  "actorId": "codex-1",
+                  "targetType": "task",
+                  "targetId": "task-codex-tests",
+                  "summary": "CODEX-1 正在运行 V4.7 verifier。",
+                  "evidence": "测试进度摘要可用于质量门禁。"
+            },
+            {
+                  "id": "evt-plan-recovering",
+                  "type": "task",
+                  "severity": "success",
+                  "timestamp": "2026-07-23T16:44:55+08:00",
+                  "actorId": "planner",
+                  "targetType": "task",
+                  "targetId": "task-plan-refine",
+                  "summary": "PLANNER 已恢复计划上下文。",
+                  "evidence": "恢复进度 12%。"
+            },
+            {
+                  "id": "evt-quality-review",
+                  "type": "task",
+                  "severity": "info",
+                  "timestamp": "2026-07-23T16:44:50+08:00",
+                  "actorId": "critic",
+                  "targetType": "task",
+                  "targetId": "task-quality-review",
+                  "summary": "CRITIC 正在检查异常状态覆盖。",
+                  "evidence": "关注心跳、命令、日志和成本状态。"
+            },
+            {
+                  "id": "evt-docs-update",
+                  "type": "task",
+                  "severity": "info",
+                  "timestamp": "2026-07-23T16:44:46+08:00",
+                  "actorId": "writer",
+                  "targetType": "task",
+                  "targetId": "task-readme-update",
+                  "summary": "WRITER 正在整理 V4.7 README。",
+                  "evidence": "文档更新等待最终 verifier 结果。"
+            },
+            {
+                  "id": "evt-agent-idle",
+                  "type": "agent",
+                  "severity": "success",
+                  "timestamp": "2026-07-23T16:44:58+08:00",
+                  "actorId": "idle-1",
+                  "targetType": "agent",
+                  "targetId": "idle-1",
+                  "summary": "IDLE-1 等待新任务。",
+                  "evidence": "可分配 code 或 ops 类型任务。"
+            }
+      ],
+      "commandTemplates": [
+            {
+                  "id": "open-task",
+                  "label": "任务",
+                  "targetKind": "task",
+                  "riskLevel": "safe",
+                  "requiresApproval": false,
+                  "expectedTransition": "Open task context without changing runtime state.",
+                  "rollbackActionId": null,
+                  "copy": "查看任务上下文，不执行运行时命令。"
+            },
+            {
+                  "id": "open-logs",
+                  "label": "日志",
+                  "targetKind": "task",
+                  "riskLevel": "safe",
+                  "requiresApproval": false,
+                  "expectedTransition": "Open summarized evidence logs.",
+                  "rollbackActionId": null,
+                  "copy": "仅展示摘要证据，默认隐藏敏感内容。"
+            },
+            {
+                  "id": "approve-resume",
+                  "label": "批准恢复",
+                  "targetKind": "task",
+                  "riskLevel": "guarded",
+                  "requiresApproval": true,
+                  "expectedTransition": "task-scout-analysis moves from blocked to running.",
+                  "rollbackActionId": "rollback-command",
+                  "copy": "批准 SCOUT 继续执行当前分析任务。"
+            },
+            {
+                  "id": "retry-command",
+                  "label": "重试命令",
+                  "targetKind": "agent",
+                  "riskLevel": "guarded",
+                  "requiresApproval": false,
+                  "expectedTransition": "router moves from failed to recovering if gateway accepts retry.",
+                  "rollbackActionId": "rollback-command",
+                  "copy": "重试 ROUTER 的安全恢复命令。"
+            },
+            {
+                  "id": "rollback-command",
+                  "label": "撤回",
+                  "targetKind": "command",
+                  "riskLevel": "guarded",
+                  "requiresApproval": false,
+                  "expectedTransition": "Previous command intent is cancelled and task remains failed.",
+                  "rollbackActionId": null,
+                  "copy": "撤回最近一次命令意图，不伪造成功状态。"
+            },
+            {
+                  "id": "reconnect-agent",
+                  "label": "重连",
+                  "targetKind": "agent",
+                  "riskLevel": "safe",
+                  "requiresApproval": false,
+                  "expectedTransition": "offline Agent moves to recovering when heartbeat returns.",
+                  "rollbackActionId": null,
+                  "copy": "尝试重连本地运行时并刷新心跳。"
+            },
+            {
+                  "id": "pause-cost-risk",
+                  "label": "暂停成本风险",
+                  "targetKind": "fleet",
+                  "riskLevel": "guarded",
+                  "requiresApproval": true,
+                  "expectedTransition": "High-spend agents pause new work assignment.",
+                  "rollbackActionId": null,
+                  "copy": "暂停成本风险 Agent 的新增任务分配。"
+            },
+            {
+                  "id": "sync-status",
+                  "label": "同步状态",
+                  "targetKind": "agent",
+                  "riskLevel": "safe",
+                  "requiresApproval": false,
+                  "expectedTransition": "Refresh current Agent heartbeat and source health.",
+                  "rollbackActionId": null,
+                  "copy": "刷新当前 Agent 状态，不改变任务执行。"
+            }
+      ],
+      "costSummary": {
+            "tokensToday": 219000,
+            "costUsdToday": 4.27,
+            "thresholdUsd": 4,
+            "thresholdState": "risk",
+            "riskReason": "今日成本超过 V4.7 mock 阈值"
+      },
+      "governanceSignals": [
+            {
+                  "state": "warn",
+                  "title": "审批未处理",
+                  "body": "SCOUT 需要 owner approval 后才能继续。"
+            },
+            {
+                  "state": "risk",
+                  "title": "运行时离线",
+                  "body": "OPS-1 心跳超过 90 秒。"
+            },
+            {
+                  "state": "risk",
+                  "title": "成本风险",
+                  "body": "今日成本超过 V4.7 mock 阈值。"
+            },
+            {
+                  "state": "warn",
+                  "title": "日志证据缺失",
+                  "body": "ROUTER 最近事件缺少完整回执。"
+            }
+      ],
+      "scenarioPresets": [
+            {
+                  "id": "six",
+                  "label": "6 Agents",
+                  "agentCount": 6,
+                  "intent": "Base review density; core states visible without scrolling."
+            },
+            {
+                  "id": "twenty",
+                  "label": "20 Agents",
+                  "agentCount": 20,
+                  "intent": "Normal team density; filters and search keep blocked agents discoverable."
+            },
+            {
+                  "id": "fifty",
+                  "label": "50 Agents",
+                  "agentCount": 50,
+                  "intent": "Stress density; compact rows stay scannable."
+            },
+            {
+                  "id": "edge",
+                  "label": "Edge Cases",
+                  "agentCount": 8,
+                  "intent": "Shows stale heartbeat, offline Agent, failed command, missing logs, cost risk, and approval block together."
+            }
+      ],
+      "interactionRules": [
+            "Agents sort by statusDefinitions.sortRank, then by heartbeat recency.",
+            "Collapsed Agent rows must remain single-line bars showing only Agent, status, task short name, heartbeat, and the expand affordance; no Agent row is expanded by default.",
+            "Clicking an Agent row selects it, expands inline context, and syncs the detail drawer.",
+            "Blocked and failed Agents must stay discoverable within the first visible rows.",
+            "Filters never hide the active detail drawer until a new Agent is selected.",
+            "If the active Agent is not in the filtered row set, the detail drawer must show a filtered-detail warning instead of clearing context.",
+            "Search matches Agent name, task, queue, workspace, status reason, and latest event.",
+            "Runtime Snapshot, Source Health, privacy mode, cost risk, and governance signals summarize fleet operations above the row list.",
+            "Agent command dock exposes prototype actions only; real execution must pass approval and quality gates.",
+            "Privacy mode hides raw prompts, secrets, and full commands by default."
+      ]
+};
 
-    const seedAgents = [
-      agent("scout", "SCOUT", "blocked", "scout-analysis", 11, 41000, 0.86, 18, "等待任务分配确认", "openclaw-routing", 4, 1, ["任务", "日志", "恢复"]),
-      agent("router", "ROUTER", "failed", "route-sync", 39, 24000, 0.44, 16, "连接器返回 502", "gateway", 6, 4, ["日志", "重试"]),
-      agent("codex-1", "CODEX-1", "running", "codex-tests", 6, 52000, 1.02, 9, "pytest running", "test-runner", 8, 7, ["任务", "日志"]),
-      agent("planner", "PLANNER", "recovering", "plan-refine", 5, 33000, 0.64, 12, "恢复进度 12%", "planning", 3, 3, ["任务", "日志"]),
-      agent("reviewer", "REVIEWER", "idle", "等待分配", 9, 18000, 0.32, 0, "能力：patch review", "review", 0, 0, ["分配", "日志"]),
-      agent("ops-1", "OPS-1", "offline", "heartbeat", 188, 9000, 0.14, 0, "最后心跳超时", "ops", 1, 0, ["重连", "日志"]),
-      agent("bench", "BENCH", "running", "benchmark", 8, 26000, 0.48, 7, "eval running", "eval-lab", 5, 5, ["任务", "日志"]),
-      agent("docs", "DOCS", "idle", "docs-scan", 24, 14000, 0.20, 0, "等待调度", "docs", 0, 0, ["分配", "日志"])
-    ];
-
-    const baseTaskPipeline = [
-      { id: "inbox", label: "Inbox", count: 4 },
-      { id: "assigned", label: "已分配", count: 9 },
-      { id: "running", label: "执行中", count: 7 },
-      { id: "review", label: "待复核", count: 3 },
-      { id: "done", label: "完成", count: 18 }
-    ];
-
-    const baseActivityStream = [
-      { type: "agent", title: "SCOUT 请求任务确认", body: "scout-analysis 阻塞在 owner approval，等待人工确认。" },
-      { type: "task", title: "CODEX-1 写入测试结果", body: "codex-tests 已上传 pytest 片段，等待质量门禁收敛。" },
-      { type: "log", title: "ROUTER 连接器异常", body: "gateway 返回 502，已归档到最近活动和 Agent 详情。" },
-      { type: "system", title: "成本阈值更新", body: "今日 Token / 成本视图同步到桌面巡检层。" }
-    ];
-
-    const baseGovernanceSignals = [
-      { state: "warn", title: "1 个审批未处理", body: "SCOUT 需要用户批准后才能继续写入队列。" },
-      { state: "good", title: "质量门禁在线", body: "测试、日志、回执都保留在当前任务上下文。" },
-      { state: "risk", title: "1 个运行时离线", body: "OPS-1 心跳超时，建议先重连再调度新任务。" }
-    ];
-
-    const missionCommands = ["Wake", "Spawn", "Hide", "Sync Config"];
+    const statusMeta = Object.fromEntries(runtimeSnapshot.statusDefinitions.map((item) => [
+      item.status,
+      {
+        label: item.label,
+        rank: item.sortRank,
+        color: {
+          amber: "#ffb84d",
+          red: "#ff5f73",
+          cyan: "#18d8ff",
+          green: "#24f3a0",
+          violet: "#9b7bff",
+          muted: "#718696"
+        }[item.colorToken] || "#718696"
+      }
+    ]));
 
     const state = {
       scenario: "six",
@@ -1223,76 +2032,84 @@
       expandedId: null
     };
 
-    function agent(id, name, status, task, heartbeat, tokens, cost, runtime, event, queue, toolCalls, successCalls, actions) {
-      return { id, name, status, task, heartbeat, tokens, cost, runtime, event, queue, toolCalls, successCalls, actions };
+    function taskById(taskId) {
+      return runtimeSnapshot.tasks.find((task) => task.id === taskId) || null;
     }
 
-    function generatedAgents(count) {
-      const agents = seedAgents.slice(0, Math.min(count, seedAgents.length));
-      const statusCycle = ["running", "idle", "running", "recovering", "idle", "offline", "running", "blocked", "idle", "failed"];
-      const taskCycle = ["repo-scan", "patch-build", "test-run", "docs-index", "log-trace", "queue-sync", "review-loop"];
-
-      for (let i = agents.length + 1; i <= count; i += 1) {
-        const status = statusCycle[i % statusCycle.length];
-        const task = status === "idle" ? "等待分配" : taskCycle[i % taskCycle.length];
-        const id = `worker-${String(i).padStart(2, "0")}`;
-        agents.push(agent(
-          id,
-          `WORKER-${String(i).padStart(2, "0")}`,
-          status,
-          task,
-          4 + ((i * 7) % 130),
-          9000 + (i * 1700),
-          Number((0.13 + i * 0.027).toFixed(2)),
-          status === "idle" ? 0 : 3 + (i % 28),
-          eventFor(status, i),
-          ["analysis", "build", "review", "ops"][i % 4],
-          status === "idle" ? 0 : 1 + (i % 9),
-          status === "idle" ? 0 : Math.max(0, i % 8),
-          actionsFor(status)
-        ));
-      }
-
-      return agents.sort(agentSort);
+    function eventById(eventId) {
+      return runtimeSnapshot.events.find((event) => event.id === eventId) || null;
     }
 
-    function eventFor(status, index) {
-      const events = {
-        blocked: "等待用户确认",
-        failed: "工具调用失败",
-        running: "任务执行中",
-        recovering: "恢复检查中",
-        idle: "等待调度",
-        offline: "心跳超时"
-      };
-      return `${events[status]} · 批次 ${index}`;
+    function commandsForAgent(agent) {
+      return agent.allowedActionIds
+        .map((actionId) => runtimeSnapshot.commandTemplates.find((command) => command.id === actionId))
+        .filter(Boolean);
     }
 
-    function actionsFor(status) {
-      if (status === "blocked") return ["任务", "日志", "恢复"];
-      if (status === "failed") return ["日志", "重试"];
-      if (status === "offline") return ["重连", "日志"];
-      if (status === "idle") return ["分配", "日志"];
-      return ["任务", "日志"];
+    function latestEvent(agent) {
+      return eventById(agent.lastEventId);
     }
 
     function scenarioCount() {
-      return state.scenario === "six" ? 6 : state.scenario === "twenty" ? 20 : 50;
+      const preset = runtimeSnapshot.scenarioPresets.find((item) => item.id === state.scenario);
+      return preset ? preset.agentCount : 6;
+    }
+
+    function cloneAgent(seed, index) {
+      const statusCycle = ["running", "idle", "running", "recovering", "idle", "offline", "running", "blocked", "idle", "failed"];
+      const status = statusCycle[index % statusCycle.length];
+      const secondsAgo = 4 + ((index * 7) % 130);
+      return {
+        ...seed,
+        id: `worker-${String(index).padStart(2, "0")}`,
+        name: `WORKER-${String(index).padStart(2, "0")}`,
+        status,
+        statusReason: status === "idle" ? "等待新任务" : `${statusMeta[status].label} · 合成密度场景`,
+        currentTaskId: status === "idle" ? null : seed.currentTaskId,
+        heartbeat: {
+          lastSeenAt: runtimeSnapshot.updatedAt,
+          secondsAgo,
+          stale: secondsAgo >= runtimeSnapshot.refreshPolicy.staleAfterSeconds,
+          offline: secondsAgo >= runtimeSnapshot.refreshPolicy.offlineAfterSeconds
+        },
+        workspace: ["analysis", "build", "review", "ops"][index % 4],
+        runtime: {
+          runtimeMinutes: status === "idle" ? 0 : 3 + (index % 28),
+          toolCalls: status === "idle" ? 0 : 1 + (index % 9),
+          successCalls: status === "idle" ? 0 : Math.max(0, index % 8),
+          failureCalls: status === "failed" ? 2 : 0
+        },
+        spend: {
+          tokens: 9000 + (index * 1700),
+          costUsd: Number((0.13 + index * 0.027).toFixed(2)),
+          thresholdState: status === "failed" ? "warn" : "normal"
+        },
+        allowedActionIds: status === "offline" ? ["reconnect-agent", "open-logs"] : ["open-task", "open-logs", "sync-status"]
+      };
     }
 
     function agentSort(a, b) {
-      return statusMeta[a.status].rank - statusMeta[b.status].rank || a.heartbeat - b.heartbeat || a.name.localeCompare(b.name);
+      return statusMeta[a.status].rank - statusMeta[b.status].rank || a.heartbeat.secondsAgo - b.heartbeat.secondsAgo || a.name.localeCompare(b.name);
     }
 
     function allAgents() {
-      return generatedAgents(scenarioCount());
+      const seeds = runtimeSnapshot.agents.map((agent) => ({ ...agent }));
+      if (state.scenario === "edge") return seeds.sort(agentSort);
+      const count = scenarioCount();
+      const agents = seeds.slice(0, Math.min(count, seeds.length));
+      for (let i = agents.length + 1; i <= count; i += 1) {
+        agents.push(cloneAgent(seeds[i % seeds.length], i));
+      }
+      return agents.sort(agentSort);
     }
 
     function visibleAgents() {
       const query = state.query.trim().toLowerCase();
       return allAgents().filter((item) => {
+        const task = taskById(item.currentTaskId);
+        const event = latestEvent(item);
         const matchesFilter = state.filter === "all" || item.status === state.filter;
-        const searchable = `${item.name} ${item.task} ${item.queue} ${item.event}`.toLowerCase();
+        const searchable = `${item.name} ${task ? task.title : "等待分配"} ${item.workspace} ${item.statusReason} ${event ? event.summary : ""}`.toLowerCase();
         return matchesFilter && (!query || searchable.includes(query));
       });
     }
@@ -1302,12 +2119,41 @@
       return agents.find((item) => item.id === state.selectedId) || agents[0];
     }
 
+    function isSelectedVisible() {
+      return visibleAgents().some((item) => item.id === state.selectedId);
+    }
+
     function formatTokenCost(tokens, cost) {
       return `${Math.round(tokens / 1000)}K · $${cost.toFixed(2)}`;
     }
 
-    function formatHeartbeat(seconds) {
+    function formatHeartbeat(heartbeat) {
+      const seconds = heartbeat.secondsAgo;
       return seconds < 60 ? `${seconds} 秒前` : `${Math.round(seconds / 60)} 分钟前`;
+    }
+
+    function taskLabel(agent) {
+      const task = taskById(agent.currentTaskId);
+      return task ? task.title : "等待分配";
+    }
+
+    function renderRuntimeSnapshot() {
+      document.getElementById("runtime-snapshot").innerHTML = `
+        <strong>Runtime Snapshot</strong>
+        <span>刷新策略 ${runtimeSnapshot.refreshPolicy.intervalSeconds}s / stale ${runtimeSnapshot.refreshPolicy.staleAfterSeconds}s / offline ${runtimeSnapshot.refreshPolicy.offlineAfterSeconds}s</span>
+        <span>更新 ${runtimeSnapshot.updatedAt}</span>
+      `;
+      document.getElementById("privacy-mode").innerHTML = `
+        <strong>隐私模式</strong>
+        <span>raw prompt / secret / full command 默认隐藏，仅展示摘要证据</span>
+      `;
+    }
+
+    function renderSourceHealth() {
+      const items = Object.values(runtimeSnapshot.sourceHealth);
+      document.getElementById("source-health").innerHTML = items.map((source) => `
+        <span class="source-chip source-${source.state}">${source.label}: ${source.state}${source.reason ? ` · ${source.reason}` : ""}</span>
+      `).join("");
     }
 
     function renderSummary() {
@@ -1317,34 +2163,30 @@
         return acc;
       }, {});
       const attention = (counts.blocked || 0) + (counts.failed || 0) + (counts.offline || 0);
-      const tokens = agents.reduce((sum, item) => sum + item.tokens, 0);
-      const cost = agents.reduce((sum, item) => sum + item.cost, 0);
       const firstAttentionIndex = agents.findIndex((item) => ["blocked", "failed", "offline"].includes(item.status));
 
       document.querySelector('[data-testid="session-total"]').textContent = `${Math.min(4, Math.max(2, counts.running || 0))} / 4`;
       document.querySelector('[data-testid="agent-total"]').textContent = `${agents.length}`;
       document.querySelector('[data-testid="attention-total"]').textContent = `${attention}`;
-      document.querySelector('[data-testid="token-cost"]').textContent = `${Math.round(tokens / 1000)}K · $${cost.toFixed(2)}`;
+      document.querySelector('[data-testid="token-cost"]').textContent = `${Math.round(runtimeSnapshot.costSummary.tokensToday / 1000)}K · $${runtimeSnapshot.costSummary.costUsdToday.toFixed(2)}`;
       document.querySelector('[data-testid="blocked-position"]').textContent = firstAttentionIndex === -1 ? "无阻塞" : `首屏第 ${firstAttentionIndex + 1} 行`;
     }
 
     function renderTaskPipeline() {
-      const agents = allAgents();
-      const counts = agents.reduce((acc, item) => {
-        acc[item.status] = (acc[item.status] || 0) + 1;
+      const stages = [
+        { id: "inbox", label: "Inbox" },
+        { id: "assigned", label: "已分配" },
+        { id: "running", label: "执行中" },
+        { id: "review", label: "待复核" },
+        { id: "done", label: "完成" }
+      ];
+      const counts = runtimeSnapshot.tasks.reduce((acc, task) => {
+        acc[task.state] = (acc[task.state] || 0) + 1;
         return acc;
       }, {});
-      const dynamicCounts = {
-        inbox: Math.max(2, Math.round(agents.length / 9)),
-        assigned: Math.max(3, Math.round(agents.length / 4)),
-        running: counts.running || 0,
-        review: (counts.blocked || 0) + (counts.failed || 0),
-        done: 18 + Math.round(agents.length / 3)
-      };
-
-      document.getElementById("task-pipeline").innerHTML = baseTaskPipeline.map((stage) => `
+      document.getElementById("task-pipeline").innerHTML = stages.map((stage) => `
         <div class="pipeline-chip" data-pipeline-stage="${stage.id}">
-          <strong>${dynamicCounts[stage.id] ?? stage.count}</strong>
+          <strong>${counts[stage.id] || 0}</strong>
           <span>${stage.label}</span>
         </div>
       `).join("");
@@ -1352,21 +2194,21 @@
 
     function renderActivityStream() {
       const selected = selectedAgent();
+      const selectedEvent = latestEvent(selected);
       const events = [
-        { type: "focus", title: `${selected.name} 已选中`, body: `${selected.task} · ${selected.event}` },
-        ...baseActivityStream
+        { type: "focus", summary: `${selected.name} 已选中：${selectedEvent ? selectedEvent.summary : selected.statusReason}`, severity: selected.status },
+        ...runtimeSnapshot.events
       ];
-
       document.getElementById("activity-stream").innerHTML = events.slice(0, 4).map((event) => `
-        <li class="activity-item" data-activity-type="${event.type}">
+        <li class="activity-item" data-activity-type="${event.type || "focus"}">
           <span class="activity-dot" aria-hidden="true"></span>
-          <span><strong>${event.title}</strong>${event.body}</span>
+          <span><strong>${event.severity || "focus"}</strong>${event.summary}</span>
         </li>
       `).join("");
     }
 
     function renderGovernanceSignals() {
-      document.getElementById("governance-signals").innerHTML = baseGovernanceSignals.map((gate) => `
+      document.getElementById("governance-signals").innerHTML = runtimeSnapshot.governanceSignals.map((gate) => `
         <li class="governance-item" data-governance-state="${gate.state}">
           <span class="gate-dot ${gate.state}" aria-hidden="true"></span>
           <span><strong>${gate.title}</strong>${gate.body}</span>
@@ -1374,10 +2216,17 @@
       `).join("");
     }
 
+    function rowBadges(agent) {
+      const badges = [];
+      if (agent.heartbeat.stale && !agent.heartbeat.offline) badges.push("心跳延迟");
+      if (agent.heartbeat.offline) badges.push("离线");
+      if (agent.spend.thresholdState === "risk") badges.push("成本风险");
+      return badges.length ? `<span class="row-badges">${badges.map((badge) => `<span class="row-chip">${badge}</span>`).join("")}</span>` : "";
+    }
+
     function renderRows() {
       const list = document.getElementById("agent-list");
       const agents = visibleAgents();
-
       if (!agents.length) {
         list.innerHTML = '<div class="empty-state">没有匹配的 Agent。调整筛选或搜索条件。</div>';
         return;
@@ -1402,8 +2251,8 @@
               <span class="agent-name"><span class="status-light" aria-hidden="true"></span><span class="agent-name-text">${item.name}</span></span>
             </span>
             <span class="row-status">${meta.label}</span>
-            <span class="row-task">${item.task}</span>
-            <span class="row-heartbeat">${formatHeartbeat(item.heartbeat)}</span>
+            <span class="row-task">${taskLabel(item)}</span>
+            <span class="row-heartbeat">${formatHeartbeat(item.heartbeat)} ${rowBadges(item)}</span>
             <span class="row-action">${isExpanded ? "收起" : "展开"}</span>
             ${isExpanded ? renderExpandedContext(item) : ""}
           </button>
@@ -1412,45 +2261,59 @@
     }
 
     function renderExpandedContext(item) {
+      const task = taskById(item.currentTaskId);
+      const event = latestEvent(item);
       return `
         <span class="expanded-context" data-testid="expanded-context">
-          <span><strong>最近事件</strong>${item.event}</span>
-          <span><strong>Token / 成本</strong>${formatTokenCost(item.tokens, item.cost)}</span>
-          <span><strong>工具 / 运行</strong>工具 ${item.successCalls}/${item.toolCalls} · ${item.runtime ? `${item.runtime} 分钟` : "待命"}</span>
-          <span><strong>队列 / 下一步</strong>${item.queue} · ${item.actions.join(" / ")} · ${missionCommands.slice(0, 2).join(" / ")}</span>
+          <span><strong>最近事件</strong>${event ? event.summary : item.statusReason}</span>
+          <span><strong>Token / 成本</strong>${formatTokenCost(item.spend.tokens, item.spend.costUsd)} · ${item.spend.thresholdState}</span>
+          <span><strong>工具 / 运行</strong>工具 ${item.runtime.successCalls}/${item.runtime.toolCalls} · ${item.runtime.runtimeMinutes ? `${item.runtime.runtimeMinutes} 分钟` : "待命"}</span>
+          <span><strong>队列 / 下一步</strong>${item.workspace} · ${task ? task.phase : "standby"} · ${commandsForAgent(item).map((command) => command.label).join(" / ")}</span>
         </span>
       `;
     }
 
     function renderDetail() {
       const item = selectedAgent();
+      const task = taskById(item.currentTaskId);
+      const event = latestEvent(item);
       const meta = statusMeta[item.status];
       const detail = document.getElementById("detail-panel");
+      const selectedVisible = isSelectedVisible();
+      const relatedEvents = runtimeSnapshot.events.filter((entry) =>
+        entry.targetId === item.id || entry.targetId === item.currentTaskId || (task && task.evidenceEventIds.includes(entry.id))
+      );
+      const commandFailure = relatedEvents.find((entry) => entry.type === "command" && entry.severity === "error");
+      const missingLog = relatedEvents.find((entry) => entry.type === "log" && !entry.evidence);
       detail.style.setProperty("--detail-color", meta.color);
       detail.innerHTML = `
         <p class="detail-kicker">Agent 详情</p>
         <h2 class="detail-title">${item.name} · ${meta.label}</h2>
-        <span class="status-badge">${item.event}</span>
+        <span class="status-badge">${item.statusReason}</span>
+        ${selectedVisible ? "" : `<div class="filtered-warning" data-testid="filtered-detail-warning">当前筛选未包含此 Agent。可清除筛选或选择一个可见 Agent。</div>`}
         <div class="detail-grid">
-          <div class="detail-item"><span>当前任务</span><strong>${item.task}</strong></div>
-          <div class="detail-item"><span>最后心跳</span><strong>${formatHeartbeat(item.heartbeat)}</strong></div>
-          <div class="detail-item"><span>Token / 成本</span><strong>${formatTokenCost(item.tokens, item.cost)}</strong></div>
-          <div class="detail-item"><span>工具调用</span><strong>${item.toolCalls} 次 · 成功 ${item.successCalls} 次</strong></div>
+          <div class="detail-item"><span>当前任务</span><strong>${task ? task.title : "等待分配"}</strong></div>
+          <div class="detail-item"><span>最后心跳</span><strong>${formatHeartbeat(item.heartbeat)}${item.heartbeat.stale ? " · 心跳延迟" : ""}</strong></div>
+          <div class="detail-item"><span>Token / 成本</span><strong>${formatTokenCost(item.spend.tokens, item.spend.costUsd)}${item.spend.thresholdState === "risk" ? " · 成本风险" : ""}</strong></div>
+          <div class="detail-item"><span>工具调用</span><strong>${item.runtime.toolCalls} 次 · 成功 ${item.runtime.successCalls} 次 · 失败 ${item.runtime.failureCalls} 次</strong></div>
         </div>
         <ul class="event-log">
-          <li>${item.event}</li>
-          <li>队列：${item.queue}</li>
-          <li>${item.runtime ? `运行 / 等待：${item.runtime} 分钟` : "当前待命，可直接分配任务"}</li>
+          <li>${event ? event.summary : item.statusReason}</li>
+          <li>队列：${item.workspace}${task ? ` · 阶段：${task.phase}` : ""}</li>
+          <li>${item.runtime.runtimeMinutes ? `运行 / 等待：${item.runtime.runtimeMinutes} 分钟` : "当前待命，可直接分配任务"}</li>
         </ul>
+        ${commandFailure ? `<div class="risk-panel error" data-testid="command-failure">命令发送失败：${commandFailure.summary}。可重试、撤回或查看日志。</div>` : ""}
+        ${missingLog ? `<div class="risk-panel">日志证据缺失：${missingLog.summary}。不伪造证据，可刷新或打开来源。</div>` : ""}
+        ${runtimeSnapshot.costSummary.thresholdState === "risk" || item.spend.thresholdState === "risk" ? `<div class="risk-panel">成本风险：${runtimeSnapshot.costSummary.riskReason}</div>` : ""}
         <div class="actions">
-          ${item.actions.map((action, index) => `<button class="action-button${index === 0 ? " primary" : ""}" type="button">${action}</button>`).join("")}
+          ${commandsForAgent(item).map((command, index) => `<button class="action-button${index === 0 ? " primary" : ""}" type="button">${command.label}</button>`).join("")}
         </div>
         <div class="command-dock" data-testid="agent-command-dock">
           <p class="command-dock-title">Agent 操作指令</p>
           <div class="command-grid">
-            ${missionCommands.map((command) => `<button class="command-button" type="button" aria-label="${command} ${item.name}">${command}</button>`).join("")}
+            ${commandsForAgent(item).map((command) => `<button class="command-button" type="button" aria-label="${command.label} ${item.name}">${command.label}</button>`).join("")}
           </div>
-          <p class="operator-note">指令台用于表达 Wake / Spawn / Hide / Sync Config 等运行态动作，真正执行前仍需经过质量门禁和审批。</p>
+          <p class="operator-note">指令台用于表达可视化原型动作；真实执行前仍需经过审批、质量门禁和证据检查。</p>
         </div>
       `;
     }
@@ -1465,17 +2328,10 @@
       document.querySelector("[data-testid='agent-search']").value = state.query;
     }
 
-    function ensureSelectedVisible() {
-      const agents = visibleAgents();
-      if (!agents.find((item) => item.id === state.selectedId) && agents[0]) {
-        state.selectedId = agents[0].id;
-        state.expandedId = null;
-      }
-    }
-
     function render() {
-      ensureSelectedVisible();
       renderControls();
+      renderRuntimeSnapshot();
+      renderSourceHealth();
       renderSummary();
       renderTaskPipeline();
       renderRows();
