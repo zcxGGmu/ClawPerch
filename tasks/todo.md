@@ -23,3 +23,4 @@
 - Written spec saved at `docs/superpowers/specs/2026-07-23-clawperch-v4-interaction-design.md`.
 - User approved the V4 interaction spec and requested moving into implementation planning.
 - Implementation plan saved at `docs/superpowers/plans/2026-07-23-clawperch-v4-prototype-polish.md`.
+- V4 implementation started with a verifier so asset generation can be checked after each screen pass.
