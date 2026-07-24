@@ -213,8 +213,9 @@
 - Phase 0 architecture artifacts drafted on 2026-07-24: ADRs 0001-0005, V5 desktop shell/runtime integration spec, and V5 desktop MVP implementation plan.
 - Phase 0 was approved to proceed by the user's 2026-07-24 continuation instruction.
 - Phase 0 architecture checkpoint: `51f834b docs: 编写 ClawPerch V5 Phase 0 架构规划`.
-- Handoff/status docs were updated after the architecture checkpoint; run `git log -1 --oneline` at startup to confirm the latest status commit.
+- Latest handoff/status checkpoint: `86540d6 docs: 记录 ClawPerch V5 Phase 1 验证状态`; run `git log -1 --oneline` at startup to confirm whether a newer status commit exists.
 - Phase 1 scaffold checkpoint: `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`.
+- Phase 1 status checkpoint: `86540d6 docs: 记录 ClawPerch V5 Phase 1 验证状态`.
 - Phase 1 scaffold adds the pnpm workspace, Tauri + React desktop app shell, fixture-mode empty state, `get_app_info` command, app-shell smoke test, and `pnpm verify:scaffold`.
 - Phase 1 verification passed on 2026-07-24: `pnpm verify:scaffold`, including app-shell test, TypeScript typecheck, Vite build, Tauri no-bundle build, Cargo test, prototype-import guard, and `git diff --check`.
 - Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold.

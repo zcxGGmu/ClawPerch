@@ -40,8 +40,8 @@ Current branch state:
 
 - Current implementation branch is `codex/clawperch-v5-desktop-mvp`.
 - Phase 0 architecture documentation checkpoint remains `51f834b`.
-- Handoff/status docs were updated after the architecture checkpoint; run `git log -1 --oneline` at startup to confirm the latest status commit.
 - Phase 1 scaffold code checkpoint is `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`.
+- Latest handoff/status checkpoint is `86540d6 docs: 记录 ClawPerch V5 Phase 1 验证状态`; run `git log -1 --oneline` at startup to confirm whether a newer status commit exists.
 
 Completed:
 
@@ -53,6 +53,8 @@ Completed:
 - Phase 0 implementation plan created at `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
 - Phase 1 Desktop App Scaffold completed with pnpm workspace, Tauri + React shell, fixture-mode empty Runtime Snapshot state, app info command, smoke test, and scaffold verifier.
   - Evidence: code checkpoint `d53c4ed`; `pnpm verify:scaffold` passed with Tauri no-bundle build included.
+- Handoff/status docs updated after Phase 1 verification.
+  - Evidence: status checkpoint `86540d6 docs: 记录 ClawPerch V5 Phase 1 验证状态`.
 
 Not completed:
 

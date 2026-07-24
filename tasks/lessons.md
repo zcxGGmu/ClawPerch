@@ -9,3 +9,4 @@
 - For ClawPerch Agent Fleet, the default Agent list item must read as one compact horizontal bar; queue, cost, recent event, tool-call counts, and explanatory context belong in the expanded row or detail drawer.
 - After each completed project phase, commit the finished changes with a detailed Chinese commit message so restarted Codex sessions preserve the same checkpointing habit without a reminder.
 - After each stage-level checkpoint, automatically update `tasks/todo.md`, `tasks/clawperch-v5-development-checklist.md`, and any handoff prompt/status file with completed items, unfinished items, verification evidence, the latest commit SHA, and the exact next action before ending the turn.
+- When the user asks to preserve a working habit, record it immediately in `tasks/lessons.md`; for ClawPerch stage checkpoints, always update status docs and the next-startup prompt, include both code and status-document commit SHAs, then commit those docs before ending.
