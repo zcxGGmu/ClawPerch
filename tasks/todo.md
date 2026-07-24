@@ -228,8 +228,8 @@
 - [x] Write failing selector tests for visible Agents, detail state, commands, runtime health, and governance summary.
 - [x] Implement the fixture service, store reducer/actions, and selectors.
 - [x] Run Phase 3 Task 3 verification: focused runtimeSnapshot tests, desktop typecheck, workspace tests, and `git diff --check`.
-- [ ] Update V5 checklist, this todo file, and next-startup prompt with evidence and next action.
-- [ ] Commit the Phase 3 Task 3 checkpoint with a Chinese commit message.
+- [x] Update V5 checklist, this todo file, and next-startup prompt with evidence and next action.
+- [x] Commit the Phase 3 Task 3 checkpoint with a Chinese commit message.
 
 ## Review
 
@@ -255,3 +255,5 @@
 - Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service.
 - Not completed yet: Phase 3 React Agent Mission Control UI migration, Phase 4 adapter packaging/runtime service, Phase 5 SQLite settings, Phase 6 Command Broker, Phase 7 release candidate, Phase 8 real-source integration.
 - Next startup should begin with Phase 3 / Task 4 “React Agent Mission Control Migration” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
+
+- Task 3 is now closed with a stable code checkpoint at `9b1cf5e feat: 接入 fixture Runtime Snapshot store`.
