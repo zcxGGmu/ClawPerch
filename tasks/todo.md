@@ -258,6 +258,19 @@
 - [x] Update V5 checklist, this todo file, and next-startup prompt with evidence and next action.
 - [x] Commit the Phase 3 parity checkpoint with a Chinese commit message.
 
+## Phase 4 Runtime Adapter Package Promotion Checkpoint
+
+- [x] Confirm startup git status, current branch, and latest handoff/status commit before Phase 4 edits.
+- [x] Review inline AGENTS.md instructions, lessons, V5 checklist, next-startup prompt, V5 integration spec, implementation plan Task 5, and ADRs 0001-0005.
+- [x] Copy V4.8 adapter fixtures into `packages/runtime-adapter/fixtures/`.
+- [x] Write failing adapter package tests for valid generation, degraded source exit `10`, validation failure exit `20`, privacy block exit `30`, invalid config exit `40`, unexpected provider failure exit `50`, and source timeout degradation.
+- [x] Run the focused adapter package tests and record Red evidence.
+- [x] Implement `clawperch_adapter` package modules for CLI, providers, sanitization, snapshot mapping, and run summaries.
+- [x] Verify adapter output validates against the shared Runtime Snapshot contract semantics.
+- [x] Run Phase 4 Task 5 verification: adapter package tests, adapter CLI generation, sensitive marker scan, root test/typecheck/build, and `git diff --check`.
+- [x] Update V5 checklist, this todo file, and next-startup prompt with evidence and next action.
+- [x] Commit the Phase 4 Task 5 checkpoint with a Chinese commit message.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.
@@ -279,9 +292,9 @@
 - Phase 3 Task 3 copies the V4.8 generated Runtime Snapshot into `apps/desktop/src/fixtures/runtime/base-runtime-snapshot.json`, adds a validating fixture service, adds `RuntimeSnapshotStore`, and adds selector coverage for visible Agents, selected detail preservation, available commands, runtime health, and governance summary.
 - Phase 3 Task 3 Red evidence: `pnpm --filter @clawperch/desktop test -- --run runtimeSnapshot` failed before implementation because `runtimeSnapshotStore` and `runtimeSnapshotSelectors` modules did not exist.
 - Phase 3 Task 3 verification evidence: focused runtimeSnapshot tests passed with 12 tests, `pnpm --filter @clawperch/desktop typecheck` passed, root `pnpm test` passed with 24 total tests across runtime-contract and desktop, and `git diff --check` passed.
-- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, and Phase 3 fixture UI parity.
-- Not completed yet: Phase 4 adapter packaging/runtime service, Phase 5 SQLite settings, Phase 6 Command Broker, Phase 7 release candidate, Phase 8 real-source integration.
-- Next startup should begin with Phase 4 / Task 5 “Runtime Adapter Package Promotion” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
+- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, and Phase 4 Task 5 Runtime Adapter Package Promotion.
+- Not completed yet: Phase 4 Task 6 local runtime service, Phase 5 SQLite settings, Phase 6 Command Broker, Phase 7 release candidate, Phase 8 real-source integration.
+- Next startup should begin with Phase 4 / Task 6 “Tauri Local Runtime Service” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
 
 - Task 3 is now closed with a stable code checkpoint at `9b1cf5e feat: 接入 fixture Runtime Snapshot store`.
 - Phase 3 Task 4 Red evidence: `pnpm --filter @clawperch/desktop test -- --run Agent` failed before implementation because `AgentRow` and `AgentDetailDrawer` modules did not exist.
@@ -296,4 +309,11 @@
 - Phase 3 parity verification evidence: focused parity tests passed with 8 tests, desktop suite passed with 26 tests, desktop build passed, root `pnpm test`, root `pnpm typecheck`, root `pnpm build`, `pnpm --filter @clawperch/desktop test:e2e`, `python3 scripts/verify_sensitive_markers.py`, and `git diff --check` all passed.
 - Phase 3 parity screenshot evidence: `apps/desktop/e2e/.artifacts/screenshots/fixture-base.png` and `apps/desktop/e2e/.artifacts/screenshots/agent-density-50.png`; visual review confirmed compact rows remain single-line/collapsed by default and 50-Agent density does not leak expanded content.
 - Remaining Phase 3 work before exit: none; Phase 3 fixture-mode UI parity is closed.
-- Next implementation step: Phase 4 Task 5 should promote the V4.8 Runtime Adapter into `packages/runtime-adapter/`, starting with failing adapter package tests and preserving schema/privacy boundaries.
+- Next implementation step: Phase 4 Task 6 should connect the adapter package through the Tauri local runtime service, starting with failing Rust command integration tests and frontend runtime service IPC tests.
+- Phase 4 startup check on 2026-07-25: root `AGENTS.md` file was not present, so the inline AGENTS.md instructions from the user message are authoritative for this turn; work moved from `main` latest `f0ff105 docs: 记录 ClawPerch V5 Phase 3 parity 状态` onto isolated branch `codex/phase4-runtime-adapter`.
+- Phase 4 Task 5 code checkpoint: `ed77ef0 feat: 提升 Runtime Adapter 为本地包`.
+- Phase 4 Task 5 Red evidence: `python3 -m pytest packages/runtime-adapter/py/tests -q` failed with 9 failures because `clawperch_adapter.cli` did not exist.
+- Phase 4 Task 5 implementation promotes V4.8 fixtures into `packages/runtime-adapter/fixtures/`, adds `clawperch_adapter` Python package modules for CLI/provider/sanitize/map/summary, adds `source-config.fixture.json`, adds package tests for exit codes `0/10/20/30/40/50`, timeout degradation, privacy probes for all providers, and adapter run summaries.
+- Phase 4 Task 5 verification evidence: adapter tests passed with 10 tests, adapter CLI generated an 8-Agent / 7-task / 10-event fixture Runtime Snapshot, adapter sensitive marker scan passed over fixtures and generated artifact, runtime-contract focused tests passed with 10 tests, `pnpm validate:runtime-fixtures` passed, root `pnpm test` passed with 36 total tests across runtime-contract and desktop, root `pnpm typecheck` passed, root `pnpm build` passed, and `git diff --check` passed.
+- Remaining Phase 4 work: Task 6 Tauri Local Runtime Service, including `refresh_runtime_snapshot`, command envelope, typed runtime errors, frontend IPC service integration, and adapter failure UI state.
+- Next implementation step: Phase 4 Task 6 “Tauri Local Runtime Service” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.

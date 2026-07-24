@@ -38,7 +38,9 @@ Last updated: 2026-07-25.
 
 Current branch state:
 
-- Current implementation branch is `codex/clawperch-v5-desktop-mvp`.
+- Current implementation branch is `codex/phase4-runtime-adapter`.
+- Phase 4 Task 5 Runtime Adapter Package Promotion checkpoint is `ed77ef0 feat: 提升 Runtime Adapter 为本地包`.
+- Startup evidence: `git status --short --branch` returned `## main...origin/main` before branching, then work moved to `codex/phase4-runtime-adapter`; latest status commit at startup was `f0ff105 docs: 记录 ClawPerch V5 Phase 3 parity 状态`.
 - Phase 0 architecture documentation checkpoint remains `51f834b`.
 - Phase 1 scaffold code checkpoint is `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`.
 - Phase 2 Runtime Contract Package checkpoint is `1c0e59d feat: 提升 Runtime Snapshot 共享契约`.
@@ -70,15 +72,17 @@ Completed:
   - Evidence: code checkpoint `97255c2`; code reviewer reported medium findings for compact row accessible name and repeated row selector work plus preview-only command button suggestion. Fix added full compact row accessible names, `selectVisibleAgentRows`, preview chips for inert commands, and CommandDock/selector tests. Focused review-fix tests passed with 11 tests, desktop suite passed with 19 tests, desktop build passed, root `pnpm test` passed with 29 total tests, root `pnpm typecheck` passed, and `git diff --check` passed.
 - Phase 3 fixture UI parity completed.
   - Evidence: code checkpoint `e5d8430`; added TaskPipeline, ActivityStream, GovernancePanel, feature-level error boundary, stale snapshot banner, Agent row keyboard navigation, command availability tests, Playwright fixture journeys, DOM sensitive-marker scan, and screenshot review. Verification passed: focused parity tests with 8 tests, desktop suite with 26 tests, desktop build, root `pnpm test`, root `pnpm typecheck`, root `pnpm build`, Playwright fixture journeys with 4 tests, `python3 scripts/verify_sensitive_markers.py`, and `git diff --check`. Screenshot evidence: `apps/desktop/e2e/.artifacts/screenshots/fixture-base.png` and `apps/desktop/e2e/.artifacts/screenshots/agent-density-50.png`.
+- Phase 4 Task 5 Runtime Adapter Package Promotion completed.
+  - Evidence: code checkpoint `ed77ef0`; Red test failed with 9 failures because `clawperch_adapter.cli` did not exist; post-implementation adapter tests passed with 10 tests; CLI generated an 8-Agent / 7-task / 10-event fixture snapshot; sensitive marker scan passed over adapter fixtures and generated artifact; runtime-contract focused tests and `pnpm validate:runtime-fixtures` passed; root `pnpm test`, `pnpm typecheck`, `pnpm build`, and `git diff --check` passed.
 
 Not completed:
 
-- Phases 4-8 have not started.
+- Phase 4 Task 6 and Phases 5-8 have not started.
 - Cross-cutting security/privacy, documentation, review, and merge trackers remain mostly open until implementation produces executable evidence.
 
 Recommended next action:
 
-- Continue Phase 4 from `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`: promote the V4.8 Runtime Adapter into `packages/runtime-adapter/`, start with failing adapter package tests, and preserve schema/privacy boundaries.
+- Continue Phase 4 from `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`: begin Task 6 Tauri Local Runtime Service with failing Rust command integration tests and frontend service tests.
 - Before any next code edits, run `git status --short --branch` and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, and the V5 implementation plan.
 
 Restart prompt:
@@ -86,7 +90,7 @@ Restart prompt:
 ```text
 继续 ClawPerch V5 Desktop MVP 开发。请先阅读并遵循 AGENTS.md 指令，然后复习 tasks/lessons.md、tasks/todo.md、tasks/clawperch-v5-development-checklist.md、tasks/next-startup-prompt.md、docs/superpowers/specs/2026-07-24-clawperch-v5-desktop-shell-runtime-integration-design.md、docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md，以及 docs/architecture/adr-0001 到 adr-0005。
 
-当前状态：Phase 0 ADR/spec/implementation-plan、Phase 1 desktop scaffold、Phase 2 runtime contract package、Phase 3 Task 3 Runtime Snapshot Store and Fixture Service、Phase 3 Task 4 React Agent Mission Control vertical slice 与 Phase 3 fixture UI parity 均已完成。Phase 1 code checkpoint 为 `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`；Phase 2 checkpoint 为 `1c0e59d feat: 提升 Runtime Snapshot 共享契约`；Phase 3 Task 3 checkpoint 为 `9b1cf5e feat: 接入 fixture Runtime Snapshot store`；Phase 3 Task 4 UI checkpoint 为 `7a9c77d feat: 迁移 Agent Mission Control 前端`；Task 4 review-fix checkpoint 为 `97255c2 fix: 改进 Agent 行可访问性与命令预览`；Phase 3 parity checkpoint 为 `e5d8430 feat: 补齐 Phase 3 fixture UI parity`。Phase 3 parity 已补 TaskPipeline、ActivityStream、GovernancePanel、feature-level error boundary、stale snapshot UI、Agent row keyboard navigation、command availability tests、Playwright fixture journeys、DOM sensitive-marker scan 与 screenshot review。验证 focused parity tests、desktop suite、desktop build、root `pnpm test`、root `pnpm typecheck`、root `pnpm build`、Playwright fixture journeys、`python3 scripts/verify_sensitive_markers.py` 和 `git diff --check` 均通过；截图证据位于 `apps/desktop/e2e/.artifacts/screenshots/fixture-base.png` 与 `apps/desktop/e2e/.artifacts/screenshots/agent-density-50.png`。请先确认 git status、当前分支和 `git log -1 --oneline`，然后继续 Phase 4：从 `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md` 的 Task 5 开始，提升 V4.8 Runtime Adapter 为 `packages/runtime-adapter/` 本地包，先写 failing adapter package tests，再迁移 fixtures/CLI/provider/sanitize/map/summary，并持续更新 tasks/clawperch-v5-development-checklist.md、tasks/todo.md、tasks/next-startup-prompt.md 和必要的 lessons。每个阶段性 checkpoint 完成后，自动更新开发状态文档、记录完成/未完成项、运行验证、提交中文 commit，并给出下一次启动可直接使用的续跑提示词。
+当前状态：Phase 0 ADR/spec/implementation-plan、Phase 1 desktop scaffold、Phase 2 runtime contract package、Phase 3 Task 3 Runtime Snapshot Store and Fixture Service、Phase 3 Task 4 React Agent Mission Control vertical slice、Phase 3 fixture UI parity 与 Phase 4 Task 5 Runtime Adapter Package Promotion 均已完成。Phase 1 code checkpoint 为 `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`；Phase 2 checkpoint 为 `1c0e59d feat: 提升 Runtime Snapshot 共享契约`；Phase 3 Task 3 checkpoint 为 `9b1cf5e feat: 接入 fixture Runtime Snapshot store`；Phase 3 Task 4 UI checkpoint 为 `7a9c77d feat: 迁移 Agent Mission Control 前端`；Task 4 review-fix checkpoint 为 `97255c2 fix: 改进 Agent 行可访问性与命令预览`；Phase 3 parity checkpoint 为 `e5d8430 feat: 补齐 Phase 3 fixture UI parity`；Phase 4 Task 5 checkpoint 为 `ed77ef0 feat: 提升 Runtime Adapter 为本地包`。Phase 4 Task 5 已补 `packages/runtime-adapter/` Python 本地包、fixture source config、CLI `generate --sources --output --mode --privacy`、provider/sanitize/map/summary 模块、exit code `0/10/20/30/40/50` 覆盖、timeout/degraded valid snapshot、privacy probe tests、adapter run summary 和 adapter artifact sensitive-marker scan。验证 adapter tests、adapter CLI generation、adapter sensitive marker scan、runtime-contract focused tests、`pnpm validate:runtime-fixtures`、root `pnpm test`、root `pnpm typecheck`、root `pnpm build` 和 `git diff --check` 均通过。请先确认 git status、当前分支和 `git log -1 --oneline`，然后继续 Phase 4：从 `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md` 的 Task 6 开始，先写 failing Tauri `refresh_runtime_snapshot` command integration test 和 frontend `runtimeSnapshotService` IPC tests，再实现 adapter runner、CommandResponse envelope、typed RuntimeError、bounded sidecar invocation、last-valid snapshot behavior 和 frontend service integration，并持续更新 tasks/clawperch-v5-development-checklist.md、tasks/todo.md、tasks/next-startup-prompt.md 和必要的 lessons。每个阶段性 checkpoint 完成后，自动更新开发状态文档、记录完成/未完成项、运行验证、提交中文 commit，并给出下一次启动可直接使用的续跑提示词。
 ```
 
 ## Global Gates
@@ -424,6 +428,8 @@ Phase 3 exit criteria:
 
 Goal: move Runtime Adapter work out of prototype docs and expose validated snapshots through the desktop runtime boundary.
 
+Status: Task 5 Runtime Adapter Package Promotion completed on branch `codex/phase4-runtime-adapter` with checkpoint `ed77ef0`. Task 6 Tauri local runtime service remains pending.
+
 Dependencies:
 
 - Phase 2 contract package complete.
@@ -431,25 +437,44 @@ Dependencies:
 
 Checklist:
 
-- [ ] Create `packages/runtime-adapter/py/`.
-- [ ] Move or copy adapter code from prototype into package form.
-- [ ] Move fixtures into `packages/runtime-adapter/fixtures/`.
-- [ ] Preserve V4.8 adapter tests until package tests provide equivalent coverage.
-- [ ] Add Python package structure for `clawperch_adapter`.
-- [ ] Add adapter CLI command: `generate`.
-- [ ] Add CLI args: `--sources`, `--output`, `--mode`, `--privacy`.
-- [ ] Add adapter exit code `0` for success.
-- [ ] Add adapter exit code `10` for degraded valid snapshot.
-- [ ] Add adapter exit code `20` for validation failure.
-- [ ] Add adapter exit code `30` for privacy block.
-- [ ] Add adapter exit code `40` for invalid source config.
-- [ ] Add adapter exit code `50` for unexpected failure.
-- [ ] Add adapter run summary generation.
-- [ ] Add provider interface: `read_source`, `health`, `sanitize`, `map`.
-- [ ] Add fixture providers for OpenClaw, Codex, local scanner, and logs.
-- [ ] Add source timeout behavior.
-- [ ] Add partial degraded-source behavior for schema-valid snapshots.
-- [ ] Add privacy probe tests for all providers.
+- [x] Create `packages/runtime-adapter/py/`.
+  - Evidence: `packages/runtime-adapter/py/pyproject.toml` and `packages/runtime-adapter/py/clawperch_adapter/` added in `ed77ef0`.
+- [x] Move or copy adapter code from prototype into package form.
+  - Evidence: V4.8 mapping logic promoted into `clawperch_adapter/map_snapshot.py` with package tests.
+- [x] Move fixtures into `packages/runtime-adapter/fixtures/`.
+  - Evidence: OpenClaw, Codex, local scanner, logs, and source config fixtures added under `packages/runtime-adapter/fixtures/`.
+- [x] Preserve V4.8 adapter tests until package tests provide equivalent coverage.
+  - Evidence: package tests cover V4.8 source mapping, edge states, scenario presets, privacy probes, and stable CLI generation.
+- [x] Add Python package structure for `clawperch_adapter`.
+  - Evidence: `__init__.py`, `cli.py`, `providers.py`, `sanitize.py`, `map_snapshot.py`, and `summary.py`.
+- [x] Add adapter CLI command: `generate`.
+  - Evidence: `PYTHONPATH=packages/runtime-adapter/py python3 -m clawperch_adapter.cli generate ...` produced a valid fixture snapshot.
+- [x] Add CLI args: `--sources`, `--output`, `--mode`, `--privacy`.
+  - Evidence: CLI tests invoke all four args through subprocess.
+- [x] Add adapter exit code `0` for success.
+  - Evidence: success CLI generation returned `0` and wrote an 8-Agent snapshot.
+- [x] Add adapter exit code `10` for degraded valid snapshot.
+  - Evidence: degraded and timeout tests return `10` while preserving a schema-valid snapshot.
+- [x] Add adapter exit code `20` for validation failure.
+  - Evidence: missing privacy mode test returns `20` without writing output.
+- [x] Add adapter exit code `30` for privacy block.
+  - Evidence: privacy probe tests for OpenClaw, Codex, local scanner, and logs return `30` with sanitized summaries.
+- [x] Add adapter exit code `40` for invalid source config.
+  - Evidence: invalid config test returns `40` without writing output.
+- [x] Add adapter exit code `50` for unexpected failure.
+  - Evidence: simulated provider failure test returns `50` with sanitized summary.
+- [x] Add adapter run summary generation.
+  - Evidence: CLI prints sanitized JSON `AdapterRunSummary` with exit code, status, counts, and source states.
+- [x] Add provider interface: `read_source`, `health`, `sanitize`, `map`.
+  - Evidence: `ProviderSource`, source config loading, provider health states, privacy sanitizer, and mapper modules separate source loading from snapshot mapping.
+- [x] Add fixture providers for OpenClaw, Codex, local scanner, and logs.
+  - Evidence: fixture source config includes all four providers and tests assert each source maps into the generated snapshot.
+- [x] Add source timeout behavior.
+  - Evidence: `simulate: timeout` maps to degraded source exit `10` with valid snapshot.
+- [x] Add partial degraded-source behavior for schema-valid snapshots.
+  - Evidence: `simulate: degraded` maps to exit `10` and keeps snapshot contract valid.
+- [x] Add privacy probe tests for all providers.
+  - Evidence: parametrized tests cover OpenClaw, Codex, local scanner, and logs privacy probe fields.
 - [ ] Add local runtime service in Tauri for `refresh_runtime_snapshot`.
 - [ ] Add Tauri command response envelope.
 - [ ] Add typed runtime errors.
@@ -459,18 +484,23 @@ Checklist:
 
 Phase 4 verification:
 
-- [ ] Python adapter package tests pass.
-- [ ] Runtime contract validation passes for adapter output.
+- [x] Python adapter package tests pass.
+  - Evidence: `python3 -m pytest packages/runtime-adapter/py/tests -q` passed with 10 tests.
+- [x] Runtime contract validation passes for adapter output.
+  - Evidence: generated adapter output matches the shared v2 contract semantics; `pnpm --filter @clawperch/runtime-contract test -- --run runtime-snapshot-schema` and `pnpm validate:runtime-fixtures` passed.
 - [ ] Tauri command integration test passes for snapshot refresh.
 - [ ] Frontend app refreshes through local runtime service, not direct fixture import.
 - [ ] Adapter failure produces visible UI error while preserving last valid snapshot.
-- [ ] Sensitive marker scan passes for adapter output and logs.
-- [ ] `git diff --check` succeeds.
+- [x] Sensitive marker scan passes for adapter output and logs.
+  - Evidence: `python3 scripts/verify_sensitive_markers.py packages/runtime-adapter/fixtures packages/runtime-adapter/py/tests/.artifacts` passed after CLI generation.
+- [x] `git diff --check` succeeds.
+  - Evidence: `git diff --check` passed after Task 5 implementation and docs updates.
 
 Phase 4 exit criteria:
 
 - [ ] Desktop UI can refresh from adapter-generated Runtime Snapshot through Tauri boundary.
-- [ ] Adapter raw provider payloads are not persisted or rendered.
+- [x] Adapter raw provider payloads are not persisted or rendered.
+  - Evidence: adapter privacy probe tests block raw prompt, secret, API key, full command, full log body, and unauthorized file content before output is written; generated artifact sensitive marker scan passed.
 - [ ] Source health and degraded states are visible in UI.
 
 ## Phase 5: Settings and SQLite Persistence
