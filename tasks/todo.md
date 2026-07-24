@@ -214,8 +214,9 @@
 - Phase 0 was approved to proceed by the user's 2026-07-24 continuation instruction.
 - Phase 0 architecture checkpoint: `51f834b docs: 编写 ClawPerch V5 Phase 0 架构规划`.
 - Handoff/status docs were updated after the architecture checkpoint; run `git log -1 --oneline` at startup to confirm the latest status commit.
+- Phase 1 scaffold checkpoint: `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`.
 - Phase 1 scaffold adds the pnpm workspace, Tauri + React desktop app shell, fixture-mode empty state, `get_app_info` command, app-shell smoke test, and `pnpm verify:scaffold`.
-- Phase 1 verification passed on 2026-07-24: `pnpm verify:scaffold` and `pnpm --filter @clawperch/desktop tauri build --debug --no-bundle --ci`.
+- Phase 1 verification passed on 2026-07-24: `pnpm verify:scaffold`, including app-shell test, TypeScript typecheck, Vite build, Tauri no-bundle build, Cargo test, prototype-import guard, and `git diff --check`.
 - Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold.
 - Not completed yet: Phase 2 runtime contract package, Phase 3 frontend migration, Phase 4 adapter packaging/runtime service, Phase 5 SQLite settings, Phase 6 Command Broker, Phase 7 release candidate, Phase 8 real-source integration.
 - Next startup should begin with Phase 2 / Task 2 “Runtime Contract Package” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.

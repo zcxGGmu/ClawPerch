@@ -41,7 +41,7 @@ Current branch state:
 - Current implementation branch is `codex/clawperch-v5-desktop-mvp`.
 - Phase 0 architecture documentation checkpoint remains `51f834b`.
 - Handoff/status docs were updated after the architecture checkpoint; run `git log -1 --oneline` at startup to confirm the latest status commit.
-- The Phase 1 scaffold checkpoint is being committed from the current branch after verification.
+- Phase 1 scaffold code checkpoint is `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`.
 
 Completed:
 
@@ -52,6 +52,7 @@ Completed:
 - Phase 0 integration spec created at `docs/superpowers/specs/2026-07-24-clawperch-v5-desktop-shell-runtime-integration-design.md`.
 - Phase 0 implementation plan created at `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
 - Phase 1 Desktop App Scaffold completed with pnpm workspace, Tauri + React shell, fixture-mode empty Runtime Snapshot state, app info command, smoke test, and scaffold verifier.
+  - Evidence: code checkpoint `d53c4ed`; `pnpm verify:scaffold` passed with Tauri no-bundle build included.
 
 Not completed:
 
@@ -89,7 +90,8 @@ These gates apply to every phase.
 - [ ] Commands flow through Command Broker; components never build shell strings.
 - [x] `tasks/todo.md` is updated after each completed phase.
   - Evidence: `tasks/todo.md` updated for Phase 1 scaffold completion on 2026-07-24.
-- [ ] Each phase ends with a Chinese commit message that records verification evidence.
+- [x] Each phase ends with a Chinese commit message that records verification evidence.
+  - Evidence: Phase 1 code checkpoint `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`.
 
 ## Phase 0: V5 Specification, ADRs, and Implementation Plan
 
@@ -197,7 +199,8 @@ Checklist:
   - Evidence: `scripts/verify_v5_scaffold.sh` and root `pnpm verify:scaffold`.
 - [x] Confirm app code does not import from `docs/prototypes/`.
   - Evidence: source review found no prototype imports in `apps/desktop/src/`.
-- [ ] Commit scaffold and verification setup.
+- [x] Commit scaffold and verification setup.
+  - Evidence: `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`.
 
 Phase 1 verification:
 
@@ -216,12 +219,12 @@ Phase 1 verification:
 
 Phase 1 exit criteria:
 
-- [x] Desktop shell launches with a minimal ClawPerch surface.
+- [x] Desktop shell builds and renders a minimal ClawPerch surface.
   - Evidence: app-shell render test and no-bundle Tauri debug build passed.
 - [x] App shows fixture mode visibly.
   - Evidence: app-shell render test asserts `Fixture 模式`.
 - [x] Verification commands are documented in README or plan.
-  - Evidence: README lists scaffold test, typecheck, build, Cargo test, Tauri no-bundle build, and `pnpm verify:scaffold`.
+  - Evidence: README lists scaffold test, typecheck, build, Cargo test, Tauri no-bundle build, and `pnpm verify:scaffold`; `pnpm verify:scaffold` now includes the Tauri no-bundle build and prototype-import guard.
 
 ## Phase 2: Runtime Contract Package
 
@@ -629,4 +632,4 @@ Use this section for intentional deferrals. Include reason and re-entry conditio
 - [x] V5 implementation plan user approval.
   - Evidence: User instructed “继续之前未完成的工作” on 2026-07-24, which resumed execution past the Phase 1 approval gate.
 - [x] V5 Phase 1 Desktop App Scaffold completed.
-  - Evidence: `pnpm verify:scaffold` and `pnpm --filter @clawperch/desktop tauri build --debug --no-bundle --ci` passed on 2026-07-24.
+  - Evidence: code checkpoint `d53c4ed`; `pnpm verify:scaffold` passed on 2026-07-24 with Tauri no-bundle build and prototype-import guard included.
