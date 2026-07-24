@@ -1,10 +1,6 @@
-import type { RuntimeAgent } from "@clawperch/runtime-contract";
 import { copy } from "../copy";
 import type { RuntimeSnapshotState } from "../runtime-snapshot/runtimeSnapshotStore";
-import {
-  selectAgentDetail,
-  selectVisibleAgents,
-} from "../runtime-snapshot/runtimeSnapshotSelectors";
+import { selectVisibleAgentRows } from "../runtime-snapshot/runtimeSnapshotSelectors";
 import { AgentRow } from "./AgentRow";
 
 export interface AgentFleetViewProps {
@@ -22,7 +18,7 @@ export function AgentFleetView({
   onStatusFilterChange,
   onToggleExpanded,
 }: AgentFleetViewProps) {
-  const visibleAgents = selectVisibleAgents(state);
+  const visibleAgentRows = selectVisibleAgentRows(state);
   const statusDefinitions = state.snapshot?.statusDefinitions ?? [];
 
   return (
@@ -63,13 +59,13 @@ export function AgentFleetView({
       </div>
 
       <div className="agent-fleet__rows">
-        {visibleAgents.length === 0 ? <p>{copy.agentFleet.empty}</p> : null}
-        {visibleAgents.map((agent) => (
+        {visibleAgentRows.length === 0 ? <p>{copy.agentFleet.empty}</p> : null}
+        {visibleAgentRows.map((row) => (
           <AgentRow
-            key={agent.id}
-            {...buildAgentRowProps(agent, state)}
-            isExpanded={state.expandedAgentId === agent.id}
-            isSelected={state.selectedAgentId === agent.id}
+            key={row.agent.id}
+            {...row}
+            isExpanded={state.expandedAgentId === row.agent.id}
+            isSelected={state.selectedAgentId === row.agent.id}
             onSelect={onSelectAgent}
             onToggleExpanded={onToggleExpanded}
           />
@@ -77,16 +73,4 @@ export function AgentFleetView({
       </div>
     </section>
   );
-}
-
-function buildAgentRowProps(agent: RuntimeAgent, state: RuntimeSnapshotState) {
-  const detail = selectAgentDetail({ ...state, selectedAgentId: agent.id });
-
-  return {
-    agent,
-    commands: detail?.commands ?? [],
-    currentTask: detail?.currentTask,
-    lastEvent: detail?.lastEvent,
-    statusDefinition: detail?.statusDefinition,
-  };
 }

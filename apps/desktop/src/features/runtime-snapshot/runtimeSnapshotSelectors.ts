@@ -27,6 +27,14 @@ export interface RuntimeAgentDetail {
   isHiddenByFilter: boolean;
 }
 
+export interface RuntimeAgentRowDetail {
+  agent: RuntimeAgent;
+  currentTask?: RuntimeTask;
+  lastEvent?: RuntimeEvent;
+  statusDefinition?: RuntimeStatusDefinition;
+  commands: RuntimeCommandTemplate[];
+}
+
 export interface FilteredDetailState {
   selectedAgentId?: string;
   isHiddenByFilter: boolean;
@@ -56,6 +64,21 @@ export function selectVisibleAgents(state: RuntimeSnapshotState): RuntimeAgent[]
   return snapshot.agents
     .filter((agent) => matchesFilter(agent, state, snapshot))
     .sort((left, right) => compareAgents(left, right, snapshot));
+}
+
+export function selectVisibleAgentRows(state: RuntimeSnapshotState): RuntimeAgentRowDetail[] {
+  const snapshot = state.snapshot;
+
+  if (!snapshot) {
+    return [];
+  }
+
+  const indexes = buildSnapshotIndexes(snapshot);
+
+  return snapshot.agents
+    .filter((agent) => matchesFilterWithIndexes(agent, state, indexes))
+    .sort((left, right) => compareAgentsWithIndexes(left, right, indexes))
+    .map((agent) => buildAgentRowDetail(agent, indexes));
 }
 
 export function selectAgentDetail(state: RuntimeSnapshotState): RuntimeAgentDetail | undefined {
@@ -274,4 +297,143 @@ function findStatusDefinition(
   snapshot: RuntimeSnapshot,
 ): RuntimeStatusDefinition | undefined {
   return snapshot.statusDefinitions.find((definition) => definition.status === agent.status);
+}
+
+interface RuntimeSnapshotIndexes {
+  snapshot: RuntimeSnapshot;
+  tasksById: Map<string, RuntimeTask>;
+  firstTaskByAgentId: Map<string, RuntimeTask>;
+  eventsById: Map<string, RuntimeEvent>;
+  firstEventByActorId: Map<string, RuntimeEvent>;
+  statusDefinitionsByStatus: Map<string, RuntimeStatusDefinition>;
+  commandsById: Map<string, RuntimeCommandTemplate>;
+}
+
+function buildSnapshotIndexes(snapshot: RuntimeSnapshot): RuntimeSnapshotIndexes {
+  const tasksById = new Map(snapshot.tasks.map((task) => [task.id, task]));
+  const firstTaskByAgentId = new Map<string, RuntimeTask>();
+  const eventsById = new Map(snapshot.events.map((event) => [event.id, event]));
+  const firstEventByActorId = new Map<string, RuntimeEvent>();
+  const statusDefinitionsByStatus = new Map(
+    snapshot.statusDefinitions.map((definition) => [String(definition.status), definition]),
+  );
+  const commandsById = new Map(snapshot.commandTemplates.map((command) => [command.id, command]));
+
+  snapshot.tasks.forEach((task) => {
+    if (task.ownerAgentId && !firstTaskByAgentId.has(task.ownerAgentId)) {
+      firstTaskByAgentId.set(task.ownerAgentId, task);
+    }
+  });
+
+  snapshot.events.forEach((event) => {
+    if (event.actorId && !firstEventByActorId.has(event.actorId)) {
+      firstEventByActorId.set(event.actorId, event);
+    }
+  });
+
+  return {
+    snapshot,
+    tasksById,
+    firstTaskByAgentId,
+    eventsById,
+    firstEventByActorId,
+    statusDefinitionsByStatus,
+    commandsById,
+  };
+}
+
+function buildAgentRowDetail(
+  agent: RuntimeAgent,
+  indexes: RuntimeSnapshotIndexes,
+): RuntimeAgentRowDetail {
+  return {
+    agent,
+    currentTask: findCurrentTaskWithIndexes(agent, indexes),
+    lastEvent: findLastEventWithIndexes(agent, indexes),
+    statusDefinition: indexes.statusDefinitionsByStatus.get(String(agent.status)),
+    commands: (agent.allowedActionIds ?? [])
+      .map((commandId) => indexes.commandsById.get(commandId))
+      .filter((command): command is RuntimeCommandTemplate => Boolean(command)),
+  };
+}
+
+function matchesFilterWithIndexes(
+  agent: RuntimeAgent,
+  state: RuntimeSnapshotState,
+  indexes: RuntimeSnapshotIndexes,
+): boolean {
+  if (state.filter.statuses?.length && !state.filter.statuses.includes(String(agent.status))) {
+    return false;
+  }
+
+  const query = state.searchQuery.trim().toLowerCase();
+
+  if (!query) {
+    return true;
+  }
+
+  const currentTask = findCurrentTaskWithIndexes(agent, indexes);
+  const searchable = [agent.id, agent.name, agent.provider, currentTask?.title]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  return searchable.includes(query);
+}
+
+function compareAgentsWithIndexes(
+  left: RuntimeAgent,
+  right: RuntimeAgent,
+  indexes: RuntimeSnapshotIndexes,
+): number {
+  const leftTask = findCurrentTaskWithIndexes(left, indexes);
+  const rightTask = findCurrentTaskWithIndexes(right, indexes);
+  const leftBucket = getOperationalSortBucket(left, leftTask);
+  const rightBucket = getOperationalSortBucket(right, rightTask);
+
+  if (leftBucket !== rightBucket) {
+    return leftBucket - rightBucket;
+  }
+
+  const leftStatusRank =
+    indexes.statusDefinitionsByStatus.get(String(left.status))?.sortRank ?? Number.MAX_SAFE_INTEGER;
+  const rightStatusRank =
+    indexes.statusDefinitionsByStatus.get(String(right.status))?.sortRank ??
+    Number.MAX_SAFE_INTEGER;
+
+  if (leftStatusRank !== rightStatusRank) {
+    return leftStatusRank - rightStatusRank;
+  }
+
+  return left.name.localeCompare(right.name, "en", { sensitivity: "base" });
+}
+
+function findCurrentTaskWithIndexes(
+  agent: RuntimeAgent,
+  indexes: RuntimeSnapshotIndexes,
+): RuntimeTask | undefined {
+  if (agent.currentTaskId) {
+    const task = indexes.tasksById.get(agent.currentTaskId);
+
+    if (task) {
+      return task;
+    }
+  }
+
+  return indexes.firstTaskByAgentId.get(agent.id);
+}
+
+function findLastEventWithIndexes(
+  agent: RuntimeAgent,
+  indexes: RuntimeSnapshotIndexes,
+): RuntimeEvent | undefined {
+  if (agent.lastEventId) {
+    const event = indexes.eventsById.get(agent.lastEventId);
+
+    if (event) {
+      return event;
+    }
+  }
+
+  return indexes.firstEventByActorId.get(agent.id);
 }

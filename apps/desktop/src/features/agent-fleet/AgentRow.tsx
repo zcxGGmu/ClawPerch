@@ -32,6 +32,9 @@ export function AgentRow({
   statusDefinition,
 }: AgentRowProps) {
   const statusLabel = statusDefinition?.label ?? String(agent.status);
+  const heartbeatLabel = formatHeartbeat(agent.heartbeat.secondsAgo);
+  const taskTitle = currentTask?.title ?? "暂无任务";
+  const selectLabel = `选择 ${agent.name}，状态 ${statusLabel}，任务 ${taskTitle}，心跳 ${heartbeatLabel}`;
   const expandLabel = isExpanded
     ? `收起 ${agent.name} 运行上下文`
     : `展开 ${agent.name} 运行上下文`;
@@ -42,17 +45,15 @@ export function AgentRow({
         <button
           className="agent-row__select"
           type="button"
-          aria-label={`选择 ${agent.name}`}
+          aria-label={selectLabel}
           onClick={() => onSelect(agent.id)}
         >
           <span className="agent-row__name">{agent.name}</span>
           <span className={`agent-row__status agent-row__status--${agent.status}`}>
             {statusLabel}
           </span>
-          <span className="agent-row__task">{currentTask?.title ?? "暂无任务"}</span>
-          <span className="agent-row__heartbeat">
-            {formatHeartbeat(agent.heartbeat.secondsAgo)}
-          </span>
+          <span className="agent-row__task">{taskTitle}</span>
+          <span className="agent-row__heartbeat">{heartbeatLabel}</span>
         </button>
         <button
           className="agent-row__expand"

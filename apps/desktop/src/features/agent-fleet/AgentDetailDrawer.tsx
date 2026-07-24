@@ -138,9 +138,12 @@ function CommandList({ commands }: { commands: RuntimeCommandTemplate[] }) {
   return (
     <div className="agent-detail-drawer__commands">
       {commands.map((command) => (
-        <button key={command.id} type="button">
+        <span
+          key={command.id}
+          className={`command-preview-chip command-preview-chip--${command.riskLevel}`}
+        >
           {command.label}
-        </button>
+        </span>
       ))}
     </div>
   );

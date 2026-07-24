@@ -293,18 +293,16 @@ select {
 }
 
 .agent-row__expand,
-.agent-row-expanded__actions button,
-.agent-detail-drawer__commands button,
-.command-dock__button {
+.command-preview-chip {
   border: 1px solid rgba(148, 163, 184, 0.28);
   border-radius: 8px;
   color: #f8fafc;
   background: rgba(30, 41, 59, 0.72);
-  cursor: pointer;
 }
 
 .agent-row__expand {
   margin: 6px;
+  cursor: pointer;
 }
 
 .agent-row-expanded {
@@ -327,8 +325,10 @@ select {
   align-content: start;
 }
 
-.agent-row-expanded__actions button,
-.agent-detail-drawer__commands button {
+.command-preview-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-height: 32px;
   padding: 0 10px;
 }
@@ -409,15 +409,15 @@ select {
   margin-bottom: 12px;
 }
 
-.command-dock__button {
-  display: grid;
+.command-dock .command-preview-chip {
+  display: inline-grid;
   gap: 3px;
   min-width: 110px;
   padding: 9px 10px;
   text-align: left;
 }
 
-.command-dock__button small {
+.command-dock .command-preview-chip small {
   color: #93a4bd;
 }
 

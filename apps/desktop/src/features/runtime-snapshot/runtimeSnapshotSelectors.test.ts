@@ -8,6 +8,7 @@ import {
   selectFilteredDetailState,
   selectGovernanceSummary,
   selectRuntimeHealth,
+  selectVisibleAgentRows,
   selectVisibleAgents,
 } from "./runtimeSnapshotSelectors";
 
@@ -75,6 +76,28 @@ describe("Runtime Snapshot selectors", () => {
       "rollback-command",
     ]);
     expect(commands.map((command) => command.riskLevel)).toEqual(["guarded", "safe", "guarded"]);
+  });
+
+  it("derives visible Agent row details in one selector pass", () => {
+    const rows = selectVisibleAgentRows(readyState());
+
+    expect(rows.map((row) => row.agent.id)).toEqual([
+      "scout",
+      "router",
+      "ops-1",
+      "codex-1",
+      "critic",
+      "writer",
+      "planner",
+      "idle-1",
+    ]);
+    expect(rows[1]).toMatchObject({
+      agent: { id: "router" },
+      currentTask: { id: "task-router-recover" },
+      lastEvent: { id: "evt-command-failed" },
+      statusDefinition: { label: "失败" },
+      commands: [{ id: "retry-command" }, { id: "open-logs" }, { id: "rollback-command" }],
+    });
   });
 
   it("summarizes runtime health from source health and heartbeat flags", () => {

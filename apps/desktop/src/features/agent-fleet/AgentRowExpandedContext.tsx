@@ -55,9 +55,12 @@ export function AgentRowExpandedContext({
       </div>
       <div className="agent-row-expanded__actions" aria-label={`${agent.name} 下一步动作`}>
         {commands.map((command) => (
-          <button key={command.id} type="button">
+          <span
+            key={command.id}
+            className={`command-preview-chip command-preview-chip--${command.riskLevel}`}
+          >
             {command.label}
-          </button>
+          </span>
         ))}
       </div>
     </section>

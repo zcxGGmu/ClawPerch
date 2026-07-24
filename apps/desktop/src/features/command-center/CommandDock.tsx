@@ -24,10 +24,13 @@ function CommandButtons({ commands }: { commands: RuntimeCommandTemplate[] }) {
   return (
     <div className="command-dock__buttons">
       {commands.map((command) => (
-        <button key={command.id} type="button" className={`command-dock__button command-dock__button--${command.riskLevel}`}>
+        <span
+          key={command.id}
+          className={`command-preview-chip command-preview-chip--${command.riskLevel}`}
+        >
           <span>{command.label}</span>
           <small>{command.riskLevel === "safe" ? "Safe" : "Guarded"}</small>
-        </button>
+        </span>
       ))}
     </div>
   );
