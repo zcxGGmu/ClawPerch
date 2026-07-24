@@ -231,6 +231,19 @@
 - [x] Update V5 checklist, this todo file, and next-startup prompt with evidence and next action.
 - [x] Commit the Phase 3 Task 3 checkpoint with a Chinese commit message.
 
+## Phase 3 React Agent Mission Control Migration Checkpoint
+
+- [x] Confirm startup git status, branch, latest commit, and existing dirty files before Task 4 edits.
+- [x] Review lessons, V5 checklist, next-startup prompt, V5 integration spec, implementation plan, and ADRs 0001-0005.
+- [x] Run fresh Task 3 focused baseline before Task 4 edits.
+- [x] Write failing compact Agent row component test.
+- [x] Write failing expanded Agent row component test.
+- [x] Write failing drawer preservation component test.
+- [x] Implement `RuntimeSnapshotPanel`, `AgentFleetView`, compact/expanded Agent rows, detail drawer, command dock/settings placeholders, and Chinese copy module.
+- [x] Run Task 4 verification: focused Agent tests, desktop typecheck, desktop build, root tests/typecheck, and `git diff --check`.
+- [x] Update V5 checklist and this todo file with evidence and next action.
+- [ ] Commit the Phase 3 Task 4 checkpoint with a Chinese commit message.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.
@@ -257,3 +270,6 @@
 - Next startup should begin with Phase 3 / Task 4 “React Agent Mission Control Migration” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
 
 - Task 3 is now closed with a stable code checkpoint at `9b1cf5e feat: 接入 fixture Runtime Snapshot store`.
+- Phase 3 Task 4 Red evidence: `pnpm --filter @clawperch/desktop test -- --run Agent` failed before implementation because `AgentRow` and `AgentDetailDrawer` modules did not exist.
+- Phase 3 Task 4 adds the React Agent Mission Control fixture UI slice: `RuntimeSnapshotPanel`, `AgentFleetView`, compact `AgentRow`, `AgentRowExpandedContext`, `AgentDetailDrawer`, `CommandDock`, settings placeholder, and centralized Chinese copy.
+- Phase 3 Task 4 verification evidence before code checkpoint: focused Agent tests passed with 3 tests, desktop test suite passed with 17 tests, desktop typecheck passed, desktop build passed, root `pnpm test` passed with 27 total tests across runtime-contract and desktop, root `pnpm typecheck` passed, and `git diff --check` passed.

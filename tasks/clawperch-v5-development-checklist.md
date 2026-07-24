@@ -323,27 +323,42 @@ Checklist:
   - Evidence: selector test filters running Agents by the `pytest` task search query without mutating the fixture snapshot.
 - [x] Add selector tests for selected Agent hidden by filter.
   - Evidence: selector test keeps ROUTER detail available and marks it hidden when the running-status filter excludes it.
-- [ ] Create `RuntimeSnapshotPanel`.
-- [ ] Create `AgentFleetView`.
-- [ ] Create `AgentRow` compact state.
-- [ ] Create `AgentRowExpandedContext`.
-- [ ] Create `AgentDetailDrawer`.
+- [x] Create `RuntimeSnapshotPanel`.
+  - Evidence: `RuntimeSnapshotPanel` loads the fixture Runtime Snapshot through `RuntimeSnapshotStore`, renders runtime health summary, Agent Fleet, drawer, Command Dock, and settings placeholder.
+- [x] Create `AgentFleetView`.
+  - Evidence: `AgentFleetView` renders visible Agents from `selectVisibleAgents`, status/search controls, and preserves store-driven selection/expanded state.
+- [x] Create `AgentRow` compact state.
+  - Evidence: `AgentRow.test.tsx` asserts collapsed ROUTER row shows only Agent, status, task, heartbeat, and expand affordance while hiding event/cost/tool/queue context.
+- [x] Create `AgentRowExpandedContext`.
+  - Evidence: `AgentRow.test.tsx` asserts expanded row shows recent event, tokens/cost, tool/runtime counts, queue context, and available next-step actions.
+- [x] Create `AgentDetailDrawer`.
+  - Evidence: `AgentDetailDrawer.test.tsx` asserts filtered-out ROUTER detail remains visible with a warning, task context, evidence summary, and governance signal.
 - [ ] Create `TaskPipeline`.
 - [ ] Create `ActivityStream`.
 - [ ] Create `GovernancePanel`.
-- [ ] Create `CommandDock` preview-only UI.
+- [x] Create `CommandDock` preview-only UI.
+  - Evidence: `CommandDock` renders selected Agent command templates as fixture-mode preview controls and does not construct shell strings.
 - [ ] Create feature-level error boundaries.
-- [ ] Add loading state UI.
-- [ ] Add empty state UI.
-- [ ] Add adapter error state UI.
+- [x] Add loading state UI.
+  - Evidence: `RuntimeSnapshotPanel` renders `Runtime Snapshot 正在加载` before the first validated fixture snapshot is ready.
+- [x] Add empty state UI.
+  - Evidence: `RuntimeSnapshotPanel` keeps the existing idle empty state and `AgentFleetView` renders a no-match Agent filter empty state.
+- [x] Add adapter error state UI.
+  - Evidence: `RuntimeSnapshotPanel` renders sanitized `adapterError.message` when no valid snapshot exists.
 - [ ] Add stale snapshot state UI.
-- [ ] Add filtered-detail warning UI.
+- [x] Add filtered-detail warning UI.
+  - Evidence: `AgentDetailDrawer.test.tsx` covers `当前筛选隐藏了此 Agent，详情仍保留。`.
 - [ ] Add keyboard navigation for Agent rows.
-- [ ] Add accessible names for icon-only and dense controls.
-- [ ] Add Chinese copy module for user-facing strings.
-- [ ] Add component tests for compact row rendering.
-- [ ] Add component tests for expanded row rendering.
-- [ ] Add component tests for drawer behavior.
+- [x] Add accessible names for icon-only and dense controls.
+  - Evidence: `AgentRow.test.tsx` uses accessible names `选择 ROUTER` and `展开 ROUTER 运行上下文`.
+- [x] Add Chinese copy module for user-facing strings.
+  - Evidence: `apps/desktop/src/features/copy.ts` centralizes Runtime Snapshot, Agent Fleet, Command Dock, and settings placeholder copy.
+- [x] Add component tests for compact row rendering.
+  - Evidence: Red run `pnpm --filter @clawperch/desktop test -- --run Agent` failed before implementation because `AgentRow` and `AgentDetailDrawer` did not exist; post-implementation focused Agent tests passed with 3 tests.
+- [x] Add component tests for expanded row rendering.
+  - Evidence: `AgentRow.test.tsx` covers expanded row runtime context, command buttons, cost, queue, and recent event.
+- [x] Add component tests for drawer behavior.
+  - Evidence: `AgentDetailDrawer.test.tsx` covers selected detail preservation when filters hide ROUTER.
 - [ ] Add component tests for command availability.
 - [ ] Add Playwright journey: launch fixture mode.
 - [ ] Add Playwright journey: 6/8 Agent base render.
@@ -359,9 +374,10 @@ Phase 3 verification:
 
 - [x] Unit tests pass for Task 3 store/service/selector slice.
   - Evidence: `pnpm --filter @clawperch/desktop test -- --run runtimeSnapshot` passed with 12 tests.
-- [ ] Component tests pass.
-- [x] TypeScript typecheck passes for the Task 3 slice.
-  - Evidence: `pnpm --filter @clawperch/desktop typecheck` passed.
+- [x] Component tests pass.
+  - Evidence: `pnpm --filter @clawperch/desktop test -- --run Agent` passed with 3 tests across Agent row and detail drawer.
+- [x] TypeScript typecheck passes for the Task 3 slice and Task 4 component slice.
+  - Evidence: `pnpm --filter @clawperch/desktop typecheck` passed after Task 4 component migration; root `pnpm typecheck` also passed.
 - [ ] Playwright journeys pass.
 - [ ] Sensitive marker scan passes against rendered DOM.
 - [ ] Screenshot review confirms compact rows do not regress.

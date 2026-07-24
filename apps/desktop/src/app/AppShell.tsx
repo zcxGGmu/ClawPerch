@@ -1,4 +1,5 @@
 import "../styles/global.css";
+import { RuntimeSnapshotPanel } from "../features/runtime-snapshot/RuntimeSnapshotPanel";
 
 export function AppShell() {
   return (
@@ -10,10 +11,7 @@ export function AppShell() {
         </div>
         <span className="mode-badge">Fixture 模式</span>
       </header>
-      <section className="runtime-empty" aria-label="Runtime Snapshot">
-        <h2>Runtime Snapshot 尚未加载</h2>
-        <p>桌面壳已启动，下一步将接入经过验证的运行时快照。</p>
-      </section>
+      <RuntimeSnapshotPanel />
     </main>
   );
 }
