@@ -40,7 +40,11 @@ export function AgentRow({
     : `展开 ${agent.name} 运行上下文`;
 
   return (
-    <article className={`agent-row${isSelected ? " agent-row--selected" : ""}`}>
+    <article
+      className={`agent-row${isSelected ? " agent-row--selected" : ""}`}
+      role="option"
+      aria-selected={isSelected}
+    >
       <div className="agent-row__compact" data-testid="agent-row">
         <button
           className="agent-row__select"

@@ -9,7 +9,7 @@ export function AppShell() {
           <p className="app-shell__eyebrow">本地 Agent Mission Control</p>
           <h1>ClawPerch</h1>
         </div>
-        <span className="mode-badge">Fixture 模式</span>
+        <span className="mode-badge" data-testid="runtime-mode-badge">Fixture 模式</span>
       </header>
       <RuntimeSnapshotPanel />
     </main>

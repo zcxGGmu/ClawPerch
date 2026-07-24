@@ -22,16 +22,22 @@ export function CommandDock({ detail }: CommandDockProps) {
 
 function CommandButtons({ commands }: { commands: RuntimeCommandTemplate[] }) {
   return (
-    <div className="command-dock__buttons">
+    <ul className="command-dock__buttons" aria-label={copy.commandDock.commandListAriaLabel}>
       {commands.map((command) => (
-        <span
+        <li
           key={command.id}
           className={`command-preview-chip command-preview-chip--${command.riskLevel}`}
         >
           <span>{command.label}</span>
-          <small>{command.riskLevel === "safe" ? "Safe" : "Guarded"}</small>
-        </span>
+          <small>
+            {formatRiskLabel(command.riskLevel)} · {command.requiresApproval ? "需要审批" : "无需审批"}
+          </small>
+        </li>
       ))}
-    </div>
+    </ul>
   );
+}
+
+function formatRiskLabel(riskLevel: RuntimeCommandTemplate["riskLevel"]): string {
+  return riskLevel === "safe" ? "Safe" : "Guarded";
 }

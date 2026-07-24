@@ -33,3 +33,13 @@ pnpm validate:runtime-fixtures
 ```
 
 The shared `@clawperch/runtime-contract` package validates the V4.8 `clawperch.agent-runtime-state.v2` fixture and rejects malformed privacy, status, command risk, source health, heartbeat, event, cost, dangerous-command, and major-version cases.
+
+### Frontend Fixture Verification
+
+```bash
+pnpm --filter @clawperch/desktop test -- --run controlPlane FeatureErrorBoundary RuntimeSnapshotPanel AgentFleetView CommandDock
+pnpm --filter @clawperch/desktop test:e2e
+python3 scripts/verify_sensitive_markers.py
+```
+
+The Playwright fixture journeys launch the React app in fixture mode, verify base Agent rendering, exercise 20-Agent and 50-Agent density previews, filter offline Agents, preserve selected detail when filters hide a row, and write DOM/screenshots under `apps/desktop/e2e/.artifacts/` for marker scanning and screenshot review.

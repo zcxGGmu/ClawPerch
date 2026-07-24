@@ -99,6 +99,50 @@ select {
   gap: 18px;
 }
 
+.runtime-snapshot__status-banner,
+.feature-error-boundary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid rgba(245, 158, 11, 0.36);
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.12);
+  padding: 12px 14px;
+  color: #fde68a;
+}
+
+.runtime-snapshot__status-banner strong,
+.feature-error-boundary h2 {
+  color: #fef3c7;
+}
+
+.runtime-snapshot__status-banner time,
+.runtime-snapshot__status-banner span,
+.feature-error-boundary p {
+  color: #f8e5b0;
+}
+
+.feature-error-boundary {
+  display: grid;
+  align-items: start;
+}
+
+.feature-error-boundary h2,
+.feature-error-boundary p {
+  margin: 0;
+}
+
+.feature-error-boundary button {
+  justify-self: start;
+  min-height: 32px;
+  border: 1px solid rgba(245, 158, 11, 0.48);
+  border-radius: 8px;
+  color: #fef3c7;
+  background: rgba(120, 53, 15, 0.42);
+  cursor: pointer;
+}
+
 .runtime-snapshot__summary {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -145,6 +189,20 @@ select {
 .runtime-snapshot__side {
   display: grid;
   gap: 18px;
+}
+
+.runtime-snapshot__control-plane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.control-panel {
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.76);
+  padding: 16px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.16);
 }
 
 .agent-fleet {
@@ -210,6 +268,11 @@ select {
   display: grid;
   gap: 8px;
   padding: 12px;
+  outline: none;
+}
+
+.agent-fleet__rows:focus-visible {
+  box-shadow: inset 0 0 0 2px rgba(80, 203, 165, 0.62);
 }
 
 .agent-row {
@@ -402,6 +465,116 @@ select {
 .agent-detail-drawer__list {
   margin: 8px 0 0;
   padding-left: 18px;
+  color: #cbd5e1;
+}
+
+.task-pipeline__list,
+.governance-panel__signals,
+.governance-panel__source-health ul,
+.command-dock__buttons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-pipeline__list,
+.governance-panel__signals,
+.governance-panel__source-health ul {
+  display: grid;
+  gap: 10px;
+}
+
+.task-pipeline__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  padding-top: 10px;
+}
+
+.task-pipeline__item h3,
+.governance-panel h3 {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 14px;
+}
+
+.task-pipeline__item p,
+.task-pipeline__reason,
+.activity-stream__event p,
+.activity-stream__event small,
+.governance-panel li span,
+.governance-panel__cost p {
+  margin: 4px 0 0;
+  color: #b6c2d4;
+}
+
+.task-pipeline__meta,
+.governance-panel__counts,
+.activity-stream__event-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.task-pipeline__meta span,
+.task-pipeline__action,
+.governance-panel__counts span,
+.activity-stream__event-header span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+  padding: 0 8px;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.task-pipeline__reason {
+  grid-column: 1 / -1;
+}
+
+.task-pipeline__action {
+  justify-self: start;
+}
+
+.activity-stream {
+  display: grid;
+  gap: 10px;
+}
+
+.activity-stream__event {
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  padding-top: 10px;
+}
+
+.activity-stream__event-header {
+  justify-content: space-between;
+  color: #93a4bd;
+  font-size: 12px;
+}
+
+.governance-panel__signals {
+  margin-top: 12px;
+}
+
+.governance-panel__signals li,
+.governance-panel__source-health li {
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  padding-top: 10px;
+}
+
+.governance-panel__source-health,
+.governance-panel__cost {
+  margin-top: 16px;
+}
+
+.governance-panel__source-health li {
+  grid-template-columns: minmax(0, 1fr) auto;
   color: #cbd5e1;
 }
 

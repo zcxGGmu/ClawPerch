@@ -7,6 +7,7 @@ import baseRuntimeSnapshot from "../fixtures/runtime/base-runtime-snapshot.json"
 export type RuntimeSnapshotErrorCode =
   | "AdapterValidationFailed"
   | "FixtureUnavailable"
+  | "SourceDegraded"
   | "Unknown";
 
 export interface RuntimeSnapshotError {

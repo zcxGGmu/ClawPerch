@@ -15,8 +15,11 @@ export const copy = {
   agentFleet: {
     title: "Agent Fleet",
     empty: "当前筛选没有匹配的 Agent。",
+    rowListAriaLabel: "Agent 行列表",
     searchLabel: "搜索 Agent",
     searchPlaceholder: "搜索 Agent / 任务 / 来源",
+    densityLabel: "密度场景",
+    baseDensity: "当前快照",
     allStatuses: "全部状态",
     compactRule: "默认单行概览；队列、成本和事件只在展开状态或右侧详情中显示。",
     filteredDetailWarning: "当前筛选隐藏了此 Agent，详情仍保留。",
@@ -27,7 +30,19 @@ export const copy = {
   commandDock: {
     title: "Command Dock",
     empty: "选择 Agent 后预览可用命令。",
+    commandListAriaLabel: "可用命令预览",
     previewOnly: "当前为 fixture 模式，仅展示命令预览。",
+  },
+  controlPlane: {
+    taskPipeline: "任务管线",
+    taskPipelineBody: "按运行风险排序展示当前任务、队列和下一步动作。",
+    activityStream: "活动流",
+    activityStreamBody: "只展示摘要化事件和证据，不暴露原始日志或命令。",
+    governancePanel: "治理面板",
+    governancePanelBody: "汇总审批、离线、成本和来源健康风险。",
+  },
+  snapshotStatus: {
+    staleTitle: "正在显示上次有效 Runtime Snapshot",
   },
   settings: {
     title: "设置",
