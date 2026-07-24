@@ -5,9 +5,10 @@
   "scripts": {
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
+    "test": "pnpm -r test -- --run",
     "build": "pnpm -r build",
     "test:e2e": "pnpm --filter @clawperch/desktop test:e2e",
+    "validate:runtime-fixtures": "pnpm --filter @clawperch/runtime-contract validate:fixtures",
     "verify:scaffold": "bash scripts/verify_v5_scaffold.sh"
   },
   "devDependencies": {}

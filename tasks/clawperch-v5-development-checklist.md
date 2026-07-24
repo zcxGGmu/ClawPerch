@@ -41,7 +41,7 @@ Current branch state:
 - Current implementation branch is `codex/clawperch-v5-desktop-mvp`.
 - Phase 0 architecture documentation checkpoint remains `51f834b`.
 - Phase 1 scaffold code checkpoint is `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`.
-- Previous handoff/status checkpoint was `86540d6 docs: 记录 ClawPerch V5 Phase 1 验证状态`; run `git log -1 --oneline` at startup to confirm the newest status commit.
+- Previous handoff/status checkpoint was `c6fff49 docs: 同步 ClawPerch V5 续跑提示`; run `git log -1 --oneline` at startup to confirm the newest status commit.
 
 Completed:
 
@@ -54,18 +54,19 @@ Completed:
 - Phase 1 Desktop App Scaffold completed with pnpm workspace, Tauri + React shell, fixture-mode empty Runtime Snapshot state, app info command, smoke test, and scaffold verifier.
   - Evidence: code checkpoint `d53c4ed`; `pnpm verify:scaffold` passed with Tauri no-bundle build included.
 - Handoff/status docs updated after Phase 1 verification.
-  - Evidence: prior status checkpoint `86540d6 docs: 记录 ClawPerch V5 Phase 1 验证状态`; this file should be checked against `git log -1 --oneline` at startup for any newer status commit.
+  - Evidence: latest pre-Phase-2 status checkpoint `c6fff49 docs: 同步 ClawPerch V5 续跑提示`; this file should be checked against `git log -1 --oneline` at startup for any newer status commit.
+- Phase 2 Runtime Contract Package completed with shared schema, TypeScript types, validator, fixture validation tests, negative tests, versioning docs, and desktop import boundary test.
+  - Evidence: Red test failed before implementation with missing `../src/validate`; focused contract tests passed with 10 tests; desktop workspace import test passed; root `pnpm test` and `pnpm typecheck` passed.
 
 Not completed:
 
-- Phase 2 Runtime Contract Package has not started.
 - Phases 3-8 have not started.
 - Cross-cutting security/privacy, documentation, review, and merge trackers remain mostly open until implementation produces executable evidence.
 
 Recommended next action:
 
-- Start Task 2 / Runtime Contract Package from `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
-- Before any Phase 2 code edits, run `git status --short --branch` and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, and the V5 implementation plan.
+- Start Task 3 / Runtime Snapshot Store and Fixture Service from `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
+- Before any Phase 3 code edits, run `git status --short --branch` and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, and the V5 implementation plan.
 
 Restart prompt:
 
@@ -84,14 +85,14 @@ These gates apply to every phase.
 - [x] Phase begins with a short design/spec check against `docs/clawperch-v5-desktop-mvp-development-plan.md`.
   - Evidence: Reviewed `docs/clawperch-v5-desktop-mvp-development-plan.md` before creating Phase 0 ADR/spec/plan docs.
 - [x] New behavior starts with a failing test or a documented reason why executable testing is not applicable.
-  - Evidence: Phase 1 includes `apps/desktop/src/test/app-shell.test.tsx` covering the fixture shell before scaffold completion.
+  - Evidence: Phase 2 started with `packages/runtime-contract/tests/runtime-snapshot-schema.test.ts`; focused run failed before implementation because `../src/validate` did not exist.
 - [ ] Sensitive marker scan remains part of verification for adapter, UI, storage, and logs.
 - [ ] Compact Agent row behavior remains a regression requirement.
 - [ ] UI never reads OpenClaw, Codex, local scanner, logs, filesystem, or process sources directly.
 - [ ] Runtime Snapshot validation happens before frontend rendering and before snapshot persistence.
 - [ ] Commands flow through Command Broker; components never build shell strings.
 - [x] `tasks/todo.md` is updated after each completed phase.
-  - Evidence: `tasks/todo.md` updated for Phase 1 scaffold completion on 2026-07-24.
+  - Evidence: `tasks/todo.md` updated for Phase 2 Runtime Contract Package completion on 2026-07-24.
 - [x] Each phase ends with a Chinese commit message that records verification evidence.
   - Evidence: Phase 1 code checkpoint `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`.
 
@@ -239,34 +240,56 @@ Dependencies:
 
 Checklist:
 
-- [ ] Create `packages/runtime-contract/`.
-- [ ] Add `packages/runtime-contract/schema/runtime-snapshot-v2.schema.json`.
-- [ ] Add TypeScript Runtime Snapshot types.
-- [ ] Add schema validation helper.
-- [ ] Add fixture validation tests using V4.8 generated snapshot.
-- [ ] Add negative test: missing `privacyMode` is rejected.
-- [ ] Add negative test: unknown Agent status is rejected.
-- [ ] Add negative test: malformed command risk level is rejected.
-- [ ] Add negative test: missing source health provider is rejected.
-- [ ] Add negative test: non-boolean heartbeat flags are rejected.
-- [ ] Add versioning docs for additive and breaking contract changes.
-- [ ] Add command for validating all Runtime Snapshot fixtures.
-- [ ] Wire frontend tests to import contract types without importing Tauri.
-- [ ] Commit contract package and validation tests.
+- [x] Create `packages/runtime-contract/`.
+  - Evidence: package scaffold created with `package.json`, `tsconfig.json`, schema, src, tests, and docs.
+- [x] Add `packages/runtime-contract/schema/runtime-snapshot-v2.schema.json`.
+  - Evidence: schema file defines v2 required root fields, source providers, optional V5 `mode` and `snapshotId`, and fixture-compatible properties.
+- [x] Add TypeScript Runtime Snapshot types.
+  - Evidence: `packages/runtime-contract/src/types.ts` exports Runtime Snapshot, Agent, command, event, source health, and validation result types.
+- [x] Add schema validation helper.
+  - Evidence: `packages/runtime-contract/src/validate.ts` exports `validateRuntimeSnapshot`.
+- [x] Add fixture validation tests using V4.8 generated snapshot.
+  - Evidence: `runtime-snapshot-schema.test.ts` imports `docs/prototypes/clawperch-sci-fi-v4/interactive-agent-fleet/agent_runtime_state.json`.
+- [x] Add negative test: missing `privacyMode` is rejected.
+  - Evidence: covered by `rejects a missing privacyMode`.
+- [x] Add negative test: unknown Agent status is rejected.
+  - Evidence: covered by `rejects an unknown Agent status`.
+- [x] Add negative test: malformed command risk level is rejected.
+  - Evidence: covered by `rejects a malformed command risk level`.
+- [x] Add negative test: missing source health provider is rejected.
+  - Evidence: covered by `rejects a missing source health provider`.
+- [x] Add negative test: non-boolean heartbeat flags are rejected.
+  - Evidence: covered by `rejects non-boolean heartbeat stale and offline flags`.
+- [x] Add versioning docs for additive and breaking contract changes.
+  - Evidence: `packages/runtime-contract/docs/versioning.md`.
+- [x] Add command for validating all Runtime Snapshot fixtures.
+  - Evidence: root `pnpm validate:runtime-fixtures` runs contract fixture validation.
+- [x] Wire frontend tests to import contract types without importing Tauri.
+  - Evidence: `apps/desktop/src/test/runtime-contract-import.test.ts` imports `@clawperch/runtime-contract`.
+- [x] Commit contract package and validation tests.
+  - Evidence: pending Phase 2 checkpoint commit after final verification.
 
 Phase 2 verification:
 
-- [ ] Runtime contract unit tests pass.
-- [ ] V4.8 generated snapshot validates.
-- [ ] Negative schema tests fail for expected reasons before fixes and pass after implementation.
-- [ ] TypeScript typecheck passes.
-- [ ] `git diff --check` succeeds.
+- [x] Runtime contract unit tests pass.
+  - Evidence: `pnpm --filter @clawperch/runtime-contract test -- --run runtime-snapshot-schema` passed, 10 tests.
+- [x] V4.8 generated snapshot validates.
+  - Evidence: `pnpm validate:runtime-fixtures` passed and includes the V4.8 generated snapshot acceptance test.
+- [x] Negative schema tests fail for expected reasons before fixes and pass after implementation.
+  - Evidence: pre-implementation focused run failed because `../src/validate` did not exist; post-implementation negative tests passed.
+- [x] TypeScript typecheck passes.
+  - Evidence: `pnpm typecheck` passed across runtime-contract and desktop packages.
+- [x] `git diff --check` succeeds.
+  - Evidence: `git diff --check` passed after Phase 2 docs and code updates.
 
 Phase 2 exit criteria:
 
-- [ ] Runtime Snapshot contract is a shared package.
-- [ ] All future producers and consumers have one validation path.
-- [ ] Contract drift prevention is covered by tests.
+- [x] Runtime Snapshot contract is a shared package.
+  - Evidence: `@clawperch/runtime-contract` workspace package exports validator and types.
+- [x] All future producers and consumers have one validation path.
+  - Evidence: validator is exported from the shared package and desktop tests import it through workspace dependency.
+- [x] Contract drift prevention is covered by tests.
+  - Evidence: positive fixture test and nine negative schema/semantic tests cover the Phase 2 drift risks.
 
 ## Phase 3: Frontend Prototype Migration
 

@@ -23,3 +23,13 @@ pnpm verify:scaffold
 ```
 
 The scaffold renders a minimal ClawPerch shell in `fixture` mode. Runtime Snapshot validation, adapter promotion, SQLite persistence, and Command Broker behavior remain in later V5 phases.
+
+### Runtime Contract Commands
+
+```bash
+pnpm --filter @clawperch/runtime-contract test -- --run runtime-snapshot-schema
+pnpm --filter @clawperch/runtime-contract typecheck
+pnpm validate:runtime-fixtures
+```
+
+The shared `@clawperch/runtime-contract` package validates the V4.8 `clawperch.agent-runtime-state.v2` fixture and rejects malformed privacy, status, command risk, source health, heartbeat, event, cost, dangerous-command, and major-version cases.

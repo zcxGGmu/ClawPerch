@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clawperch.local/schemas/runtime-snapshot-v2.schema.json",
+  "title": "ClawPerch Runtime Snapshot v2",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "updatedAt",
+    "refreshPolicy",
+    "privacyMode",
+    "sourceHealth",
+    "statusDefinitions",
+    "agents",
+    "tasks",
+    "events",
+    "commandTemplates",
+    "costSummary",
+    "governanceSignals"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "clawperch.agent-runtime-state.v2"
+    },
+    "snapshotId": {
+      "type": "string"
+    },
+    "mode": {
+      "enum": ["fixture", "local-readonly", "local-guarded"]
+    },
+    "updatedAt": {
+      "type": "string"
+    },
+    "purpose": {
+      "type": "string"
+    },
+    "refreshPolicy": {
+      "type": "object"
+    },
+    "privacyMode": {
+      "type": "object",
+      "required": ["hideRawPrompt", "hideSecrets", "hideFullCommand", "visibleEvidence"]
+    },
+    "sourceHealth": {
+      "type": "object",
+      "required": ["openclaw", "codex", "localScanner", "logs"]
+    },
+    "statusDefinitions": {
+      "type": "array"
+    },
+    "agents": {
+      "type": "array"
+    },
+    "tasks": {
+      "type": "array"
+    },
+    "events": {
+      "type": "array"
+    },
+    "commandTemplates": {
+      "type": "array"
+    },
+    "costSummary": {
+      "type": "object"
+    },
+    "governanceSignals": {
+      "type": "array"
+    },
+    "scenarioPresets": {
+      "type": "array"
+    },
+    "interactionRules": {
+      "type": "array"
+    }
+  },
+  "additionalProperties": true
+}

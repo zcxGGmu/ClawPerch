@@ -197,13 +197,26 @@
 - [x] Link the V5 checklist from this task log.
 - [x] Execute Phase 0: V5 specification, ADRs, and implementation plan.
 - [x] Execute Phase 1: desktop app scaffold.
-- [ ] Execute Phase 2: Runtime Snapshot contract package.
+- [x] Execute Phase 2: Runtime Snapshot contract package.
 - [ ] Execute Phase 3: frontend prototype migration.
 - [ ] Execute Phase 4: adapter package and local runtime service.
 - [ ] Execute Phase 5: settings and SQLite persistence.
 - [ ] Execute Phase 6: Command Broker MVP.
 - [ ] Execute Phase 7: packaging and release candidate.
 - [ ] Execute Phase 8: post-MVP real source integration.
+
+## Phase 2 Runtime Contract Package Checkpoint
+
+- [x] Confirm startup git status, branch, and latest handoff/status commit.
+- [x] Review lessons, V5 checklist, next-startup prompt, V5 integration spec, implementation plan, and ADRs 0001-0005.
+- [x] Run fresh Phase 1 scaffold baseline before Phase 2 edits.
+- [x] Write the failing Runtime Snapshot contract schema test.
+- [x] Run the failing contract test and confirm the expected package/validator failure.
+- [x] Implement the shared `packages/runtime-contract` package with schema, TypeScript types, and validator.
+- [x] Add complete negative schema tests from the Phase 2 plan.
+- [x] Run Phase 2 verification: contract tests, contract typecheck, workspace typecheck, and `git diff --check`.
+- [x] Update V5 checklist, this todo file, and next-startup prompt with evidence and next action.
+- [ ] Commit the Phase 2 checkpoint with a Chinese commit message.
 
 ## Review
 
@@ -218,6 +231,10 @@
 - Phase 1 status checkpoint: `86540d6 docs: 记录 ClawPerch V5 Phase 1 验证状态`.
 - Phase 1 scaffold adds the pnpm workspace, Tauri + React desktop app shell, fixture-mode empty state, `get_app_info` command, app-shell smoke test, and `pnpm verify:scaffold`.
 - Phase 1 verification passed on 2026-07-24: `pnpm verify:scaffold`, including app-shell test, TypeScript typecheck, Vite build, Tauri no-bundle build, Cargo test, prototype-import guard, and `git diff --check`.
-- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold.
-- Not completed yet: Phase 2 runtime contract package, Phase 3 frontend migration, Phase 4 adapter packaging/runtime service, Phase 5 SQLite settings, Phase 6 Command Broker, Phase 7 release candidate, Phase 8 real-source integration.
-- Next startup should begin with Phase 2 / Task 2 “Runtime Contract Package” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
+- Phase 2 startup check on 2026-07-24: `git status --short` was clean, branch was `codex/clawperch-v5-desktop-mvp`, latest handoff/status commit was `c6fff49 docs: 同步 ClawPerch V5 续跑提示`, and fresh `pnpm verify:scaffold` passed before contract edits.
+- Phase 2 Runtime Contract Package adds `@clawperch/runtime-contract`, JSON schema, TypeScript Runtime Snapshot types, validator, V4.8 fixture acceptance, nine negative contract tests, versioning docs, `pnpm validate:runtime-fixtures`, and a desktop import-boundary test.
+- Phase 2 Red evidence: after adding the test/package skeleton, `pnpm --filter @clawperch/runtime-contract test -- --run runtime-snapshot-schema` failed because `../src/validate` did not exist.
+- Phase 2 verification evidence: focused contract tests passed with 10 tests, `pnpm validate:runtime-fixtures` passed, root `pnpm test` passed with 12 total tests across runtime-contract and desktop, and `pnpm typecheck` passed.
+- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package.
+- Not completed yet: Phase 3 frontend migration, Phase 4 adapter packaging/runtime service, Phase 5 SQLite settings, Phase 6 Command Broker, Phase 7 release candidate, Phase 8 real-source integration.
+- Next startup should begin with Phase 3 / Task 3 “Runtime Snapshot Store and Fixture Service” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
