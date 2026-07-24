@@ -41,6 +41,7 @@ Current branch state:
 - Current implementation branch is `codex/phase4-runtime-adapter`.
 - Phase 4 Task 5 Runtime Adapter Package Promotion code checkpoint is `ed77ef0 feat: 提升 Runtime Adapter 为本地包`.
 - Latest Phase 4 Task 5 handoff/status checkpoint is `137a383 docs: 记录 ClawPerch V5 Phase 4 Task 5 状态`.
+- Phase 4 Task 6 Tauri Local Runtime Service code checkpoint is `a668af3 feat: 通过 Tauri 刷新运行时快照`.
 - Startup evidence: `git status --short --branch` returned `## main...origin/main` before branching, then work moved to `codex/phase4-runtime-adapter`; latest status commit at startup was `f0ff105 docs: 记录 ClawPerch V5 Phase 3 parity 状态`.
 - Phase 0 architecture documentation checkpoint remains `51f834b`.
 - Phase 1 scaffold code checkpoint is `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`.
@@ -75,15 +76,17 @@ Completed:
   - Evidence: code checkpoint `e5d8430`; added TaskPipeline, ActivityStream, GovernancePanel, feature-level error boundary, stale snapshot banner, Agent row keyboard navigation, command availability tests, Playwright fixture journeys, DOM sensitive-marker scan, and screenshot review. Verification passed: focused parity tests with 8 tests, desktop suite with 26 tests, desktop build, root `pnpm test`, root `pnpm typecheck`, root `pnpm build`, Playwright fixture journeys with 4 tests, `python3 scripts/verify_sensitive_markers.py`, and `git diff --check`. Screenshot evidence: `apps/desktop/e2e/.artifacts/screenshots/fixture-base.png` and `apps/desktop/e2e/.artifacts/screenshots/agent-density-50.png`.
 - Phase 4 Task 5 Runtime Adapter Package Promotion completed.
   - Evidence: code checkpoint `ed77ef0`; Red test failed with 9 failures because `clawperch_adapter.cli` did not exist; post-implementation adapter tests passed with 10 tests; CLI generated an 8-Agent / 7-task / 10-event fixture snapshot; sensitive marker scan passed over adapter fixtures and generated artifact; runtime-contract focused tests and `pnpm validate:runtime-fixtures` passed; root `pnpm test`, `pnpm typecheck`, `pnpm build`, and `git diff --check` passed.
+- Phase 4 Task 6 Tauri Local Runtime Service completed.
+  - Evidence: code checkpoint `a668af3`; Red Rust test initially failed because `clawperch_desktop::adapter_runner`, `commands::runtime_snapshot`, `runtime_error`, `serde_json`, and `tempfile` did not exist; Red frontend tests failed because `createIpcRuntimeSnapshotService` did not exist and degraded valid snapshots were marked `error`. Post-implementation focused Cargo runtime snapshot tests passed with 6 tests, focused frontend runtimeSnapshot service/store tests passed with 12 tests, real packaged fixture adapter invocation passed through Rust, root `pnpm test` passed with 42 total tests, root `pnpm typecheck` passed, root `pnpm build` passed, `python3 -m pytest packages/runtime-adapter/py/tests -q` passed with 10 tests, `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml` passed with 6 runtime snapshot tests, `cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml -- -D warnings` passed, `pnpm validate:runtime-fixtures` passed, `python3 scripts/verify_sensitive_markers.py` passed, and `git diff --check` passed.
 
 Not completed:
 
-- Phase 4 Task 6 and Phases 5-8 have not started.
+- Phases 5-8 have not started.
 - Cross-cutting security/privacy, documentation, review, and merge trackers remain mostly open until implementation produces executable evidence.
 
 Recommended next action:
 
-- Continue Phase 4 from `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`: begin Task 6 Tauri Local Runtime Service with failing Rust command integration tests and frontend service tests.
+- Continue Phase 5 from `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`: begin Task 7 SQLite Settings and Snapshot Persistence with failing migration/settings tests.
 - Before any next code edits, run `git status --short --branch` and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, and the V5 implementation plan.
 
 Restart prompt:
@@ -91,7 +94,7 @@ Restart prompt:
 ```text
 继续 ClawPerch V5 Desktop MVP 开发。请先阅读并遵循 AGENTS.md 指令，然后复习 tasks/lessons.md、tasks/todo.md、tasks/clawperch-v5-development-checklist.md、tasks/next-startup-prompt.md、docs/superpowers/specs/2026-07-24-clawperch-v5-desktop-shell-runtime-integration-design.md、docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md，以及 docs/architecture/adr-0001 到 adr-0005。
 
-当前状态：Phase 0 ADR/spec/implementation-plan、Phase 1 desktop scaffold、Phase 2 runtime contract package、Phase 3 Task 3 Runtime Snapshot Store and Fixture Service、Phase 3 Task 4 React Agent Mission Control vertical slice、Phase 3 fixture UI parity 与 Phase 4 Task 5 Runtime Adapter Package Promotion 均已完成。Phase 1 code checkpoint 为 `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`；Phase 2 checkpoint 为 `1c0e59d feat: 提升 Runtime Snapshot 共享契约`；Phase 3 Task 3 checkpoint 为 `9b1cf5e feat: 接入 fixture Runtime Snapshot store`；Phase 3 Task 4 UI checkpoint 为 `7a9c77d feat: 迁移 Agent Mission Control 前端`；Task 4 review-fix checkpoint 为 `97255c2 fix: 改进 Agent 行可访问性与命令预览`；Phase 3 parity checkpoint 为 `e5d8430 feat: 补齐 Phase 3 fixture UI parity`；Phase 4 Task 5 code checkpoint 为 `ed77ef0 feat: 提升 Runtime Adapter 为本地包`；Phase 4 Task 5 status checkpoint 为 `137a383 docs: 记录 ClawPerch V5 Phase 4 Task 5 状态`。Phase 4 Task 5 已补 `packages/runtime-adapter/` Python 本地包、fixture source config、CLI `generate --sources --output --mode --privacy`、provider/sanitize/map/summary 模块、exit code `0/10/20/30/40/50` 覆盖、timeout/degraded valid snapshot、privacy probe tests、adapter run summary 和 adapter artifact sensitive-marker scan。验证 adapter tests、adapter CLI generation、adapter sensitive marker scan、runtime-contract focused tests、`pnpm validate:runtime-fixtures`、root `pnpm test`、root `pnpm typecheck`、root `pnpm build` 和 `git diff --check` 均通过。请先确认 git status、当前分支和 `git log -1 --oneline`，然后继续 Phase 4：从 `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md` 的 Task 6 开始，先写 failing Tauri `refresh_runtime_snapshot` command integration test 和 frontend `runtimeSnapshotService` IPC tests，再实现 adapter runner、CommandResponse envelope、typed RuntimeError、bounded sidecar invocation、last-valid snapshot behavior 和 frontend service integration，并持续更新 tasks/clawperch-v5-development-checklist.md、tasks/todo.md、tasks/next-startup-prompt.md 和必要的 lessons。每个阶段性 checkpoint 完成后，自动更新开发状态文档、记录完成/未完成项、运行验证、提交中文 commit，并给出下一次启动可直接使用的续跑提示词。
+当前状态：Phase 0 ADR/spec/implementation-plan、Phase 1 desktop scaffold、Phase 2 runtime contract package、Phase 3 Task 3 Runtime Snapshot Store and Fixture Service、Phase 3 Task 4 React Agent Mission Control vertical slice、Phase 3 fixture UI parity、Phase 4 Task 5 Runtime Adapter Package Promotion 与 Phase 4 Task 6 Tauri Local Runtime Service 均已完成。Phase 1 code checkpoint 为 `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`；Phase 2 checkpoint 为 `1c0e59d feat: 提升 Runtime Snapshot 共享契约`；Phase 3 Task 3 checkpoint 为 `9b1cf5e feat: 接入 fixture Runtime Snapshot store`；Phase 3 Task 4 UI checkpoint 为 `7a9c77d feat: 迁移 Agent Mission Control 前端`；Task 4 review-fix checkpoint 为 `97255c2 fix: 改进 Agent 行可访问性与命令预览`；Phase 3 parity checkpoint 为 `e5d8430 feat: 补齐 Phase 3 fixture UI parity`；Phase 4 Task 5 code checkpoint 为 `ed77ef0 feat: 提升 Runtime Adapter 为本地包`；Phase 4 Task 5 status checkpoint 为 `137a383 docs: 记录 ClawPerch V5 Phase 4 Task 5 状态`；Phase 4 Task 6 code checkpoint 为 `a668af3 feat: 通过 Tauri 刷新运行时快照`。Task 6 已补 Rust `adapter_runner`、`CommandResponse<T>` envelope、typed `RuntimeError`、`refresh_runtime_snapshot` / `get_runtime_snapshot` Tauri commands、bounded Python sidecar invocation、exit-code mapping、schema/privacy boundary validation、last-valid snapshot behavior、frontend `createIpcRuntimeSnapshotService` 与 degraded snapshot stale-store behavior。验证 focused Cargo runtime snapshot tests、real packaged fixture adapter invocation、focused frontend runtimeSnapshot service/store tests、adapter tests、`pnpm validate:runtime-fixtures`、root `pnpm test`、root `pnpm typecheck`、root `pnpm build`、`cargo test`、`cargo clippy`、sensitive marker scan 和 `git diff --check` 均通过。请先确认 git status、当前分支和 `git log -1 --oneline`，然后继续 Phase 5：从 `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md` 的 Task 7 开始，先写 failing SQLite migration/settings/snapshot retention tests，再实现 storage migrations、settings commands/services、snapshot persistence 与 retention，并持续更新 tasks/clawperch-v5-development-checklist.md、tasks/todo.md、tasks/next-startup-prompt.md 和必要的 lessons。每个阶段性 checkpoint 完成后，自动更新开发状态文档、记录完成/未完成项、运行验证、提交中文 commit，并给出下一次启动可直接使用的续跑提示词。
 ```
 
 ## Global Gates
@@ -104,8 +107,10 @@ These gates apply to every phase.
   - Evidence: Reviewed `docs/clawperch-v5-desktop-mvp-development-plan.md` before creating Phase 0 ADR/spec/plan docs.
 - [x] New behavior starts with a failing test or a documented reason why executable testing is not applicable.
   - Evidence: Phase 3 Task 3 started with `runtimeSnapshotStore.test.ts` and `runtimeSnapshotSelectors.test.ts`; focused run failed before implementation because `runtimeSnapshotStore` and `runtimeSnapshotSelectors` modules did not exist.
-- [ ] Sensitive marker scan remains part of verification for adapter, UI, storage, and logs.
-- [ ] Compact Agent row behavior remains a regression requirement.
+- [x] Sensitive marker scan remains part of verification for adapter, UI, storage, and logs.
+  - Evidence: Phase 4 Task 6 ran `python3 scripts/verify_sensitive_markers.py` after build and adapter artifact generation; scan passed across 14 files.
+- [x] Compact Agent row behavior remains a regression requirement.
+  - Evidence: root `pnpm test` passed with Agent row, Agent Fleet, Runtime Snapshot panel, and Playwright-backed parity regressions still present; existing component tests continue to assert collapsed rows hide event/cost/tool/queue context.
 - [x] UI never reads OpenClaw, Codex, local scanner, logs, filesystem, or process sources directly.
   - Evidence: Phase 3 Task 3 uses the copied app fixture under `apps/desktop/src/fixtures/runtime/`; `rg "docs/prototypes|runtime_adapter" apps/desktop/src` returned no app source imports.
 - [x] Runtime Snapshot validation happens before frontend rendering and before snapshot persistence.
@@ -429,7 +434,7 @@ Phase 3 exit criteria:
 
 Goal: move Runtime Adapter work out of prototype docs and expose validated snapshots through the desktop runtime boundary.
 
-Status: Task 5 Runtime Adapter Package Promotion completed on branch `codex/phase4-runtime-adapter` with checkpoint `ed77ef0`. Task 6 Tauri local runtime service remains pending.
+Status: Task 5 Runtime Adapter Package Promotion and Task 6 Tauri Local Runtime Service completed on branch `codex/phase4-runtime-adapter`. Task 6 code checkpoint is `a668af3 feat: 通过 Tauri 刷新运行时快照`.
 
 Dependencies:
 
@@ -476,12 +481,18 @@ Checklist:
   - Evidence: `simulate: degraded` maps to exit `10` and keeps snapshot contract valid.
 - [x] Add privacy probe tests for all providers.
   - Evidence: parametrized tests cover OpenClaw, Codex, local scanner, and logs privacy probe fields.
-- [ ] Add local runtime service in Tauri for `refresh_runtime_snapshot`.
-- [ ] Add Tauri command response envelope.
-- [ ] Add typed runtime errors.
-- [ ] Add frontend service integration for refresh command.
-- [ ] Add adapter failure UI state through real IPC path.
-- [ ] Commit adapter package and desktop runtime service integration.
+- [x] Add local runtime service in Tauri for `refresh_runtime_snapshot`.
+  - Evidence: `apps/desktop/src-tauri/src/commands/runtime_snapshot.rs` exposes `refresh_runtime_snapshot` and test `runtime_snapshot_command_invokes_packaged_fixture_adapter` proves the command path invokes the packaged fixture adapter.
+- [x] Add Tauri command response envelope.
+  - Evidence: `apps/desktop/src-tauri/src/runtime_error.rs` defines `CommandResponse<T>` with `ok`, `data`, `error`, `requestId`, and `completedAt`; Rust integration tests assert envelope fields.
+- [x] Add typed runtime errors.
+  - Evidence: `RuntimeErrorCode` covers AdapterUnavailable, AdapterValidationFailed, PrivacyBlocked, SourceConfigInvalid, SourceDegraded, StorageUnavailable, CommandBlocked, CommandFailed, and Unknown; tests cover validation failure, degraded source, timeout, and invalid output.
+- [x] Add frontend service integration for refresh command.
+  - Evidence: `createIpcRuntimeSnapshotService` calls `refresh_runtime_snapshot` / `get_runtime_snapshot`, validates IPC data through `@clawperch/runtime-contract`, and maps raw exceptions to sanitized typed errors.
+- [x] Add adapter failure UI state through real IPC path.
+  - Evidence: frontend service tests cover `AdapterValidationFailed`, `SourceDegraded`, and raw exception envelopes; store test marks degraded valid snapshots as `stale` while preserving snapshot data.
+- [x] Commit adapter package and desktop runtime service integration.
+  - Evidence: Task 6 code checkpoint `a668af3 feat: 通过 Tauri 刷新运行时快照`.
 
 Phase 4 verification:
 
@@ -489,9 +500,12 @@ Phase 4 verification:
   - Evidence: `python3 -m pytest packages/runtime-adapter/py/tests -q` passed with 10 tests.
 - [x] Runtime contract validation passes for adapter output.
   - Evidence: generated adapter output matches the shared v2 contract semantics; `pnpm --filter @clawperch/runtime-contract test -- --run runtime-snapshot-schema` and `pnpm validate:runtime-fixtures` passed.
-- [ ] Tauri command integration test passes for snapshot refresh.
-- [ ] Frontend app refreshes through local runtime service, not direct fixture import.
-- [ ] Adapter failure produces visible UI error while preserving last valid snapshot.
+- [x] Tauri command integration test passes for snapshot refresh.
+  - Evidence: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml runtime_snapshot` passed with 6 tests covering success, real packaged fixture adapter invocation, degraded source, validation exit `20`, invalid output despite exit `0`, last-valid snapshot, cache read, and bounded timeout.
+- [x] Frontend app refreshes through local runtime service, not direct fixture import.
+  - Evidence: `RuntimeSnapshotStore` defaults to `createRuntimeSnapshotService`, which selects IPC service in Tauri and fixture service only outside Tauri; focused `runtimeSnapshotService` tests passed with 7 IPC/fixture tests.
+- [x] Adapter failure produces visible UI error while preserving last valid snapshot.
+  - Evidence: Rust last-valid test returns cached data on validation failure; frontend store preserves snapshot on non-degraded failures and marks degraded valid snapshots `stale`.
 - [x] Sensitive marker scan passes for adapter output and logs.
   - Evidence: `python3 scripts/verify_sensitive_markers.py packages/runtime-adapter/fixtures packages/runtime-adapter/py/tests/.artifacts` passed after CLI generation.
 - [x] `git diff --check` succeeds.
@@ -499,10 +513,12 @@ Phase 4 verification:
 
 Phase 4 exit criteria:
 
-- [ ] Desktop UI can refresh from adapter-generated Runtime Snapshot through Tauri boundary.
+- [x] Desktop UI can refresh from adapter-generated Runtime Snapshot through Tauri boundary.
+  - Evidence: Rust integration test invokes the packaged fixture adapter through the default `AdapterRunner`; frontend service/store tests validate the Tauri envelope before store update.
 - [x] Adapter raw provider payloads are not persisted or rendered.
   - Evidence: adapter privacy probe tests block raw prompt, secret, API key, full command, full log body, and unauthorized file content before output is written; generated artifact sensitive marker scan passed.
-- [ ] Source health and degraded states are visible in UI.
+- [x] Source health and degraded states are visible in UI.
+  - Evidence: existing runtime health summary renders source counts, and Task 6 store behavior surfaces degraded valid snapshots through the stale status banner while preserving the snapshot.
 
 ## Phase 5: Settings and SQLite Persistence
 
