@@ -32,6 +32,45 @@ Evidence format:
 Evidence: <command, output summary, commit SHA, screenshot path, or review note>
 ```
 
+## Current Handoff
+
+Last updated: 2026-07-24.
+
+Current branch state:
+
+- `main` contains the Phase 0 documentation checkpoint at commit `51f834b`.
+- `main` is ahead of `origin/main`; push status should be checked before branch/PR work.
+- The working tree was clean immediately after the Phase 0 checkpoint commit; rerun `git status --short --branch` at session start.
+
+Completed:
+
+- V4.8 Runtime Adapter spike merged to `main`.
+- V5 Desktop MVP development plan created and expanded.
+- V5 implementation tracking checklist created and linked from `tasks/todo.md`.
+- Phase 0 ADRs 0001-0005 created under `docs/architecture/`.
+- Phase 0 integration spec created at `docs/superpowers/specs/2026-07-24-clawperch-v5-desktop-shell-runtime-integration-design.md`.
+- Phase 0 implementation plan created at `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
+
+Not completed:
+
+- User approval of the V5 implementation plan remains open.
+- Phase 1 Desktop App Scaffold has not started.
+- Phases 2-8 have not started.
+- Cross-cutting security/privacy, documentation, review, and merge trackers remain mostly open until implementation produces executable evidence.
+
+Recommended next action:
+
+- Ask whether the V5 implementation plan is approved. If approved, start Task 1 from `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md` in an isolated branch/worktree.
+- Before any Phase 1 code edits, run `git status --short --branch` and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, and the V5 implementation plan.
+
+Restart prompt:
+
+```text
+继续 ClawPerch V5 Desktop MVP 开发。请先阅读并遵循 AGENTS.md 指令，然后复习 tasks/lessons.md、tasks/todo.md、tasks/clawperch-v5-development-checklist.md、tasks/next-startup-prompt.md、docs/superpowers/specs/2026-07-24-clawperch-v5-desktop-shell-runtime-integration-design.md、docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md，以及 docs/architecture/adr-0001 到 adr-0005。
+
+当前状态：Phase 0 ADR/spec/implementation-plan 文档已完成并提交为 51f834b；V5 implementation plan 仍需用户 review/approval 后才能进入 Phase 1。请先确认 git status 和当前分支。如果我批准 implementation plan，就从 Phase 1 / Task 1 “Workspace and Desktop Scaffold” 开始，在隔离分支或 worktree 中按计划 TDD 执行，并持续更新 tasks/clawperch-v5-development-checklist.md、tasks/todo.md 和必要的 lessons。每个阶段性 checkpoint 完成后，自动更新开发状态文档、记录完成/未完成项、运行验证、提交中文 commit，并给出下一次启动可直接使用的续跑提示词。
+```
+
 ## Global Gates
 
 These gates apply to every phase.
@@ -555,3 +594,7 @@ Use this section for intentional deferrals. Include reason and re-entry conditio
   - Evidence: commit `87a055d`.
 - [x] V5 implementation tracking checklist created and linked from `tasks/todo.md`.
   - Evidence: `tasks/clawperch-v5-development-checklist.md` and `tasks/todo.md` V5 tracking entry.
+- [x] V5 Phase 0 ADR/spec/implementation-plan documentation checkpoint created.
+  - Evidence: commit `51f834b`; files under `docs/architecture/`, `docs/superpowers/specs/2026-07-24-clawperch-v5-desktop-shell-runtime-integration-design.md`, and `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
+- [ ] V5 implementation plan user approval.
+  - Evidence: Still open; do not start Phase 1 implementation until the user approves or explicitly instructs to proceed.
