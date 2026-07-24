@@ -1,0 +1,102 @@
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Dict, Mapping
+
+from .sanitize import assert_no_privacy_probe
+
+
+REQUIRED_PROVIDERS = ("openclaw", "codex", "localScanner", "logs")
+
+
+class SourceConfigError(Exception):
+    pass
+
+
+class ProviderReadError(Exception):
+    def __init__(self, provider: str, message: str):
+        self.provider = provider
+        super().__init__(message)
+
+
+@dataclass
+class ProviderSource:
+    name: str
+    payload: Dict[str, Any]
+    health_state: str = "healthy"
+    health_reason: str = ""
+
+
+def load_provider_sources(config_path: Path) -> Dict[str, ProviderSource]:
+    config = load_source_config(config_path)
+    providers = config["providers"]
+    sources: Dict[str, ProviderSource] = {}
+
+    for provider_name in REQUIRED_PROVIDERS:
+        provider_config = providers[provider_name]
+        if not provider_config.get("enabled", False):
+            raise SourceConfigError(f"provider {provider_name} must be enabled for fixture generation")
+
+        simulate = provider_config.get("simulate")
+        if simulate == "unexpected-error":
+            raise ProviderReadError(provider_name, f"provider {provider_name} failed unexpectedly")
+
+        source_path = resolve_source_path(config_path, provider_config)
+        try:
+            payload = json.loads(source_path.read_text(encoding="utf-8"))
+        except FileNotFoundError as exc:
+            raise SourceConfigError(f"provider {provider_name} path does not exist") from exc
+        except json.JSONDecodeError as exc:
+            raise ProviderReadError(provider_name, f"provider {provider_name} returned malformed JSON") from exc
+
+        assert_no_privacy_probe(provider_name, payload)
+
+        health_state = "degraded" if simulate in {"degraded", "timeout"} else "healthy"
+        reason = "fixture provider degraded for verification" if health_state == "degraded" else ""
+        sources[provider_name] = ProviderSource(
+            name=provider_name,
+            payload=payload,
+            health_state=health_state,
+            health_reason=reason,
+        )
+
+    return sources
+
+
+def load_source_config(config_path: Path) -> Dict[str, Any]:
+    try:
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+    except FileNotFoundError as exc:
+        raise SourceConfigError("source config file does not exist") from exc
+    except json.JSONDecodeError as exc:
+        raise SourceConfigError("source config must be valid JSON") from exc
+
+    if not isinstance(config, dict) or not isinstance(config.get("providers"), dict):
+        raise SourceConfigError("source config requires a providers object")
+
+    providers = config["providers"]
+    for provider_name in REQUIRED_PROVIDERS:
+        provider_config = providers.get(provider_name)
+        if not isinstance(provider_config, dict):
+            raise SourceConfigError(f"source config missing provider {provider_name}")
+        validate_provider_config(provider_name, provider_config)
+
+    return config
+
+
+def validate_provider_config(provider_name: str, provider_config: Mapping[str, Any]) -> None:
+    if provider_config.get("enabled") is not True:
+        raise SourceConfigError(f"provider {provider_name} must set enabled true")
+    if not isinstance(provider_config.get("kind"), str) or not provider_config["kind"].strip():
+        raise SourceConfigError(f"provider {provider_name} requires kind")
+    if not isinstance(provider_config.get("path"), str) or not provider_config["path"].strip():
+        raise SourceConfigError(f"provider {provider_name} requires path")
+
+
+def resolve_source_path(config_path: Path, provider_config: Mapping[str, Any]) -> Path:
+    raw_path = Path(str(provider_config["path"]))
+    if raw_path.is_absolute():
+        return raw_path
+    return (config_path.parent / raw_path).resolve()

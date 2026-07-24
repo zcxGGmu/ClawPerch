@@ -1,10 +1,12 @@
 .superpowers/
 __pycache__/
 *.pyc
+.pytest_cache/
 node_modules/
 dist/
 apps/*/node_modules/
 apps/*/dist/
 apps/*/e2e/.artifacts/
+packages/runtime-adapter/py/tests/.artifacts/
 apps/*/src-tauri/target/
 apps/*/src-tauri/gen/

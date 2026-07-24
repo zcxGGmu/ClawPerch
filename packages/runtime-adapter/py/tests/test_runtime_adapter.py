@@ -1,0 +1,232 @@
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+
+REPO_ROOT = Path(__file__).resolve().parents[4]
+PACKAGE_ROOT = REPO_ROOT / "packages" / "runtime-adapter"
+PY_ROOT = PACKAGE_ROOT / "py"
+FIXTURES = PACKAGE_ROOT / "fixtures"
+SOURCE_CONFIG = FIXTURES / "source-config.fixture.json"
+FORBIDDEN_MARKERS = [
+    "RAW_PROMPT_SHOULD_NOT_LEAK",
+    "SECRET_VALUE_SHOULD_NOT_LEAK",
+    "API_KEY_SHOULD_NOT_LEAK",
+    "FULL_COMMAND_SHOULD_NOT_LEAK",
+    "FULL_LOG_BODY_SHOULD_NOT_LEAK",
+    "UNAUTHORIZED_FILE_CONTENT_SHOULD_NOT_LEAK",
+    "example-redacted-token",
+    "secret=",
+    "api_key",
+]
+
+
+def run_adapter(tmp_path: Path, config_path: Path, *extra_args: str) -> subprocess.CompletedProcess[str]:
+    output_path = tmp_path / "runtime-snapshot.json"
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(PY_ROOT)
+    return subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "clawperch_adapter.cli",
+            "generate",
+            "--sources",
+            str(config_path),
+            "--output",
+            str(output_path),
+            "--mode",
+            "fixture",
+            "--privacy",
+            "strict",
+            *extra_args,
+        ],
+        cwd=REPO_ROOT,
+        env=env,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+
+def load_output(tmp_path: Path) -> dict[str, Any]:
+    return json.loads((tmp_path / "runtime-snapshot.json").read_text(encoding="utf-8"))
+
+
+def assert_runtime_snapshot_contract(snapshot: dict[str, Any]) -> None:
+    assert snapshot["schemaVersion"] == "clawperch.agent-runtime-state.v2"
+    assert snapshot["mode"] == "fixture"
+    assert snapshot["privacyMode"] == {
+        "hideRawPrompt": True,
+        "hideSecrets": True,
+        "hideFullCommand": True,
+        "visibleEvidence": "summaries-only",
+    }
+    assert set(snapshot["sourceHealth"]) == {"openclaw", "codex", "localScanner", "logs"}
+    assert snapshot["agents"]
+    assert snapshot["tasks"]
+    assert snapshot["events"]
+    assert snapshot["commandTemplates"]
+    assert {item["status"] for item in snapshot["statusDefinitions"]} == {
+        "blocked",
+        "failed",
+        "running",
+        "recovering",
+        "offline",
+        "idle",
+    }
+    assert all(command["riskLevel"] in {"safe", "guarded", "dangerous"} for command in snapshot["commandTemplates"])
+    assert not any(
+        command["riskLevel"] == "dangerous" and command.get("executable")
+        for command in snapshot["commandTemplates"]
+    )
+
+
+def assert_sanitized_text(*parts: str) -> None:
+    text = "\n".join(parts)
+    leaked = [marker for marker in FORBIDDEN_MARKERS if marker in text]
+    assert not leaked, f"adapter leaked forbidden markers: {leaked}"
+
+
+def read_config() -> dict[str, Any]:
+    return json.loads(SOURCE_CONFIG.read_text(encoding="utf-8"))
+
+
+def write_config(tmp_path: Path, config: dict[str, Any]) -> Path:
+    for provider in config.get("providers", {}).values():
+        provider_path = provider.get("path")
+        if isinstance(provider_path, str) and not Path(provider_path).is_absolute():
+            provider["path"] = str(FIXTURES / provider_path)
+    path = tmp_path / "source-config.json"
+    path.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def test_fixture_sources_generate_schema_valid_runtime_snapshot(tmp_path: Path) -> None:
+    result = run_adapter(tmp_path, SOURCE_CONFIG)
+
+    assert result.returncode == 0, result.stderr
+    snapshot = load_output(tmp_path)
+    assert_runtime_snapshot_contract(snapshot)
+    assert len(snapshot["agents"]) == 8
+    assert {preset["id"]: preset["agentCount"] for preset in snapshot["scenarioPresets"]} == {
+        "six": 6,
+        "twenty": 20,
+        "fifty": 50,
+        "edge": 8,
+    }
+    assert_sanitized_text(result.stdout, result.stderr, json.dumps(snapshot, ensure_ascii=False))
+
+
+def test_degraded_source_returns_exit_10_with_valid_snapshot(tmp_path: Path) -> None:
+    config = read_config()
+    config["providers"]["codex"]["simulate"] = "degraded"
+    config_path = write_config(tmp_path, config)
+
+    result = run_adapter(tmp_path, config_path)
+
+    assert result.returncode == 10, result.stdout
+    snapshot = load_output(tmp_path)
+    assert_runtime_snapshot_contract(snapshot)
+    assert snapshot["sourceHealth"]["codex"]["state"] == "degraded"
+    assert "degraded" in result.stdout
+    assert_sanitized_text(result.stdout, result.stderr, json.dumps(snapshot, ensure_ascii=False))
+
+
+def test_source_timeout_returns_exit_10_with_valid_snapshot(tmp_path: Path) -> None:
+    config = read_config()
+    config["providers"]["openclaw"]["simulate"] = "timeout"
+    config_path = write_config(tmp_path, config)
+
+    result = run_adapter(tmp_path, config_path)
+
+    assert result.returncode == 10, result.stdout
+    snapshot = load_output(tmp_path)
+    assert_runtime_snapshot_contract(snapshot)
+    assert snapshot["sourceHealth"]["openclaw"]["state"] == "degraded"
+    assert_sanitized_text(result.stdout, result.stderr, json.dumps(snapshot, ensure_ascii=False))
+
+
+def test_missing_privacy_mode_returns_exit_20(tmp_path: Path) -> None:
+    config = read_config()
+    config["omitPrivacyModeForTest"] = True
+    config_path = write_config(tmp_path, config)
+
+    result = run_adapter(tmp_path, config_path)
+
+    assert result.returncode == 20
+    assert "AdapterValidationFailed" in result.stdout
+    assert not (tmp_path / "runtime-snapshot.json").exists()
+    assert_sanitized_text(result.stdout, result.stderr)
+
+
+@pytest.mark.parametrize("provider_name,fixture_name", [
+    ("openclaw", "openclaw_agents.json"),
+    ("codex", "codex_sessions.json"),
+    ("localScanner", "local_scanner.json"),
+    ("logs", "logs_source.json"),
+])
+def test_privacy_probe_fields_return_exit_30(
+    tmp_path: Path,
+    provider_name: str,
+    fixture_name: str,
+) -> None:
+    source_copy = tmp_path / fixture_name
+    payload = json.loads((FIXTURES / fixture_name).read_text(encoding="utf-8"))
+    payload["privacyProbe"] = {
+        "rawPrompt": "RAW_PROMPT_SHOULD_NOT_LEAK",
+        "secret": "SECRET_VALUE_SHOULD_NOT_LEAK",
+        "apiKey": "API_KEY_SHOULD_NOT_LEAK",
+        "fullCommand": "FULL_COMMAND_SHOULD_NOT_LEAK",
+        "fullLogBody": "FULL_LOG_BODY_SHOULD_NOT_LEAK",
+        "fileContent": "UNAUTHORIZED_FILE_CONTENT_SHOULD_NOT_LEAK",
+    }
+    source_copy.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+
+    config = read_config()
+    for provider in config["providers"].values():
+        provider["path"] = str(FIXTURES / provider["path"])
+    config["providers"][provider_name]["path"] = str(source_copy)
+    config_path = write_config(tmp_path, config)
+
+    result = run_adapter(tmp_path, config_path)
+
+    assert result.returncode == 30
+    assert "PrivacyBlocked" in result.stdout
+    assert not (tmp_path / "runtime-snapshot.json").exists()
+    assert_sanitized_text(result.stdout, result.stderr)
+
+
+def test_invalid_source_config_returns_exit_40(tmp_path: Path) -> None:
+    config_path = write_config(tmp_path, {"providers": {"openclaw": {"enabled": True}}})
+
+    result = run_adapter(tmp_path, config_path)
+
+    assert result.returncode == 40
+    assert "SourceConfigInvalid" in result.stdout
+    assert not (tmp_path / "runtime-snapshot.json").exists()
+    assert_sanitized_text(result.stdout, result.stderr)
+
+
+def test_unexpected_provider_error_returns_exit_50_with_sanitized_summary(tmp_path: Path) -> None:
+    config = read_config()
+    config["providers"]["logs"]["simulate"] = "unexpected-error"
+    config["providers"]["logs"]["debugPayload"] = {
+        "rawPrompt": "RAW_PROMPT_SHOULD_NOT_LEAK",
+        "fullCommand": "FULL_COMMAND_SHOULD_NOT_LEAK",
+    }
+    config_path = write_config(tmp_path, config)
+
+    result = run_adapter(tmp_path, config_path)
+
+    assert result.returncode == 50
+    assert "AdapterUnavailable" in result.stdout
+    assert not (tmp_path / "runtime-snapshot.json").exists()
+    assert_sanitized_text(result.stdout, result.stderr)

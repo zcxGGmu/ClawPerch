@@ -1,0 +1,24 @@
+{
+  "providers": {
+    "openclaw": {
+      "enabled": true,
+      "kind": "openclaw-fixture",
+      "path": "openclaw_agents.json"
+    },
+    "codex": {
+      "enabled": true,
+      "kind": "codex-fixture",
+      "path": "codex_sessions.json"
+    },
+    "localScanner": {
+      "enabled": true,
+      "kind": "local-scanner-fixture",
+      "path": "local_scanner.json"
+    },
+    "logs": {
+      "enabled": true,
+      "kind": "logs-fixture",
+      "path": "logs_source.json"
+    }
+  }
+}

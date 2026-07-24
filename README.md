@@ -34,6 +34,15 @@ pnpm validate:runtime-fixtures
 
 The shared `@clawperch/runtime-contract` package validates the V4.8 `clawperch.agent-runtime-state.v2` fixture and rejects malformed privacy, status, command risk, source health, heartbeat, event, cost, dangerous-command, and major-version cases.
 
+### Runtime Adapter Package Commands
+
+```bash
+python3 -m pytest packages/runtime-adapter/py/tests -q
+PYTHONPATH=packages/runtime-adapter/py python3 -m clawperch_adapter.cli generate --sources packages/runtime-adapter/fixtures/source-config.fixture.json --output /tmp/clawperch-runtime-snapshot.json --mode fixture --privacy strict
+```
+
+The promoted adapter package reads fixture providers from `packages/runtime-adapter/fixtures/`, generates a schema-valid `clawperch.agent-runtime-state.v2` Runtime Snapshot, maps degraded source runs to exit code `10`, and blocks privacy probe markers before output is written.
+
 ### Frontend Fixture Verification
 
 ```bash
