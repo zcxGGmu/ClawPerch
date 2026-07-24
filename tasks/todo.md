@@ -198,7 +198,7 @@
 - [x] Execute Phase 0: V5 specification, ADRs, and implementation plan.
 - [x] Execute Phase 1: desktop app scaffold.
 - [x] Execute Phase 2: Runtime Snapshot contract package.
-- [ ] Execute Phase 3: frontend prototype migration.
+- [x] Execute Phase 3: frontend prototype migration.
 - [ ] Execute Phase 4: adapter package and local runtime service.
 - [ ] Execute Phase 5: settings and SQLite persistence.
 - [ ] Execute Phase 6: Command Broker MVP.
@@ -243,7 +243,20 @@
 - [x] Run Task 4 verification: focused Agent tests, desktop typecheck, desktop build, root tests/typecheck, and `git diff --check`.
 - [x] Update V5 checklist and this todo file with evidence and next action.
 - [x] Commit the Phase 3 Task 4 checkpoint with a Chinese commit message.
-- [ ] Continue Phase 3 fixture UI parity: TaskPipeline, ActivityStream, GovernancePanel, feature-level error boundaries/stale UI, keyboard navigation, command availability tests, Playwright journeys, DOM sensitive-marker scan, and screenshot review.
+- [x] Continue Phase 3 fixture UI parity: TaskPipeline, ActivityStream, GovernancePanel, feature-level error boundaries/stale UI, keyboard navigation, command availability tests, Playwright journeys, DOM sensitive-marker scan, and screenshot review.
+
+## Phase 3 Fixture UI Parity Checkpoint
+
+- [x] Confirm startup git status, branch, latest commit, and existing dirty files before parity edits.
+- [x] Review lessons, V5 checklist, next-startup prompt, V5 integration spec, implementation plan, and ADRs 0001-0005.
+- [x] Run fresh Task 4 focused baseline before parity edits.
+- [x] Write failing tests for TaskPipeline, ActivityStream, GovernancePanel, stale snapshot UI, feature-level error boundary, Agent row keyboard navigation, and command availability.
+- [x] Implement TaskPipeline, ActivityStream, GovernancePanel, feature-level error boundary, stale snapshot UI, keyboard navigation, and command availability presentation.
+- [x] Add Playwright fixture journeys for fixture launch, base Agent render, offline filter, failed detail, and filtered-detail preservation.
+- [x] Add DOM sensitive-marker scan and screenshot capture/review evidence.
+- [x] Run Phase 3 parity verification: focused tests, Playwright journeys, DOM sensitive-marker scan, screenshot review, desktop build, root tests/typecheck, and `git diff --check`.
+- [x] Update V5 checklist, this todo file, and next-startup prompt with evidence and next action.
+- [x] Commit the Phase 3 parity checkpoint with a Chinese commit message.
 
 ## Review
 
@@ -266,9 +279,9 @@
 - Phase 3 Task 3 copies the V4.8 generated Runtime Snapshot into `apps/desktop/src/fixtures/runtime/base-runtime-snapshot.json`, adds a validating fixture service, adds `RuntimeSnapshotStore`, and adds selector coverage for visible Agents, selected detail preservation, available commands, runtime health, and governance summary.
 - Phase 3 Task 3 Red evidence: `pnpm --filter @clawperch/desktop test -- --run runtimeSnapshot` failed before implementation because `runtimeSnapshotStore` and `runtimeSnapshotSelectors` modules did not exist.
 - Phase 3 Task 3 verification evidence: focused runtimeSnapshot tests passed with 12 tests, `pnpm --filter @clawperch/desktop typecheck` passed, root `pnpm test` passed with 24 total tests across runtime-contract and desktop, and `git diff --check` passed.
-- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service.
-- Not completed yet: Phase 3 React Agent Mission Control UI migration, Phase 4 adapter packaging/runtime service, Phase 5 SQLite settings, Phase 6 Command Broker, Phase 7 release candidate, Phase 8 real-source integration.
-- Next startup should begin with Phase 3 / Task 4 “React Agent Mission Control Migration” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
+- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, and Phase 3 fixture UI parity.
+- Not completed yet: Phase 4 adapter packaging/runtime service, Phase 5 SQLite settings, Phase 6 Command Broker, Phase 7 release candidate, Phase 8 real-source integration.
+- Next startup should begin with Phase 4 / Task 5 “Runtime Adapter Package Promotion” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
 
 - Task 3 is now closed with a stable code checkpoint at `9b1cf5e feat: 接入 fixture Runtime Snapshot store`.
 - Phase 3 Task 4 Red evidence: `pnpm --filter @clawperch/desktop test -- --run Agent` failed before implementation because `AgentRow` and `AgentDetailDrawer` modules did not exist.
@@ -277,4 +290,10 @@
 - Phase 3 Task 4 code checkpoint: `7a9c77d feat: 迁移 Agent Mission Control 前端`.
 - Phase 3 Task 4 review-fix checkpoint: `97255c2 fix: 改进 Agent 行可访问性与命令预览`.
 - Phase 3 Task 4 review-fix evidence: independent code review found medium issues in row accessible name and per-row selector work plus preview button suggestion. Fix added full accessible compact row summary, `selectVisibleAgentRows`, non-executable preview chips, and CommandDock/selector tests. Verification passed: focused review-fix tests with 11 tests, desktop suite with 19 tests, desktop build, root `pnpm test` with 29 total tests, root `pnpm typecheck`, and `git diff --check`.
-- Remaining Phase 3 work before exit: TaskPipeline, ActivityStream, GovernancePanel, feature-level error boundaries, stale state UI, keyboard navigation, command availability tests, Playwright fixture journeys, DOM sensitive-marker scan, and screenshot review.
+- Phase 3 parity checkpoint: `e5d8430 feat: 补齐 Phase 3 fixture UI parity`.
+- Phase 3 parity Red evidence: focused component tests initially failed because control-plane modules, `RuntimeSnapshotSurface`, `FeatureErrorBoundary`, listbox keyboard behavior, and command availability presentation did not exist yet.
+- Phase 3 parity implementation adds `TaskPipeline`, `ActivityStream`, `GovernancePanel`, feature-level error boundary, stale snapshot banner, Agent row keyboard navigation, command availability/approval copy, fixture density selector, Playwright fixture journeys, DOM sensitive-marker scan, and screenshot capture.
+- Phase 3 parity verification evidence: focused parity tests passed with 8 tests, desktop suite passed with 26 tests, desktop build passed, root `pnpm test`, root `pnpm typecheck`, root `pnpm build`, `pnpm --filter @clawperch/desktop test:e2e`, `python3 scripts/verify_sensitive_markers.py`, and `git diff --check` all passed.
+- Phase 3 parity screenshot evidence: `apps/desktop/e2e/.artifacts/screenshots/fixture-base.png` and `apps/desktop/e2e/.artifacts/screenshots/agent-density-50.png`; visual review confirmed compact rows remain single-line/collapsed by default and 50-Agent density does not leak expanded content.
+- Remaining Phase 3 work before exit: none; Phase 3 fixture-mode UI parity is closed.
+- Next implementation step: Phase 4 Task 5 should promote the V4.8 Runtime Adapter into `packages/runtime-adapter/`, starting with failing adapter package tests and preserving schema/privacy boundaries.

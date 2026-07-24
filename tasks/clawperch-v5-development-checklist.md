@@ -34,7 +34,7 @@ Evidence: <command, output summary, commit SHA, screenshot path, or review note>
 
 ## Current Handoff
 
-Last updated: 2026-07-24.
+Last updated: 2026-07-25.
 
 Current branch state:
 
@@ -45,7 +45,8 @@ Current branch state:
 - Phase 3 Task 3 Runtime Snapshot Store checkpoint is `9b1cf5e feat: 接入 fixture Runtime Snapshot store`.
 - Phase 3 Task 4 React Agent Mission Control UI checkpoint is `7a9c77d feat: 迁移 Agent Mission Control 前端`.
 - Phase 3 Task 4 review-fix checkpoint is `97255c2 fix: 改进 Agent 行可访问性与命令预览`.
-- Previous handoff/status checkpoint before the Task 4 review fixes was `e166687 docs: 同步 ClawPerch V5 Task 4 状态`; run `git log -1 --oneline` at startup to confirm whether a newer status commit exists after this checkpoint.
+- Phase 3 fixture UI parity checkpoint is `e5d8430 feat: 补齐 Phase 3 fixture UI parity`.
+- Previous handoff/status checkpoint before the Phase 3 parity code checkpoint was `caff17c docs: 记录 ClawPerch V5 Task 4 审查修复`; run `git log -1 --oneline` at startup to confirm whether a newer status commit exists after this checkpoint.
 
 Completed:
 
@@ -67,16 +68,17 @@ Completed:
   - Evidence: code checkpoint `7a9c77d`; Red test failed before implementation because `AgentRow` and `AgentDetailDrawer` modules did not exist; focused Agent tests passed with 3 tests, desktop suite passed with 17 tests, desktop build passed, root `pnpm test` passed with 27 total tests, root `pnpm typecheck` passed, and `git diff --check` passed.
 - Phase 3 Task 4 code-review fixes completed.
   - Evidence: code checkpoint `97255c2`; code reviewer reported medium findings for compact row accessible name and repeated row selector work plus preview-only command button suggestion. Fix added full compact row accessible names, `selectVisibleAgentRows`, preview chips for inert commands, and CommandDock/selector tests. Focused review-fix tests passed with 11 tests, desktop suite passed with 19 tests, desktop build passed, root `pnpm test` passed with 29 total tests, root `pnpm typecheck` passed, and `git diff --check` passed.
+- Phase 3 fixture UI parity completed.
+  - Evidence: code checkpoint `e5d8430`; added TaskPipeline, ActivityStream, GovernancePanel, feature-level error boundary, stale snapshot banner, Agent row keyboard navigation, command availability tests, Playwright fixture journeys, DOM sensitive-marker scan, and screenshot review. Verification passed: focused parity tests with 8 tests, desktop suite with 26 tests, desktop build, root `pnpm test`, root `pnpm typecheck`, root `pnpm build`, Playwright fixture journeys with 4 tests, `python3 scripts/verify_sensitive_markers.py`, and `git diff --check`. Screenshot evidence: `apps/desktop/e2e/.artifacts/screenshots/fixture-base.png` and `apps/desktop/e2e/.artifacts/screenshots/agent-density-50.png`.
 
 Not completed:
 
-- Phase 3 still needs TaskPipeline, ActivityStream, GovernancePanel, feature error boundaries, stale state UI, keyboard navigation, command availability tests, Playwright journeys, DOM sensitive-marker scan, and screenshot review before the phase can exit.
 - Phases 4-8 have not started.
 - Cross-cutting security/privacy, documentation, review, and merge trackers remain mostly open until implementation produces executable evidence.
 
 Recommended next action:
 
-- Continue Phase 3 / Task 4 follow-up from `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`: add TaskPipeline, ActivityStream, GovernancePanel, feature-level error boundaries/stale UI, keyboard navigation, command availability tests, Playwright fixture journeys, DOM sensitive-marker scan, and screenshot review.
+- Continue Phase 4 from `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`: promote the V4.8 Runtime Adapter into `packages/runtime-adapter/`, start with failing adapter package tests, and preserve schema/privacy boundaries.
 - Before any next code edits, run `git status --short --branch` and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, and the V5 implementation plan.
 
 Restart prompt:
@@ -84,7 +86,7 @@ Restart prompt:
 ```text
 继续 ClawPerch V5 Desktop MVP 开发。请先阅读并遵循 AGENTS.md 指令，然后复习 tasks/lessons.md、tasks/todo.md、tasks/clawperch-v5-development-checklist.md、tasks/next-startup-prompt.md、docs/superpowers/specs/2026-07-24-clawperch-v5-desktop-shell-runtime-integration-design.md、docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md，以及 docs/architecture/adr-0001 到 adr-0005。
 
-当前状态：Phase 0 ADR/spec/implementation-plan、Phase 1 desktop scaffold、Phase 2 runtime contract package、Phase 3 Task 3 Runtime Snapshot Store and Fixture Service 与 Phase 3 Task 4 首个 React Agent Mission Control UI vertical slice 已完成。Phase 1 code checkpoint 为 `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`；Phase 2 checkpoint 为 `1c0e59d feat: 提升 Runtime Snapshot 共享契约`；Phase 3 Task 3 checkpoint 为 `9b1cf5e feat: 接入 fixture Runtime Snapshot store`；Phase 3 Task 4 UI checkpoint 为 `7a9c77d feat: 迁移 Agent Mission Control 前端`；Task 4 review-fix checkpoint 为 `97255c2 fix: 改进 Agent 行可访问性与命令预览`。Task 4 已先写 compact row、expanded row、drawer preservation Red tests，并实现 `RuntimeSnapshotPanel`、`AgentFleetView`、`AgentRow`、`AgentRowExpandedContext`、`AgentDetailDrawer`、`CommandDock`/settings placeholder 和中文 copy 模块；审查后修复 row accessible name、row detail selector 重复派生和 preview-only command buttons。验证 focused review-fix tests、desktop suite、desktop build、root `pnpm test`、root `pnpm typecheck` 和 `git diff --check` 均通过。请先确认 git status、当前分支和 `git log -1 --oneline`，然后继续 Phase 3：补 TaskPipeline、ActivityStream、GovernancePanel、feature-level error boundaries/stale UI、keyboard navigation、command availability tests、Playwright fixture journeys、DOM sensitive-marker scan 和 screenshot review，并持续更新 tasks/clawperch-v5-development-checklist.md、tasks/todo.md、tasks/next-startup-prompt.md 和必要的 lessons。每个阶段性 checkpoint 完成后，自动更新开发状态文档、记录完成/未完成项、运行验证、提交中文 commit，并给出下一次启动可直接使用的续跑提示词。
+当前状态：Phase 0 ADR/spec/implementation-plan、Phase 1 desktop scaffold、Phase 2 runtime contract package、Phase 3 Task 3 Runtime Snapshot Store and Fixture Service、Phase 3 Task 4 React Agent Mission Control vertical slice 与 Phase 3 fixture UI parity 均已完成。Phase 1 code checkpoint 为 `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`；Phase 2 checkpoint 为 `1c0e59d feat: 提升 Runtime Snapshot 共享契约`；Phase 3 Task 3 checkpoint 为 `9b1cf5e feat: 接入 fixture Runtime Snapshot store`；Phase 3 Task 4 UI checkpoint 为 `7a9c77d feat: 迁移 Agent Mission Control 前端`；Task 4 review-fix checkpoint 为 `97255c2 fix: 改进 Agent 行可访问性与命令预览`；Phase 3 parity checkpoint 为 `e5d8430 feat: 补齐 Phase 3 fixture UI parity`。Phase 3 parity 已补 TaskPipeline、ActivityStream、GovernancePanel、feature-level error boundary、stale snapshot UI、Agent row keyboard navigation、command availability tests、Playwright fixture journeys、DOM sensitive-marker scan 与 screenshot review。验证 focused parity tests、desktop suite、desktop build、root `pnpm test`、root `pnpm typecheck`、root `pnpm build`、Playwright fixture journeys、`python3 scripts/verify_sensitive_markers.py` 和 `git diff --check` 均通过；截图证据位于 `apps/desktop/e2e/.artifacts/screenshots/fixture-base.png` 与 `apps/desktop/e2e/.artifacts/screenshots/agent-density-50.png`。请先确认 git status、当前分支和 `git log -1 --oneline`，然后继续 Phase 4：从 `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md` 的 Task 5 开始，提升 V4.8 Runtime Adapter 为 `packages/runtime-adapter/` 本地包，先写 failing adapter package tests，再迁移 fixtures/CLI/provider/sanitize/map/summary，并持续更新 tasks/clawperch-v5-development-checklist.md、tasks/todo.md、tasks/next-startup-prompt.md 和必要的 lessons。每个阶段性 checkpoint 完成后，自动更新开发状态文档、记录完成/未完成项、运行验证、提交中文 commit，并给出下一次启动可直接使用的续跑提示词。
 ```
 
 ## Global Gates
@@ -339,22 +341,28 @@ Checklist:
   - Evidence: `AgentRow.test.tsx` asserts expanded row shows recent event, tokens/cost, tool/runtime counts, queue context, and available next-step actions.
 - [x] Create `AgentDetailDrawer`.
   - Evidence: `AgentDetailDrawer.test.tsx` asserts filtered-out ROUTER detail remains visible with a warning, task context, evidence summary, and governance signal.
-- [ ] Create `TaskPipeline`.
-- [ ] Create `ActivityStream`.
-- [ ] Create `GovernancePanel`.
+- [x] Create `TaskPipeline`.
+  - Evidence: `TaskPipeline.tsx` renders high-risk task order with owner, queue, blocked reason, and next action; `controlPlane.test.tsx` covers ROUTER/SCOUT ordering and command labels.
+- [x] Create `ActivityStream`.
+  - Evidence: `ActivityStream.tsx` renders sanitized event summaries/evidence in severity/type order; `controlPlane.test.tsx` asserts command failure, cost risk, and forbidden markers are absent.
+- [x] Create `GovernancePanel`.
+  - Evidence: `GovernancePanel.tsx` renders governance counts, signal bodies, source health, and cost threshold; `controlPlane.test.tsx` covers risk/warn counts and degraded logs source.
 - [x] Create `CommandDock` preview-only UI.
   - Evidence: `CommandDock` renders selected Agent command templates as fixture-mode preview controls and does not construct shell strings.
-- [ ] Create feature-level error boundaries.
+- [x] Create feature-level error boundaries.
+  - Evidence: `FeatureErrorBoundary.tsx` wraps Agent Fleet and control-plane panels; `FeatureErrorBoundary.test.tsx` proves raw error markers are not rendered and retry callback fires.
 - [x] Add loading state UI.
   - Evidence: `RuntimeSnapshotPanel` renders `Runtime Snapshot 正在加载` before the first validated fixture snapshot is ready.
 - [x] Add empty state UI.
   - Evidence: `RuntimeSnapshotPanel` keeps the existing idle empty state and `AgentFleetView` renders a no-match Agent filter empty state.
 - [x] Add adapter error state UI.
   - Evidence: `RuntimeSnapshotPanel` renders sanitized `adapterError.message` when no valid snapshot exists.
-- [ ] Add stale snapshot state UI.
+- [x] Add stale snapshot state UI.
+  - Evidence: `RuntimeSnapshotSurface` renders a stale banner while preserving the last valid snapshot; `RuntimeSnapshotPanel.test.tsx` covers `status: "stale"` with a sanitized degraded-source message.
 - [x] Add filtered-detail warning UI.
   - Evidence: `AgentDetailDrawer.test.tsx` covers `当前筛选隐藏了此 Agent，详情仍保留。`.
-- [ ] Add keyboard navigation for Agent rows.
+- [x] Add keyboard navigation for Agent rows.
+  - Evidence: `AgentFleetView.test.tsx` covers ArrowDown/ArrowUp selection and Enter expansion intent through the Agent row listbox.
 - [x] Add accessible names for icon-only and dense controls.
   - Evidence: `AgentRow.test.tsx` uses accessible names `选择 ROUTER` and `展开 ROUTER 运行上下文`.
 - [x] Add Chinese copy module for user-facing strings.
@@ -365,16 +373,26 @@ Checklist:
   - Evidence: `AgentRow.test.tsx` covers expanded row runtime context, command buttons, cost, queue, and recent event.
 - [x] Add component tests for drawer behavior.
   - Evidence: `AgentDetailDrawer.test.tsx` covers selected detail preservation when filters hide ROUTER.
-- [ ] Add component tests for command availability.
-- [ ] Add Playwright journey: launch fixture mode.
-- [ ] Add Playwright journey: 6/8 Agent base render.
-- [ ] Add Playwright journey: 20-Agent density.
-- [ ] Add Playwright journey: 50-Agent density.
-- [ ] Add Playwright journey: offline filter.
-- [ ] Add Playwright journey: failed command detail.
-- [ ] Add Playwright journey: filtered-out selected detail warning.
-- [ ] Add DOM sensitive-marker scan for rendered app.
-- [ ] Commit frontend migration in small vertical slices.
+- [x] Add component tests for command availability.
+  - Evidence: `CommandDock.test.tsx` covers safe/guarded risk labels, approval requirement copy, and absence of shell-command markers.
+- [x] Add Playwright journey: launch fixture mode.
+  - Evidence: `apps/desktop/e2e/fixture-mode.spec.ts`; `pnpm --filter @clawperch/desktop test:e2e` passed with 4 tests.
+- [x] Add Playwright journey: 6/8 Agent base render.
+  - Evidence: Playwright base journey asserts 8 compact Agent rows and writes `apps/desktop/e2e/.artifacts/dom/fixture-base.html`.
+- [x] Add Playwright journey: 20-Agent density.
+  - Evidence: Playwright density journey selects `20 Agents` and asserts 20 compact rows.
+- [x] Add Playwright journey: 50-Agent density.
+  - Evidence: Playwright density journey selects `50 Agents`, asserts 50 compact rows, and captures `apps/desktop/e2e/.artifacts/screenshots/agent-density-50.png`.
+- [x] Add Playwright journey: offline filter.
+  - Evidence: Playwright journey selects offline status and asserts only OPS-1 remains visible.
+- [x] Add Playwright journey: failed command detail.
+  - Evidence: Playwright journey selects ROUTER and asserts failed-command detail plus guarded/safe command availability copy.
+- [x] Add Playwright journey: filtered-out selected detail warning.
+  - Evidence: Playwright journey filters ROUTER out after selection and asserts the retained-detail warning plus DOM artifact `filtered-detail-preserved.html`.
+- [x] Add DOM sensitive-marker scan for rendered app.
+  - Evidence: `scripts/verify_sensitive_markers.py` scans E2E artifacts and build output; `python3 scripts/verify_sensitive_markers.py` passed with 8 files scanned.
+- [x] Commit frontend migration in small vertical slices.
+  - Evidence: Task 4 code checkpoint `7a9c77d`, Task 4 review-fix checkpoint `97255c2`, and Phase 3 parity checkpoint `e5d8430`.
 
 Phase 3 verification:
 
@@ -384,17 +402,23 @@ Phase 3 verification:
   - Evidence: `pnpm --filter @clawperch/desktop test -- --run Agent` passed with 3 tests across Agent row and detail drawer.
 - [x] TypeScript typecheck passes for the Task 3 slice and Task 4 component slice.
   - Evidence: `pnpm --filter @clawperch/desktop typecheck` passed after Task 4 component migration; root `pnpm typecheck` also passed.
-- [ ] Playwright journeys pass.
-- [ ] Sensitive marker scan passes against rendered DOM.
-- [ ] Screenshot review confirms compact rows do not regress.
+- [x] Playwright journeys pass.
+  - Evidence: `pnpm --filter @clawperch/desktop test:e2e` passed with 4 fixture-mode journey tests.
+- [x] Sensitive marker scan passes against rendered DOM.
+  - Evidence: `python3 scripts/verify_sensitive_markers.py` passed after Playwright wrote DOM and screenshot artifacts.
+- [x] Screenshot review confirms compact rows do not regress.
+  - Evidence: visually reviewed `apps/desktop/e2e/.artifacts/screenshots/fixture-base.png` and `apps/desktop/e2e/.artifacts/screenshots/agent-density-50.png`; base surface is an operational console and 50-Agent density preserves compact single-line rows without expanded row content.
 - [x] `git diff --check` succeeds for the Task 3 slice.
   - Evidence: `git diff --check` passed after store/service/selector implementation.
 
 Phase 3 exit criteria:
 
-- [ ] React app reaches feature parity with the V4.8 interactive prototype for fixture data.
-- [ ] Compact rows remain default and unexpanded on initial load.
-- [ ] UI has all required loading, empty, error, stale, offline, and filtered-detail states.
+- [x] React app reaches feature parity with the V4.8 interactive prototype for fixture data.
+  - Evidence: Agent Fleet, detail drawer, command dock, TaskPipeline, ActivityStream, GovernancePanel, fixture density scenarios, filters, stale/error/filtered-detail states, Playwright journeys, and screenshot review are complete for checked-in fixture data.
+- [x] Compact rows remain default and unexpanded on initial load.
+  - Evidence: component tests assert collapsed rows hide event/cost/tool/queue context; Playwright base and density screenshots show compact rows by default.
+- [x] UI has all required loading, empty, error, stale, offline, and filtered-detail states.
+  - Evidence: `RuntimeSnapshotPanel`, `AgentFleetView`, `RuntimeSnapshotSurface`, `AgentDetailDrawer`, and Playwright offline/filtered-detail journeys cover these states.
 
 ## Phase 4: Adapter Package and Local Runtime Service
 
