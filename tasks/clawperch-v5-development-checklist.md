@@ -41,7 +41,8 @@ Current branch state:
 - Current implementation branch is `codex/clawperch-v5-desktop-mvp`.
 - Phase 0 architecture documentation checkpoint remains `51f834b`.
 - Phase 1 scaffold code checkpoint is `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`.
-- Previous handoff/status checkpoint was `c6fff49 docs: 同步 ClawPerch V5 续跑提示`; run `git log -1 --oneline` at startup to confirm the newest status commit.
+- Phase 2 Runtime Contract Package checkpoint is `1c0e59d feat: 提升 Runtime Snapshot 共享契约`.
+- Previous handoff/status checkpoint was `c6fff49 docs: 同步 ClawPerch V5 续跑提示`; run `git log -1 --oneline` at startup to confirm whether a newer status commit exists after this checkpoint.
 
 Completed:
 
@@ -56,7 +57,7 @@ Completed:
 - Handoff/status docs updated after Phase 1 verification.
   - Evidence: latest pre-Phase-2 status checkpoint `c6fff49 docs: 同步 ClawPerch V5 续跑提示`; this file should be checked against `git log -1 --oneline` at startup for any newer status commit.
 - Phase 2 Runtime Contract Package completed with shared schema, TypeScript types, validator, fixture validation tests, negative tests, versioning docs, and desktop import boundary test.
-  - Evidence: Red test failed before implementation with missing `../src/validate`; focused contract tests passed with 10 tests; desktop workspace import test passed; root `pnpm test` and `pnpm typecheck` passed.
+  - Evidence: code checkpoint `1c0e59d`; Red test failed before implementation with missing `../src/validate`; focused contract tests passed with 10 tests; desktop workspace import test passed; root `pnpm test` and `pnpm typecheck` passed.
 
 Not completed:
 
@@ -267,7 +268,7 @@ Checklist:
 - [x] Wire frontend tests to import contract types without importing Tauri.
   - Evidence: `apps/desktop/src/test/runtime-contract-import.test.ts` imports `@clawperch/runtime-contract`.
 - [x] Commit contract package and validation tests.
-  - Evidence: pending Phase 2 checkpoint commit after final verification.
+  - Evidence: `1c0e59d feat: 提升 Runtime Snapshot 共享契约`.
 
 Phase 2 verification:
 

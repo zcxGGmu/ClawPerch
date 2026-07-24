@@ -216,7 +216,7 @@
 - [x] Add complete negative schema tests from the Phase 2 plan.
 - [x] Run Phase 2 verification: contract tests, contract typecheck, workspace typecheck, and `git diff --check`.
 - [x] Update V5 checklist, this todo file, and next-startup prompt with evidence and next action.
-- [ ] Commit the Phase 2 checkpoint with a Chinese commit message.
+- [x] Commit the Phase 2 checkpoint with a Chinese commit message.
 
 ## Review
 
@@ -226,9 +226,10 @@
 - Phase 0 architecture artifacts drafted on 2026-07-24: ADRs 0001-0005, V5 desktop shell/runtime integration spec, and V5 desktop MVP implementation plan.
 - Phase 0 was approved to proceed by the user's 2026-07-24 continuation instruction.
 - Phase 0 architecture checkpoint: `51f834b docs: 编写 ClawPerch V5 Phase 0 架构规划`.
-- Previous handoff/status checkpoint: `86540d6 docs: 记录 ClawPerch V5 Phase 1 验证状态`; run `git log -1 --oneline` at startup to confirm the newest status commit.
+- Previous handoff/status checkpoint before Phase 2: `c6fff49 docs: 同步 ClawPerch V5 续跑提示`; run `git log -1 --oneline` at startup to confirm the newest status commit.
 - Phase 1 scaffold checkpoint: `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`.
 - Phase 1 status checkpoint: `86540d6 docs: 记录 ClawPerch V5 Phase 1 验证状态`.
+- Phase 2 runtime contract checkpoint: `1c0e59d feat: 提升 Runtime Snapshot 共享契约`.
 - Phase 1 scaffold adds the pnpm workspace, Tauri + React desktop app shell, fixture-mode empty state, `get_app_info` command, app-shell smoke test, and `pnpm verify:scaffold`.
 - Phase 1 verification passed on 2026-07-24: `pnpm verify:scaffold`, including app-shell test, TypeScript typecheck, Vite build, Tauri no-bundle build, Cargo test, prototype-import guard, and `git diff --check`.
 - Phase 2 startup check on 2026-07-24: `git status --short` was clean, branch was `codex/clawperch-v5-desktop-mvp`, latest handoff/status commit was `c6fff49 docs: 同步 ClawPerch V5 续跑提示`, and fresh `pnpm verify:scaffold` passed before contract edits.
