@@ -242,7 +242,8 @@
 - [x] Implement `RuntimeSnapshotPanel`, `AgentFleetView`, compact/expanded Agent rows, detail drawer, command dock/settings placeholders, and Chinese copy module.
 - [x] Run Task 4 verification: focused Agent tests, desktop typecheck, desktop build, root tests/typecheck, and `git diff --check`.
 - [x] Update V5 checklist and this todo file with evidence and next action.
-- [ ] Commit the Phase 3 Task 4 checkpoint with a Chinese commit message.
+- [x] Commit the Phase 3 Task 4 checkpoint with a Chinese commit message.
+- [ ] Continue Phase 3 fixture UI parity: TaskPipeline, ActivityStream, GovernancePanel, feature-level error boundaries/stale UI, keyboard navigation, command availability tests, Playwright journeys, DOM sensitive-marker scan, and screenshot review.
 
 ## Review
 
@@ -273,3 +274,5 @@
 - Phase 3 Task 4 Red evidence: `pnpm --filter @clawperch/desktop test -- --run Agent` failed before implementation because `AgentRow` and `AgentDetailDrawer` modules did not exist.
 - Phase 3 Task 4 adds the React Agent Mission Control fixture UI slice: `RuntimeSnapshotPanel`, `AgentFleetView`, compact `AgentRow`, `AgentRowExpandedContext`, `AgentDetailDrawer`, `CommandDock`, settings placeholder, and centralized Chinese copy.
 - Phase 3 Task 4 verification evidence before code checkpoint: focused Agent tests passed with 3 tests, desktop test suite passed with 17 tests, desktop typecheck passed, desktop build passed, root `pnpm test` passed with 27 total tests across runtime-contract and desktop, root `pnpm typecheck` passed, and `git diff --check` passed.
+- Phase 3 Task 4 code checkpoint: `7a9c77d feat: 迁移 Agent Mission Control 前端`.
+- Remaining Phase 3 work before exit: TaskPipeline, ActivityStream, GovernancePanel, feature-level error boundaries, stale state UI, keyboard navigation, command availability tests, Playwright fixture journeys, DOM sensitive-marker scan, and screenshot review.
