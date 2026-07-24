@@ -1,0 +1,14 @@
+{
+  "name": "clawperch",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "build": "pnpm -r build",
+    "test:e2e": "pnpm --filter @clawperch/desktop test:e2e",
+    "verify:scaffold": "bash scripts/verify_v5_scaffold.sh"
+  },
+  "devDependencies": {}
+}

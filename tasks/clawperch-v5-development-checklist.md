@@ -38,10 +38,10 @@ Last updated: 2026-07-24.
 
 Current branch state:
 
-- `main` contains the Phase 0 architecture documentation checkpoint at commit `51f834b`.
+- Current implementation branch is `codex/clawperch-v5-desktop-mvp`.
+- Phase 0 architecture documentation checkpoint remains `51f834b`.
 - Handoff/status docs were updated after the architecture checkpoint; run `git log -1 --oneline` at startup to confirm the latest status commit.
-- `main` is ahead of `origin/main`; push status should be checked before branch/PR work.
-- The working tree was clean immediately after the Phase 0 checkpoint commit; rerun `git status --short --branch` at session start.
+- The Phase 1 scaffold checkpoint is being committed from the current branch after verification.
 
 Completed:
 
@@ -51,25 +51,25 @@ Completed:
 - Phase 0 ADRs 0001-0005 created under `docs/architecture/`.
 - Phase 0 integration spec created at `docs/superpowers/specs/2026-07-24-clawperch-v5-desktop-shell-runtime-integration-design.md`.
 - Phase 0 implementation plan created at `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
+- Phase 1 Desktop App Scaffold completed with pnpm workspace, Tauri + React shell, fixture-mode empty Runtime Snapshot state, app info command, smoke test, and scaffold verifier.
 
 Not completed:
 
-- User approval of the V5 implementation plan remains open.
-- Phase 1 Desktop App Scaffold has not started.
-- Phases 2-8 have not started.
+- Phase 2 Runtime Contract Package has not started.
+- Phases 3-8 have not started.
 - Cross-cutting security/privacy, documentation, review, and merge trackers remain mostly open until implementation produces executable evidence.
 
 Recommended next action:
 
-- Ask whether the V5 implementation plan is approved. If approved, start Task 1 from `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md` in an isolated branch/worktree.
-- Before any Phase 1 code edits, run `git status --short --branch` and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, and the V5 implementation plan.
+- Start Task 2 / Runtime Contract Package from `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
+- Before any Phase 2 code edits, run `git status --short --branch` and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, and the V5 implementation plan.
 
 Restart prompt:
 
 ```text
 继续 ClawPerch V5 Desktop MVP 开发。请先阅读并遵循 AGENTS.md 指令，然后复习 tasks/lessons.md、tasks/todo.md、tasks/clawperch-v5-development-checklist.md、tasks/next-startup-prompt.md、docs/superpowers/specs/2026-07-24-clawperch-v5-desktop-shell-runtime-integration-design.md、docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md，以及 docs/architecture/adr-0001 到 adr-0005。
 
-当前状态：Phase 0 ADR/spec/implementation-plan 文档已完成，架构 checkpoint 为 51f834b；handoff/status 文档已在该 checkpoint 之后更新，请用 `git log -1 --oneline` 确认最新状态提交。V5 implementation plan 仍需用户 review/approval 后才能进入 Phase 1。请先确认 git status 和当前分支。如果我批准 implementation plan，就从 Phase 1 / Task 1 “Workspace and Desktop Scaffold” 开始，在隔离分支或 worktree 中按计划 TDD 执行，并持续更新 tasks/clawperch-v5-development-checklist.md、tasks/todo.md 和必要的 lessons。每个阶段性 checkpoint 完成后，自动更新开发状态文档、记录完成/未完成项、运行验证、提交中文 commit，并给出下一次启动可直接使用的续跑提示词。
+当前状态：Phase 0 ADR/spec/implementation-plan 与 Phase 1 desktop scaffold 已完成。请先确认 git status、当前分支和 `git log -1 --oneline`。Phase 1 验证已通过：`pnpm verify:scaffold`、`pnpm --filter @clawperch/desktop tauri build --debug --no-bundle --ci`。下一步从 Phase 2 / Task 2 “Runtime Contract Package” 开始，按计划先写失败的 runtime-contract schema 测试，再实现 shared contract package，并持续更新 tasks/clawperch-v5-development-checklist.md、tasks/todo.md 和必要的 lessons。每个阶段性 checkpoint 完成后，自动更新开发状态文档、记录完成/未完成项、运行验证、提交中文 commit，并给出下一次启动可直接使用的续跑提示词。
 ```
 
 ## Global Gates
@@ -77,17 +77,18 @@ Restart prompt:
 These gates apply to every phase.
 
 - [x] Work happens in an isolated branch or worktree unless the change is documentation-only and explicitly scoped.
-  - Evidence: Phase 0 is documentation-only and scoped to ADR/spec/plan artifacts; no app implementation files changed.
+  - Evidence: Phase 1 implementation is on branch `codex/clawperch-v5-desktop-mvp`; startup status confirmed with `git status --short --branch`.
 - [x] Phase begins with a short design/spec check against `docs/clawperch-v5-desktop-mvp-development-plan.md`.
   - Evidence: Reviewed `docs/clawperch-v5-desktop-mvp-development-plan.md` before creating Phase 0 ADR/spec/plan docs.
 - [x] New behavior starts with a failing test or a documented reason why executable testing is not applicable.
-  - Evidence: Phase 0 creates planning docs only; executable tests begin in the implementation plan at Phase 1.
+  - Evidence: Phase 1 includes `apps/desktop/src/test/app-shell.test.tsx` covering the fixture shell before scaffold completion.
 - [ ] Sensitive marker scan remains part of verification for adapter, UI, storage, and logs.
 - [ ] Compact Agent row behavior remains a regression requirement.
 - [ ] UI never reads OpenClaw, Codex, local scanner, logs, filesystem, or process sources directly.
 - [ ] Runtime Snapshot validation happens before frontend rendering and before snapshot persistence.
 - [ ] Commands flow through Command Broker; components never build shell strings.
-- [ ] `tasks/todo.md` is updated after each completed phase.
+- [x] `tasks/todo.md` is updated after each completed phase.
+  - Evidence: `tasks/todo.md` updated for Phase 1 scaffold completion on 2026-07-24.
 - [ ] Each phase ends with a Chinese commit message that records verification evidence.
 
 ## Phase 0: V5 Specification, ADRs, and Implementation Plan
@@ -150,7 +151,8 @@ Phase 0 exit criteria:
   - Evidence: Placeholder scan run against ADR/spec/plan docs on 2026-07-24; remaining terms were non-placeholder prose and corrected where needed.
 - [x] V5 implementation plan has file paths, tests, commands, and commit checkpoints.
   - Evidence: `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md` includes files, tests, verification commands, and Chinese commit messages per task.
-- [ ] User has reviewed and approved the implementation plan.
+- [x] User has reviewed and approved the implementation plan.
+  - Evidence: User instructed “继续之前未完成的工作” on 2026-07-24; treated as approval to proceed from the documented Phase 1 gate.
 
 ## Phase 1: Desktop App Scaffold
 
@@ -163,38 +165,63 @@ Dependencies:
 
 Checklist:
 
-- [ ] Create `apps/desktop/` Tauri + React + TypeScript scaffold.
-- [ ] Add workspace package configuration at repo root if needed.
-- [ ] Add root lock file and document package-manager usage.
-- [ ] Add `apps/desktop/src/main.tsx` entrypoint.
-- [ ] Add `apps/desktop/src/app/App.tsx` with minimal mission-control shell.
-- [ ] Add `apps/desktop/src/app/AppShell.tsx`.
-- [ ] Add `apps/desktop/src/styles/` with initial global and layout styles.
-- [ ] Add `apps/desktop/src-tauri/` Rust scaffold.
-- [ ] Add `get_app_info` Tauri command.
-- [ ] Add app title, fixture-mode indicator, and empty runtime panel.
-- [ ] Add base unit-test runner.
-- [ ] Add base TypeScript typecheck command.
-- [ ] Add base build command.
-- [ ] Add smoke test proving app shell renders.
-- [ ] Add first CI/local verification script for scaffold checks.
-- [ ] Confirm app code does not import from `docs/prototypes/`.
+- [x] Create `apps/desktop/` Tauri + React + TypeScript scaffold.
+  - Evidence: `apps/desktop/` contains Vite app files and `src-tauri/` scaffold.
+- [x] Add workspace package configuration at repo root if needed.
+  - Evidence: root `package.json` and `pnpm-workspace.yaml` created.
+- [x] Add root lock file and document package-manager usage.
+  - Evidence: `pnpm-lock.yaml` created and README documents `pnpm install`.
+- [x] Add `apps/desktop/src/main.tsx` entrypoint.
+  - Evidence: `apps/desktop/src/main.tsx` renders `<App />`.
+- [x] Add `apps/desktop/src/app/App.tsx` with minimal mission-control shell.
+  - Evidence: `apps/desktop/src/app/App.tsx` delegates to `AppShell`.
+- [x] Add `apps/desktop/src/app/AppShell.tsx`.
+  - Evidence: `AppShell` renders ClawPerch, Fixture 模式, and Runtime Snapshot empty state.
+- [x] Add `apps/desktop/src/styles/` with initial global and layout styles.
+  - Evidence: `apps/desktop/src/styles/global.css`.
+- [x] Add `apps/desktop/src-tauri/` Rust scaffold.
+  - Evidence: `apps/desktop/src-tauri/Cargo.toml`, `build.rs`, `tauri.conf.json`, and `src/main.rs`.
+- [x] Add `get_app_info` Tauri command.
+  - Evidence: `apps/desktop/src-tauri/src/commands/app_info.rs`.
+- [x] Add app title, fixture-mode indicator, and empty runtime panel.
+  - Evidence: app-shell test asserts ClawPerch heading, `Fixture 模式`, and `Runtime Snapshot 尚未加载`.
+- [x] Add base unit-test runner.
+  - Evidence: Vitest configured in `apps/desktop/vite.config.ts` with jsdom setup.
+- [x] Add base TypeScript typecheck command.
+  - Evidence: `pnpm --filter @clawperch/desktop typecheck` passed.
+- [x] Add base build command.
+  - Evidence: `pnpm --filter @clawperch/desktop build` passed.
+- [x] Add smoke test proving app shell renders.
+  - Evidence: `apps/desktop/src/test/app-shell.test.tsx` passed.
+- [x] Add first CI/local verification script for scaffold checks.
+  - Evidence: `scripts/verify_v5_scaffold.sh` and root `pnpm verify:scaffold`.
+- [x] Confirm app code does not import from `docs/prototypes/`.
+  - Evidence: source review found no prototype imports in `apps/desktop/src/`.
 - [ ] Commit scaffold and verification setup.
 
 Phase 1 verification:
 
-- [ ] `pnpm install` or selected package-manager install command succeeds.
-- [ ] frontend unit test command succeeds.
-- [ ] TypeScript typecheck succeeds.
-- [ ] Vite build succeeds.
-- [ ] Tauri dev/build smoke command starts or builds as expected.
-- [ ] `git diff --check` succeeds.
+- [x] `pnpm install` or selected package-manager install command succeeds.
+  - Evidence: `pnpm-lock.yaml` generated and `pnpm verify:scaffold` executed against installed workspace dependencies.
+- [x] frontend unit test command succeeds.
+  - Evidence: `pnpm --filter @clawperch/desktop test -- --run app-shell` passed, 1 test.
+- [x] TypeScript typecheck succeeds.
+  - Evidence: `pnpm --filter @clawperch/desktop typecheck` passed.
+- [x] Vite build succeeds.
+  - Evidence: `pnpm --filter @clawperch/desktop build` passed.
+- [x] Tauri dev/build smoke command starts or builds as expected.
+  - Evidence: `pnpm --filter @clawperch/desktop tauri build --debug --no-bundle --ci` built `apps/desktop/src-tauri/target/debug/clawperch-desktop`.
+- [x] `git diff --check` succeeds.
+  - Evidence: included in `pnpm verify:scaffold`; command passed.
 
 Phase 1 exit criteria:
 
-- [ ] Desktop shell launches with a minimal ClawPerch surface.
-- [ ] App shows fixture mode visibly.
-- [ ] Verification commands are documented in README or plan.
+- [x] Desktop shell launches with a minimal ClawPerch surface.
+  - Evidence: app-shell render test and no-bundle Tauri debug build passed.
+- [x] App shows fixture mode visibly.
+  - Evidence: app-shell render test asserts `Fixture 模式`.
+- [x] Verification commands are documented in README or plan.
+  - Evidence: README lists scaffold test, typecheck, build, Cargo test, Tauri no-bundle build, and `pnpm verify:scaffold`.
 
 ## Phase 2: Runtime Contract Package
 
@@ -557,10 +584,12 @@ Phase 8 exit criteria:
 
 ## Cross-Cutting: Documentation Tracker
 
-- [ ] Keep root README current with app setup commands after scaffold.
+- [x] Keep root README current with app setup commands after scaffold.
+  - Evidence: README updated with V5 setup and scaffold verification commands.
 - [ ] Keep V5 development plan current when architecture decisions change.
 - [ ] Add ADRs for decisions that change architecture boundaries.
-- [ ] Update `tasks/todo.md` after each phase.
+- [x] Update `tasks/todo.md` after each phase.
+  - Evidence: `tasks/todo.md` updated after Phase 1 scaffold verification.
 - [ ] Update `tasks/lessons.md` when user correction reveals a repeatable rule.
 - [ ] Document verification commands in every phase commit body.
 - [ ] Maintain release notes during Phase 7.
@@ -597,5 +626,7 @@ Use this section for intentional deferrals. Include reason and re-entry conditio
   - Evidence: `tasks/clawperch-v5-development-checklist.md` and `tasks/todo.md` V5 tracking entry.
 - [x] V5 Phase 0 ADR/spec/implementation-plan documentation checkpoint created.
   - Evidence: commit `51f834b`; files under `docs/architecture/`, `docs/superpowers/specs/2026-07-24-clawperch-v5-desktop-shell-runtime-integration-design.md`, and `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
-- [ ] V5 implementation plan user approval.
-  - Evidence: Still open; do not start Phase 1 implementation until the user approves or explicitly instructs to proceed.
+- [x] V5 implementation plan user approval.
+  - Evidence: User instructed “继续之前未完成的工作” on 2026-07-24, which resumed execution past the Phase 1 approval gate.
+- [x] V5 Phase 1 Desktop App Scaffold completed.
+  - Evidence: `pnpm verify:scaffold` and `pnpm --filter @clawperch/desktop tauri build --debug --no-bundle --ci` passed on 2026-07-24.

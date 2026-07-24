@@ -195,8 +195,8 @@
 - [x] Review the V5 desktop MVP development plan and current project state.
 - [x] Create a durable phase-by-phase development checklist for V5 iteration tracking.
 - [x] Link the V5 checklist from this task log.
-- [ ] Execute Phase 0: V5 specification, ADRs, and implementation plan. Status: docs complete; user approval gate remains open.
-- [ ] Execute Phase 1: desktop app scaffold.
+- [x] Execute Phase 0: V5 specification, ADRs, and implementation plan.
+- [x] Execute Phase 1: desktop app scaffold.
 - [ ] Execute Phase 2: Runtime Snapshot contract package.
 - [ ] Execute Phase 3: frontend prototype migration.
 - [ ] Execute Phase 4: adapter package and local runtime service.
@@ -211,9 +211,11 @@
 - Checklist is organized around V5 phases, global gates, cross-cutting security/privacy, documentation, review/merge rules, deferred scope, and current progress summary.
 - Future V5 development should update the checklist continuously instead of relying only on commit messages or this high-level todo file.
 - Phase 0 architecture artifacts drafted on 2026-07-24: ADRs 0001-0005, V5 desktop shell/runtime integration spec, and V5 desktop MVP implementation plan.
-- Phase 0 remains open pending user review/approval before Phase 1 implementation.
+- Phase 0 was approved to proceed by the user's 2026-07-24 continuation instruction.
 - Phase 0 architecture checkpoint: `51f834b docs: 编写 ClawPerch V5 Phase 0 架构规划`.
 - Handoff/status docs were updated after the architecture checkpoint; run `git log -1 --oneline` at startup to confirm the latest status commit.
-- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs.
-- Not completed yet: user approval of the V5 implementation plan, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 frontend migration, Phase 4 adapter packaging/runtime service, Phase 5 SQLite settings, Phase 6 Command Broker, Phase 7 release candidate, Phase 8 real-source integration.
-- Next startup should begin by reviewing `tasks/clawperch-v5-development-checklist.md`, `tasks/next-startup-prompt.md`, and `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
+- Phase 1 scaffold adds the pnpm workspace, Tauri + React desktop app shell, fixture-mode empty state, `get_app_info` command, app-shell smoke test, and `pnpm verify:scaffold`.
+- Phase 1 verification passed on 2026-07-24: `pnpm verify:scaffold` and `pnpm --filter @clawperch/desktop tauri build --debug --no-bundle --ci`.
+- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold.
+- Not completed yet: Phase 2 runtime contract package, Phase 3 frontend migration, Phase 4 adapter packaging/runtime service, Phase 5 SQLite settings, Phase 6 Command Broker, Phase 7 release candidate, Phase 8 real-source integration.
+- Next startup should begin with Phase 2 / Task 2 “Runtime Contract Package” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.

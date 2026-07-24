@@ -1,2 +1,25 @@
 # ClawPerch
 ClawPerch is a lightweight desktop widget for monitoring and managing OpenClaw and Codex agents.
+
+## V5 Desktop MVP
+
+V5 starts the real local desktop app under `apps/desktop/`. The current scaffold uses Tauri, React, TypeScript, Vite, Vitest, and pnpm workspaces.
+
+### Setup
+
+```bash
+pnpm install
+```
+
+### Desktop Scaffold Commands
+
+```bash
+pnpm --filter @clawperch/desktop test -- --run app-shell
+pnpm --filter @clawperch/desktop typecheck
+pnpm --filter @clawperch/desktop build
+cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
+pnpm --filter @clawperch/desktop tauri build --debug --no-bundle --ci
+pnpm verify:scaffold
+```
+
+The scaffold renders a minimal ClawPerch shell in `fixture` mode. Runtime Snapshot validation, adapter promotion, SQLite persistence, and Command Broker behavior remain in later V5 phases.
