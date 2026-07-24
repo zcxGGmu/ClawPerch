@@ -1,0 +1,557 @@
+# ClawPerch V5 Desktop MVP Development Checklist
+
+> Created: 2026-07-24
+> Source plan: `docs/clawperch-v5-desktop-mvp-development-plan.md`
+> Purpose: track V5 desktop MVP implementation progress across design, scaffold, runtime contract, frontend, adapter, persistence, command safety, packaging, and post-MVP real-source work.
+
+## Tracking Rules
+
+- Use this file as the primary progress tracker for V5 implementation.
+- Keep checkboxes accurate after each development checkpoint; do not bulk-mark a phase complete at the end.
+- Do not mark a task complete without a verification note, command output, screenshot reference, commit SHA, or explicit review note.
+- Preserve the order of phases unless a written design/spec change explains the dependency change.
+- Add new tasks under the relevant phase instead of hiding work in commit messages.
+- If a task is split, keep the original task and add child tasks with links to commits or plans.
+- If a task is intentionally deferred, move it to the deferred section with a reason and re-entry condition.
+- After every completed phase, update `tasks/todo.md` with a short review note and commit the changes.
+- Use Chinese for ClawPerch-facing docs and UI copy; use English identifiers for code, schema fields, and command names.
+
+## Status Legend
+
+Use checkboxes for durable completion and append status notes where helpful:
+
+- `[ ]` not started.
+- `[x]` complete and verified.
+- `Status: in progress` for work currently active in a branch/worktree.
+- `Status: blocked` only when the blocker is real and documented.
+- `Status: deferred` only when the scope is intentionally postponed.
+
+Evidence format:
+
+```text
+Evidence: <command, output summary, commit SHA, screenshot path, or review note>
+```
+
+## Global Gates
+
+These gates apply to every phase.
+
+- [x] Work happens in an isolated branch or worktree unless the change is documentation-only and explicitly scoped.
+  - Evidence: Phase 0 is documentation-only and scoped to ADR/spec/plan artifacts; no app implementation files changed.
+- [x] Phase begins with a short design/spec check against `docs/clawperch-v5-desktop-mvp-development-plan.md`.
+  - Evidence: Reviewed `docs/clawperch-v5-desktop-mvp-development-plan.md` before creating Phase 0 ADR/spec/plan docs.
+- [x] New behavior starts with a failing test or a documented reason why executable testing is not applicable.
+  - Evidence: Phase 0 creates planning docs only; executable tests begin in the implementation plan at Phase 1.
+- [ ] Sensitive marker scan remains part of verification for adapter, UI, storage, and logs.
+- [ ] Compact Agent row behavior remains a regression requirement.
+- [ ] UI never reads OpenClaw, Codex, local scanner, logs, filesystem, or process sources directly.
+- [ ] Runtime Snapshot validation happens before frontend rendering and before snapshot persistence.
+- [ ] Commands flow through Command Broker; components never build shell strings.
+- [ ] `tasks/todo.md` is updated after each completed phase.
+- [ ] Each phase ends with a Chinese commit message that records verification evidence.
+
+## Phase 0: V5 Specification, ADRs, and Implementation Plan
+
+Goal: convert the high-level V5 development plan into execution-ready specs, ADRs, and an implementation plan.
+
+Dependencies:
+
+- `docs/clawperch-v5-desktop-mvp-development-plan.md`
+- V4.8 Runtime Adapter spike on `main`
+
+Checklist:
+
+- [x] Review the V5 development plan for stale assumptions after the latest repo state.
+  - Evidence: Reviewed `docs/clawperch-v5-desktop-mvp-development-plan.md`, current V4.8 prototype docs, task log, and git status on 2026-07-24.
+- [x] Create `docs/architecture/` directory for ADRs.
+  - Evidence: `docs/architecture/` created on 2026-07-24.
+- [x] Add `docs/architecture/adr-0001-desktop-shell-tauri.md`.
+  - Evidence: ADR 0001 records Tauri + React + TypeScript + Vite shell decision and command whitelist.
+- [x] Add `docs/architecture/adr-0002-runtime-snapshot-contract.md`.
+  - Evidence: ADR 0002 records shared Runtime Snapshot contract package decision.
+- [x] Add `docs/architecture/adr-0003-python-adapter-sidecar.md`.
+  - Evidence: ADR 0003 records Python sidecar adapter decision and exit-code contract.
+- [x] Add `docs/architecture/adr-0004-local-sqlite-persistence.md`.
+  - Evidence: ADR 0004 records local SQLite persistence decision and storage constraints.
+- [x] Add `docs/architecture/adr-0005-command-broker-safety-model.md`.
+  - Evidence: ADR 0005 records typed Command Broker safety model.
+- [x] Create `docs/superpowers/specs/YYYY-MM-DD-clawperch-v5-desktop-shell-runtime-integration-design.md`.
+  - Evidence: `docs/superpowers/specs/2026-07-24-clawperch-v5-desktop-shell-runtime-integration-design.md`.
+- [x] Define final V5 runtime modes: `fixture`, `local-readonly`, `local-guarded`.
+  - Evidence: Spec section 3 defines all three modes and default fixture/strict behavior.
+- [x] Define final Tauri command whitelist for V5 MVP.
+  - Evidence: ADR 0001 and spec section 10 define the command envelope and initial whitelist.
+- [x] Define final package manager decision and root workspace structure.
+  - Evidence: Spec sections 4 and 5 choose `pnpm` and define workspace layout.
+- [x] Define first Runtime Snapshot schema package shape.
+  - Evidence: ADR 0002 and spec section 6 define `packages/runtime-contract/`.
+- [x] Define first adapter sidecar invocation strategy.
+  - Evidence: ADR 0003 and spec section 9 define the Python sidecar CLI and exit-code mapping.
+- [x] Define first SQLite schema and migration strategy.
+  - Evidence: ADR 0004 and spec section 11 define SQLite tables and validation rules.
+- [x] Define first safe commands and guarded command preview behavior.
+  - Evidence: ADR 0005 and spec section 12 define safe, guarded, and dangerous command behavior.
+- [x] Define first Playwright journeys and visual regression surfaces.
+  - Evidence: Spec section 13 defines fixture, density, offline, command, settings, and filtered-detail journeys.
+- [x] Self-review the spec for placeholders, contradictions, missing gates, and overbroad scope.
+  - Evidence: Spec section 15 records Phase 0 self-review and scope exclusions.
+- [x] Create `docs/superpowers/plans/YYYY-MM-DD-clawperch-v5-desktop-mvp.md` with TDD tasks.
+  - Evidence: `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
+- [x] Verify plan covers all V5 development-plan sections or explicitly defers them.
+  - Evidence: Plan tasks cover scaffold, contract, store/frontend, adapter, runtime service, SQLite, Command Broker, E2E/privacy, and release candidate checks.
+- [x] Commit ADRs, spec, plan, and checklist updates.
+  - Evidence: Documentation checkpoint committed with Chinese message after `git diff --check` and Phase 0 file verification.
+
+Phase 0 exit criteria:
+
+- [x] ADRs exist and make the initial architecture decisions explicit.
+  - Evidence: ADRs 0001-0005 exist under `docs/architecture/`.
+- [x] V5 spec has no unresolved placeholders.
+  - Evidence: Placeholder scan run against ADR/spec/plan docs on 2026-07-24; remaining terms were non-placeholder prose and corrected where needed.
+- [x] V5 implementation plan has file paths, tests, commands, and commit checkpoints.
+  - Evidence: `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md` includes files, tests, verification commands, and Chinese commit messages per task.
+- [ ] User has reviewed and approved the implementation plan.
+
+## Phase 1: Desktop App Scaffold
+
+Goal: create the real desktop app shell without migrating business logic prematurely.
+
+Dependencies:
+
+- Phase 0 complete.
+- Package manager decision recorded.
+
+Checklist:
+
+- [ ] Create `apps/desktop/` Tauri + React + TypeScript scaffold.
+- [ ] Add workspace package configuration at repo root if needed.
+- [ ] Add root lock file and document package-manager usage.
+- [ ] Add `apps/desktop/src/main.tsx` entrypoint.
+- [ ] Add `apps/desktop/src/app/App.tsx` with minimal mission-control shell.
+- [ ] Add `apps/desktop/src/app/AppShell.tsx`.
+- [ ] Add `apps/desktop/src/styles/` with initial global and layout styles.
+- [ ] Add `apps/desktop/src-tauri/` Rust scaffold.
+- [ ] Add `get_app_info` Tauri command.
+- [ ] Add app title, fixture-mode indicator, and empty runtime panel.
+- [ ] Add base unit-test runner.
+- [ ] Add base TypeScript typecheck command.
+- [ ] Add base build command.
+- [ ] Add smoke test proving app shell renders.
+- [ ] Add first CI/local verification script for scaffold checks.
+- [ ] Confirm app code does not import from `docs/prototypes/`.
+- [ ] Commit scaffold and verification setup.
+
+Phase 1 verification:
+
+- [ ] `pnpm install` or selected package-manager install command succeeds.
+- [ ] frontend unit test command succeeds.
+- [ ] TypeScript typecheck succeeds.
+- [ ] Vite build succeeds.
+- [ ] Tauri dev/build smoke command starts or builds as expected.
+- [ ] `git diff --check` succeeds.
+
+Phase 1 exit criteria:
+
+- [ ] Desktop shell launches with a minimal ClawPerch surface.
+- [ ] App shows fixture mode visibly.
+- [ ] Verification commands are documented in README or plan.
+
+## Phase 2: Runtime Contract Package
+
+Goal: promote `clawperch.agent-runtime-state.v2` from prototype convention into a shared validated contract.
+
+Dependencies:
+
+- Phase 1 scaffold complete.
+- V4.8 generated snapshot available as baseline fixture.
+
+Checklist:
+
+- [ ] Create `packages/runtime-contract/`.
+- [ ] Add `packages/runtime-contract/schema/runtime-snapshot-v2.schema.json`.
+- [ ] Add TypeScript Runtime Snapshot types.
+- [ ] Add schema validation helper.
+- [ ] Add fixture validation tests using V4.8 generated snapshot.
+- [ ] Add negative test: missing `privacyMode` is rejected.
+- [ ] Add negative test: unknown Agent status is rejected.
+- [ ] Add negative test: malformed command risk level is rejected.
+- [ ] Add negative test: missing source health provider is rejected.
+- [ ] Add negative test: non-boolean heartbeat flags are rejected.
+- [ ] Add versioning docs for additive and breaking contract changes.
+- [ ] Add command for validating all Runtime Snapshot fixtures.
+- [ ] Wire frontend tests to import contract types without importing Tauri.
+- [ ] Commit contract package and validation tests.
+
+Phase 2 verification:
+
+- [ ] Runtime contract unit tests pass.
+- [ ] V4.8 generated snapshot validates.
+- [ ] Negative schema tests fail for expected reasons before fixes and pass after implementation.
+- [ ] TypeScript typecheck passes.
+- [ ] `git diff --check` succeeds.
+
+Phase 2 exit criteria:
+
+- [ ] Runtime Snapshot contract is a shared package.
+- [ ] All future producers and consumers have one validation path.
+- [ ] Contract drift prevention is covered by tests.
+
+## Phase 3: Frontend Prototype Migration
+
+Goal: migrate the interactive Agent Mission Control prototype into React components while preserving V4 behavior.
+
+Dependencies:
+
+- Phase 1 scaffold complete.
+- Phase 2 contract package complete.
+
+Checklist:
+
+- [ ] Create `apps/desktop/src/features/runtime-snapshot/runtimeSnapshotService.ts`.
+- [ ] Create `RuntimeSnapshotStore` with `idle`, `loading`, `ready`, `stale`, `error` states.
+- [ ] Add fixture snapshot loader through service layer.
+- [ ] Add selector tests for status grouping.
+- [ ] Add selector tests for sorting and discoverability.
+- [ ] Add selector tests for filtering and search.
+- [ ] Add selector tests for selected Agent hidden by filter.
+- [ ] Create `RuntimeSnapshotPanel`.
+- [ ] Create `AgentFleetView`.
+- [ ] Create `AgentRow` compact state.
+- [ ] Create `AgentRowExpandedContext`.
+- [ ] Create `AgentDetailDrawer`.
+- [ ] Create `TaskPipeline`.
+- [ ] Create `ActivityStream`.
+- [ ] Create `GovernancePanel`.
+- [ ] Create `CommandDock` preview-only UI.
+- [ ] Create feature-level error boundaries.
+- [ ] Add loading state UI.
+- [ ] Add empty state UI.
+- [ ] Add adapter error state UI.
+- [ ] Add stale snapshot state UI.
+- [ ] Add filtered-detail warning UI.
+- [ ] Add keyboard navigation for Agent rows.
+- [ ] Add accessible names for icon-only and dense controls.
+- [ ] Add Chinese copy module for user-facing strings.
+- [ ] Add component tests for compact row rendering.
+- [ ] Add component tests for expanded row rendering.
+- [ ] Add component tests for drawer behavior.
+- [ ] Add component tests for command availability.
+- [ ] Add Playwright journey: launch fixture mode.
+- [ ] Add Playwright journey: 6/8 Agent base render.
+- [ ] Add Playwright journey: 20-Agent density.
+- [ ] Add Playwright journey: 50-Agent density.
+- [ ] Add Playwright journey: offline filter.
+- [ ] Add Playwright journey: failed command detail.
+- [ ] Add Playwright journey: filtered-out selected detail warning.
+- [ ] Add DOM sensitive-marker scan for rendered app.
+- [ ] Commit frontend migration in small vertical slices.
+
+Phase 3 verification:
+
+- [ ] Unit tests pass.
+- [ ] Component tests pass.
+- [ ] TypeScript typecheck passes.
+- [ ] Playwright journeys pass.
+- [ ] Sensitive marker scan passes against rendered DOM.
+- [ ] Screenshot review confirms compact rows do not regress.
+- [ ] `git diff --check` succeeds.
+
+Phase 3 exit criteria:
+
+- [ ] React app reaches feature parity with the V4.8 interactive prototype for fixture data.
+- [ ] Compact rows remain default and unexpanded on initial load.
+- [ ] UI has all required loading, empty, error, stale, offline, and filtered-detail states.
+
+## Phase 4: Adapter Package and Local Runtime Service
+
+Goal: move Runtime Adapter work out of prototype docs and expose validated snapshots through the desktop runtime boundary.
+
+Dependencies:
+
+- Phase 2 contract package complete.
+- Phase 3 frontend fixture mode functional.
+
+Checklist:
+
+- [ ] Create `packages/runtime-adapter/py/`.
+- [ ] Move or copy adapter code from prototype into package form.
+- [ ] Move fixtures into `packages/runtime-adapter/fixtures/`.
+- [ ] Preserve V4.8 adapter tests until package tests provide equivalent coverage.
+- [ ] Add Python package structure for `clawperch_adapter`.
+- [ ] Add adapter CLI command: `generate`.
+- [ ] Add CLI args: `--sources`, `--output`, `--mode`, `--privacy`.
+- [ ] Add adapter exit code `0` for success.
+- [ ] Add adapter exit code `10` for degraded valid snapshot.
+- [ ] Add adapter exit code `20` for validation failure.
+- [ ] Add adapter exit code `30` for privacy block.
+- [ ] Add adapter exit code `40` for invalid source config.
+- [ ] Add adapter exit code `50` for unexpected failure.
+- [ ] Add adapter run summary generation.
+- [ ] Add provider interface: `read_source`, `health`, `sanitize`, `map`.
+- [ ] Add fixture providers for OpenClaw, Codex, local scanner, and logs.
+- [ ] Add source timeout behavior.
+- [ ] Add partial degraded-source behavior for schema-valid snapshots.
+- [ ] Add privacy probe tests for all providers.
+- [ ] Add local runtime service in Tauri for `refresh_runtime_snapshot`.
+- [ ] Add Tauri command response envelope.
+- [ ] Add typed runtime errors.
+- [ ] Add frontend service integration for refresh command.
+- [ ] Add adapter failure UI state through real IPC path.
+- [ ] Commit adapter package and desktop runtime service integration.
+
+Phase 4 verification:
+
+- [ ] Python adapter package tests pass.
+- [ ] Runtime contract validation passes for adapter output.
+- [ ] Tauri command integration test passes for snapshot refresh.
+- [ ] Frontend app refreshes through local runtime service, not direct fixture import.
+- [ ] Adapter failure produces visible UI error while preserving last valid snapshot.
+- [ ] Sensitive marker scan passes for adapter output and logs.
+- [ ] `git diff --check` succeeds.
+
+Phase 4 exit criteria:
+
+- [ ] Desktop UI can refresh from adapter-generated Runtime Snapshot through Tauri boundary.
+- [ ] Adapter raw provider payloads are not persisted or rendered.
+- [ ] Source health and degraded states are visible in UI.
+
+## Phase 5: Settings and SQLite Persistence
+
+Goal: persist settings, source config, runtime snapshots, adapter runs, and command audit metadata locally and safely.
+
+Dependencies:
+
+- Phase 4 local runtime service functional.
+
+Checklist:
+
+- [ ] Add SQLite dependency decision to ADR if needed.
+- [ ] Add migration runner.
+- [ ] Add `schema_migrations` table.
+- [ ] Add `settings` table.
+- [ ] Add `source_configs` table.
+- [ ] Add `runtime_snapshots` table.
+- [ ] Add `adapter_runs` table.
+- [ ] Add `command_audits` table.
+- [ ] Add typed settings schema.
+- [ ] Add settings read command.
+- [ ] Add settings save command.
+- [ ] Add settings validation before write.
+- [ ] Add settings validation after read.
+- [ ] Add source-config allowlist validation.
+- [ ] Add snapshot persistence after successful adapter refresh.
+- [ ] Add snapshot retention by count.
+- [ ] Add snapshot retention by age if configurable.
+- [ ] Add adapter run summary persistence.
+- [ ] Add storage error typed responses.
+- [ ] Add `SettingsPanel` integration.
+- [ ] Add reset-to-safe-defaults action.
+- [ ] Add clear snapshot cache action.
+- [ ] Add tests for migration from empty database.
+- [ ] Add tests for invalid settings rejection.
+- [ ] Add tests for snapshot retention cleanup.
+- [ ] Add tests for storage sensitive-marker scan.
+- [ ] Commit persistence and settings feature.
+
+Phase 5 verification:
+
+- [ ] SQLite migration tests pass.
+- [ ] Settings round-trip tests pass.
+- [ ] Desktop restart preserves settings.
+- [ ] Invalid settings are rejected before persistence.
+- [ ] Snapshot cache can be cleared.
+- [ ] Sensitive marker scan passes against SQLite rows.
+- [ ] `git diff --check` succeeds.
+
+Phase 5 exit criteria:
+
+- [ ] User settings persist locally.
+- [ ] Accepted Runtime Snapshots persist with retention limits.
+- [ ] No raw prompt, secret, full command, or full log body is persisted.
+
+## Phase 6: Command Broker MVP
+
+Goal: route all actions through a typed, auditable safety model.
+
+Dependencies:
+
+- Phase 4 local runtime service functional.
+- Phase 5 command audit table available.
+
+Checklist:
+
+- [ ] Define `CommandRequest` contract.
+- [ ] Define `CommandPreview` contract.
+- [ ] Define `CommandResult` contract.
+- [ ] Add command whitelist from Runtime Snapshot command templates.
+- [ ] Add unknown command rejection test.
+- [ ] Add target-kind validation.
+- [ ] Add risk-level validation.
+- [ ] Add safe command preview path.
+- [ ] Add safe command audit record.
+- [ ] Add safe command execution or simulated execution path.
+- [ ] Add guarded command preview path.
+- [ ] Add guarded command approval record.
+- [ ] Add stale snapshot rejection before guarded command.
+- [ ] Add dangerous command blocked path.
+- [ ] Add rollback metadata display.
+- [ ] Add command result evidence-event linkage.
+- [ ] Add UI command preview dialog.
+- [ ] Add UI guarded approval dialog.
+- [ ] Add UI blocked dangerous command state.
+- [ ] Add command result refresh behavior.
+- [ ] Add tests proving UI components do not build shell strings.
+- [ ] Add audit append/update tests.
+- [ ] Add sensitive-marker scan for command audits.
+- [ ] Commit Command Broker MVP.
+
+Phase 6 verification:
+
+- [ ] Command Broker unit tests pass.
+- [ ] Unknown commands are rejected.
+- [ ] Guarded commands cannot run without approval.
+- [ ] Dangerous commands return blocked status.
+- [ ] Every command attempt writes audit metadata.
+- [ ] UI command journeys pass in Playwright.
+- [ ] Sensitive marker scan passes for audit records and rendered UI.
+- [ ] `git diff --check` succeeds.
+
+Phase 6 exit criteria:
+
+- [ ] Safe commands route through Command Broker.
+- [ ] Guarded and dangerous command classes are visibly distinct.
+- [ ] No UI path can bypass Command Broker.
+
+## Phase 7: Packaging and Release Candidate
+
+Goal: produce a locally installable MVP candidate and verify it from a clean environment.
+
+Dependencies:
+
+- Phases 1 through 6 complete.
+
+Checklist:
+
+- [ ] Add packaged build command.
+- [ ] Add packaged-app smoke test.
+- [ ] Add release verification script.
+- [ ] Add manual QA checklist to docs.
+- [ ] Add release notes draft.
+- [ ] Add app metadata: name, version, icon, description.
+- [ ] Add fixture mode offline smoke test.
+- [ ] Add settings persistence smoke test against packaged app.
+- [ ] Add command preview smoke test against packaged app.
+- [ ] Add sensitive-marker scan across packaged-app generated files.
+- [ ] Add dependency audit command.
+- [ ] Add final screenshot review for base and edge scenarios.
+- [ ] Commit release candidate packaging and QA docs.
+
+Phase 7 verification:
+
+- [ ] Clean checkout install succeeds.
+- [ ] Full local test suite succeeds.
+- [ ] Packaged app launches.
+- [ ] Fixture mode works offline.
+- [ ] Manual QA checklist completed.
+- [ ] Sensitive marker scan passes.
+- [ ] Dependency audit reviewed.
+- [ ] `git diff --check` succeeds.
+
+Phase 7 exit criteria:
+
+- [ ] V5 MVP release candidate can be installed and run locally.
+- [ ] Release notes clearly state fixture/local-readonly limitations.
+- [ ] No blocking privacy, command-safety, or compact-row regressions remain.
+
+## Phase 8: Post-MVP Real Source Integration
+
+Goal: connect first real read-only sources without compromising V5 safety boundaries.
+
+Dependencies:
+
+- V5 MVP release candidate complete.
+
+Checklist:
+
+- [ ] Create post-MVP source integration spec.
+- [ ] Add read-only OpenClaw provider behind source config.
+- [ ] Add read-only Codex session provider behind source config.
+- [ ] Add local scanner allowlist UX.
+- [ ] Add local scanner source health history.
+- [ ] Add provider enable/disable controls.
+- [ ] Add provider-specific error states.
+- [ ] Add real-source privacy probe samples.
+- [ ] Add tests proving one provider failure does not break fixture mode.
+- [ ] Add tests proving one provider failure does not break other enabled providers.
+- [ ] Add UI source health inspection without raw logs.
+- [ ] Add documentation for configuring real sources.
+- [ ] Commit first real-source integration in read-only mode.
+
+Phase 8 verification:
+
+- [ ] Fixture mode remains deterministic.
+- [ ] Real provider can be disabled independently.
+- [ ] Privacy sanitizer blocks injected sensitive fields from real provider samples.
+- [ ] Source failure creates degraded source health, not UI crash.
+- [ ] Read-only source integration does not enable guarded or dangerous commands.
+
+Phase 8 exit criteria:
+
+- [ ] First real source can feed Runtime Snapshot safely.
+- [ ] Real-source integration remains behind adapter and source-config boundaries.
+
+## Cross-Cutting: Security and Privacy Tracker
+
+- [ ] Maintain forbidden marker list for snapshots, DOM, logs, and SQLite.
+- [ ] Add marker scan to local verification script.
+- [ ] Add marker scan to CI.
+- [ ] Verify raw prompts never persist.
+- [ ] Verify API keys and tokens never persist.
+- [ ] Verify full commands never persist.
+- [ ] Verify full log bodies never persist.
+- [ ] Verify app errors shown to users are sanitized.
+- [ ] Verify debug mode is visible and retention-limited.
+- [ ] Verify source paths are allowlisted before scanner access.
+- [ ] Verify command broker blocks unknown command IDs.
+- [ ] Verify dangerous commands remain blocked in V5 MVP.
+
+## Cross-Cutting: Documentation Tracker
+
+- [ ] Keep root README current with app setup commands after scaffold.
+- [ ] Keep V5 development plan current when architecture decisions change.
+- [ ] Add ADRs for decisions that change architecture boundaries.
+- [ ] Update `tasks/todo.md` after each phase.
+- [ ] Update `tasks/lessons.md` when user correction reveals a repeatable rule.
+- [ ] Document verification commands in every phase commit body.
+- [ ] Maintain release notes during Phase 7.
+- [ ] Keep prototype docs as reference, not implementation source.
+
+## Cross-Cutting: Review and Merge Tracker
+
+- [ ] Each feature branch has a focused scope and clear exit criteria.
+- [ ] Each branch runs relevant tests before review.
+- [ ] Spec compliance review happens before code quality review for implementation-heavy phases.
+- [ ] Security review happens before enabling real source integrations or command execution.
+- [ ] Merge to `main` only after fresh verification.
+- [ ] Push only after local `main` is verified and clean.
+
+## Deferred Scope
+
+Use this section for intentional deferrals. Include reason and re-entry condition.
+
+- [ ] Cloud backend and hosted sync. Reason: V5 is local-first. Re-entry: multi-device or team workflow becomes a real product requirement.
+- [ ] Multi-user permissions. Reason: no hosted team backend in MVP. Re-entry: shared workspace design spec approved.
+- [ ] Dangerous command execution. Reason: safety model not proven. Re-entry: guarded commands have shipped with audit and rollback evidence.
+- [ ] Plugin marketplace. Reason: source boundaries still stabilizing. Re-entry: two or more real providers share a stable provider API.
+- [ ] Full i18n framework. Reason: Chinese is current product language. Re-entry: second locale is requested with release target.
+
+## Current Progress Summary
+
+- [x] V4.8 Runtime Adapter spike merged to `main`.
+  - Evidence: commit `43c860c`, pushed to `origin/main`.
+- [x] V5 Desktop MVP development plan created.
+  - Evidence: `docs/clawperch-v5-desktop-mvp-development-plan.md`, commit `ef19fcc`.
+- [x] V5 Desktop MVP development plan expanded with engineering details.
+  - Evidence: commit `87a055d`.
+- [x] V5 implementation tracking checklist created and linked from `tasks/todo.md`.
+  - Evidence: `tasks/clawperch-v5-development-checklist.md` and `tasks/todo.md` V5 tracking entry.

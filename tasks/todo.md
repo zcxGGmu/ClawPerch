@@ -187,3 +187,28 @@
 - The adapter fixtures cover OpenClaw Agents, Codex session state, local scanner heartbeat/offline status, and logs/evidence availability.
 - The adapter tests prove source mapping, edge-case coverage, generated output stability, and privacy cleaning before the prototype verifier runs.
 - Final verification covered adapter tests, adapter generation, interactive verifier, V4 verifier, Python compile, JavaScript syntax extraction check, and git diff whitespace check.
+
+# ClawPerch V5 Desktop MVP Development Tracking
+
+## Plan
+
+- [x] Review the V5 desktop MVP development plan and current project state.
+- [x] Create a durable phase-by-phase development checklist for V5 iteration tracking.
+- [x] Link the V5 checklist from this task log.
+- [ ] Execute Phase 0: V5 specification, ADRs, and implementation plan.
+- [ ] Execute Phase 1: desktop app scaffold.
+- [ ] Execute Phase 2: Runtime Snapshot contract package.
+- [ ] Execute Phase 3: frontend prototype migration.
+- [ ] Execute Phase 4: adapter package and local runtime service.
+- [ ] Execute Phase 5: settings and SQLite persistence.
+- [ ] Execute Phase 6: Command Broker MVP.
+- [ ] Execute Phase 7: packaging and release candidate.
+- [ ] Execute Phase 8: post-MVP real source integration.
+
+## Review
+
+- Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.
+- Checklist is organized around V5 phases, global gates, cross-cutting security/privacy, documentation, review/merge rules, deferred scope, and current progress summary.
+- Future V5 development should update the checklist continuously instead of relying only on commit messages or this high-level todo file.
+- Phase 0 architecture artifacts drafted on 2026-07-24: ADRs 0001-0005, V5 desktop shell/runtime integration spec, and V5 desktop MVP implementation plan.
+- Phase 0 remains open pending user review/approval before Phase 1 implementation.
