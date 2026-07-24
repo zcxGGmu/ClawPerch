@@ -86,11 +86,13 @@ These gates apply to every phase.
 - [x] Phase begins with a short design/spec check against `docs/clawperch-v5-desktop-mvp-development-plan.md`.
   - Evidence: Reviewed `docs/clawperch-v5-desktop-mvp-development-plan.md` before creating Phase 0 ADR/spec/plan docs.
 - [x] New behavior starts with a failing test or a documented reason why executable testing is not applicable.
-  - Evidence: Phase 2 started with `packages/runtime-contract/tests/runtime-snapshot-schema.test.ts`; focused run failed before implementation because `../src/validate` did not exist.
+  - Evidence: Phase 3 Task 3 started with `runtimeSnapshotStore.test.ts` and `runtimeSnapshotSelectors.test.ts`; focused run failed before implementation because `runtimeSnapshotStore` and `runtimeSnapshotSelectors` modules did not exist.
 - [ ] Sensitive marker scan remains part of verification for adapter, UI, storage, and logs.
 - [ ] Compact Agent row behavior remains a regression requirement.
-- [ ] UI never reads OpenClaw, Codex, local scanner, logs, filesystem, or process sources directly.
-- [ ] Runtime Snapshot validation happens before frontend rendering and before snapshot persistence.
+- [x] UI never reads OpenClaw, Codex, local scanner, logs, filesystem, or process sources directly.
+  - Evidence: Phase 3 Task 3 uses the copied app fixture under `apps/desktop/src/fixtures/runtime/`; `rg "docs/prototypes|runtime_adapter" apps/desktop/src` returned no app source imports.
+- [x] Runtime Snapshot validation happens before frontend rendering and before snapshot persistence.
+  - Evidence: `createFixtureRuntimeSnapshotService` validates the copied fixture with `@clawperch/runtime-contract` before returning a typed ready snapshot.
 - [ ] Commands flow through Command Broker; components never build shell strings.
 - [x] `tasks/todo.md` is updated after each completed phase.
   - Evidence: `tasks/todo.md` updated for Phase 2 Runtime Contract Package completion on 2026-07-24.
@@ -303,13 +305,20 @@ Dependencies:
 
 Checklist:
 
-- [ ] Create `apps/desktop/src/features/runtime-snapshot/runtimeSnapshotService.ts`.
-- [ ] Create `RuntimeSnapshotStore` with `idle`, `loading`, `ready`, `stale`, `error` states.
-- [ ] Add fixture snapshot loader through service layer.
-- [ ] Add selector tests for status grouping.
-- [ ] Add selector tests for sorting and discoverability.
-- [ ] Add selector tests for filtering and search.
-- [ ] Add selector tests for selected Agent hidden by filter.
+- [x] Create Runtime Snapshot service layer at `apps/desktop/src/services/runtimeSnapshotService.ts`.
+  - Evidence: service validates `apps/desktop/src/fixtures/runtime/base-runtime-snapshot.json` through `@clawperch/runtime-contract`; `runtimeSnapshotService.test.ts` covers valid and invalid fixtures.
+- [x] Create `RuntimeSnapshotStore` with `idle`, `loading`, `ready`, `stale`, `error` states.
+  - Evidence: `runtimeSnapshotStore.test.ts` covers `idle -> loading -> ready`, refresh failure retention, hidden selected Agent, and collapsed first ready state.
+- [x] Add fixture snapshot loader through service layer.
+  - Evidence: V4.8 generated snapshot copied to `apps/desktop/src/fixtures/runtime/base-runtime-snapshot.json`; `cmp -s` confirmed it matches the prototype generated snapshot.
+- [x] Add selector tests for status grouping.
+  - Evidence: `runtimeSnapshotSelectors.test.ts` covers operational-risk ordering for blocked, failed, offline, running, recovering, and idle Agents.
+- [x] Add selector tests for sorting and discoverability.
+  - Evidence: selector test asserts status/risk sorting and name tie-breaker behavior.
+- [x] Add selector tests for filtering and search.
+  - Evidence: selector test filters running Agents by the `pytest` task search query without mutating the fixture snapshot.
+- [x] Add selector tests for selected Agent hidden by filter.
+  - Evidence: selector test keeps ROUTER detail available and marks it hidden when the running-status filter excludes it.
 - [ ] Create `RuntimeSnapshotPanel`.
 - [ ] Create `AgentFleetView`.
 - [ ] Create `AgentRow` compact state.
@@ -344,13 +353,16 @@ Checklist:
 
 Phase 3 verification:
 
-- [ ] Unit tests pass.
+- [x] Unit tests pass for Task 3 store/service/selector slice.
+  - Evidence: `pnpm --filter @clawperch/desktop test -- --run runtimeSnapshot` passed with 12 tests.
 - [ ] Component tests pass.
-- [ ] TypeScript typecheck passes.
+- [x] TypeScript typecheck passes for the Task 3 slice.
+  - Evidence: `pnpm --filter @clawperch/desktop typecheck` passed.
 - [ ] Playwright journeys pass.
 - [ ] Sensitive marker scan passes against rendered DOM.
 - [ ] Screenshot review confirms compact rows do not regress.
-- [ ] `git diff --check` succeeds.
+- [x] `git diff --check` succeeds for the Task 3 slice.
+  - Evidence: `git diff --check` passed after store/service/selector implementation.
 
 Phase 3 exit criteria:
 
@@ -659,3 +671,5 @@ Use this section for intentional deferrals. Include reason and re-entry conditio
   - Evidence: User instructed “继续之前未完成的工作” on 2026-07-24, which resumed execution past the Phase 1 approval gate.
 - [x] V5 Phase 1 Desktop App Scaffold completed.
   - Evidence: code checkpoint `d53c4ed`; `pnpm verify:scaffold` passed on 2026-07-24 with Tauri no-bundle build and prototype-import guard included.
+- [x] V5 Phase 3 Task 3 Runtime Snapshot Store and Fixture Service completed.
+  - Evidence: copied V4.8 generated snapshot into app fixtures, added fixture service, `RuntimeSnapshotStore`, runtime selectors, 12 focused runtimeSnapshot tests, desktop typecheck, root `pnpm test`, and `git diff --check`.

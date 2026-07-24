@@ -218,6 +218,19 @@
 - [x] Update V5 checklist, this todo file, and next-startup prompt with evidence and next action.
 - [x] Commit the Phase 2 checkpoint with a Chinese commit message.
 
+## Phase 3 Runtime Snapshot Store and Fixture Service Checkpoint
+
+- [x] Confirm startup git status, branch, latest commit, and existing dirty files before Phase 3 edits.
+- [x] Review lessons, V5 checklist, next-startup prompt, V5 integration spec, implementation plan, and ADRs 0001-0005.
+- [x] Run fresh Phase 2 baseline before Phase 3 edits.
+- [x] Copy the V4.8 generated Runtime Snapshot into the desktop app fixture directory.
+- [x] Write failing Runtime Snapshot store tests for loading, ready/error retention, hidden selection, and collapsed first render.
+- [x] Write failing selector tests for visible Agents, detail state, commands, runtime health, and governance summary.
+- [x] Implement the fixture service, store reducer/actions, and selectors.
+- [x] Run Phase 3 Task 3 verification: focused runtimeSnapshot tests, desktop typecheck, workspace tests, and `git diff --check`.
+- [ ] Update V5 checklist, this todo file, and next-startup prompt with evidence and next action.
+- [ ] Commit the Phase 3 Task 3 checkpoint with a Chinese commit message.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.
@@ -236,6 +249,9 @@
 - Phase 2 Runtime Contract Package adds `@clawperch/runtime-contract`, JSON schema, TypeScript Runtime Snapshot types, validator, V4.8 fixture acceptance, nine negative contract tests, versioning docs, `pnpm validate:runtime-fixtures`, and a desktop import-boundary test.
 - Phase 2 Red evidence: after adding the test/package skeleton, `pnpm --filter @clawperch/runtime-contract test -- --run runtime-snapshot-schema` failed because `../src/validate` did not exist.
 - Phase 2 verification evidence: focused contract tests passed with 10 tests, `pnpm validate:runtime-fixtures` passed, root `pnpm test` passed with 12 total tests across runtime-contract and desktop, and `pnpm typecheck` passed.
-- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package.
-- Not completed yet: Phase 3 frontend migration, Phase 4 adapter packaging/runtime service, Phase 5 SQLite settings, Phase 6 Command Broker, Phase 7 release candidate, Phase 8 real-source integration.
-- Next startup should begin with Phase 3 / Task 3 “Runtime Snapshot Store and Fixture Service” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
+- Phase 3 Task 3 copies the V4.8 generated Runtime Snapshot into `apps/desktop/src/fixtures/runtime/base-runtime-snapshot.json`, adds a validating fixture service, adds `RuntimeSnapshotStore`, and adds selector coverage for visible Agents, selected detail preservation, available commands, runtime health, and governance summary.
+- Phase 3 Task 3 Red evidence: `pnpm --filter @clawperch/desktop test -- --run runtimeSnapshot` failed before implementation because `runtimeSnapshotStore` and `runtimeSnapshotSelectors` modules did not exist.
+- Phase 3 Task 3 verification evidence: focused runtimeSnapshot tests passed with 12 tests, `pnpm --filter @clawperch/desktop typecheck` passed, root `pnpm test` passed with 24 total tests across runtime-contract and desktop, and `git diff --check` passed.
+- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service.
+- Not completed yet: Phase 3 React Agent Mission Control UI migration, Phase 4 adapter packaging/runtime service, Phase 5 SQLite settings, Phase 6 Command Broker, Phase 7 release candidate, Phase 8 real-source integration.
+- Next startup should begin with Phase 3 / Task 4 “React Agent Mission Control Migration” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
