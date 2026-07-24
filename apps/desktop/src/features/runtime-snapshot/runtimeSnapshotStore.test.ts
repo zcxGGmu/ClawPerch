@@ -90,6 +90,37 @@ describe("RuntimeSnapshotStore", () => {
     });
   });
 
+  it("marks the state stale while accepting a degraded valid snapshot", async () => {
+    const store = new RuntimeSnapshotStore({
+      service: createService([
+        {
+          ok: false,
+          snapshot: runtimeSnapshot,
+          error: {
+            code: "SourceDegraded",
+            message: "Logs source degraded",
+            retryable: true,
+          },
+          completedAt: "2026-07-24T00:00:03.000Z",
+        },
+      ]),
+      now: () => "2026-07-24T00:00:00.000Z",
+    });
+
+    await store.refresh();
+
+    expect(store.getState()).toMatchObject({
+      status: "stale",
+      snapshot: runtimeSnapshot,
+      adapterError: {
+        code: "SourceDegraded",
+        message: "Logs source degraded",
+        retryable: true,
+      },
+      lastRefreshCompletedAt: "2026-07-24T00:00:03.000Z",
+    });
+  });
+
   it("keeps selectedAgentId when the active filter hides the selected Agent", async () => {
     const store = new RuntimeSnapshotStore({
       service: createService([
