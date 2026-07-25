@@ -137,6 +137,10 @@ impl SqliteStorage {
         source_config::save_source_config(&connection, config)
     }
 
+    pub fn preview_source_config_path(&self, raw_path: &str) -> StorageResult<String> {
+        source_config::preview_source_config_path(raw_path)
+    }
+
     pub fn persist_runtime_snapshot(&self, snapshot: RuntimeSnapshotInsert) -> StorageResult<()> {
         let connection = self.connection()?;
         snapshots::persist_runtime_snapshot(&connection, snapshot)

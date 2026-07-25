@@ -68,3 +68,21 @@ fn preview_source_config_path_returns_canonical_path() {
         root.canonicalize().unwrap().to_string_lossy()
     );
 }
+
+#[test]
+fn preview_source_config_path_rejects_disallowed_root() {
+    let (_temp_dir, storage) = state_storage();
+
+    let response = preview_source_config_path_with_storage(
+        &storage,
+        SourcePathPreviewRequest {
+            raw_path: "/".to_string(),
+        },
+    );
+
+    assert!(!response.ok);
+    assert_eq!(
+        response.error.unwrap().code,
+        RuntimeErrorCode::SourceConfigInvalid
+    );
+}

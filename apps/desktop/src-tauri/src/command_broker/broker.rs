@@ -61,11 +61,7 @@ impl<'storage> CommandBroker<'storage> {
                 "Dangerous commands are blocked in V5 MVP",
                 &completed_at,
             );
-            return command_error(
-                "Dangerous command is blocked",
-                request_id,
-                completed_at,
-            );
+            return command_error("Dangerous command is blocked", request_id, completed_at);
         }
 
         let preview = definition.preview_for(&request);

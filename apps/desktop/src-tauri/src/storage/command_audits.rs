@@ -1,7 +1,9 @@
 use rusqlite::{params, Connection};
 use serde_json::Value;
 
-use super::{unavailable, validate_no_forbidden_markers, StorageError, StorageErrorCode, StorageResult};
+use super::{
+    unavailable, validate_no_forbidden_markers, StorageError, StorageErrorCode, StorageResult,
+};
 
 #[derive(Clone, Debug)]
 pub struct CommandAuditInsert {
@@ -31,7 +33,10 @@ pub struct CommandAuditRecord {
     pub created_at: String,
 }
 
-pub fn persist_command_audit(connection: &Connection, audit: CommandAuditInsert) -> StorageResult<()> {
+pub fn persist_command_audit(
+    connection: &Connection,
+    audit: CommandAuditInsert,
+) -> StorageResult<()> {
     validate_audit_value("command_id", &audit.command_id)?;
     validate_audit_value("target_kind", &audit.target_kind)?;
     validate_audit_value("target_id", &audit.target_id)?;

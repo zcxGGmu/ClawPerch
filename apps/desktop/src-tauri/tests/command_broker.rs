@@ -1,6 +1,4 @@
-use clawperch_desktop::command_broker::broker::{
-    CommandBroker, CommandSnapshotContext,
-};
+use clawperch_desktop::command_broker::broker::{CommandBroker, CommandSnapshotContext};
 use clawperch_desktop::command_broker::contracts::{
     CommandRequest, CommandRiskLevel, CommandStatus, CommandTargetKind,
 };
@@ -94,7 +92,9 @@ fn safe_commands_preview_and_execute_through_broker() {
     ));
 
     assert!(preview.ok);
-    let preview = preview.data.expect("safe command should return preview data");
+    let preview = preview
+        .data
+        .expect("safe command should return preview data");
     assert_eq!(preview.command_id, "refresh_runtime_snapshot");
     assert_eq!(preview.risk_level, CommandRiskLevel::Safe);
     assert!(!preview.approval_required);
@@ -129,10 +129,15 @@ fn guarded_command_preview_requires_approval() {
     ));
 
     assert!(preview.ok);
-    let preview = preview.data.expect("guarded command should return preview data");
+    let preview = preview
+        .data
+        .expect("guarded command should return preview data");
     assert_eq!(preview.risk_level, CommandRiskLevel::Guarded);
     assert!(preview.approval_required);
-    assert_eq!(preview.rollback_action_id.as_deref(), Some("rollback_last_command"));
+    assert_eq!(
+        preview.rollback_action_id.as_deref(),
+        Some("rollback_last_command")
+    );
 }
 
 #[test]
@@ -154,14 +159,12 @@ fn guarded_command_with_stale_snapshot_is_blocked() {
         result.error.as_ref().map(|error| &error.code),
         Some(&RuntimeErrorCode::CommandBlocked)
     );
-    assert!(
-        result
-            .error
-            .as_ref()
-            .expect("blocked command should include an error")
-            .message
-            .contains("stale")
-    );
+    assert!(result
+        .error
+        .as_ref()
+        .expect("blocked command should include an error")
+        .message
+        .contains("stale"));
 }
 
 #[test]
@@ -170,11 +173,7 @@ fn dangerous_command_is_always_blocked() {
     let broker = CommandBroker::new(&storage);
 
     let result = broker.execute(
-        approved_request(
-            "execute_shell_command",
-            CommandTargetKind::App,
-            "terminal",
-        ),
+        approved_request("execute_shell_command", CommandTargetKind::App, "terminal"),
         current_snapshot(),
     );
 
@@ -190,7 +189,10 @@ fn dangerous_command_is_always_blocked() {
     assert_eq!(audits[0].risk_level, "dangerous");
     assert_eq!(audits[0].status, "blocked");
     assert!(
-        !audits[0].result_json.to_string().contains("FULL_COMMAND_SHOULD_NOT_LEAK"),
+        !audits[0]
+            .result_json
+            .to_string()
+            .contains("FULL_COMMAND_SHOULD_NOT_LEAK"),
         "audit result must remain sanitized"
     );
 }

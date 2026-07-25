@@ -4,7 +4,7 @@ use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::commands::settings::{runtime_error_from_storage, LocalStorageState};
-use crate::runtime_error::{CommandResponse, RuntimeError, RuntimeErrorCode};
+use crate::runtime_error::CommandResponse;
 use crate::storage::{SourceConfig, SqliteStorage};
 
 #[derive(Clone, Debug, Deserialize)]
@@ -80,28 +80,24 @@ pub fn save_source_config_with_storage(
 }
 
 pub fn preview_source_config_path_with_storage(
-    _storage: &SqliteStorage,
+    storage: &SqliteStorage,
     request: SourcePathPreviewRequest,
 ) -> CommandResponse<SourcePathPreview> {
     let request_id = format!("source-config-preview-{}", Uuid::new_v4());
     let completed_at = completed_at();
 
-    match std::fs::canonicalize(&request.raw_path) {
-        Ok(path) => CommandResponse::ok(
+    match storage.preview_source_config_path(&request.raw_path) {
+        Ok(canonical_path) => CommandResponse::ok(
             SourcePathPreview {
-                canonical_path: path.to_string_lossy().to_string(),
+                canonical_path,
                 allowed: true,
             },
             request_id,
             completed_at,
         ),
-        Err(_) => CommandResponse::error(
+        Err(error) => CommandResponse::error(
             None,
-            RuntimeError::new(
-                RuntimeErrorCode::SourceConfigInvalid,
-                "source path could not be canonicalized",
-                false,
-            ),
+            runtime_error_from_storage(error),
             request_id,
             completed_at,
         ),

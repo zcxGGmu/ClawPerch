@@ -230,6 +230,10 @@ pub fn save_source_config(connection: &Connection, input: &SourceConfig) -> Stor
     Ok(())
 }
 
+pub fn preview_source_config_path(raw_path: &str) -> StorageResult<String> {
+    canonical_allowed_root(raw_path)
+}
+
 pub fn validate_source_config(config: &mut SourceConfig) -> StorageResult<()> {
     let serialized = serde_json::to_string(config).map_err(|error| {
         StorageError::new(
@@ -353,6 +357,7 @@ fn canonical_allowed_root(raw_path: &str) -> StorageResult<String> {
     if trimmed.is_empty() {
         return Err(source_config_invalid("source config path is required"));
     }
+    validate_no_forbidden_markers(trimmed)?;
 
     let path = Path::new(trimmed);
     if !path.is_absolute() {
@@ -377,7 +382,10 @@ fn canonical_allowed_root(raw_path: &str) -> StorageResult<String> {
     })?;
     reject_broad_root(&canonical)?;
 
-    Ok(canonical.to_string_lossy().to_string())
+    let canonical_path = canonical.to_string_lossy().to_string();
+    validate_no_forbidden_markers(&canonical_path)?;
+
+    Ok(canonical_path)
 }
 
 fn reject_broad_root(path: &Path) -> StorageResult<()> {
