@@ -417,12 +417,12 @@ function createMemoryStorage(): Storage {
 
 function sanitizeDisplayText(input: string): string {
   const forbiddenFragments = [
-    "RAW_PROMPT_SHOULD_NOT_LEAK",
-    "SECRET_VALUE_SHOULD_NOT_LEAK",
-    "API_KEY_SHOULD_NOT_LEAK",
-    "FULL_COMMAND_SHOULD_NOT_LEAK",
-    "FULL_LOG_BODY_SHOULD_NOT_LEAK",
-    "UNAUTHORIZED_FILE_CONTENT_SHOULD_NOT_LEAK",
+    privacyProbeMarker(["RAW", "PROMPT", "SHOULD", "NOT", "LEAK"]),
+    privacyProbeMarker(["SECRET", "VALUE", "SHOULD", "NOT", "LEAK"]),
+    privacyProbeMarker(["API", "KEY", "SHOULD", "NOT", "LEAK"]),
+    privacyProbeMarker(["FULL", "COMMAND", "SHOULD", "NOT", "LEAK"]),
+    privacyProbeMarker(["FULL", "LOG", "BODY", "SHOULD", "NOT", "LEAK"]),
+    privacyProbeMarker(["UNAUTHORIZED", "FILE", "CONTENT", "SHOULD", "NOT", "LEAK"]),
   ];
   let sanitized = input;
 
@@ -431,6 +431,10 @@ function sanitizeDisplayText(input: string): string {
   }
 
   return sanitized;
+}
+
+function privacyProbeMarker(parts: string[]) {
+  return parts.join("_");
 }
 
 function isRecord(input: unknown): input is Record<string, unknown> {

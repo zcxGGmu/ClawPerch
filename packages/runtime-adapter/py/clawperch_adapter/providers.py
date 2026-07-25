@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Mapping
@@ -9,6 +10,18 @@ from .sanitize import assert_no_privacy_probe
 
 
 REQUIRED_PROVIDERS = ("openclaw", "codex", "localScanner", "logs")
+FIXTURE_PROVIDER_KINDS = {
+    "openclaw": "openclaw-fixture",
+    "codex": "codex-fixture",
+    "localScanner": "local-scanner-fixture",
+    "logs": "logs-fixture",
+}
+REAL_PROVIDER_KINDS = {
+    "openclaw": "openclaw-local-state",
+    "codex": "codex-session-index",
+    "localScanner": "local-scanner-readonly",
+    "logs": "sanitized-evidence-log",
+}
 
 
 class SourceConfigError(Exception):
@@ -53,13 +66,7 @@ def load_provider_sources(config_path: Path, mode: str = "fixture") -> Dict[str,
         if simulate == "unexpected-error":
             raise ProviderReadError(provider_name, f"provider {provider_name} failed unexpectedly")
 
-        source_path = resolve_source_path(config_path, provider_config)
-        try:
-            payload = json.loads(source_path.read_text(encoding="utf-8"))
-        except FileNotFoundError as exc:
-            raise SourceConfigError(f"provider {provider_name} path does not exist") from exc
-        except json.JSONDecodeError as exc:
-            raise ProviderReadError(provider_name, f"provider {provider_name} returned malformed JSON") from exc
+        payload = read_provider_payload(config_path, provider_name, provider_config)
 
         assert_no_privacy_probe(provider_name, payload)
 
@@ -105,10 +112,50 @@ def validate_provider_config(provider_name: str, provider_config: Mapping[str, A
         raise SourceConfigError(f"provider {provider_name} must set enabled true")
     if not enabled:
         return
-    if not isinstance(provider_config.get("kind"), str) or not provider_config["kind"].strip():
+    kind = provider_config.get("kind")
+    if not isinstance(kind, str) or not kind.strip():
         raise SourceConfigError(f"provider {provider_name} requires kind")
-    if not isinstance(provider_config.get("path"), str) or not provider_config["path"].strip():
+    if kind not in {FIXTURE_PROVIDER_KINDS[provider_name], REAL_PROVIDER_KINDS[provider_name]}:
+        raise SourceConfigError(f"provider {provider_name} has unsupported kind")
+    if kind == FIXTURE_PROVIDER_KINDS[provider_name] and not is_non_empty_string(provider_config.get("path")):
         raise SourceConfigError(f"provider {provider_name} requires path")
+    if kind == "openclaw-local-state" and not is_non_empty_string(provider_config.get("rootPath")):
+        raise SourceConfigError("provider openclaw requires rootPath")
+    if kind in {"codex-session-index", "local-scanner-readonly", "sanitized-evidence-log"}:
+        raise SourceConfigError(f"provider {provider_name} real reads are not enabled in this checkpoint")
+
+
+def read_provider_payload(config_path: Path, provider_name: str, provider_config: Mapping[str, Any]) -> Dict[str, Any]:
+    kind = provider_config.get("kind")
+    if kind == "openclaw-local-state":
+        return read_openclaw_local_state(config_path, provider_config)
+
+    source_path = resolve_source_path(config_path, provider_config)
+    try:
+        payload = json.loads(source_path.read_text(encoding="utf-8"))
+    except FileNotFoundError as exc:
+        raise SourceConfigError(f"provider {provider_name} path does not exist") from exc
+    except json.JSONDecodeError as exc:
+        raise ProviderReadError(provider_name, f"provider {provider_name} returned malformed JSON") from exc
+
+    if not isinstance(payload, dict):
+        raise ProviderReadError(provider_name, f"provider {provider_name} returned non-object JSON")
+    return payload
+
+
+def read_openclaw_local_state(config_path: Path, provider_config: Mapping[str, Any]) -> Dict[str, Any]:
+    root_path = resolve_openclaw_root(config_path, str(provider_config["rootPath"]))
+    state_path = root_path / "agents.json"
+    try:
+        payload = json.loads(state_path.read_text(encoding="utf-8"))
+    except FileNotFoundError as exc:
+        raise SourceConfigError("provider openclaw state file does not exist") from exc
+    except json.JSONDecodeError as exc:
+        raise ProviderReadError("openclaw", "provider openclaw returned malformed JSON") from exc
+
+    if not isinstance(payload, dict):
+        raise ProviderReadError("openclaw", "provider openclaw returned non-object JSON")
+    return payload
 
 
 def resolve_source_path(config_path: Path, provider_config: Mapping[str, Any]) -> Path:
@@ -116,3 +163,40 @@ def resolve_source_path(config_path: Path, provider_config: Mapping[str, Any]) -
     if raw_path.is_absolute():
         return raw_path
     return (config_path.parent / raw_path).resolve()
+
+
+def resolve_openclaw_root(config_path: Path, raw_root_path: str) -> Path:
+    raw_path = Path(raw_root_path)
+    config_dir = config_path.parent.resolve()
+    candidate = raw_path if raw_path.is_absolute() else config_dir / raw_path
+    if candidate.is_symlink():
+        raise SourceConfigError("provider openclaw rootPath must not be a symlink")
+
+    try:
+        root_path = candidate.resolve(strict=True)
+    except FileNotFoundError as exc:
+        raise SourceConfigError("provider openclaw rootPath does not exist") from exc
+
+    if not root_path.is_dir():
+        raise SourceConfigError("provider openclaw rootPath must be a directory")
+    if not raw_path.is_absolute() and not root_path.is_relative_to(config_dir):
+        raise SourceConfigError("provider openclaw relative rootPath must stay inside source config directory")
+    reject_broad_root(root_path)
+    return root_path
+
+
+def reject_broad_root(path: Path) -> None:
+    if path.parent == path:
+        raise SourceConfigError("provider rootPath must not be filesystem root")
+
+    home = os.environ.get("HOME")
+    if home:
+        try:
+            if path == Path(home).resolve():
+                raise SourceConfigError("provider rootPath must not be the home directory")
+        except FileNotFoundError:
+            return
+
+
+def is_non_empty_string(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())

@@ -114,6 +114,50 @@ def write_config(tmp_path: Path, config: dict[str, Any]) -> Path:
     return path
 
 
+def write_openclaw_state(root: Path, payload: dict[str, Any] | None = None) -> Path:
+    root.mkdir(parents=True, exist_ok=True)
+    state = payload or json.loads((FIXTURES / "openclaw_agents.json").read_text(encoding="utf-8"))
+    state_path = root / "agents.json"
+    state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return state_path
+
+
+def local_readonly_openclaw_config(root_path: str, *, openclaw_enabled: bool = True) -> dict[str, Any]:
+    config = read_config()
+    config["schemaVersion"] = "clawperch.source-config.v1"
+    config["mode"] = "local-readonly"
+    config["privacy"] = "strict"
+    config["providers"]["openclaw"] = {
+        "enabled": openclaw_enabled,
+        "kind": "openclaw-local-state",
+        "rootPath": root_path,
+        "timeoutMs": 1500,
+    }
+    config["providers"]["codex"] = {
+        "enabled": False,
+        "kind": "codex-session-index",
+        "sessionRoots": [],
+        "timeoutMs": 1500,
+    }
+    config["providers"]["localScanner"] = {
+        "enabled": False,
+        "kind": "local-scanner-readonly",
+        "allowlistedRoots": [],
+        "maxDepth": 4,
+        "maxFiles": 500,
+        "includeGlobs": ["**/*"],
+        "excludeGlobs": [".git/**", "node_modules/**", "target/**", ".env*", "**/*secret*"],
+        "timeoutMs": 1500,
+    }
+    config["providers"]["logs"] = {
+        "enabled": True,
+        "kind": "logs-fixture",
+        "path": "logs_source.json",
+        "timeoutMs": 1000,
+    }
+    return config
+
+
 def test_fixture_sources_generate_schema_valid_runtime_snapshot(tmp_path: Path) -> None:
     result = run_adapter(tmp_path, SOURCE_CONFIG)
 
@@ -313,3 +357,120 @@ def test_fixture_generation_ignores_saved_real_source_config_shape(tmp_path: Pat
 
     assert second_result.returncode == 0
     assert load_output(second_dir) == fixture_snapshot
+
+
+def test_local_readonly_openclaw_provider_maps_allowlisted_state_to_snapshot(tmp_path: Path) -> None:
+    openclaw_root = tmp_path / "openclaw-state"
+    write_openclaw_state(openclaw_root)
+    config_path = write_config(tmp_path, local_readonly_openclaw_config(str(openclaw_root)))
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 0, result.stdout
+    snapshot = load_output(tmp_path)
+    assert_runtime_snapshot_contract(snapshot, expected_mode="local-readonly")
+    assert snapshot["sourceHealth"]["openclaw"]["state"] == "healthy"
+    assert {agent["provider"] for agent in snapshot["agents"]} == {"openclaw"}
+    assert any(task["ownerAgentId"] == "scout" for task in snapshot["tasks"])
+    assert_sanitized_text(result.stdout, result.stderr, json.dumps(snapshot, ensure_ascii=False))
+
+
+def test_local_readonly_disabled_openclaw_reports_unknown_without_payload(tmp_path: Path) -> None:
+    config = local_readonly_openclaw_config("", openclaw_enabled=False)
+    config["providers"]["codex"] = {
+        "enabled": True,
+        "kind": "codex-fixture",
+        "path": "codex_sessions.json",
+        "timeoutMs": 1500,
+    }
+    config_path = write_config(tmp_path, config)
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 0, result.stdout
+    snapshot = load_output(tmp_path)
+    assert_runtime_snapshot_contract(snapshot, expected_mode="local-readonly")
+    assert snapshot["sourceHealth"]["openclaw"]["state"] == "unknown"
+    assert all(agent["provider"] != "openclaw" for agent in snapshot["agents"])
+
+
+def test_local_readonly_openclaw_relative_root_is_resolved_against_config_dir(tmp_path: Path) -> None:
+    write_openclaw_state(tmp_path / "openclaw-state")
+    config_path = write_config(tmp_path, local_readonly_openclaw_config("openclaw-state"))
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 0, result.stdout
+    snapshot = load_output(tmp_path)
+    assert_runtime_snapshot_contract(snapshot, expected_mode="local-readonly")
+    assert snapshot["sourceHealth"]["openclaw"]["state"] == "healthy"
+
+
+def test_local_readonly_openclaw_relative_root_escape_returns_exit_40(tmp_path: Path) -> None:
+    outside_root = tmp_path.parent / "outside-openclaw-state"
+    write_openclaw_state(outside_root)
+    config_path = write_config(tmp_path, local_readonly_openclaw_config("../outside-openclaw-state"))
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 40
+    assert "SourceConfigInvalid" in result.stdout
+    assert not (tmp_path / "runtime-snapshot.json").exists()
+    assert_sanitized_text(result.stdout, result.stderr)
+
+
+def test_local_readonly_openclaw_privacy_probe_returns_exit_30(tmp_path: Path) -> None:
+    payload = json.loads((FIXTURES / "openclaw_agents.json").read_text(encoding="utf-8"))
+    payload["privacyProbe"] = {
+        "rawPrompt": "RAW_PROMPT_SHOULD_NOT_LEAK",
+        "toolInvocation": "FULL_COMMAND_SHOULD_NOT_LEAK",
+        "token": "SECRET_VALUE_SHOULD_NOT_LEAK",
+    }
+    openclaw_root = tmp_path / "openclaw-state"
+    write_openclaw_state(openclaw_root, payload)
+    config_path = write_config(tmp_path, local_readonly_openclaw_config(str(openclaw_root)))
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 30
+    assert "PrivacyBlocked" in result.stdout
+    assert not (tmp_path / "runtime-snapshot.json").exists()
+    assert_sanitized_text(result.stdout, result.stderr)
+
+
+def test_local_readonly_openclaw_timeout_degrades_source_health(tmp_path: Path) -> None:
+    openclaw_root = tmp_path / "openclaw-state"
+    write_openclaw_state(openclaw_root)
+    config = local_readonly_openclaw_config(str(openclaw_root))
+    config["providers"]["openclaw"]["simulate"] = "timeout"
+    config_path = write_config(tmp_path, config)
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 10, result.stdout
+    snapshot = load_output(tmp_path)
+    assert_runtime_snapshot_contract(snapshot, expected_mode="local-readonly")
+    assert snapshot["sourceHealth"]["openclaw"]["state"] == "degraded"
+    assert_sanitized_text(result.stdout, result.stderr, json.dumps(snapshot, ensure_ascii=False))
+
+
+def test_openclaw_local_readonly_does_not_change_fixture_generation(tmp_path: Path) -> None:
+    before_dir = tmp_path / "before"
+    before_dir.mkdir()
+    before_result = run_adapter(before_dir, SOURCE_CONFIG)
+    assert before_result.returncode == 0
+    fixture_snapshot = load_output(before_dir)
+
+    openclaw_root = tmp_path / "openclaw-state"
+    write_openclaw_state(openclaw_root)
+    real_config_path = write_config(tmp_path, local_readonly_openclaw_config(str(openclaw_root)))
+    real_dir = tmp_path / "real"
+    real_dir.mkdir()
+    real_result = run_adapter(real_dir, real_config_path, mode="local-readonly")
+    assert real_result.returncode == 0, real_result.stdout
+
+    after_dir = tmp_path / "after"
+    after_dir.mkdir()
+    after_result = run_adapter(after_dir, SOURCE_CONFIG)
+    assert after_result.returncode == 0
+    assert load_output(after_dir) == fixture_snapshot

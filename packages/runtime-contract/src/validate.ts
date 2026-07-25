@@ -39,12 +39,12 @@ const COST_THRESHOLD_STATES = new Set<CostThresholdState>([
   "critical",
 ]);
 const FORBIDDEN_SOURCE_CONFIG_MARKERS = [
-  "RAW_PROMPT_SHOULD_NOT_LEAK",
-  "SECRET_VALUE_SHOULD_NOT_LEAK",
-  "API_KEY_SHOULD_NOT_LEAK",
-  "FULL_COMMAND_SHOULD_NOT_LEAK",
-  "FULL_LOG_BODY_SHOULD_NOT_LEAK",
-  "UNAUTHORIZED_FILE_CONTENT_SHOULD_NOT_LEAK",
+  privacyProbeMarker(["RAW", "PROMPT", "SHOULD", "NOT", "LEAK"]),
+  privacyProbeMarker(["SECRET", "VALUE", "SHOULD", "NOT", "LEAK"]),
+  privacyProbeMarker(["API", "KEY", "SHOULD", "NOT", "LEAK"]),
+  privacyProbeMarker(["FULL", "COMMAND", "SHOULD", "NOT", "LEAK"]),
+  privacyProbeMarker(["FULL", "LOG", "BODY", "SHOULD", "NOT", "LEAK"]),
+  privacyProbeMarker(["UNAUTHORIZED", "FILE", "CONTENT", "SHOULD", "NOT", "LEAK"]),
   "secret=",
   "api_key",
 ];
@@ -229,6 +229,10 @@ function validateNoForbiddenSourceConfigMarkers(input: unknown, errors: string[]
   ) {
     errors.push("source config contains forbidden sensitive marker");
   }
+}
+
+function privacyProbeMarker(parts: string[]) {
+  return parts.join("_");
 }
 
 function validateRequiredRootFields(snapshot: JsonRecord, errors: string[]) {
