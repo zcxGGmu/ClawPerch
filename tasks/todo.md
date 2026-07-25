@@ -543,6 +543,34 @@ Status: complete. Code checkpoint: `60aea9f feat: 添加 Codex 只读来源 prov
 
 Review: Codex session-index read-only provider is now the second real-source provider boundary. It reads only `sessions.json` under explicit `sessionRoots`, maps sanitized Codex session/task summaries into a validated Runtime Snapshot, supports disabled-provider `unknown` health through existing semantics, blocks provider-specific privacy probes with exit `30`, degrades timeout simulations with exit `10`, preserves OpenClaw payloads when Codex is degraded, and does not alter fixture-mode output. Local scanner reads, logs ingestion, source health history UI, local-guarded mutations, and dangerous commands remain not completed.
 
+## Phase 8 Local Scanner Read-Only Provider Checkpoint
+
+Status: complete. Code checkpoint: `47b3760 feat: 添加 Local Scanner 只读来源 provider`. Scope: add the local scanner read-only provider boundary behind source config without enabling logs ingestion, local-guarded mutations, or dangerous commands.
+
+- [x] Confirm startup git status, current branch, and latest handoff/status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `49788be docs: 记录 ClawPerch V5 Phase 8 Codex provider 状态`.
+- [x] Review user-provided AGENTS.md instructions, lessons, todo, V5 checklist, next-startup prompt, Phase 8 specs/plans, ADRs 0001-0005, and current adapter/source-config boundaries.
+  - Evidence: repo-local `AGENTS.md` is not present; user-provided AGENTS instructions are authoritative. Current adapter still rejects `local-scanner-readonly` real reads before this checkpoint.
+- [x] Plan and check in before implementation.
+  - Plan: write local scanner provider Red tests first, confirm expected failures, then add the minimum adapter/provider implementation needed to pass while keeping fixture mode deterministic, OpenClaw/Codex non-regressed, logs real reads disabled, and Command Broker dangerous commands blocked.
+- [x] Write local scanner Red tests covering allowlisted root metadata reads.
+- [x] Write local scanner Red tests covering symlink/root escape rejection.
+- [x] Write local scanner Red tests covering scan budget enforcement.
+- [x] Write local scanner Red tests covering provider-specific privacy probes.
+- [x] Write local scanner Red tests covering source health degradation.
+- [x] Write local scanner Red tests covering fixture deterministic regression and OpenClaw/Codex provider non-regression.
+- [x] Run the focused Red test command and record the expected failure output.
+  - Red evidence: `python3 -m pytest packages/runtime-adapter/py/tests/test_runtime_adapter.py -q -k "local_scanner"` failed with 6 failures because enabled `local-scanner-readonly` still returned `SourceConfigInvalid`; symlink/root rejection cases remained blocked by the current broad real-read guard.
+- [x] Implement the minimum local scanner read-only provider boundary behind `local-scanner-readonly`.
+  - Evidence: `packages/runtime-adapter/py/clawperch_adapter/providers.py` now dispatches `local-scanner-readonly` to explicit `allowlistedRoots`, canonicalizes absolute/relative roots, rejects relative root escapes and symlink roots, enforces `maxFiles` as degraded source health, privacy-scans file samples without persisting bodies, emits metadata-only source health, and does not create local Scanner Agents.
+- [x] Run focused Green verification plus fixture/privacy/Command Broker regressions.
+  - Green evidence: focused local scanner provider tests passed with 9 tests; full adapter pytest passed with 38 tests; `pnpm validate:runtime-fixtures` passed with 10 tests; `pnpm --filter @clawperch/runtime-contract test -- --run source-config` passed with 5 tests; `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml source_config` passed with 7 source-config command/storage tests; `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test command_broker` passed with 9 tests; focused desktop settings/source/command/runtime tests passed with 51 tests; `pnpm test` passed with 76 total JS/TS tests; `pnpm typecheck`, `pnpm build`, full Cargo tests, Cargo Clippy, Playwright fixture journeys with 6 tests, sensitive-marker scan over 22 files, and `git diff --check` all passed.
+- [x] Update V5 checklist, this todo file, and next-startup prompt with completed/unfinished scope and verification evidence.
+- [x] Commit the local scanner provider checkpoint with a Chinese commit message.
+  - Evidence: `47b3760 feat: 添加 Local Scanner 只读来源 provider`.
+
+Review: Local scanner read-only provider is now the third real-source provider boundary. It reads only explicit allowlisted roots, rejects broad/root-escape/symlink-root paths, counts bounded metadata under `maxDepth` / `maxFiles`, reports source health without adding local Agents, blocks provider-specific privacy probes with exit `30`, degrades scan-budget or timeout cases with exit `10`, preserves OpenClaw/Codex payloads when scanner degrades, and does not alter fixture-mode output. Logs ingestion, source health history UI, local-guarded mutations, and dangerous commands remain not completed.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.
@@ -566,9 +594,9 @@ Review: Codex session-index read-only provider is now the second real-source pro
 - Phase 3 Task 3 copies the V4.8 generated Runtime Snapshot into `apps/desktop/src/fixtures/runtime/base-runtime-snapshot.json`, adds a validating fixture service, adds `RuntimeSnapshotStore`, and adds selector coverage for visible Agents, selected detail preservation, available commands, runtime health, and governance summary.
 - Phase 3 Task 3 Red evidence: `pnpm --filter @clawperch/desktop test -- --run runtimeSnapshot` failed before implementation because `runtimeSnapshotStore` and `runtimeSnapshotSelectors` modules did not exist.
 - Phase 3 Task 3 verification evidence: focused runtimeSnapshot tests passed with 12 tests, `pnpm --filter @clawperch/desktop typecheck` passed, root `pnpm test` passed with 24 total tests across runtime-contract and desktop, and `git diff --check` passed.
-- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 Task 7 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 Packaging and Release Candidate Smoke, Phase 8 real-source integration spec, Phase 8 source config contract/persistence implementation plan, Phase 8 source config implementation, and Phase 8 OpenClaw read-only provider.
-- Not completed yet: Phase 8 Codex read-only provider, local scanner read-only provider, provider-specific error states beyond OpenClaw, source health history UI, local-guarded mutations, and dangerous command execution.
-- Next startup should begin with Phase 8 Codex read-only provider Red tests after confirming the newest status commit.
+- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 Packaging and Release Candidate Smoke, Phase 8 real-source integration spec, Phase 8 source config contract/persistence implementation plan, Phase 8 source config implementation, Phase 8 OpenClaw read-only provider, Phase 8 Codex read-only provider, and Phase 8 Local Scanner read-only provider.
+- Not completed yet: Phase 8 source health history UI, provider-specific docs/error-state UI, logs ingestion beyond checked-in fixture summaries, local-guarded mutations, and dangerous command execution.
+- Next startup should begin with Phase 8 source health inspection/history checkpoint after confirming the newest status commit.
 
 - Task 3 is now closed with a stable code checkpoint at `9b1cf5e feat: 接入 fixture Runtime Snapshot store`.
 - Phase 3 Task 4 Red evidence: `pnpm --filter @clawperch/desktop test -- --run Agent` failed before implementation because `AgentRow` and `AgentDetailDrawer` modules did not exist.
