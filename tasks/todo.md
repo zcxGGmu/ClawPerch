@@ -461,7 +461,10 @@ Status: in progress. Startup evidence: `git status --short` returned clean outpu
   - Red evidence: `python3 -m pytest packages/runtime-adapter/py/tests -q` failed because local-readonly disabled Codex returned exit `40` SourceConfigInvalid.
   - Green evidence: adapter pytest passed with 12 tests; `pnpm validate:runtime-fixtures` passed with 10 runtime snapshot fixture tests; `git diff --check` passed.
   - Code checkpoint: `48ab990 feat: 支持 source config 禁用来源语义`.
-- [ ] Task 7: add source-config privacy probe Red tests.
+- [x] Task 7: add source-config privacy probe Red tests.
+  - Red evidence: `python3 -m pytest packages/runtime-adapter/py/tests -q -k privacy` failed because source-config path markers returned exit `0` instead of privacy exit `30`.
+  - Green evidence: adapter pytest passed with 16 tests; `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test source_config_storage` passed with 6 tests; `python3 scripts/verify_sensitive_markers.py` passed across 22 files; `git diff --check` passed.
+  - Code checkpoint: `0b49c54 test: 添加 source config 隐私红线回归`.
 - [ ] Task 8: lock Command Broker dangerous-command blocking regressions.
 - [ ] Task 9: run full source-config checkpoint verification and refresh status handoff docs.
 
