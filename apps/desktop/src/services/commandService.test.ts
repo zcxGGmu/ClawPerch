@@ -126,6 +126,44 @@ describe("commandService", () => {
     expect(JSON.stringify(result)).not.toContain("rm -rf");
   });
 
+  it("does not construct shell strings when previewing a dangerous command", async () => {
+    invokeMock.mockResolvedValue({
+      ok: false,
+      error: {
+        code: "CommandBlocked",
+        message: "Dangerous command is blocked",
+        retryable: false,
+      },
+      requestId: "command-preview-dangerous-1",
+      completedAt: "2026-07-25T09:00:00Z",
+    });
+
+    const service = createIpcCommandService(() => "2026-07-25T09:00:01Z");
+    const result = await service.preview({
+      commandId: "execute_shell_command",
+      targetKind: "app",
+      targetId: "terminal",
+      requestedAt: "2026-07-25T09:00:00Z",
+      snapshotId: "snapshot-local-readonly",
+    });
+
+    expect(result.ok).toBe(false);
+    expect(result.ok ? undefined : result.error.code).toBe("CommandBlocked");
+    expect(invokeMock).toHaveBeenCalledWith("preview_command", {
+      request: {
+        commandId: "execute_shell_command",
+        targetKind: "app",
+        targetId: "terminal",
+        requestedAt: "2026-07-25T09:00:00Z",
+        snapshotId: "snapshot-local-readonly",
+      },
+    });
+    expect(JSON.stringify(invokeMock.mock.calls)).not.toContain("FULL_COMMAND_SHOULD_NOT_LEAK");
+    expect(JSON.stringify(invokeMock.mock.calls)).not.toContain("rm ");
+    expect(JSON.stringify(result)).not.toContain("FULL_COMMAND_SHOULD_NOT_LEAK");
+    expect(JSON.stringify(result)).not.toContain("rm ");
+  });
+
   it("sanitizes raw IPC exceptions", async () => {
     invokeMock.mockRejectedValue(new Error("raw stderr leaked SECRET_VALUE_SHOULD_NOT_LEAK"));
 

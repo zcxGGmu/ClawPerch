@@ -198,6 +198,60 @@ fn dangerous_command_is_always_blocked() {
 }
 
 #[test]
+fn dangerous_command_remains_blocked_in_local_readonly_mode() {
+    let (_temp_dir, storage) = migrated_storage();
+    let broker = CommandBroker::new(&storage);
+
+    let result = broker.execute(
+        approved_request("execute_shell_command", CommandTargetKind::App, "terminal"),
+        CommandSnapshotContext {
+            snapshot_id: "snapshot-local-readonly".to_string(),
+            mode: RuntimeMode::LocalReadonly,
+            stale: false,
+        },
+    );
+
+    assert!(!result.ok);
+    assert_eq!(
+        result.error.as_ref().map(|error| &error.code),
+        Some(&RuntimeErrorCode::CommandBlocked)
+    );
+
+    let audits = storage.command_audit_records().unwrap();
+    assert_eq!(audits.len(), 1);
+    assert_eq!(audits[0].command_id, "execute_shell_command");
+    assert_eq!(audits[0].risk_level, "dangerous");
+    assert_eq!(audits[0].status, "blocked");
+}
+
+#[test]
+fn dangerous_command_remains_blocked_in_local_guarded_mode() {
+    let (_temp_dir, storage) = migrated_storage();
+    let broker = CommandBroker::new(&storage);
+
+    let result = broker.execute(
+        approved_request("execute_shell_command", CommandTargetKind::App, "terminal"),
+        CommandSnapshotContext {
+            snapshot_id: "snapshot-local-guarded".to_string(),
+            mode: RuntimeMode::LocalGuarded,
+            stale: false,
+        },
+    );
+
+    assert!(!result.ok);
+    assert_eq!(
+        result.error.as_ref().map(|error| &error.code),
+        Some(&RuntimeErrorCode::CommandBlocked)
+    );
+
+    let audits = storage.command_audit_records().unwrap();
+    assert_eq!(audits.len(), 1);
+    assert_eq!(audits[0].command_id, "execute_shell_command");
+    assert_eq!(audits[0].risk_level, "dangerous");
+    assert_eq!(audits[0].status, "blocked");
+}
+
+#[test]
 fn command_audit_persistence_rejects_forbidden_sensitive_markers() {
     let (_temp_dir, storage) = migrated_storage();
 
