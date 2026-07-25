@@ -45,6 +45,7 @@ Current branch state:
 - Phase 5 Task 7 SQLite Settings and Snapshot Persistence code checkpoint is `577865a feat: 添加本地设置和快照持久化`.
 - Latest Phase 5 Task 7 handoff/status checkpoint is `7b6cfc9 docs: 记录 ClawPerch V5 Phase 5 状态`.
 - Phase 6 Task 8 Command Broker MVP code checkpoint is `5e4b882 feat: 添加 Command Broker 安全模型`.
+- Phase 6 Task 8 handoff/status checkpoint is `5e960b9 docs: 记录 ClawPerch V5 Phase 6 状态`.
 - Startup evidence: `git status --short --branch` returned `## main...origin/main` before branching, then work moved to `codex/phase4-runtime-adapter`; latest status commit at startup was `f0ff105 docs: 记录 ClawPerch V5 Phase 3 parity 状态`.
 - Phase 0 architecture documentation checkpoint remains `51f834b`.
 - Phase 1 scaffold code checkpoint is `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`.
@@ -53,7 +54,7 @@ Current branch state:
 - Phase 3 Task 4 React Agent Mission Control UI checkpoint is `7a9c77d feat: 迁移 Agent Mission Control 前端`.
 - Phase 3 Task 4 review-fix checkpoint is `97255c2 fix: 改进 Agent 行可访问性与命令预览`.
 - Phase 3 fixture UI parity checkpoint is `e5d8430 feat: 补齐 Phase 3 fixture UI parity`.
-- Previous stable handoff/status checkpoint before this Phase 6 status update is `7b6cfc9 docs: 记录 ClawPerch V5 Phase 5 状态`; run `git log -1 --oneline` at startup to confirm the newest status commit.
+- Latest Phase 6 handoff/status checkpoint is `5e960b9 docs: 记录 ClawPerch V5 Phase 6 状态`; run `git log -1 --oneline` at startup to confirm whether a newer status commit exists.
 
 Completed:
 
@@ -88,7 +89,7 @@ Completed:
 
 Not completed:
 
-- Phase 7 release candidate and Phase 8 real-source integration have not started.
+- Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 packaging/release candidate, and Phase 8 real-source integration are not completed yet.
 - Cross-cutting security/privacy, documentation, review, and merge trackers remain mostly open until implementation produces executable evidence.
 
 Recommended next action:

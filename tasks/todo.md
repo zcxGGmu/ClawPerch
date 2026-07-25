@@ -326,7 +326,7 @@ Phase 5 verification evidence:
 - [x] Run Phase 6 verification: focused Cargo broker tests, focused command UI/service tests, root test/typecheck/build, Cargo test/clippy, command audit sensitive-marker scan, and `git diff --check`.
 - [x] Update V5 checklist, this todo file, and next-startup prompt with Phase 6 evidence and next action.
 - [x] Commit the Phase 6 checkpoint with a Chinese commit message.
-  - Evidence: code checkpoint `5e4b882 feat: 添加 Command Broker 安全模型`; this status handoff is the follow-up docs checkpoint.
+  - Evidence: code checkpoint `5e4b882 feat: 添加 Command Broker 安全模型`; status handoff checkpoint `5e960b9 docs: 记录 ClawPerch V5 Phase 6 状态`.
 
 Phase 6 Red evidence:
 
@@ -382,7 +382,7 @@ Phase 6 verification evidence:
 - Phase 3 parity verification evidence: focused parity tests passed with 8 tests, desktop suite passed with 26 tests, desktop build passed, root `pnpm test`, root `pnpm typecheck`, root `pnpm build`, `pnpm --filter @clawperch/desktop test:e2e`, `python3 scripts/verify_sensitive_markers.py`, and `git diff --check` all passed.
 - Phase 3 parity screenshot evidence: `apps/desktop/e2e/.artifacts/screenshots/fixture-base.png` and `apps/desktop/e2e/.artifacts/screenshots/agent-density-50.png`; visual review confirmed compact rows remain single-line/collapsed by default and 50-Agent density does not leak expanded content.
 - Remaining Phase 3 work before exit: none; Phase 3 fixture-mode UI parity is closed.
-- Next implementation step: Phase 4 Task 6 should connect the adapter package through the Tauri local runtime service, starting with failing Rust command integration tests and frontend runtime service IPC tests.
+- Historical note after Phase 3 parity: the then-next step was Phase 4 Task 6; Phase 4, Phase 5, and Phase 6 are now complete, and the current next step is Phase 7 Task 9.
 - Phase 4 startup check on 2026-07-25: root `AGENTS.md` file was not present, so the inline AGENTS.md instructions from the user message are authoritative for this turn; work moved from `main` latest `f0ff105 docs: 记录 ClawPerch V5 Phase 3 parity 状态` onto isolated branch `codex/phase4-runtime-adapter`.
 - Phase 4 Task 5 code checkpoint: `ed77ef0 feat: 提升 Runtime Adapter 为本地包`.
 - Phase 4 Task 5 status checkpoint: `137a383 docs: 记录 ClawPerch V5 Phase 4 Task 5 状态`.
