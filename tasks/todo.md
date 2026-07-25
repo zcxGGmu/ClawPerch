@@ -441,7 +441,10 @@ Status: in progress. Startup evidence: `git status --short` returned clean outpu
   - Red evidence: `pnpm --filter @clawperch/runtime-contract test -- --run source-config` failed with 5 failures because `validateSourceConfig` was not exported.
   - Green evidence: focused source-config tests passed with 5 tests, runtime-contract regression passed with 15 tests across runtime snapshot and source config, `pnpm --filter @clawperch/runtime-contract typecheck` passed, and `git diff --check` passed.
   - Code checkpoint: `411d033 feat: 添加 source config 共享契约`.
-- [ ] Task 2: implement SQLite `source_configs` read/write storage and allowlist validation.
+- [x] Task 2: implement SQLite `source_configs` read/write storage and allowlist validation.
+  - Red evidence: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml source_config_storage` failed with unresolved `SourceConfig`, `SourceProviderName`, `load_source_config`, `save_source_config`, and `StorageErrorCode::SourceConfigInvalid`.
+  - Green evidence: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test source_config_storage` passed with 5 tests; `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test storage_migrations` passed with 9 tests; `git diff --check` passed.
+  - Code checkpoint: `3076a3d feat: 持久化 source config 并校验 allowlist`.
 - [ ] Task 3: expose Tauri source-config load/save/path-preview commands.
 - [ ] Task 4: add frontend source-config service and browser fallback.
 - [ ] Task 5: integrate source-config controls into SettingsPanel without enabling real reads.
