@@ -49,6 +49,7 @@ The promoted adapter package reads fixture providers from `packages/runtime-adap
 pnpm --filter @clawperch/desktop test -- --run controlPlane FeatureErrorBoundary RuntimeSnapshotPanel AgentFleetView CommandDock
 pnpm --filter @clawperch/desktop test:e2e
 python3 scripts/verify_sensitive_markers.py
+pnpm verify:v5-local
 ```
 
-The Playwright fixture journeys launch the React app in fixture mode, verify base Agent rendering, exercise 20-Agent and 50-Agent density previews, filter offline Agents, preserve selected detail when filters hide a row, and write DOM/screenshots under `apps/desktop/e2e/.artifacts/` for marker scanning and screenshot review.
+The Playwright fixture journeys launch the React app in fixture mode, verify base Agent rendering, exercise 20-Agent and 50-Agent density previews, filter offline Agents, preview safe and guarded commands, persist the refresh interval through the browser fixture fallback, and write DOM/screenshots under `apps/desktop/e2e/.artifacts/` for marker scanning and screenshot review. `pnpm verify:v5-local` runs the Task 9 local gate, including E2E, screenshot artifact validation, sensitive-marker scanning, root tests, typecheck, build, and whitespace checks.

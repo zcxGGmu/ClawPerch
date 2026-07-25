@@ -15,7 +15,12 @@ export function CommandPreviewDialog({
 }: CommandPreviewDialogProps) {
   if (result) {
     return (
-      <section className="command-preview-dialog" role="dialog" aria-label="命令结果">
+      <section
+        className="command-preview-dialog"
+        data-testid="command-preview-dialog"
+        role="dialog"
+        aria-label="命令结果"
+      >
         <div className="panel-heading">
           <h2>命令结果</h2>
           <p>{formatStatus(result.status)}</p>
@@ -58,7 +63,12 @@ export function CommandPreviewDialog({
   const confirmLabel = preview.riskLevel === "guarded" ? "记录审批并继续" : "执行安全命令";
 
   return (
-    <section className="command-preview-dialog" role="dialog" aria-label="命令预览">
+    <section
+      className="command-preview-dialog"
+      data-testid="command-preview-dialog"
+      role="dialog"
+      aria-label="命令预览"
+    >
       <div className="panel-heading">
         <h2>命令预览</h2>
         <p>通过 Command Broker 预览，不构造本地 shell 字符串。</p>

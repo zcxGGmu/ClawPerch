@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  createBrowserSettingsService,
   createIpcSettingsService,
   DEFAULT_APP_SETTINGS,
 } from "./settingsService";
@@ -136,4 +137,52 @@ describe("settingsService", () => {
     });
     expect(invokeMock).toHaveBeenCalledWith("clear_snapshot_cache");
   });
+
+  it("persists browser fallback settings across service instances", async () => {
+    const storage = createMemoryStorage();
+    const firstService = createBrowserSettingsService(storage, () => "2026-07-25T05:00:00Z");
+
+    await expect(firstService.save({ refreshIntervalSeconds: 180 })).resolves.toMatchObject({
+      ok: true,
+      settings: {
+        refreshIntervalSeconds: 180,
+      },
+    });
+
+    const secondService = createBrowserSettingsService(storage, () => "2026-07-25T05:01:00Z");
+
+    await expect(secondService.load()).resolves.toEqual({
+      ok: true,
+      settings: {
+        ...DEFAULT_APP_SETTINGS,
+        refreshIntervalSeconds: 180,
+      },
+      completedAt: "2026-07-25T05:01:00Z",
+    });
+  });
 });
+
+function createMemoryStorage(): Storage {
+  const values = new Map<string, string>();
+
+  return {
+    get length() {
+      return values.size;
+    },
+    clear() {
+      values.clear();
+    },
+    getItem(key: string) {
+      return values.get(key) ?? null;
+    },
+    key(index: number) {
+      return Array.from(values.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      values.delete(key);
+    },
+    setItem(key: string, value: string) {
+      values.set(key, value);
+    },
+  };
+}

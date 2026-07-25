@@ -74,6 +74,7 @@ const SETTINGS_ERROR_CODES = new Set<SettingsErrorCode>([
   "PrivacyBlocked",
   "Unknown",
 ]);
+const BROWSER_SETTINGS_STORAGE_KEY = "clawperch.v5.fixture.settings";
 
 export function createIpcSettingsService(now: () => string = () => new Date().toISOString()): SettingsService {
   return {
@@ -116,7 +117,67 @@ export function createSettingsService(): SettingsService {
     return createIpcSettingsService();
   }
 
+  const browserStorage = getBrowserStorage();
+
+  if (browserStorage) {
+    return createBrowserSettingsService(browserStorage);
+  }
+
   return createMemorySettingsService();
+}
+
+export function createBrowserSettingsService(
+  storage: Storage,
+  now: () => string = () => new Date().toISOString(),
+): SettingsService {
+  return {
+    async load() {
+      return {
+        ok: true,
+        settings: readBrowserSettings(storage),
+        completedAt: now(),
+      };
+    },
+    async save(patch) {
+      const validation = validateSettingsPatch(patch);
+
+      if (!validation.ok) {
+        return {
+          ok: false,
+          error: {
+            code: "ValidationFailed",
+            message: validation.message,
+            retryable: false,
+          },
+          completedAt: now(),
+        };
+      }
+
+      const settings = { ...readBrowserSettings(storage), ...patch };
+      writeBrowserSettings(storage, settings);
+
+      return {
+        ok: true,
+        settings,
+        completedAt: now(),
+      };
+    },
+    async resetToSafeDefaults() {
+      writeBrowserSettings(storage, DEFAULT_APP_SETTINGS);
+      return {
+        ok: true,
+        settings: DEFAULT_APP_SETTINGS,
+        completedAt: now(),
+      };
+    },
+    async clearSnapshotCache() {
+      return {
+        ok: true,
+        clearedSnapshots: 0,
+        completedAt: now(),
+      };
+    },
+  };
 }
 
 export function createMemorySettingsService(initialSettings: AppSettings = DEFAULT_APP_SETTINGS): SettingsService {
@@ -169,6 +230,52 @@ export function createMemorySettingsService(initialSettings: AppSettings = DEFAU
       };
     },
   };
+}
+
+function readBrowserSettings(storage: Storage): AppSettings {
+  let stored: string | null;
+
+  try {
+    stored = storage.getItem(BROWSER_SETTINGS_STORAGE_KEY);
+  } catch {
+    return DEFAULT_APP_SETTINGS;
+  }
+
+  if (!stored) {
+    return DEFAULT_APP_SETTINGS;
+  }
+
+  try {
+    const validation = validateAppSettings(JSON.parse(stored));
+    return validation.ok ? validation.settings : DEFAULT_APP_SETTINGS;
+  } catch {
+    return DEFAULT_APP_SETTINGS;
+  }
+}
+
+function writeBrowserSettings(storage: Storage, settings: AppSettings) {
+  storage.setItem(BROWSER_SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+}
+
+function getBrowserStorage(): Storage | undefined {
+  if (typeof window === "undefined") {
+    return undefined;
+  }
+
+  try {
+    return isStorageLike(window.localStorage) ? window.localStorage : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function isStorageLike(input: unknown): input is Storage {
+  return (
+    Boolean(input) &&
+    typeof input === "object" &&
+    typeof (input as Storage).getItem === "function" &&
+    typeof (input as Storage).setItem === "function"
+  );
 }
 
 async function callSettingsCommand(

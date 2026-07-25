@@ -54,7 +54,7 @@ Current branch state:
 - Phase 3 Task 4 React Agent Mission Control UI checkpoint is `7a9c77d feat: 迁移 Agent Mission Control 前端`.
 - Phase 3 Task 4 review-fix checkpoint is `97255c2 fix: 改进 Agent 行可访问性与命令预览`.
 - Phase 3 fixture UI parity checkpoint is `e5d8430 feat: 补齐 Phase 3 fixture UI parity`.
-- Latest Phase 6 handoff/status checkpoint is `5e960b9 docs: 记录 ClawPerch V5 Phase 6 状态`; run `git log -1 --oneline` at startup to confirm whether a newer status commit exists.
+- Latest Phase 6 handoff/status checkpoint is `5e960b9 docs: 记录 ClawPerch V5 Phase 6 状态`; latest startup refresh checkpoint is `ec9706b docs: 刷新 ClawPerch V5 续跑状态`. Phase 7 Task 9 code checkpoint is pending commit.
 
 Completed:
 
@@ -89,12 +89,12 @@ Completed:
 
 Not completed:
 
-- Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 packaging/release candidate, and Phase 8 real-source integration are not completed yet.
+- Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression is complete in the working tree and pending checkpoint commit; Phase 7 Task 10 packaging/release candidate and Phase 8 real-source integration are not completed yet.
 - Cross-cutting security/privacy, documentation, review, and merge trackers remain mostly open until implementation produces executable evidence.
 
 Recommended next action:
 
-- Continue Phase 7 from `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`: begin Task 9 E2E, Sensitive Marker Scan, and Visual Regression.
+- Continue Phase 7 from `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`: after committing Task 9, begin Task 10 Packaging and Release Candidate Smoke.
 - Before any next code edits, run `git status --short --branch` and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, and the V5 implementation plan.
 
 Restart prompt:
@@ -716,6 +716,14 @@ Phase 6 exit criteria:
 
 Goal: produce a locally installable MVP candidate and verify it from a clean environment.
 
+Task 9 status: complete in working tree, pending checkpoint commit.
+
+Task 9 evidence:
+
+- Red evidence: `pnpm --filter @clawperch/desktop test:e2e` failed with missing `command-preview-dialog` hook and refresh interval reset after reload.
+- Implementation: added guarded command block E2E, settings persistence E2E, command/settings screenshot artifacts, stable `agent-detail-drawer`, `source-health-panel`, and `command-preview-dialog` test hooks, browser fixture settings persistence behind the service layer, broader sensitive-marker default roots, and `scripts/verify_v5_local.py`.
+- Verification: `python3 scripts/verify_v5_local.py` passed; it ran 6 Playwright journeys, validated 5 DOM artifacts and 5 screenshots, ran `pnpm build`, scanned 22 files for sensitive markers, ran root `pnpm test` with 61 total tests, ran root `pnpm typecheck`, and ran `git diff --check`.
+
 Dependencies:
 
 - Phases 1 through 6 complete.
@@ -728,24 +736,33 @@ Checklist:
 - [ ] Add manual QA checklist to docs.
 - [ ] Add release notes draft.
 - [ ] Add app metadata: name, version, icon, description.
-- [ ] Add fixture mode offline smoke test.
-- [ ] Add settings persistence smoke test against packaged app.
-- [ ] Add command preview smoke test against packaged app.
-- [ ] Add sensitive-marker scan across packaged-app generated files.
+- [x] Add fixture mode offline smoke test.
+  - Evidence: Playwright journey `filters offline Agents and opens failed-command detail` passed in `python3 scripts/verify_v5_local.py`.
+- [x] Add settings persistence smoke test in fixture browser gate.
+  - Evidence: Playwright journey `persists refresh interval settings after a page reload` passed; packaged-app persistence remains in Task 10 release smoke.
+- [x] Add command preview smoke test in fixture browser gate.
+  - Evidence: safe command preview and guarded command block journeys passed; packaged-app smoke remains in Task 10.
+- [x] Add sensitive-marker scan across generated UI/dist/SQLite/audit/adapter artifacts.
+  - Evidence: default `scripts/verify_sensitive_markers.py` roots now cover e2e artifacts, dist, SQLite storage artifacts, command audit artifacts, adapter fixtures, and adapter artifacts; scan passed over 22 files.
 - [ ] Add dependency audit command.
-- [ ] Add final screenshot review for base and edge scenarios.
+- [x] Add final screenshot review for base and edge scenarios.
+  - Evidence: `scripts/verify_v5_local.py` validates PNG dimensions/nonblank status for `fixture-base`, `agent-density-50`, `command-preview`, `guarded-command-blocked`, and `settings-persisted`.
 - [ ] Commit release candidate packaging and QA docs.
 
 Phase 7 verification:
 
 - [ ] Clean checkout install succeeds.
-- [ ] Full local test suite succeeds.
+- [x] Full local test suite succeeds.
+  - Evidence: `python3 scripts/verify_v5_local.py` ran root `pnpm test` with 61 total tests.
 - [ ] Packaged app launches.
-- [ ] Fixture mode works offline.
+- [x] Fixture mode works offline.
+  - Evidence: fixture Playwright journeys passed without real sources.
 - [ ] Manual QA checklist completed.
-- [ ] Sensitive marker scan passes.
+- [x] Sensitive marker scan passes.
+  - Evidence: `python3 scripts/verify_sensitive_markers.py` passed over 22 files during `python3 scripts/verify_v5_local.py`.
 - [ ] Dependency audit reviewed.
-- [ ] `git diff --check` succeeds.
+- [x] `git diff --check` succeeds.
+  - Evidence: included in `python3 scripts/verify_v5_local.py`.
 
 Phase 7 exit criteria:
 

@@ -30,7 +30,7 @@ export function GovernancePanel({ snapshot }: GovernancePanelProps) {
           </li>
         ))}
       </ul>
-      <div className="governance-panel__source-health">
+      <div className="governance-panel__source-health" data-testid="source-health-panel">
         <h3>来源健康</h3>
         <ul>
           {Object.entries(snapshot.sourceHealth).map(([provider, health]) => (

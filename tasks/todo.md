@@ -344,6 +344,29 @@ Phase 6 verification evidence:
 - Privacy and whitespace verification passed: command-audit/rendered UI sensitive marker scan over 17 files and `git diff --check`.
 - Phase 6 is closed for Task 8 MVP scope. Dangerous command execution remains intentionally blocked; real-source command integration remains deferred behind Phase 8 source boundaries.
 
+## Phase 7 Task 9 E2E / Sensitive Marker Scan / Visual Regression Checkpoint
+
+- [x] Confirm startup git status, current branch, and latest handoff/status commit before Phase 7 edits.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `ec9706b docs: 刷新 ClawPerch V5 续跑状态`.
+- [x] Review inline AGENTS.md instructions, lessons, V5 checklist, next-startup prompt, V5 integration spec, Task 9 plan, and ADRs 0001-0005.
+- [x] Write failing Playwright coverage for guarded command block state, settings refresh interval persistence, and additional visual artifacts.
+  - Red evidence: `pnpm --filter @clawperch/desktop test:e2e` failed with 3 failures: missing `command-preview-dialog` test hook and refresh interval resetting to `60` after reload.
+- [x] Strengthen sensitive-marker scan defaults to include DOM artifacts, dist output, SQLite storage artifacts, command audit artifacts, and adapter artifacts.
+  - Evidence: default roots now include `apps/desktop/e2e/.artifacts`, `apps/desktop/dist`, `apps/desktop/src-tauri/tests/.artifacts/storage`, `apps/desktop/src-tauri/tests/.artifacts/command-broker`, adapter fixtures, and adapter artifacts.
+- [x] Add or preserve stable operational test hooks for `agent-row`, `agent-detail-drawer`, `runtime-mode-badge`, `source-health-panel`, `command-preview-dialog`, and `settings-panel`.
+- [x] Implement the minimum UI/test support needed for Task 9 journeys while preserving compact collapsed Agent rows.
+  - Evidence: added browser fixture settings persistence behind the service boundary; Tauri environments still use SQLite IPC.
+- [x] Run Task 9 verification: Playwright journeys, sensitive-marker scan, root tests/typecheck/build, and `git diff --check`.
+  - Evidence: `python3 scripts/verify_v5_local.py` passed; it ran 6 Playwright journeys, validated 5 DOM artifacts and 5 screenshots, ran `pnpm build`, scanned 22 files for sensitive markers, ran root `pnpm test` with 61 total tests, ran root `pnpm typecheck`, and ran `git diff --check`.
+- [ ] Update V5 checklist, this todo file, and next-startup prompt with Phase 7 Task 9 evidence and next action.
+  - Status: in progress after code verification; docs refresh pending.
+- [ ] Commit the Phase 7 Task 9 checkpoint with a Chinese commit message.
+
+Phase 7 Task 9 planning notes:
+
+- Existing E2E already covers fixture launch, base Agent render, 20/50 density, offline filter, failed-command detail, filtered-detail preservation, and a safe command preview path.
+- Current gaps before Task 9 implementation: guarded command block state is not independently asserted, settings refresh interval is not verified across UI state reload, visual screenshots only cover base and 50-Agent density, and the default sensitive-marker scan omits SQLite storage and command-audit artifact directories.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.
