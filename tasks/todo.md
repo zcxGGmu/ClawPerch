@@ -199,9 +199,9 @@
 - [x] Execute Phase 1: desktop app scaffold.
 - [x] Execute Phase 2: Runtime Snapshot contract package.
 - [x] Execute Phase 3: frontend prototype migration.
-- [ ] Execute Phase 4: adapter package and local runtime service.
-- [ ] Execute Phase 5: settings and SQLite persistence.
-- [ ] Execute Phase 6: Command Broker MVP.
+- [x] Execute Phase 4: adapter package and local runtime service.
+- [x] Execute Phase 5: settings and SQLite persistence.
+- [x] Execute Phase 6: Command Broker MVP.
 - [ ] Execute Phase 7: packaging and release candidate.
 - [ ] Execute Phase 8: post-MVP real source integration.
 
@@ -315,6 +315,35 @@ Phase 5 verification evidence:
 - Privacy and whitespace verification passed: SQLite/e2e/dist/adapter sensitive marker scan over 15 files and `git diff --check`.
 - Phase 5 is closed for Task 7 MVP scope. Deferred from this slice: source-config allowlist validation until real-source integration, and age-based retention until an age setting is introduced.
 
+## Phase 6 Command Broker MVP Checkpoint
+
+- [x] Confirm startup git status, current branch, and latest handoff/status commit before Phase 6 edits.
+- [x] Review inline AGENTS.md instructions, lessons, V5 checklist, next-startup prompt, V5 integration spec, Task 8 plan, and ADR 0005.
+- [x] Write failing Rust Command Broker tests for unknown command blocking, safe command preview/execution, guarded approval preview, stale snapshot blocking, dangerous command blocking, and audit metadata.
+- [x] Write failing frontend command service and CommandPreviewDialog tests for safe preview, guarded approval copy, dangerous blocked state, and shell-string/forbidden-marker absence.
+- [x] Implement Rust Command Broker contracts, whitelist, broker decision logic, Tauri commands, and command audit persistence.
+- [x] Implement frontend `commandService`, `CommandPreviewDialog`, and upgrade `CommandDock` from static chips to broker-backed previews.
+- [x] Run Phase 6 verification: focused Cargo broker tests, focused command UI/service tests, root test/typecheck/build, Cargo test/clippy, command audit sensitive-marker scan, and `git diff --check`.
+- [x] Update V5 checklist, this todo file, and next-startup prompt with Phase 6 evidence and next action.
+- [x] Commit the Phase 6 checkpoint with a Chinese commit message.
+  - Evidence: code checkpoint `5e4b882 feat: 添加 Command Broker 安全模型`; this status handoff is the follow-up docs checkpoint.
+
+Phase 6 Red evidence:
+
+- Rust broker tests failed before implementation because `clawperch_desktop::command_broker` and `SqliteStorage::command_audit_records` did not exist.
+- Frontend command tests failed before implementation because `commandService` and `CommandPreviewDialog` did not exist.
+- CommandDock refresh callback coverage failed until broker command results notified the parent Runtime Snapshot surface.
+
+Phase 6 verification evidence:
+
+- Focused broker tests passed: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test command_broker` with 7 tests.
+- Focused command UI/service tests passed: `pnpm --filter @clawperch/desktop test -- --run Command` with 11 tests.
+- Runtime Snapshot regression passed: `pnpm --filter @clawperch/desktop test -- --run RuntimeSnapshotPanel` with 1 test.
+- Root verification passed: `pnpm test` with 60 total tests, `pnpm typecheck`, `pnpm build`, full `cargo test`, `cargo clippy -- -D warnings`, adapter pytest with 10 tests, and `pnpm validate:runtime-fixtures`.
+- Playwright fixture journeys passed with 4 tests, including the broker-backed command preview path.
+- Privacy and whitespace verification passed: command-audit/rendered UI sensitive marker scan over 17 files and `git diff --check`.
+- Phase 6 is closed for Task 8 MVP scope. Dangerous command execution remains intentionally blocked; real-source command integration remains deferred behind Phase 8 source boundaries.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.
@@ -336,9 +365,9 @@ Phase 5 verification evidence:
 - Phase 3 Task 3 copies the V4.8 generated Runtime Snapshot into `apps/desktop/src/fixtures/runtime/base-runtime-snapshot.json`, adds a validating fixture service, adds `RuntimeSnapshotStore`, and adds selector coverage for visible Agents, selected detail preservation, available commands, runtime health, and governance summary.
 - Phase 3 Task 3 Red evidence: `pnpm --filter @clawperch/desktop test -- --run runtimeSnapshot` failed before implementation because `runtimeSnapshotStore` and `runtimeSnapshotSelectors` modules did not exist.
 - Phase 3 Task 3 verification evidence: focused runtimeSnapshot tests passed with 12 tests, `pnpm --filter @clawperch/desktop typecheck` passed, root `pnpm test` passed with 24 total tests across runtime-contract and desktop, and `git diff --check` passed.
-- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, and Phase 5 Task 7 SQLite Settings and Snapshot Persistence.
-- Not completed yet: Phase 6 Command Broker, Phase 7 release candidate, Phase 8 real-source integration.
-- Next startup should begin with Phase 6 / Task 8 “Command Broker MVP” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
+- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 Task 7 SQLite Settings and Snapshot Persistence, and Phase 6 Task 8 Command Broker MVP.
+- Not completed yet: Phase 7 release candidate and Phase 8 real-source integration.
+- Next startup should begin with Phase 7 / Task 9 “E2E, Sensitive Marker Scan, and Visual Regression” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
 
 - Task 3 is now closed with a stable code checkpoint at `9b1cf5e feat: 接入 fixture Runtime Snapshot store`.
 - Phase 3 Task 4 Red evidence: `pnpm --filter @clawperch/desktop test -- --run Agent` failed before implementation because `AgentRow` and `AgentDetailDrawer` modules did not exist.
@@ -370,4 +399,9 @@ Phase 5 verification evidence:
 - Phase 5 Task 7 implementation adds SQLite migrations/storage, settings commands, accepted Runtime Snapshot persistence, adapter run persistence, retention cleanup, frontend `settingsService`, and persisted SettingsPanel controls.
 - Phase 5 Task 7 verification evidence: focused storage tests passed with 9 tests, focused SettingsPanel/settingsService tests passed with 9 tests, root `pnpm test` passed with 51 total tests, root `pnpm typecheck`, root `pnpm build`, full `cargo test`, `cargo clippy -- -D warnings`, adapter pytest with 10 tests, `pnpm validate:runtime-fixtures`, Playwright fixture journeys with 4 tests, sensitive-marker scan, and `git diff --check` all passed.
 - Remaining Phase 5 work before exit: none for MVP Task 7; source-config allowlist validation is deferred to Phase 8, and age-based retention waits for an age retention setting.
-- Next implementation step: Phase 6 Task 8 “Command Broker MVP” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
+- Phase 6 Task 8 code checkpoint: `5e4b882 feat: 添加 Command Broker 安全模型`.
+- Phase 6 Task 8 Red evidence: Rust broker tests failed before implementation because `clawperch_desktop::command_broker` and `SqliteStorage::command_audit_records` did not exist; frontend command tests failed because `commandService` and `CommandPreviewDialog` did not exist; CommandDock refresh callback coverage failed until command results notified the parent surface.
+- Phase 6 Task 8 implementation adds Rust typed Command Broker contracts, whitelist and decision logic, Tauri `preview_command` / `execute_command` commands, command audit persistence/privacy validation, frontend `commandService`, `CommandPreviewDialog`, broker-backed `CommandDock`, and command-result-triggered Runtime Snapshot refresh.
+- Phase 6 Task 8 verification evidence: focused broker tests passed with 7 tests, focused command UI/service tests passed with 11 tests, RuntimeSnapshotPanel regression passed with 1 test, root `pnpm test` passed with 60 total tests, root `pnpm typecheck`, root `pnpm build`, full `cargo test`, `cargo clippy -- -D warnings`, adapter pytest with 10 tests, `pnpm validate:runtime-fixtures`, Playwright fixture journeys with 4 tests including command preview, sensitive-marker scan over 17 files, and `git diff --check` all passed.
+- Remaining Phase 6 work before exit: none for MVP Task 8; dangerous command execution remains intentionally blocked, and real-source command integration remains deferred to Phase 8.
+- Next implementation step: Phase 7 Task 9 “E2E, Sensitive Marker Scan, and Visual Regression” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
