@@ -486,9 +486,36 @@ Status: complete after implementation. Scope: source-config v1 schema/types, SQL
 - [x] Add source-config privacy red tests.
 - [x] Prove dangerous Command Broker paths remain blocked.
 - [x] Run source-config checkpoint verification.
-- [ ] Implement first real OpenClaw read-only provider behind source config.
+- [x] Implement first real OpenClaw read-only provider behind source config.
+  - Evidence: `d361bb0 feat: 添加 OpenClaw 只读来源 provider`.
 
-Review: source-config contract/persistence is complete without enabling real OpenClaw, Codex, local scanner reads, local-guarded mutations, or dangerous commands. The next Phase 8 checkpoint should start the first read-only provider behind source config, with privacy probes and source health degradation tests before any real read path is enabled.
+Review: source-config contract/persistence is complete and the first OpenClaw read-only provider is now implemented behind source config. Real Codex provider, local scanner reads, local-guarded mutations, and dangerous commands remain disabled.
+
+## Phase 8 OpenClaw Read-Only Provider Checkpoint
+
+Status: complete. Code checkpoint: `d361bb0 feat: 添加 OpenClaw 只读来源 provider`. Scope: first read-only OpenClaw provider behind source config. Real Codex provider, local scanner reads, logs ingestion, local-guarded mutations, and dangerous commands remain disabled.
+
+- [x] Confirm startup git status, current branch, and latest handoff/status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `43ac5b7 docs: 记录 ClawPerch V5 Phase 8 source config 完成状态`.
+- [x] Review user-provided AGENTS.md instructions, lessons, todo, V5 checklist, next-startup prompt, V5 specs/plans, ADRs 0001-0005, and current source-config/adapter boundaries.
+- [x] Plan and check in before implementation.
+  - Plan: write OpenClaw provider Red tests first, confirm expected failures, then add the minimum adapter/provider implementation needed to pass without enabling Codex/local scanner/log real reads or dangerous commands.
+- [x] Write OpenClaw provider Red tests covering source config enabled/disabled behavior.
+- [x] Write OpenClaw provider Red tests covering allowlist/canonical path validation.
+- [x] Write OpenClaw provider Red tests covering provider-specific privacy probes.
+- [x] Write OpenClaw provider Red tests covering source health degradation.
+- [x] Write OpenClaw provider Red tests covering fixture deterministic regression.
+- [x] Run the focused Red test command and record the expected failure output.
+  - Red evidence: `python3 -m pytest packages/runtime-adapter/py/tests/test_runtime_adapter.py -q -k "local_readonly_openclaw or openclaw_local_readonly"` failed with 5 failures because enabled `openclaw-local-state` still returned `SourceConfigInvalid` and privacy/degradation cases could not reach provider payload loading.
+- [x] Implement the minimum OpenClaw read-only provider boundary behind `openclaw-local-state`.
+  - Evidence: `packages/runtime-adapter/py/clawperch_adapter/providers.py` now dispatches only `openclaw-local-state` to `rootPath/agents.json`, canonicalizes absolute/relative roots, rejects relative root escapes, keeps fixture providers on `path`, and rejects Codex/localScanner/logs real reads in this checkpoint.
+- [x] Run focused Green verification plus fixture/privacy/Command Broker regressions.
+  - Green evidence: focused OpenClaw provider tests passed with 6 tests; full adapter pytest passed with 23 tests; `pnpm validate:runtime-fixtures` passed with 10 tests; `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test command_broker` passed with 9 tests; `pnpm --filter @clawperch/runtime-contract test -- --run source-config` passed with 5 tests; `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml source_config` passed with source-config command/storage coverage; focused desktop settings/source/command tests passed with 31 tests; `pnpm test` passed with 76 total JS/TS tests; `pnpm typecheck`, `pnpm build`, full Cargo tests, Cargo Clippy, Playwright fixture journeys with 6 tests, sensitive-marker scan over 22 files, and `git diff --check` all passed.
+- [x] Update V5 checklist, this todo file, and next-startup prompt with completed/unfinished scope and verification evidence.
+- [x] Commit the OpenClaw provider checkpoint with a Chinese commit message.
+  - Evidence: `d361bb0 feat: 添加 OpenClaw 只读来源 provider`.
+
+Review: OpenClaw local-state read-only provider is now the first real-source provider boundary. It reads only `agents.json` under an explicit `rootPath`, maps sanitized OpenClaw Agent/task summaries into a validated Runtime Snapshot, supports disabled-provider `unknown` health, blocks privacy probe payloads with exit `30`, degrades timeout simulations with exit `10`, and does not alter fixture-mode output. Real Codex provider, local scanner reads, logs ingestion, source health history UI, local-guarded mutations, and dangerous commands remain not completed.
 
 ## Review
 
@@ -513,9 +540,9 @@ Review: source-config contract/persistence is complete without enabling real Ope
 - Phase 3 Task 3 copies the V4.8 generated Runtime Snapshot into `apps/desktop/src/fixtures/runtime/base-runtime-snapshot.json`, adds a validating fixture service, adds `RuntimeSnapshotStore`, and adds selector coverage for visible Agents, selected detail preservation, available commands, runtime health, and governance summary.
 - Phase 3 Task 3 Red evidence: `pnpm --filter @clawperch/desktop test -- --run runtimeSnapshot` failed before implementation because `runtimeSnapshotStore` and `runtimeSnapshotSelectors` modules did not exist.
 - Phase 3 Task 3 verification evidence: focused runtimeSnapshot tests passed with 12 tests, `pnpm --filter @clawperch/desktop typecheck` passed, root `pnpm test` passed with 24 total tests across runtime-contract and desktop, and `git diff --check` passed.
-- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 Task 7 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 Packaging and Release Candidate Smoke, Phase 8 real-source integration spec, and Phase 8 source config contract/persistence implementation plan.
-- Not completed yet: Phase 8 source config contract/persistence implementation and real-source provider integration.
-- Next startup should begin by executing `docs/superpowers/plans/2026-07-25-clawperch-v5-phase8-source-config-contract-persistence.md` Task 1 after confirming the newest status commit.
+- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 Task 7 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 Packaging and Release Candidate Smoke, Phase 8 real-source integration spec, Phase 8 source config contract/persistence implementation plan, Phase 8 source config implementation, and Phase 8 OpenClaw read-only provider.
+- Not completed yet: Phase 8 Codex read-only provider, local scanner read-only provider, provider-specific error states beyond OpenClaw, source health history UI, local-guarded mutations, and dangerous command execution.
+- Next startup should begin with Phase 8 Codex read-only provider Red tests after confirming the newest status commit.
 
 - Task 3 is now closed with a stable code checkpoint at `9b1cf5e feat: 接入 fixture Runtime Snapshot store`.
 - Phase 3 Task 4 Red evidence: `pnpm --filter @clawperch/desktop test -- --run Agent` failed before implementation because `AgentRow` and `AgentDetailDrawer` modules did not exist.
