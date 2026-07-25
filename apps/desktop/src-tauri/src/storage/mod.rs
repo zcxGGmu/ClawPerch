@@ -2,6 +2,7 @@ pub mod command_audits;
 pub mod migrations;
 pub mod settings;
 pub mod snapshots;
+pub mod source_config;
 
 use std::fmt;
 use std::path::Path;
@@ -15,6 +16,10 @@ pub use snapshots::{
     AdapterRunInsert, AdapterRunRecord, ClearSnapshotCacheResult, RuntimeSnapshotInsert,
     RuntimeSnapshotRecord,
 };
+pub use source_config::{
+    CodexSourceConfig, LocalScannerSourceConfig, LogsSourceConfig, OpenClawSourceConfig,
+    SourceConfig, SourceConfigProviders, SourceProviderName, SOURCE_CONFIG_SCHEMA_VERSION,
+};
 
 pub type StorageResult<T> = Result<T, StorageError>;
 
@@ -24,6 +29,7 @@ pub enum StorageErrorCode {
     MigrationFailed,
     ValidationFailed,
     SensitiveDataBlocked,
+    SourceConfigInvalid,
 }
 
 #[derive(Debug)]
@@ -119,6 +125,16 @@ impl SqliteStorage {
     pub fn save_settings(&self, settings: &AppSettings) -> StorageResult<()> {
         let connection = self.connection()?;
         settings::save_settings(&connection, settings)
+    }
+
+    pub fn load_source_config(&self) -> StorageResult<SourceConfig> {
+        let connection = self.connection()?;
+        source_config::load_source_config(&connection)
+    }
+
+    pub fn save_source_config(&self, config: &SourceConfig) -> StorageResult<()> {
+        let connection = self.connection()?;
+        source_config::save_source_config(&connection, config)
     }
 
     pub fn persist_runtime_snapshot(&self, snapshot: RuntimeSnapshotInsert) -> StorageResult<()> {

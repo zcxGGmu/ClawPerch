@@ -122,6 +122,7 @@ pub fn runtime_error_from_storage(error: StorageError) -> RuntimeError {
     let code = match error.code() {
         StorageErrorCode::ValidationFailed => RuntimeErrorCode::ValidationFailed,
         StorageErrorCode::SensitiveDataBlocked => RuntimeErrorCode::PrivacyBlocked,
+        StorageErrorCode::SourceConfigInvalid => RuntimeErrorCode::SourceConfigInvalid,
         StorageErrorCode::Unavailable | StorageErrorCode::MigrationFailed => {
             RuntimeErrorCode::StorageUnavailable
         }
