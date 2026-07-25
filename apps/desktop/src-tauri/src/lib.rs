@@ -1,3 +1,4 @@
+pub mod command_broker;
 pub mod adapter_runner;
 pub mod commands;
 pub mod runtime_error;
@@ -12,6 +13,8 @@ pub fn build_app() -> tauri::Builder<tauri::Wry> {
         .manage(LocalStorageState::default())
         .invoke_handler(tauri::generate_handler![
             commands::app_info::get_app_info,
+            commands::command_broker::execute_command,
+            commands::command_broker::preview_command,
             commands::settings::clear_snapshot_cache,
             commands::settings::get_settings,
             commands::settings::save_settings,

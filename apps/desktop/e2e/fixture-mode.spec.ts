@@ -56,6 +56,15 @@ test.describe("ClawPerch fixture mode journeys", () => {
     await expect(page.getByRole("list", { name: "可用命令预览" })).toContainText(
       "Guarded · 无需审批",
     );
+
+    await page.getByRole("button", { name: "预览 查看日志" }).click();
+    await expect(page.getByRole("dialog", { name: "命令预览" })).toContainText(
+      "打开摘要化日志证据",
+    );
+    await expect(page.getByRole("dialog", { name: "命令预览" })).not.toContainText(
+      "FULL_COMMAND_SHOULD_NOT_LEAK",
+    );
+    await saveDom(page, "command-preview");
   });
 
   test("preserves selected detail when a filter hides the selected Agent", async ({ page }) => {

@@ -1,7 +1,8 @@
 import type { RuntimeSnapshot } from "@clawperch/runtime-contract";
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import baseRuntimeSnapshot from "../../fixtures/runtime/base-runtime-snapshot.json";
+import { createMemoryCommandService } from "../../services/commandService";
 import type { RuntimeSnapshotState } from "../runtime-snapshot/runtimeSnapshotStore";
 import { selectAgentDetail } from "../runtime-snapshot/runtimeSnapshotSelectors";
 import { CommandDock } from "./CommandDock";
@@ -19,6 +20,10 @@ function readyState(overrides: Partial<RuntimeSnapshotState> = {}): RuntimeSnaps
 }
 
 describe("CommandDock", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
   it("renders command templates as preview chips, not executable buttons", () => {
     const detail = selectAgentDetail(readyState({ selectedAgentId: "router" }));
 
@@ -53,5 +58,37 @@ describe("CommandDock", () => {
     expect(commandList).toHaveTextContent("Guarded · 需要审批");
     expect(commandList).not.toHaveTextContent("execute_shell_command");
     expect(commandList).not.toHaveTextContent("FULL_COMMAND_SHOULD_NOT_LEAK");
+  });
+
+  it("opens a broker-backed preview dialog from a command chip", async () => {
+    const detail = selectAgentDetail(readyState({ selectedAgentId: "router" }));
+    const onCommandResult = vi.fn();
+
+    if (!detail) {
+      throw new Error("router detail is required for CommandDock tests");
+    }
+
+    const { container } = render(
+      <CommandDock
+        commandService={createMemoryCommandService(() => "2026-07-25T08:10:00Z")}
+        detail={detail}
+        onCommandResult={onCommandResult}
+        snapshotId="snapshot-current"
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "预览 查看日志" }));
+
+    expect(await screen.findByRole("dialog", { name: "命令预览" })).toBeInTheDocument();
+    expect(screen.getByText("打开摘要化日志证据")).toBeInTheDocument();
+    expect(container).not.toHaveTextContent("execute_shell_command");
+    expect(container).not.toHaveTextContent("FULL_COMMAND_SHOULD_NOT_LEAK");
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "执行安全命令" })).toBeEnabled();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "执行安全命令" }));
+    await waitFor(() => {
+      expect(onCommandResult).toHaveBeenCalledWith(expect.objectContaining({ status: "sent" }));
+    });
   });
 });

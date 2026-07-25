@@ -1,3 +1,4 @@
+pub mod command_audits;
 pub mod migrations;
 pub mod settings;
 pub mod snapshots;
@@ -8,6 +9,7 @@ use std::sync::Mutex;
 
 use rusqlite::Connection;
 
+pub use command_audits::{CommandAuditInsert, CommandAuditRecord};
 pub use settings::{AppSettings, AppSettingsPatch, RuntimeMode};
 pub use snapshots::{
     AdapterRunInsert, AdapterRunRecord, ClearSnapshotCacheResult, RuntimeSnapshotInsert,
@@ -152,6 +154,16 @@ impl SqliteStorage {
     pub fn latest_adapter_run(&self) -> StorageResult<Option<AdapterRunRecord>> {
         let connection = self.connection()?;
         snapshots::latest_adapter_run(&connection)
+    }
+
+    pub fn persist_command_audit(&self, audit: CommandAuditInsert) -> StorageResult<()> {
+        let connection = self.connection()?;
+        command_audits::persist_command_audit(&connection, audit)
+    }
+
+    pub fn command_audit_records(&self) -> StorageResult<Vec<CommandAuditRecord>> {
+        let connection = self.connection()?;
+        command_audits::command_audit_records(&connection)
     }
 
     fn connection(&self) -> StorageResult<std::sync::MutexGuard<'_, Connection>> {
