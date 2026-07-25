@@ -449,7 +449,10 @@ Status: in progress. Startup evidence: `git status --short` returned clean outpu
   - Restart evidence: Task 3 command implementation was already present at `bdb777d feat: 暴露 source config 本地命令` when this turn resumed.
   - Green evidence: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test source_config_command` passed with 4 tests; `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml source_config` passed; `cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml --check` passed; `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test command_broker` passed with 7 tests; `cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml -- -D warnings` passed; `git diff --check` passed.
   - Review fix: `d0f1ce7 fix: 校验 source config 路径预览` routes preview through storage allowlist/canonical validation so broad root/home-style paths are not reported as allowed.
-- [ ] Task 4: add frontend source-config service and browser fallback.
+- [x] Task 4: add frontend source-config service and browser fallback.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run sourceConfigService` failed because `./sourceConfigService` did not exist.
+  - Green evidence: `pnpm --filter @clawperch/desktop test -- --run sourceConfigService settingsService` passed with 11 tests; `pnpm --filter @clawperch/desktop typecheck` passed; `git diff --check` passed.
+  - Code checkpoint: `ab2d661 feat: 接入 source config 前端服务`.
 - [ ] Task 5: integrate source-config controls into SettingsPanel without enabling real reads.
 - [ ] Task 6: support adapter disabled-provider semantics while preserving fixture determinism.
 - [ ] Task 7: add source-config privacy probe Red tests.

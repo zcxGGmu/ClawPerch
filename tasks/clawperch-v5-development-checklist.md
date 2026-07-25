@@ -824,6 +824,8 @@ Checklist:
   - Evidence: code checkpoint `3076a3d feat: 持久化 source config 并校验 allowlist`; source-config storage tests passed with 5 tests, migration regression passed with 9 tests, and `git diff --check` passed.
 - [x] Implement path allowlist validation and canonical path preview.
   - Evidence: storage-side canonicalization, broad root/home rejection, symlink rejection, and sensitive marker rejection are implemented in `3076a3d`; Tauri load/save/path-preview commands landed in `bdb777d`; `d0f1ce7` routes path preview through the same storage allowlist/canonical validation and adds a rejected-root regression. Focused command tests passed with 4 tests, source-config Cargo filter passed, Rust fmt check passed, Command Broker regression passed with 7 tests, Cargo Clippy passed with `-D warnings`, and `git diff --check` passed.
+- [x] Add frontend source-config service and browser fallback.
+  - Evidence: code checkpoint `ab2d661 feat: 接入 source config 前端服务`; Red run failed because `sourceConfigService.ts` did not exist; focused `sourceConfigService`/`settingsService` tests passed with 11 tests, desktop typecheck passed, and `git diff --check` passed.
 - [ ] Add read-only OpenClaw provider behind source config.
 - [ ] Add read-only Codex session provider behind source config.
 - [ ] Add local scanner allowlist UX.
