@@ -830,6 +830,8 @@ Checklist:
   - Evidence: code checkpoint `132ee39 feat: 添加来源配置设置界面`; SettingsPanel now exposes source path preview inputs, Local Scanner root input, max depth, max files, save, and fixture-safe reset without reading real local files.
 - [x] Add provider enable/disable controls.
   - Evidence: `SettingsPanel` renders OpenClaw, Codex, Local Scanner, and Logs toggles as disabled by default; focused UI tests prove disabled copy and OpenClaw enable-without-preview blocking.
+- [x] Preserve disabled-provider semantics without payload contribution.
+  - Evidence: code checkpoint `48ab990 feat: 支持 source config 禁用来源语义`; local-readonly disabled Codex now produces `sourceHealth.codex.state = unknown` and no Codex Agent payload while fixture generation remains deterministic.
 - [ ] Add read-only OpenClaw provider behind source config.
 - [ ] Add read-only Codex session provider behind source config.
 - [ ] Add local scanner source health history.
@@ -843,7 +845,8 @@ Checklist:
 
 Phase 8 verification:
 
-- [ ] Fixture mode remains deterministic.
+- [x] Fixture mode remains deterministic.
+  - Evidence: Task 6 adapter regression compares fixture output before/after source-config v1 shape and `pnpm validate:runtime-fixtures` passed.
 - [ ] Real provider can be disabled independently.
 - [ ] Privacy sanitizer blocks injected sensitive fields from real provider samples.
 - [ ] Source failure creates degraded source health, not UI crash.
