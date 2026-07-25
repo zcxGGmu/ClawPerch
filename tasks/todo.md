@@ -445,7 +445,10 @@ Status: in progress. Startup evidence: `git status --short` returned clean outpu
   - Red evidence: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml source_config_storage` failed with unresolved `SourceConfig`, `SourceProviderName`, `load_source_config`, `save_source_config`, and `StorageErrorCode::SourceConfigInvalid`.
   - Green evidence: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test source_config_storage` passed with 5 tests; `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test storage_migrations` passed with 9 tests; `git diff --check` passed.
   - Code checkpoint: `3076a3d feat: 持久化 source config 并校验 allowlist`.
-- [ ] Task 3: expose Tauri source-config load/save/path-preview commands.
+- [x] Task 3: expose Tauri source-config load/save/path-preview commands.
+  - Restart evidence: Task 3 command implementation was already present at `bdb777d feat: 暴露 source config 本地命令` when this turn resumed.
+  - Green evidence: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test source_config_command` passed with 4 tests; `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml source_config` passed; `cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml --check` passed; `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test command_broker` passed with 7 tests; `cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml -- -D warnings` passed; `git diff --check` passed.
+  - Review fix: `d0f1ce7 fix: 校验 source config 路径预览` routes preview through storage allowlist/canonical validation so broad root/home-style paths are not reported as allowed.
 - [ ] Task 4: add frontend source-config service and browser fallback.
 - [ ] Task 5: integrate source-config controls into SettingsPanel without enabling real reads.
 - [ ] Task 6: support adapter disabled-provider semantics while preserving fixture determinism.

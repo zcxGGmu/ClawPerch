@@ -58,7 +58,8 @@ Current branch state:
 - Phase 8 source integration spec checkpoint: `130b6c3 docs: 编写 ClawPerch V5 Phase 8 真实来源集成规格`; status checkpoint: `e87d6fa docs: 记录 ClawPerch V5 Phase 8 规格状态`. Spec path: `docs/superpowers/specs/2026-07-25-clawperch-v5-post-mvp-real-source-integration-design.md`.
 - Phase 8 source config contract/persistence implementation plan checkpoint: `e196d7f docs: 编写 ClawPerch V5 Phase 8 source config 实施计划`. Plan path: `docs/superpowers/plans/2026-07-25-clawperch-v5-phase8-source-config-contract-persistence.md`; status checkpoint is this docs refresh commit.
 - Phase 8 Task 1 shared source-config contract checkpoint: `411d033 feat: 添加 source config 共享契约`.
-- Phase 8 Task 2 SQLite source-config storage checkpoint: `3076a3d feat: 持久化 source config 并校验 allowlist`. Next implementation action is Task 3 Tauri source-config load/save/path-preview commands.
+- Phase 8 Task 2 SQLite source-config storage checkpoint: `3076a3d feat: 持久化 source config 并校验 allowlist`.
+- Phase 8 Task 3 Tauri source-config command checkpoint: `bdb777d feat: 暴露 source config 本地命令`; path-preview validation fix checkpoint: `d0f1ce7 fix: 校验 source config 路径预览`. Next implementation action is Task 4 frontend source-config service and browser fallback.
 
 Completed:
 
@@ -98,6 +99,8 @@ Completed:
   - Evidence: checkpoint `130b6c3`; `docs/superpowers/specs/2026-07-25-clawperch-v5-post-mvp-real-source-integration-design.md` defines source config, read-only provider boundaries, allowlist UX, source health degradation, privacy probe samples, fixture deterministic regression, and Command Broker dangerous-command non-regression.
 - Phase 8 source config contract/persistence implementation plan completed.
   - Evidence: checkpoint `e196d7f`; `docs/superpowers/plans/2026-07-25-clawperch-v5-phase8-source-config-contract-persistence.md` defines Tasks 1-9 for source config schema/types, SQLite read/write commands, Tauri/frontend Settings integration, path allowlist validation, disabled-provider semantics, fixture deterministic regression, privacy Red tests, Command Broker dangerous-block regression, verification, and status handoff.
+- Phase 8 Task 3 Tauri source-config command boundary completed.
+  - Evidence: command checkpoint `bdb777d`; review-fix checkpoint `d0f1ce7`; `get_source_config`, `save_source_config`, and `preview_source_config_path` are registered in Tauri and backed by SQLite storage; path preview now reuses storage allowlist/canonical validation. Verification passed: focused source-config command tests with 4 tests, source-config Cargo filter, Rust fmt check, Command Broker regression with 7 tests, Cargo Clippy with `-D warnings`, and `git diff --check`.
 
 Not completed:
 
@@ -107,7 +110,7 @@ Not completed:
 
 Recommended next action:
 
-- Execute the Phase 8 source config contract/persistence implementation plan, starting with Task 1 shared source-config contract Red tests.
+- Continue the Phase 8 source config contract/persistence implementation plan with Task 4 frontend source-config service and browser fallback.
 - Do not enable real OpenClaw, Codex, local scanner, logs, local-guarded mutation, or dangerous commands before the source-config contract/persistence boundary and Red tests exist.
 - Before any next code edits, run `git status --short --branch` and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, the Phase 8 source integration spec, and the V5 implementation plan.
 
@@ -819,8 +822,8 @@ Checklist:
   - Evidence: code checkpoint `411d033 feat: 添加 source config 共享契约`; Red run failed because `validateSourceConfig` was not exported; focused source-config tests passed with 5 tests, runtime-contract regression passed with 15 tests, runtime-contract typecheck passed, and `git diff --check` passed.
 - [x] Implement SQLite `source_configs` read/write commands.
   - Evidence: code checkpoint `3076a3d feat: 持久化 source config 并校验 allowlist`; source-config storage tests passed with 5 tests, migration regression passed with 9 tests, and `git diff --check` passed.
-- [ ] Implement path allowlist validation and canonical path preview.
-  - Status: storage-side canonicalization, broad root/home rejection, symlink rejection, and sensitive marker rejection are implemented in `3076a3d`; Tauri preview command remains open for Task 3.
+- [x] Implement path allowlist validation and canonical path preview.
+  - Evidence: storage-side canonicalization, broad root/home rejection, symlink rejection, and sensitive marker rejection are implemented in `3076a3d`; Tauri load/save/path-preview commands landed in `bdb777d`; `d0f1ce7` routes path preview through the same storage allowlist/canonical validation and adds a rejected-root regression. Focused command tests passed with 4 tests, source-config Cargo filter passed, Rust fmt check passed, Command Broker regression passed with 7 tests, Cargo Clippy passed with `-D warnings`, and `git diff --check` passed.
 - [ ] Add read-only OpenClaw provider behind source config.
 - [ ] Add read-only Codex session provider behind source config.
 - [ ] Add local scanner allowlist UX.
