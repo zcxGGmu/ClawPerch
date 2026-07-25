@@ -121,7 +121,9 @@ def validate_provider_config(provider_name: str, provider_config: Mapping[str, A
         raise SourceConfigError(f"provider {provider_name} requires path")
     if kind == "openclaw-local-state" and not is_non_empty_string(provider_config.get("rootPath")):
         raise SourceConfigError("provider openclaw requires rootPath")
-    if kind in {"codex-session-index", "local-scanner-readonly", "sanitized-evidence-log"}:
+    if kind == "codex-session-index" and not is_non_empty_string_list(provider_config.get("sessionRoots")):
+        raise SourceConfigError("provider codex requires sessionRoots")
+    if kind in {"local-scanner-readonly", "sanitized-evidence-log"}:
         raise SourceConfigError(f"provider {provider_name} real reads are not enabled in this checkpoint")
 
 
@@ -129,6 +131,8 @@ def read_provider_payload(config_path: Path, provider_name: str, provider_config
     kind = provider_config.get("kind")
     if kind == "openclaw-local-state":
         return read_openclaw_local_state(config_path, provider_config)
+    if kind == "codex-session-index":
+        return read_codex_session_index(config_path, provider_config)
 
     source_path = resolve_source_path(config_path, provider_config)
     try:
@@ -158,6 +162,37 @@ def read_openclaw_local_state(config_path: Path, provider_config: Mapping[str, A
     return payload
 
 
+def read_codex_session_index(config_path: Path, provider_config: Mapping[str, Any]) -> Dict[str, Any]:
+    session_roots = resolve_codex_session_roots(config_path, provider_config)
+    combined: Dict[str, Any] = {
+        "source": "codex",
+        "updatedAt": "",
+        "sessions": [],
+    }
+
+    for root_path in session_roots:
+        sessions_path = root_path / "sessions.json"
+        try:
+            payload = json.loads(sessions_path.read_text(encoding="utf-8"))
+        except FileNotFoundError as exc:
+            raise SourceConfigError("provider codex session index file does not exist") from exc
+        except json.JSONDecodeError as exc:
+            raise ProviderReadError("codex", "provider codex returned malformed JSON") from exc
+
+        if not isinstance(payload, dict):
+            raise ProviderReadError("codex", "provider codex returned non-object JSON")
+        assert_no_privacy_probe("codex", payload)
+        sessions = payload.get("sessions")
+        if not isinstance(sessions, list):
+            raise ProviderReadError("codex", "provider codex sessions must be an array")
+
+        if not combined["updatedAt"] and isinstance(payload.get("updatedAt"), str):
+            combined["updatedAt"] = payload["updatedAt"]
+        combined["sessions"].extend(sessions)
+
+    return combined
+
+
 def resolve_source_path(config_path: Path, provider_config: Mapping[str, Any]) -> Path:
     raw_path = Path(str(provider_config["path"]))
     if raw_path.is_absolute():
@@ -185,6 +220,39 @@ def resolve_openclaw_root(config_path: Path, raw_root_path: str) -> Path:
     return root_path
 
 
+def resolve_codex_session_roots(config_path: Path, provider_config: Mapping[str, Any]) -> list[Path]:
+    roots = provider_config.get("sessionRoots")
+    if not isinstance(roots, list) or not roots:
+        raise SourceConfigError("provider codex requires sessionRoots")
+
+    resolved_roots: list[Path] = []
+    for raw_root in roots:
+        if not is_non_empty_string(raw_root):
+            raise SourceConfigError("provider codex sessionRoots must be non-empty strings")
+        resolved_roots.append(resolve_codex_session_root(config_path, str(raw_root)))
+    return resolved_roots
+
+
+def resolve_codex_session_root(config_path: Path, raw_root_path: str) -> Path:
+    raw_path = Path(raw_root_path)
+    config_dir = config_path.parent.resolve()
+    candidate = raw_path if raw_path.is_absolute() else config_dir / raw_path
+    if candidate.is_symlink():
+        raise SourceConfigError("provider codex sessionRoot must not be a symlink")
+
+    try:
+        root_path = candidate.resolve(strict=True)
+    except FileNotFoundError as exc:
+        raise SourceConfigError("provider codex sessionRoot does not exist") from exc
+
+    if not root_path.is_dir():
+        raise SourceConfigError("provider codex sessionRoot must be a directory")
+    if not raw_path.is_absolute() and not root_path.is_relative_to(config_dir):
+        raise SourceConfigError("provider codex relative sessionRoot must stay inside source config directory")
+    reject_broad_root(root_path)
+    return root_path
+
+
 def reject_broad_root(path: Path) -> None:
     if path.parent == path:
         raise SourceConfigError("provider rootPath must not be filesystem root")
@@ -200,3 +268,7 @@ def reject_broad_root(path: Path) -> None:
 
 def is_non_empty_string(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
+
+
+def is_non_empty_string_list(value: Any) -> bool:
+    return isinstance(value, list) and bool(value) and all(is_non_empty_string(item) for item in value)

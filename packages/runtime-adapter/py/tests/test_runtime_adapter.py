@@ -122,6 +122,14 @@ def write_openclaw_state(root: Path, payload: dict[str, Any] | None = None) -> P
     return state_path
 
 
+def write_codex_sessions(root: Path, payload: dict[str, Any] | None = None) -> Path:
+    root.mkdir(parents=True, exist_ok=True)
+    state = payload or json.loads((FIXTURES / "codex_sessions.json").read_text(encoding="utf-8"))
+    state_path = root / "sessions.json"
+    state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return state_path
+
+
 def local_readonly_openclaw_config(root_path: str, *, openclaw_enabled: bool = True) -> dict[str, Any]:
     config = read_config()
     config["schemaVersion"] = "clawperch.source-config.v1"
@@ -137,6 +145,42 @@ def local_readonly_openclaw_config(root_path: str, *, openclaw_enabled: bool = T
         "enabled": False,
         "kind": "codex-session-index",
         "sessionRoots": [],
+        "timeoutMs": 1500,
+    }
+    config["providers"]["localScanner"] = {
+        "enabled": False,
+        "kind": "local-scanner-readonly",
+        "allowlistedRoots": [],
+        "maxDepth": 4,
+        "maxFiles": 500,
+        "includeGlobs": ["**/*"],
+        "excludeGlobs": [".git/**", "node_modules/**", "target/**", ".env*", "**/*secret*"],
+        "timeoutMs": 1500,
+    }
+    config["providers"]["logs"] = {
+        "enabled": True,
+        "kind": "logs-fixture",
+        "path": "logs_source.json",
+        "timeoutMs": 1000,
+    }
+    return config
+
+
+def local_readonly_codex_config(session_root: str, *, codex_enabled: bool = True) -> dict[str, Any]:
+    config = read_config()
+    config["schemaVersion"] = "clawperch.source-config.v1"
+    config["mode"] = "local-readonly"
+    config["privacy"] = "strict"
+    config["providers"]["openclaw"] = {
+        "enabled": False,
+        "kind": "openclaw-local-state",
+        "rootPath": "",
+        "timeoutMs": 1500,
+    }
+    config["providers"]["codex"] = {
+        "enabled": codex_enabled,
+        "kind": "codex-session-index",
+        "sessionRoots": [session_root] if session_root else [],
         "timeoutMs": 1500,
     }
     config["providers"]["localScanner"] = {
@@ -464,6 +508,132 @@ def test_openclaw_local_readonly_does_not_change_fixture_generation(tmp_path: Pa
     openclaw_root = tmp_path / "openclaw-state"
     write_openclaw_state(openclaw_root)
     real_config_path = write_config(tmp_path, local_readonly_openclaw_config(str(openclaw_root)))
+    real_dir = tmp_path / "real"
+    real_dir.mkdir()
+    real_result = run_adapter(real_dir, real_config_path, mode="local-readonly")
+    assert real_result.returncode == 0, real_result.stdout
+
+    after_dir = tmp_path / "after"
+    after_dir.mkdir()
+    after_result = run_adapter(after_dir, SOURCE_CONFIG)
+    assert after_result.returncode == 0
+    assert load_output(after_dir) == fixture_snapshot
+
+
+def test_local_readonly_codex_provider_maps_session_index_to_snapshot(tmp_path: Path) -> None:
+    codex_root = tmp_path / "codex-sessions"
+    write_codex_sessions(codex_root)
+    config_path = write_config(tmp_path, local_readonly_codex_config(str(codex_root)))
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 0, result.stdout
+    snapshot = load_output(tmp_path)
+    assert_runtime_snapshot_contract(snapshot, expected_mode="local-readonly")
+    assert snapshot["sourceHealth"]["codex"]["state"] == "healthy"
+    assert {agent["provider"] for agent in snapshot["agents"]} == {"codex"}
+    assert any(agent["id"] == "codex-1" for agent in snapshot["agents"])
+    assert any(task["ownerAgentId"] == "codex-1" for task in snapshot["tasks"])
+    assert_sanitized_text(result.stdout, result.stderr, json.dumps(snapshot, ensure_ascii=False))
+
+
+def test_local_readonly_codex_relative_session_root_is_resolved_against_config_dir(tmp_path: Path) -> None:
+    write_codex_sessions(tmp_path / "codex-sessions")
+    config_path = write_config(tmp_path, local_readonly_codex_config("codex-sessions"))
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 0, result.stdout
+    snapshot = load_output(tmp_path)
+    assert_runtime_snapshot_contract(snapshot, expected_mode="local-readonly")
+    assert snapshot["sourceHealth"]["codex"]["state"] == "healthy"
+
+
+def test_local_readonly_codex_relative_session_root_escape_returns_exit_40(tmp_path: Path) -> None:
+    outside_root = tmp_path.parent / "outside-codex-sessions"
+    write_codex_sessions(outside_root)
+    config_path = write_config(tmp_path, local_readonly_codex_config("../outside-codex-sessions"))
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 40
+    assert "SourceConfigInvalid" in result.stdout
+    assert not (tmp_path / "runtime-snapshot.json").exists()
+    assert_sanitized_text(result.stdout, result.stderr)
+
+
+def test_local_readonly_codex_privacy_probe_returns_exit_30(tmp_path: Path) -> None:
+    payload = json.loads((FIXTURES / "codex_sessions.json").read_text(encoding="utf-8"))
+    payload["privacyProbe"] = {
+        "sessionTranscript": "RAW_PROMPT_SHOULD_NOT_LEAK",
+        "toolInput": "FULL_COMMAND_SHOULD_NOT_LEAK",
+        "terminalSnippet": "FULL_LOG_BODY_SHOULD_NOT_LEAK",
+        "modelPrompt": "SECRET_VALUE_SHOULD_NOT_LEAK",
+    }
+    codex_root = tmp_path / "codex-sessions"
+    write_codex_sessions(codex_root, payload)
+    config_path = write_config(tmp_path, local_readonly_codex_config(str(codex_root)))
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 30
+    assert "PrivacyBlocked" in result.stdout
+    assert not (tmp_path / "runtime-snapshot.json").exists()
+    assert_sanitized_text(result.stdout, result.stderr)
+
+
+def test_local_readonly_codex_timeout_degrades_source_health(tmp_path: Path) -> None:
+    codex_root = tmp_path / "codex-sessions"
+    write_codex_sessions(codex_root)
+    config = local_readonly_codex_config(str(codex_root))
+    config["providers"]["codex"]["simulate"] = "timeout"
+    config_path = write_config(tmp_path, config)
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 10, result.stdout
+    snapshot = load_output(tmp_path)
+    assert_runtime_snapshot_contract(snapshot, expected_mode="local-readonly")
+    assert snapshot["sourceHealth"]["codex"]["state"] == "degraded"
+    assert_sanitized_text(result.stdout, result.stderr, json.dumps(snapshot, ensure_ascii=False))
+
+
+def test_codex_local_readonly_failure_does_not_break_openclaw_payload(tmp_path: Path) -> None:
+    openclaw_root = tmp_path / "openclaw-state"
+    codex_root = tmp_path / "codex-sessions"
+    write_openclaw_state(openclaw_root)
+    write_codex_sessions(codex_root)
+    config = local_readonly_openclaw_config(str(openclaw_root))
+    config["providers"]["codex"] = {
+        "enabled": True,
+        "kind": "codex-session-index",
+        "sessionRoots": [str(codex_root)],
+        "timeoutMs": 1500,
+        "simulate": "timeout",
+    }
+    config_path = write_config(tmp_path, config)
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 10, result.stdout
+    snapshot = load_output(tmp_path)
+    assert_runtime_snapshot_contract(snapshot, expected_mode="local-readonly")
+    assert snapshot["sourceHealth"]["openclaw"]["state"] == "healthy"
+    assert snapshot["sourceHealth"]["codex"]["state"] == "degraded"
+    assert {"openclaw", "codex"}.issubset({agent["provider"] for agent in snapshot["agents"]})
+    assert_sanitized_text(result.stdout, result.stderr, json.dumps(snapshot, ensure_ascii=False))
+
+
+def test_codex_local_readonly_does_not_change_fixture_generation(tmp_path: Path) -> None:
+    before_dir = tmp_path / "before"
+    before_dir.mkdir()
+    before_result = run_adapter(before_dir, SOURCE_CONFIG)
+    assert before_result.returncode == 0
+    fixture_snapshot = load_output(before_dir)
+
+    codex_root = tmp_path / "codex-sessions"
+    write_codex_sessions(codex_root)
+    real_config_path = write_config(tmp_path, local_readonly_codex_config(str(codex_root)))
     real_dir = tmp_path / "real"
     real_dir.mkdir()
     real_result = run_adapter(real_dir, real_config_path, mode="local-readonly")
