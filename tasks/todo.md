@@ -298,7 +298,8 @@
 - [x] Implement frontend `settingsService` IPC boundary and upgrade `SettingsPanel` from placeholder to persisted settings controls.
 - [x] Run Phase 5 verification: focused Cargo storage tests, focused frontend SettingsPanel/settingsService tests, root test/typecheck/build, Cargo test/clippy, SQLite sensitive-marker scan, Playwright fixture journeys, and `git diff --check`.
 - [x] Update V5 checklist, this todo file, and next-startup prompt with Phase 5 evidence and next action.
-- [ ] Commit the Phase 5 checkpoint with a Chinese commit message.
+- [x] Commit the Phase 5 checkpoint with a Chinese commit message.
+  - Evidence: code checkpoint `577865a feat: 添加本地设置和快照持久化`.
 
 Phase 5 Red evidence:
 
@@ -312,6 +313,7 @@ Phase 5 verification evidence:
 - Root verification passed: `pnpm test` with 51 total tests, `pnpm typecheck`, `pnpm build`, full `cargo test`, `cargo clippy -- -D warnings`, adapter pytest with 10 tests, and `pnpm validate:runtime-fixtures`.
 - Playwright fixture journeys passed after installing the missing local Chromium runtime: `pnpm --filter @clawperch/desktop test:e2e` with 4 tests.
 - Privacy and whitespace verification passed: SQLite/e2e/dist/adapter sensitive marker scan over 15 files and `git diff --check`.
+- Phase 5 is closed for Task 7 MVP scope. Deferred from this slice: source-config allowlist validation until real-source integration, and age-based retention until an age setting is introduced.
 
 ## Review
 
@@ -334,9 +336,9 @@ Phase 5 verification evidence:
 - Phase 3 Task 3 copies the V4.8 generated Runtime Snapshot into `apps/desktop/src/fixtures/runtime/base-runtime-snapshot.json`, adds a validating fixture service, adds `RuntimeSnapshotStore`, and adds selector coverage for visible Agents, selected detail preservation, available commands, runtime health, and governance summary.
 - Phase 3 Task 3 Red evidence: `pnpm --filter @clawperch/desktop test -- --run runtimeSnapshot` failed before implementation because `runtimeSnapshotStore` and `runtimeSnapshotSelectors` modules did not exist.
 - Phase 3 Task 3 verification evidence: focused runtimeSnapshot tests passed with 12 tests, `pnpm --filter @clawperch/desktop typecheck` passed, root `pnpm test` passed with 24 total tests across runtime-contract and desktop, and `git diff --check` passed.
-- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, and Phase 4 Task 6 Tauri Local Runtime Service.
-- Not completed yet: Phase 5 SQLite settings, Phase 6 Command Broker, Phase 7 release candidate, Phase 8 real-source integration.
-- Next startup should begin with Phase 5 / Task 7 “SQLite Settings and Snapshot Persistence” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
+- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, and Phase 5 Task 7 SQLite Settings and Snapshot Persistence.
+- Not completed yet: Phase 6 Command Broker, Phase 7 release candidate, Phase 8 real-source integration.
+- Next startup should begin with Phase 6 / Task 8 “Command Broker MVP” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
 
 - Task 3 is now closed with a stable code checkpoint at `9b1cf5e feat: 接入 fixture Runtime Snapshot store`.
 - Phase 3 Task 4 Red evidence: `pnpm --filter @clawperch/desktop test -- --run Agent` failed before implementation because `AgentRow` and `AgentDetailDrawer` modules did not exist.
@@ -363,4 +365,9 @@ Phase 5 verification evidence:
 - Phase 4 Task 6 implementation adds Rust `adapter_runner`, `CommandResponse<T>` envelope, typed `RuntimeError`, `refresh_runtime_snapshot` / `get_runtime_snapshot` Tauri commands, bounded Python sidecar invocation, exit-code mapping, schema/privacy validation, last-valid snapshot retention, frontend IPC service integration, and degraded valid snapshot stale-state behavior.
 - Phase 4 Task 6 verification evidence: focused Cargo runtime snapshot tests passed with 6 tests, focused frontend runtimeSnapshot service/store tests passed with 12 tests, real packaged fixture adapter invocation passed through Rust, root `pnpm test` passed with 42 total tests, root `pnpm typecheck` passed, root `pnpm build` passed, adapter pytest passed with 10 tests, full Cargo tests passed with 6 runtime snapshot tests, Cargo Clippy passed with `-D warnings`, `pnpm validate:runtime-fixtures` passed, sensitive marker scan passed, and `git diff --check` passed.
 - Remaining Phase 4 work: none; Phase 4 adapter package and Tauri local runtime service are closed for MVP scope.
-- Next implementation step: Phase 5 Task 7 “SQLite Settings and Snapshot Persistence” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
+- Phase 5 Task 7 code checkpoint: `577865a feat: 添加本地设置和快照持久化`.
+- Phase 5 Task 7 Red evidence: Rust storage tests failed before implementation with `could not find storage in clawperch_desktop`; frontend settings tests failed before implementation because `settingsService` did not exist.
+- Phase 5 Task 7 implementation adds SQLite migrations/storage, settings commands, accepted Runtime Snapshot persistence, adapter run persistence, retention cleanup, frontend `settingsService`, and persisted SettingsPanel controls.
+- Phase 5 Task 7 verification evidence: focused storage tests passed with 9 tests, focused SettingsPanel/settingsService tests passed with 9 tests, root `pnpm test` passed with 51 total tests, root `pnpm typecheck`, root `pnpm build`, full `cargo test`, `cargo clippy -- -D warnings`, adapter pytest with 10 tests, `pnpm validate:runtime-fixtures`, Playwright fixture journeys with 4 tests, sensitive-marker scan, and `git diff --check` all passed.
+- Remaining Phase 5 work before exit: none for MVP Task 7; source-config allowlist validation is deferred to Phase 8, and age-based retention waits for an age retention setting.
+- Next implementation step: Phase 6 Task 8 “Command Broker MVP” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.

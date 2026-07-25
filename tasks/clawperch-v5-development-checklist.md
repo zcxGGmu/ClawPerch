@@ -42,6 +42,7 @@ Current branch state:
 - Phase 4 Task 5 Runtime Adapter Package Promotion code checkpoint is `ed77ef0 feat: 提升 Runtime Adapter 为本地包`.
 - Latest Phase 4 Task 5 handoff/status checkpoint is `137a383 docs: 记录 ClawPerch V5 Phase 4 Task 5 状态`.
 - Phase 4 Task 6 Tauri Local Runtime Service code checkpoint is `a668af3 feat: 通过 Tauri 刷新运行时快照`.
+- Phase 5 Task 7 SQLite Settings and Snapshot Persistence code checkpoint is `577865a feat: 添加本地设置和快照持久化`.
 - Startup evidence: `git status --short --branch` returned `## main...origin/main` before branching, then work moved to `codex/phase4-runtime-adapter`; latest status commit at startup was `f0ff105 docs: 记录 ClawPerch V5 Phase 3 parity 状态`.
 - Phase 0 architecture documentation checkpoint remains `51f834b`.
 - Phase 1 scaffold code checkpoint is `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`.
@@ -78,15 +79,17 @@ Completed:
   - Evidence: code checkpoint `ed77ef0`; Red test failed with 9 failures because `clawperch_adapter.cli` did not exist; post-implementation adapter tests passed with 10 tests; CLI generated an 8-Agent / 7-task / 10-event fixture snapshot; sensitive marker scan passed over adapter fixtures and generated artifact; runtime-contract focused tests and `pnpm validate:runtime-fixtures` passed; root `pnpm test`, `pnpm typecheck`, `pnpm build`, and `git diff --check` passed.
 - Phase 4 Task 6 Tauri Local Runtime Service completed.
   - Evidence: code checkpoint `a668af3`; Red Rust test initially failed because `clawperch_desktop::adapter_runner`, `commands::runtime_snapshot`, `runtime_error`, `serde_json`, and `tempfile` did not exist; Red frontend tests failed because `createIpcRuntimeSnapshotService` did not exist and degraded valid snapshots were marked `error`. Post-implementation focused Cargo runtime snapshot tests passed with 6 tests, focused frontend runtimeSnapshot service/store tests passed with 12 tests, real packaged fixture adapter invocation passed through Rust, root `pnpm test` passed with 42 total tests, root `pnpm typecheck` passed, root `pnpm build` passed, `python3 -m pytest packages/runtime-adapter/py/tests -q` passed with 10 tests, `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml` passed with 6 runtime snapshot tests, `cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml -- -D warnings` passed, `pnpm validate:runtime-fixtures` passed, `python3 scripts/verify_sensitive_markers.py` passed, and `git diff --check` passed.
+- Phase 5 Task 7 SQLite Settings and Snapshot Persistence completed.
+  - Evidence: code checkpoint `577865a`; Red Rust storage tests failed before implementation because `clawperch_desktop::storage` did not exist; Red frontend tests failed because `settingsService` did not exist. Post-implementation storage tests passed with 9 tests, settings service/panel tests passed with 9 tests, root `pnpm test` passed with 51 total tests, root `pnpm typecheck` passed, root `pnpm build` passed, full Cargo tests passed with 16 integration tests, Cargo Clippy passed with `-D warnings`, adapter pytest passed with 10 tests, `pnpm validate:runtime-fixtures` passed, Playwright fixture journeys passed with 4 tests after installing local Chromium, SQLite/e2e/dist/adapter sensitive-marker scan passed over 15 files, and `git diff --check` passed.
 
 Not completed:
 
-- Phases 5-8 have not started.
+- Phase 6 Command Broker, Phase 7 release candidate, and Phase 8 real-source integration have not started.
 - Cross-cutting security/privacy, documentation, review, and merge trackers remain mostly open until implementation produces executable evidence.
 
 Recommended next action:
 
-- Continue Phase 5 from `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`: begin Task 7 SQLite Settings and Snapshot Persistence with failing migration/settings tests.
+- Continue Phase 6 from `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`: begin Task 8 Command Broker MVP with failing broker and UI command tests.
 - Before any next code edits, run `git status --short --branch` and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, and the V5 implementation plan.
 
 Restart prompt:
@@ -94,7 +97,7 @@ Restart prompt:
 ```text
 继续 ClawPerch V5 Desktop MVP 开发。请先阅读并遵循 AGENTS.md 指令，然后复习 tasks/lessons.md、tasks/todo.md、tasks/clawperch-v5-development-checklist.md、tasks/next-startup-prompt.md、docs/superpowers/specs/2026-07-24-clawperch-v5-desktop-shell-runtime-integration-design.md、docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md，以及 docs/architecture/adr-0001 到 adr-0005。
 
-当前状态：Phase 0 ADR/spec/implementation-plan、Phase 1 desktop scaffold、Phase 2 runtime contract package、Phase 3 Task 3 Runtime Snapshot Store and Fixture Service、Phase 3 Task 4 React Agent Mission Control vertical slice、Phase 3 fixture UI parity、Phase 4 Task 5 Runtime Adapter Package Promotion 与 Phase 4 Task 6 Tauri Local Runtime Service 均已完成。Phase 1 code checkpoint 为 `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`；Phase 2 checkpoint 为 `1c0e59d feat: 提升 Runtime Snapshot 共享契约`；Phase 3 Task 3 checkpoint 为 `9b1cf5e feat: 接入 fixture Runtime Snapshot store`；Phase 3 Task 4 UI checkpoint 为 `7a9c77d feat: 迁移 Agent Mission Control 前端`；Task 4 review-fix checkpoint 为 `97255c2 fix: 改进 Agent 行可访问性与命令预览`；Phase 3 parity checkpoint 为 `e5d8430 feat: 补齐 Phase 3 fixture UI parity`；Phase 4 Task 5 code checkpoint 为 `ed77ef0 feat: 提升 Runtime Adapter 为本地包`；Phase 4 Task 5 status checkpoint 为 `137a383 docs: 记录 ClawPerch V5 Phase 4 Task 5 状态`；Phase 4 Task 6 code checkpoint 为 `a668af3 feat: 通过 Tauri 刷新运行时快照`。Task 6 已补 Rust `adapter_runner`、`CommandResponse<T>` envelope、typed `RuntimeError`、`refresh_runtime_snapshot` / `get_runtime_snapshot` Tauri commands、bounded Python sidecar invocation、exit-code mapping、schema/privacy boundary validation、last-valid snapshot behavior、frontend `createIpcRuntimeSnapshotService` 与 degraded snapshot stale-store behavior。验证 focused Cargo runtime snapshot tests、real packaged fixture adapter invocation、focused frontend runtimeSnapshot service/store tests、adapter tests、`pnpm validate:runtime-fixtures`、root `pnpm test`、root `pnpm typecheck`、root `pnpm build`、`cargo test`、`cargo clippy`、sensitive marker scan 和 `git diff --check` 均通过。请先确认 git status、当前分支和 `git log -1 --oneline`，然后继续 Phase 5：从 `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md` 的 Task 7 开始，先写 failing SQLite migration/settings/snapshot retention tests，再实现 storage migrations、settings commands/services、snapshot persistence 与 retention，并持续更新 tasks/clawperch-v5-development-checklist.md、tasks/todo.md、tasks/next-startup-prompt.md 和必要的 lessons。每个阶段性 checkpoint 完成后，自动更新开发状态文档、记录完成/未完成项、运行验证、提交中文 commit，并给出下一次启动可直接使用的续跑提示词。
+当前状态：Phase 0 ADR/spec/implementation-plan、Phase 1 desktop scaffold、Phase 2 runtime contract package、Phase 3 Task 3 Runtime Snapshot Store and Fixture Service、Phase 3 Task 4 React Agent Mission Control vertical slice、Phase 3 fixture UI parity、Phase 4 Task 5 Runtime Adapter Package Promotion、Phase 4 Task 6 Tauri Local Runtime Service 与 Phase 5 Task 7 SQLite Settings and Snapshot Persistence 均已完成。Phase 1 code checkpoint 为 `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`；Phase 2 checkpoint 为 `1c0e59d feat: 提升 Runtime Snapshot 共享契约`；Phase 3 Task 3 checkpoint 为 `9b1cf5e feat: 接入 fixture Runtime Snapshot store`；Phase 3 Task 4 UI checkpoint 为 `7a9c77d feat: 迁移 Agent Mission Control 前端`；Task 4 review-fix checkpoint 为 `97255c2 fix: 改进 Agent 行可访问性与命令预览`；Phase 3 parity checkpoint 为 `e5d8430 feat: 补齐 Phase 3 fixture UI parity`；Phase 4 Task 5 code checkpoint 为 `ed77ef0 feat: 提升 Runtime Adapter 为本地包`；Phase 4 Task 5 status checkpoint 为 `137a383 docs: 记录 ClawPerch V5 Phase 4 Task 5 状态`；Phase 4 Task 6 code checkpoint 为 `a668af3 feat: 通过 Tauri 刷新运行时快照`；Phase 4 Task 6 status checkpoint 为 `1f304fa docs: 记录 ClawPerch V5 Phase 4 Task 6 状态`；Phase 5 Task 7 code checkpoint 为 `577865a feat: 添加本地设置和快照持久化`。Task 7 已补 Rust SQLite storage/migrations/settings/snapshots、settings Tauri commands、accepted Runtime Snapshot persistence、adapter run persistence、retention cleanup、frontend `settingsService`、SettingsPanel persisted controls/reset/clear-cache actions。验证 focused storage tests、focused SettingsPanel/settingsService tests、root `pnpm test`、root `pnpm typecheck`、root `pnpm build`、full `cargo test`、`cargo clippy`、adapter pytest、`pnpm validate:runtime-fixtures`、Playwright fixture journeys、SQLite/e2e/dist/adapter sensitive-marker scan 和 `git diff --check` 均通过。请先确认 git status、当前分支和 `git log -1 --oneline`，然后继续 Phase 6：从 `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md` 的 Task 8 开始，先写 failing Command Broker Rust tests 和 UI command tests，再实现 typed Command Broker contracts、audit metadata、safe/guarded/dangerous command paths、frontend `commandService` 和 CommandPreviewDialog，并持续更新 tasks/clawperch-v5-development-checklist.md、tasks/todo.md、tasks/next-startup-prompt.md 和必要的 lessons。每个阶段性 checkpoint 完成后，自动更新开发状态文档、记录完成/未完成项、运行验证、提交中文 commit，并给出下一次启动可直接使用的续跑提示词。
 ```
 
 ## Global Gates
@@ -584,8 +587,8 @@ Checklist:
   - Evidence: `snapshot_retention_keeps_latest_twenty_five_by_default` passed.
 - [x] Add tests for storage sensitive-marker scan.
   - Evidence: forbidden marker rejection test passed; SQLite artifact marker scan passed with 1 file scanned.
-- [ ] Commit persistence and settings feature.
-  - Status: pending final status-doc update and commit.
+- [x] Commit persistence and settings feature.
+  - Evidence: code checkpoint `577865a feat: 添加本地设置和快照持久化`.
 
 Phase 5 verification:
 
