@@ -55,7 +55,8 @@ Current branch state:
 - Phase 3 Task 4 review-fix checkpoint is `97255c2 fix: 改进 Agent 行可访问性与命令预览`.
 - Phase 3 fixture UI parity checkpoint is `e5d8430 feat: 补齐 Phase 3 fixture UI parity`.
 - Latest Phase 6 handoff/status checkpoint is `5e960b9 docs: 记录 ClawPerch V5 Phase 6 状态`; latest startup refresh checkpoint is `ec9706b docs: 刷新 ClawPerch V5 续跑状态`. Phase 7 Task 9 code checkpoint is `3976b37 test: 添加 V5 端到端和隐私验证`; Phase 7 Task 10 code checkpoint is `466020c chore: 准备 ClawPerch V5 发布候选验证`; Phase 7 Task 10 status checkpoint is this docs refresh commit.
-- Phase 8 source integration spec checkpoint: `130b6c3 docs: 编写 ClawPerch V5 Phase 8 真实来源集成规格`; status checkpoint is this docs refresh commit. Spec path: `docs/superpowers/specs/2026-07-25-clawperch-v5-post-mvp-real-source-integration-design.md`.
+- Phase 8 source integration spec checkpoint: `130b6c3 docs: 编写 ClawPerch V5 Phase 8 真实来源集成规格`; status checkpoint: `e87d6fa docs: 记录 ClawPerch V5 Phase 8 规格状态`. Spec path: `docs/superpowers/specs/2026-07-25-clawperch-v5-post-mvp-real-source-integration-design.md`.
+- Phase 8 source config contract/persistence implementation plan checkpoint: `e196d7f docs: 编写 ClawPerch V5 Phase 8 source config 实施计划`. Plan path: `docs/superpowers/plans/2026-07-25-clawperch-v5-phase8-source-config-contract-persistence.md`; status checkpoint is this docs refresh commit.
 
 Completed:
 
@@ -93,15 +94,19 @@ Completed:
   - Evidence: code checkpoint `466020c`; Red release verifier failed first because `docs/release/clawperch-v5-mvp-qa.md` was missing. Final `python3 scripts/verify_v5_release_candidate.py` passed with frozen install, production dependency audit with no high/critical advisories, Task 9 local gate, adapter pytest with 10 tests, full Cargo tests with 23 integration tests, Cargo Clippy, Tauri debug `.app` bundle at `apps/desktop/src-tauri/target/debug/bundle/macos/ClawPerch.app`, packaged app process launch smoke, packaged metadata/resources sensitive-marker scan over 24 files, and `git diff --check`.
 - Phase 8 source integration spec completed.
   - Evidence: checkpoint `130b6c3`; `docs/superpowers/specs/2026-07-25-clawperch-v5-post-mvp-real-source-integration-design.md` defines source config, read-only provider boundaries, allowlist UX, source health degradation, privacy probe samples, fixture deterministic regression, and Command Broker dangerous-command non-regression.
+- Phase 8 source config contract/persistence implementation plan completed.
+  - Evidence: checkpoint `e196d7f`; `docs/superpowers/plans/2026-07-25-clawperch-v5-phase8-source-config-contract-persistence.md` defines Tasks 1-9 for source config schema/types, SQLite read/write commands, Tauri/frontend Settings integration, path allowlist validation, disabled-provider semantics, fixture deterministic regression, privacy Red tests, Command Broker dangerous-block regression, verification, and status handoff.
 
 Not completed:
 
-- Phase 8 real-source integration is not completed yet.
+- Phase 8 source config contract/persistence implementation is not completed yet.
+- Phase 8 real-source provider integration is not completed yet.
 - Cross-cutting security/privacy, documentation, review, and merge trackers remain mostly open until implementation produces executable evidence.
 
 Recommended next action:
 
-- Create the detailed Phase 8 implementation plan for source config contract/persistence before enabling real OpenClaw, Codex, or local scanner providers.
+- Execute the Phase 8 source config contract/persistence implementation plan, starting with Task 1 shared source-config contract Red tests.
+- Do not enable real OpenClaw, Codex, local scanner, logs, local-guarded mutation, or dangerous commands before the source-config contract/persistence boundary and Red tests exist.
 - Before any next code edits, run `git status --short --branch` and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, the Phase 8 source integration spec, and the V5 implementation plan.
 
 Restart prompt:
@@ -109,7 +114,7 @@ Restart prompt:
 ```text
 继续 ClawPerch V5 Desktop MVP 开发。请先阅读并遵循 AGENTS.md 指令，然后复习 tasks/lessons.md、tasks/todo.md、tasks/clawperch-v5-development-checklist.md、tasks/next-startup-prompt.md、docs/superpowers/specs/2026-07-24-clawperch-v5-desktop-shell-runtime-integration-design.md、docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md，以及 docs/architecture/adr-0001 到 adr-0005。
 
-当前状态：Phase 0 ADR/spec/implementation-plan、Phase 1 desktop scaffold、Phase 2 runtime contract package、Phase 3 Task 3 Runtime Snapshot Store and Fixture Service、Phase 3 Task 4 React Agent Mission Control vertical slice、Phase 3 fixture UI parity、Phase 4 Task 5 Runtime Adapter Package Promotion、Phase 4 Task 6 Tauri Local Runtime Service、Phase 5 SQLite Settings and Snapshot Persistence、Phase 6 Command Broker MVP、Phase 7 E2E/Privacy/Release Candidate、Phase 8 post-MVP real-source integration spec 均已完成。Phase 8 spec checkpoint 为 `130b6c3 docs: 编写 ClawPerch V5 Phase 8 真实来源集成规格`；status checkpoint 是最新 docs refresh commit，请启动时用 `git log -1 --oneline` 确认。真实 OpenClaw、Codex、local scanner providers 仍未启用，dangerous commands 仍 blocked。请先确认 git status、当前分支和 `git log -1 --oneline`，然后继续 Phase 8：先为 source config contract + persistence 写详细实施计划，再实现 source config schema/persistence/allowlist validation；保持 fixture mode deterministic、real providers disabled-by-default、local scanner allowlist-only、privacy probe tests required、Command Broker dangerous commands blocked。每个阶段性 checkpoint 完成后，自动更新开发状态文档、记录完成/未完成项、运行验证、提交中文 commit，并给出下一次启动可直接使用的续跑提示词。
+当前状态：Phase 0 ADR/spec/implementation-plan、Phase 1 desktop scaffold、Phase 2 runtime contract package、Phase 3 Task 3 Runtime Snapshot Store and Fixture Service、Phase 3 Task 4 React Agent Mission Control vertical slice、Phase 3 fixture UI parity、Phase 4 Task 5 Runtime Adapter Package Promotion、Phase 4 Task 6 Tauri Local Runtime Service、Phase 5 SQLite Settings and Snapshot Persistence、Phase 6 Command Broker MVP、Phase 7 E2E/Privacy/Release Candidate、Phase 8 post-MVP real-source integration spec、Phase 8 source config contract/persistence implementation plan 均已完成。Phase 8 spec checkpoint 为 `130b6c3 docs: 编写 ClawPerch V5 Phase 8 真实来源集成规格`；Phase 8 source config plan checkpoint 为 `e196d7f docs: 编写 ClawPerch V5 Phase 8 source config 实施计划`；status checkpoint 是最新 docs refresh commit，请启动时用 `git log -1 --oneline` 确认。真实 OpenClaw、Codex、local scanner providers 仍未启用，dangerous commands 仍 blocked。请先确认 git status、当前分支和 `git log -1 --oneline`，然后继续 Phase 8：执行 `docs/superpowers/plans/2026-07-25-clawperch-v5-phase8-source-config-contract-persistence.md`，从 Task 1 共享 source config contract Red tests 开始；保持 fixture mode deterministic、real providers disabled-by-default、local scanner allowlist-only、privacy probe tests required、Command Broker dangerous commands blocked。每个阶段性 checkpoint 完成后，自动更新开发状态文档、记录完成/未完成项、运行验证、提交中文 commit，并给出下一次启动可直接使用的续跑提示词。
 ```
 
 ## Global Gates
@@ -806,6 +811,11 @@ Checklist:
 
 - [x] Create post-MVP source integration spec.
   - Evidence: `docs/superpowers/specs/2026-07-25-clawperch-v5-post-mvp-real-source-integration-design.md`; this is a spec-only checkpoint and does not enable real providers.
+- [x] Create source config contract/persistence implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-25-clawperch-v5-phase8-source-config-contract-persistence.md`; checkpoint `e196d7f docs: 编写 ClawPerch V5 Phase 8 source config 实施计划`. This is a plan-only checkpoint and does not enable real providers.
+- [ ] Implement source config schema/types and shared validator.
+- [ ] Implement SQLite `source_configs` read/write commands.
+- [ ] Implement path allowlist validation and canonical path preview.
 - [ ] Add read-only OpenClaw provider behind source config.
 - [ ] Add read-only Codex session provider behind source config.
 - [ ] Add local scanner allowlist UX.
@@ -826,6 +836,7 @@ Phase 8 verification:
 - [ ] Privacy sanitizer blocks injected sensitive fields from real provider samples.
 - [ ] Source failure creates degraded source health, not UI crash.
 - [ ] Read-only source integration does not enable guarded or dangerous commands.
+- [ ] Command Broker dangerous commands remain blocked in fixture, local-readonly, and local-guarded contexts.
 
 Phase 8 exit criteria:
 

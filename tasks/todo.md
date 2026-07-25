@@ -413,6 +413,25 @@ Status: complete. Spec checkpoint: `130b6c3 docs: 编写 ClawPerch V5 Phase 8 �
 - [x] Commit the Phase 8 spec status handoff with a Chinese commit message.
   - Evidence: status checkpoint is this docs refresh commit.
 
+## Phase 8 Source Config Contract and Persistence Plan Checkpoint
+
+Status: complete. Plan checkpoint: `e196d7f docs: 编写 ClawPerch V5 Phase 8 source config 实施计划`. Scope: implementation-plan checkpoint only; no real OpenClaw, Codex, local scanner, logs, local-guarded mutation, or dangerous command execution has been enabled.
+
+- [x] Confirm startup git status, current branch, and latest handoff/status commit before writing the Phase 8 implementation plan.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `e87d6fa docs: 记录 ClawPerch V5 Phase 8 规格状态` at startup.
+- [x] Review user-provided AGENTS.md instructions, lessons, V5 checklist, next-startup prompt, V5 specs/plans, ADRs 0001-0005, and relevant source-config/settings/adapter/command code boundaries.
+  - Evidence: repo-local `AGENTS.md` was not present; user-provided AGENTS instructions are authoritative. Reviewed `source_configs` migration, settings storage/commands, runtime adapter provider loading, SettingsPanel/settingsService, and Command Broker tests.
+- [x] Create the source config contract + persistence implementation plan using `writing-plans`.
+  - Evidence: `docs/superpowers/plans/2026-07-25-clawperch-v5-phase8-source-config-contract-persistence.md`.
+- [x] Cover source config schema/types, SQLite `source_configs` read/write commands, Tauri/frontend Settings integration, path allowlist validation, disabled-provider semantics, fixture deterministic regression, privacy probe Red tests, and Command Broker dangerous-block regression.
+  - Evidence: plan Tasks 1-9 cover the requested scope and keep real providers disabled until follow-on provider checkpoints.
+- [x] Verify the plan checkpoint before commit.
+  - Evidence: placeholder scan over the plan produced no unresolved marker matches; `git diff --check` passed.
+- [x] Commit the Phase 8 source config implementation plan with a Chinese commit message.
+  - Evidence: `e196d7f docs: 编写 ClawPerch V5 Phase 8 source config 实施计划`.
+- [ ] Execute the source config contract + persistence implementation plan after plan check-in.
+  - Next action: start plan Task 1 by writing failing `packages/runtime-contract/tests/source-config-schema.test.ts`; do not enable real providers before the source-config Red tests and persistence boundary exist.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.
@@ -422,6 +441,7 @@ Status: complete. Spec checkpoint: `130b6c3 docs: 编写 ClawPerch V5 Phase 8 �
 - Phase 0 was approved to proceed by the user's 2026-07-24 continuation instruction.
 - Phase 0 architecture checkpoint: `51f834b docs: 编写 ClawPerch V5 Phase 0 架构规划`.
 - Phase 8 source integration spec checkpoint: `130b6c3 docs: 编写 ClawPerch V5 Phase 8 真实来源集成规格`. It is spec-only: real OpenClaw, Codex, local scanner, and dangerous command execution remain disabled until follow-on implementation plans/tests are written.
+- Phase 8 source config contract/persistence implementation plan checkpoint: `e196d7f docs: 编写 ClawPerch V5 Phase 8 source config 实施计划`. It is plan-only: implementation has not started yet.
 - Previous handoff/status checkpoint before Phase 2: `c6fff49 docs: 同步 ClawPerch V5 续跑提示`; run `git log -1 --oneline` at startup to confirm the newest status commit.
 - Phase 1 scaffold checkpoint: `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`.
 - Phase 1 status checkpoint: `86540d6 docs: 记录 ClawPerch V5 Phase 1 验证状态`.
@@ -435,9 +455,9 @@ Status: complete. Spec checkpoint: `130b6c3 docs: 编写 ClawPerch V5 Phase 8 �
 - Phase 3 Task 3 copies the V4.8 generated Runtime Snapshot into `apps/desktop/src/fixtures/runtime/base-runtime-snapshot.json`, adds a validating fixture service, adds `RuntimeSnapshotStore`, and adds selector coverage for visible Agents, selected detail preservation, available commands, runtime health, and governance summary.
 - Phase 3 Task 3 Red evidence: `pnpm --filter @clawperch/desktop test -- --run runtimeSnapshot` failed before implementation because `runtimeSnapshotStore` and `runtimeSnapshotSelectors` modules did not exist.
 - Phase 3 Task 3 verification evidence: focused runtimeSnapshot tests passed with 12 tests, `pnpm --filter @clawperch/desktop typecheck` passed, root `pnpm test` passed with 24 total tests across runtime-contract and desktop, and `git diff --check` passed.
-- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 Task 7 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, and Phase 7 Task 10 Packaging and Release Candidate Smoke.
-- Not completed yet: Phase 8 real-source integration.
-- Next startup should begin with Phase 8 “Post-MVP Real Source Integration” by drafting the source integration spec before enabling any real provider.
+- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 Task 7 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 Packaging and Release Candidate Smoke, Phase 8 real-source integration spec, and Phase 8 source config contract/persistence implementation plan.
+- Not completed yet: Phase 8 source config contract/persistence implementation and real-source provider integration.
+- Next startup should begin by executing `docs/superpowers/plans/2026-07-25-clawperch-v5-phase8-source-config-contract-persistence.md` Task 1 after confirming the newest status commit.
 
 - Task 3 is now closed with a stable code checkpoint at `9b1cf5e feat: 接入 fixture Runtime Snapshot store`.
 - Phase 3 Task 4 Red evidence: `pnpm --filter @clawperch/desktop test -- --run Agent` failed before implementation because `AgentRow` and `AgentDetailDrawer` modules did not exist.
