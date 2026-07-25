@@ -826,11 +826,13 @@ Checklist:
   - Evidence: storage-side canonicalization, broad root/home rejection, symlink rejection, and sensitive marker rejection are implemented in `3076a3d`; Tauri load/save/path-preview commands landed in `bdb777d`; `d0f1ce7` routes path preview through the same storage allowlist/canonical validation and adds a rejected-root regression. Focused command tests passed with 4 tests, source-config Cargo filter passed, Rust fmt check passed, Command Broker regression passed with 7 tests, Cargo Clippy passed with `-D warnings`, and `git diff --check` passed.
 - [x] Add frontend source-config service and browser fallback.
   - Evidence: code checkpoint `ab2d661 feat: 接入 source config 前端服务`; Red run failed because `sourceConfigService.ts` did not exist; focused `sourceConfigService`/`settingsService` tests passed with 11 tests, desktop typecheck passed, and `git diff --check` passed.
+- [x] Add local scanner allowlist UX.
+  - Evidence: code checkpoint `132ee39 feat: 添加来源配置设置界面`; SettingsPanel now exposes source path preview inputs, Local Scanner root input, max depth, max files, save, and fixture-safe reset without reading real local files.
+- [x] Add provider enable/disable controls.
+  - Evidence: `SettingsPanel` renders OpenClaw, Codex, Local Scanner, and Logs toggles as disabled by default; focused UI tests prove disabled copy and OpenClaw enable-without-preview blocking.
 - [ ] Add read-only OpenClaw provider behind source config.
 - [ ] Add read-only Codex session provider behind source config.
-- [ ] Add local scanner allowlist UX.
 - [ ] Add local scanner source health history.
-- [ ] Add provider enable/disable controls.
 - [ ] Add provider-specific error states.
 - [ ] Add real-source privacy probe samples.
 - [ ] Add tests proving one provider failure does not break fixture mode.

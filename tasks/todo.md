@@ -453,7 +453,10 @@ Status: in progress. Startup evidence: `git status --short` returned clean outpu
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run sourceConfigService` failed because `./sourceConfigService` did not exist.
   - Green evidence: `pnpm --filter @clawperch/desktop test -- --run sourceConfigService settingsService` passed with 11 tests; `pnpm --filter @clawperch/desktop typecheck` passed; `git diff --check` passed.
   - Code checkpoint: `ab2d661 feat: 接入 source config 前端服务`.
-- [ ] Task 5: integrate source-config controls into SettingsPanel without enabling real reads.
+- [x] Task 5: integrate source-config controls into SettingsPanel without enabling real reads.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run SettingsPanel` failed with missing source-config provider state, OpenClaw checkbox, scanner budget fields, and source reset button.
+  - Green evidence: `pnpm --filter @clawperch/desktop test -- --run SettingsPanel sourceConfigService` passed with 13 tests; `pnpm --filter @clawperch/desktop typecheck` passed; `git diff --check` passed.
+  - Code checkpoint: `132ee39 feat: 添加来源配置设置界面`.
 - [ ] Task 6: support adapter disabled-provider semantics while preserving fixture determinism.
 - [ ] Task 7: add source-config privacy probe Red tests.
 - [ ] Task 8: lock Command Broker dangerous-command blocking regressions.
