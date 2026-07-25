@@ -429,12 +429,12 @@ Status: complete. Plan checkpoint: `e196d7f docs: 编写 ClawPerch V5 Phase 8 so
   - Evidence: placeholder scan over the plan produced no unresolved marker matches; `git diff --check` passed.
 - [x] Commit the Phase 8 source config implementation plan with a Chinese commit message.
   - Evidence: `e196d7f docs: 编写 ClawPerch V5 Phase 8 source config 实施计划`.
-- [ ] Execute the source config contract + persistence implementation plan after plan check-in.
-  - Progress: Task 1 shared source-config contract completed at `411d033 feat: 添加 source config 共享契约`; do not enable real providers before the storage/allowlist boundary exists.
+- [x] Execute the source config contract + persistence implementation plan after plan check-in.
+  - Evidence: source-config checkpoint completed through Task 9 with final verification gate; real providers remain disabled and are tracked as the next Phase 8 scope.
 
 ## Phase 8 Source Config Contract and Persistence Implementation Checkpoint
 
-Status: in progress. Startup evidence: `git status --short` returned clean output, `git branch --show-current` returned `codex/phase4-runtime-adapter`, and `git log -1 --oneline` returned `2da0bc1 docs: 记录 ClawPerch V5 Phase 8 source config 计划状态`.
+Status: complete after implementation. Scope: source-config v1 schema/types, SQLite read/write commands, Settings source-config service/UI, path allowlist validation, disabled-provider semantics, fixture deterministic regression, privacy red tests, Command Broker dangerous-block regression, and full checkpoint verification. Real OpenClaw/Codex/local scanner providers remain disabled and not implemented.
 
 - [x] Review user-provided AGENTS.md instructions, lessons, todo, V5 checklist, next-startup prompt, V5 specs/plans, ADRs 0001-0005, and the Phase 8 source config implementation plan.
 - [x] Task 1: implement shared source-config v1 schema/types/validator with Red-Green contract tests.
@@ -468,7 +468,27 @@ Status: in progress. Startup evidence: `git status --short` returned clean outpu
 - [x] Task 8: lock Command Broker dangerous-command blocking regressions.
   - Regression evidence: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test command_broker` passed with 9 tests; `pnpm --filter @clawperch/desktop test -- --run commandService CommandPreviewDialog CommandDock` passed with 12 tests; `git diff --check` passed.
   - Code checkpoint: `809c309 test: 固定危险命令阻断回归`.
-- [ ] Task 9: run full source-config checkpoint verification and refresh status handoff docs.
+- [x] Task 9: run full source-config checkpoint verification and refresh status handoff docs.
+  - Gate evidence: `pnpm --filter @clawperch/runtime-contract test -- --run source-config` passed with 5 tests; `pnpm --filter @clawperch/runtime-contract typecheck` passed; `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml source_config` passed with source-config command/storage coverage; `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test command_broker` passed with 9 tests; `python3 -m pytest packages/runtime-adapter/py/tests -q` passed with 16 tests; `pnpm validate:runtime-fixtures` passed with 10 tests; `pnpm --filter @clawperch/desktop test -- --run SettingsPanel sourceConfigService settingsService commandService CommandPreviewDialog CommandDock` passed with 31 tests; `pnpm --filter @clawperch/desktop typecheck` passed; `python3 scripts/verify_sensitive_markers.py` passed across 22 files; `git diff --check` passed.
+  - E2E evidence: `pnpm --filter @clawperch/desktop test:e2e` passed with 6 fixture journeys after fixing Settings status live-region naming.
+  - Fix checkpoint: `65cf1c9 fix: 稳定设置状态可访问定位`.
+
+## Phase 8 Source Config Contract and Persistence Checkpoint
+
+Status: complete after implementation. Scope: source-config v1 schema/types, SQLite read/write commands, Settings source-config service/UI, path allowlist validation, disabled-provider semantics, fixture deterministic regression, privacy red tests, and Command Broker dangerous-block regression.
+
+- [x] Implement shared source-config contract and validator.
+- [x] Persist source config through SQLite `source_configs` rows.
+- [x] Add Tauri/frontend source-config read/write/preview commands and services.
+- [x] Validate enabled provider paths with explicit allowlists and canonicalization.
+- [x] Preserve disabled-provider semantics without payload contribution.
+- [x] Prove fixture mode stays deterministic.
+- [x] Add source-config privacy red tests.
+- [x] Prove dangerous Command Broker paths remain blocked.
+- [x] Run source-config checkpoint verification.
+- [ ] Implement first real OpenClaw read-only provider behind source config.
+
+Review: source-config contract/persistence is complete without enabling real OpenClaw, Codex, local scanner reads, local-guarded mutations, or dangerous commands. The next Phase 8 checkpoint should start the first read-only provider behind source config, with privacy probes and source health degradation tests before any real read path is enabled.
 
 ## Review
 

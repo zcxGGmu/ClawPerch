@@ -836,6 +836,8 @@ Checklist:
   - Evidence: code checkpoint `0b49c54 test: 添加 source config 隐私红线回归`; adapter tests inject forbidden markers into source-config path fields and return exit `30`; Rust storage rejects token-like paths with sanitized error messages.
 - [x] Add Command Broker dangerous-block regression.
   - Evidence: code checkpoint `809c309 test: 固定危险命令阻断回归`; broker integration tests prove `execute_shell_command` remains blocked in `fixture`, `local-readonly`, and `local-guarded`; frontend command service test proves dangerous preview IPC args contain no forbidden shell markers.
+- [x] Run full source-config checkpoint verification.
+  - Evidence: focused source-config, Rust source_config, command_broker, adapter pytest, fixture validation, desktop focused tests/typecheck, sensitive-marker scan, `git diff --check`, and Playwright fixture journeys passed. E2E strict-role regression was fixed in `65cf1c9 fix: 稳定设置状态可访问定位`.
 - [ ] Add read-only OpenClaw provider behind source config.
 - [ ] Add read-only Codex session provider behind source config.
 - [ ] Add local scanner source health history.
@@ -859,8 +861,10 @@ Phase 8 verification:
 - [x] Command Broker dangerous commands remain blocked in fixture, local-readonly, and local-guarded contexts.
   - Evidence: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test command_broker` passed with 9 tests after adding local-readonly/local-guarded dangerous-command regressions.
 
-Phase 8 exit criteria:
+Phase 8 source-config checkpoint exit criteria:
 
+- [x] Source-config contract/persistence checkpoint is verified end to end.
+  - Evidence: Task 9 full gate and Playwright fixture journeys passed after `65cf1c9`; real providers remain disabled.
 - [ ] First real source can feed Runtime Snapshot safely.
 - [ ] Real-source integration remains behind adapter and source-config boundaries.
 
@@ -883,6 +887,7 @@ Phase 8 exit criteria:
   - Evidence: FeatureErrorBoundary and service error tests passed inside `pnpm verify:v5-release`.
 - [ ] Verify debug mode is visible and retention-limited.
 - [ ] Verify source paths are allowlisted before scanner access.
+  - Current evidence: source-config storage and path-preview tests reject broad roots, invalid paths, symlink escapes, and sensitive path markers before saving or previewing provider paths; real scanner access is still not enabled.
 - [x] Verify command broker blocks unknown command IDs.
   - Evidence: focused `command_broker` integration tests passed and unknown command attempts are audited as blocked.
 - [x] Verify dangerous commands remain blocked in V5 MVP.
