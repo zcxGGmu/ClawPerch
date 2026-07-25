@@ -102,7 +102,7 @@ test.describe("ClawPerch fixture mode journeys", () => {
     await expect(refreshInput).toHaveValue("60");
     await refreshInput.fill("180");
     await page.getByRole("button", { name: "保存设置" }).click();
-    await expect(page.getByRole("status")).toContainText("设置已保存");
+    await expect(page.getByRole("status", { name: "设置状态" })).toContainText("设置已保存");
 
     await saveDom(page, "settings-persisted");
     await page.screenshot({

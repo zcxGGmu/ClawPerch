@@ -289,7 +289,7 @@ export function SettingsPanel({ service, sourceConfigService }: SettingsPanelPro
           清理快照缓存
         </button>
       </div>
-      <p className="settings-panel__status" role="status">
+      <p className="settings-panel__status" role="status" aria-label="设置状态">
         {message}
       </p>
       <section className="settings-panel__sources" aria-label={copy.settings.sourcesTitle}>
@@ -361,7 +361,7 @@ export function SettingsPanel({ service, sourceConfigService }: SettingsPanelPro
             恢复来源安全默认
           </button>
         </div>
-        <p className="settings-panel__status" role="status">
+        <p className="settings-panel__status" role="status" aria-label="来源配置状态">
           {sourceMessage}
         </p>
       </section>

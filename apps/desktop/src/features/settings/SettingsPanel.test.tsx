@@ -108,7 +108,7 @@ describe("SettingsPanel", () => {
     await waitFor(() => {
       expect(service.save).toHaveBeenCalledWith({ refreshIntervalSeconds: 180 });
     });
-    expect(await screen.findByText("设置已保存")).toBeInTheDocument();
+    expect(await screen.findByRole("status", { name: "设置状态" })).toHaveTextContent("设置已保存");
   });
 
   it("restores safe defaults without weakening fixture mode or strict privacy", async () => {
