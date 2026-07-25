@@ -223,16 +223,53 @@ def test_invalid_source_config_returns_exit_40(tmp_path: Path) -> None:
 def test_unexpected_provider_error_returns_exit_50_with_sanitized_summary(tmp_path: Path) -> None:
     config = read_config()
     config["providers"]["logs"]["simulate"] = "unexpected-error"
-    config["providers"]["logs"]["debugPayload"] = {
-        "rawPrompt": "RAW_PROMPT_SHOULD_NOT_LEAK",
-        "fullCommand": "FULL_COMMAND_SHOULD_NOT_LEAK",
-    }
     config_path = write_config(tmp_path, config)
 
     result = run_adapter(tmp_path, config_path)
 
     assert result.returncode == 50
     assert "AdapterUnavailable" in result.stdout
+    assert not (tmp_path / "runtime-snapshot.json").exists()
+    assert_sanitized_text(result.stdout, result.stderr)
+
+
+@pytest.mark.parametrize(
+    "provider_name,field_name,marker",
+    [
+        ("openclaw", "rootPath", "RAW_PROMPT_SHOULD_NOT_LEAK"),
+        ("codex", "sessionRoots", "FULL_COMMAND_SHOULD_NOT_LEAK"),
+        ("localScanner", "allowlistedRoots", "UNAUTHORIZED_FILE_CONTENT_SHOULD_NOT_LEAK"),
+        ("logs", "allowlistedRoots", "FULL_LOG_BODY_SHOULD_NOT_LEAK"),
+    ],
+)
+def test_source_config_v1_privacy_markers_return_exit_30(
+    tmp_path: Path,
+    provider_name: str,
+    field_name: str,
+    marker: str,
+) -> None:
+    config = read_config()
+    config["schemaVersion"] = "clawperch.source-config.v1"
+    config["mode"] = "local-readonly"
+    config["privacy"] = "strict"
+    for provider in config["providers"].values():
+        provider["path"] = str(FIXTURES / provider["path"])
+    config["providers"][provider_name]["kind"] = {
+        "openclaw": "openclaw-local-state",
+        "codex": "codex-session-index",
+        "localScanner": "local-scanner-readonly",
+        "logs": "sanitized-evidence-log",
+    }[provider_name]
+    if field_name in {"sessionRoots", "allowlistedRoots"}:
+        config["providers"][provider_name][field_name] = [f"/tmp/{marker}"]
+    else:
+        config["providers"][provider_name][field_name] = f"/tmp/{marker}"
+    config_path = write_config(tmp_path, config)
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 30
+    assert "PrivacyBlocked" in result.stdout
     assert not (tmp_path / "runtime-snapshot.json").exists()
     assert_sanitized_text(result.stdout, result.stderr)
 

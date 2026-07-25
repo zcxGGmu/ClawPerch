@@ -111,3 +111,17 @@ fn forbidden_markers_are_rejected_before_sqlite_write() {
         .enabled_providers()
         .is_empty());
 }
+
+#[test]
+fn source_config_error_message_sanitizes_token_like_paths() {
+    let (_temp_dir, storage) = migrated_storage();
+    let mut config = SourceConfig::disabled_default();
+    config.providers.openclaw.enabled = true;
+    config.providers.openclaw.root_path = "/tmp/token-value".to_string();
+
+    let error = storage
+        .save_source_config(&config)
+        .expect_err("token-like path should fail safely");
+
+    assert_eq!(error.message(), "Storage operation failed with sanitized details");
+}

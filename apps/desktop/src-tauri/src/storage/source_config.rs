@@ -358,6 +358,7 @@ fn canonical_allowed_root(raw_path: &str) -> StorageResult<String> {
         return Err(source_config_invalid("source config path is required"));
     }
     validate_no_forbidden_markers(trimmed)?;
+    reject_sensitive_path_terms(trimmed)?;
 
     let path = Path::new(trimmed);
     if !path.is_absolute() {
@@ -386,6 +387,21 @@ fn canonical_allowed_root(raw_path: &str) -> StorageResult<String> {
     validate_no_forbidden_markers(&canonical_path)?;
 
     Ok(canonical_path)
+}
+
+fn reject_sensitive_path_terms(raw_path: &str) -> StorageResult<()> {
+    let lower = raw_path.to_ascii_lowercase();
+    if lower.contains("secret")
+        || lower.contains("token")
+        || lower.contains("api_key")
+        || lower.contains("password")
+    {
+        return Err(source_config_invalid(format!(
+            "source config path contains sensitive term: {raw_path}"
+        )));
+    }
+
+    Ok(())
 }
 
 fn reject_broad_root(path: &Path) -> StorageResult<()> {

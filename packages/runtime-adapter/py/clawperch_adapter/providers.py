@@ -84,6 +84,8 @@ def load_source_config(config_path: Path, mode: str = "fixture") -> Dict[str, An
     except json.JSONDecodeError as exc:
         raise SourceConfigError("source config must be valid JSON") from exc
 
+    assert_no_privacy_probe("source-config", config)
+
     if not isinstance(config, dict) or not isinstance(config.get("providers"), dict):
         raise SourceConfigError("source config requires a providers object")
 
