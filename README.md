@@ -53,3 +53,12 @@ pnpm verify:v5-local
 ```
 
 The Playwright fixture journeys launch the React app in fixture mode, verify base Agent rendering, exercise 20-Agent and 50-Agent density previews, filter offline Agents, preview safe and guarded commands, persist the refresh interval through the browser fixture fallback, and write DOM/screenshots under `apps/desktop/e2e/.artifacts/` for marker scanning and screenshot review. `pnpm verify:v5-local` runs the Task 9 local gate, including E2E, screenshot artifact validation, sensitive-marker scanning, root tests, typecheck, build, and whitespace checks.
+
+### Release Candidate Verification
+
+```bash
+pnpm audit:deps
+pnpm verify:v5-release
+```
+
+`pnpm verify:v5-release` keeps the Task 9 local gate and adds frozen install, production dependency audit, adapter pytest, Cargo test and Clippy, Tauri debug app packaging, packaged app launch smoke, bundled-app sensitive-marker scan, release documentation checks, app metadata checks, and `git diff --check`.
