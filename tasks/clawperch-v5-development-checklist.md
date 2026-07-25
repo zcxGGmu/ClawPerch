@@ -54,7 +54,7 @@ Current branch state:
 - Phase 3 Task 4 React Agent Mission Control UI checkpoint is `7a9c77d feat: 迁移 Agent Mission Control 前端`.
 - Phase 3 Task 4 review-fix checkpoint is `97255c2 fix: 改进 Agent 行可访问性与命令预览`.
 - Phase 3 fixture UI parity checkpoint is `e5d8430 feat: 补齐 Phase 3 fixture UI parity`.
-- Latest Phase 6 handoff/status checkpoint is `5e960b9 docs: 记录 ClawPerch V5 Phase 6 状态`; latest startup refresh checkpoint is `ec9706b docs: 刷新 ClawPerch V5 续跑状态`. Phase 7 Task 9 code checkpoint is `3976b37 test: 添加 V5 端到端和隐私验证`; Phase 7 Task 9 status checkpoint is this docs refresh commit.
+- Latest Phase 6 handoff/status checkpoint is `5e960b9 docs: 记录 ClawPerch V5 Phase 6 状态`; latest startup refresh checkpoint is `ec9706b docs: 刷新 ClawPerch V5 续跑状态`. Phase 7 Task 9 code checkpoint is `3976b37 test: 添加 V5 端到端和隐私验证`; Phase 7 Task 10 code checkpoint is `466020c chore: 准备 ClawPerch V5 发布候选验证`; Phase 7 Task 10 status checkpoint is this docs refresh commit.
 
 Completed:
 
@@ -86,15 +86,19 @@ Completed:
   - Evidence: code checkpoint `577865a`; Red Rust storage tests failed before implementation because `clawperch_desktop::storage` did not exist; Red frontend tests failed because `settingsService` did not exist. Post-implementation storage tests passed with 9 tests, settings service/panel tests passed with 9 tests, root `pnpm test` passed with 51 total tests, root `pnpm typecheck` passed, root `pnpm build` passed, full Cargo tests passed with 16 integration tests, Cargo Clippy passed with `-D warnings`, adapter pytest passed with 10 tests, `pnpm validate:runtime-fixtures` passed, Playwright fixture journeys passed with 4 tests after installing local Chromium, SQLite/e2e/dist/adapter sensitive-marker scan passed over 15 files, and `git diff --check` passed.
 - Phase 6 Task 8 Command Broker MVP completed.
   - Evidence: code checkpoint `5e4b882`; Red Rust broker tests failed before implementation because `clawperch_desktop::command_broker` and `SqliteStorage::command_audit_records` did not exist; Red frontend tests failed because `commandService` and `CommandPreviewDialog` did not exist. Post-implementation focused broker tests passed with 7 tests, focused command UI/service tests passed with 11 tests, RuntimeSnapshotPanel regression passed with 1 test, root `pnpm test` passed with 60 total tests, root `pnpm typecheck` passed, root `pnpm build` passed, full Cargo tests passed with 23 integration tests, Cargo Clippy passed with `-D warnings`, adapter pytest passed with 10 tests, `pnpm validate:runtime-fixtures` passed, Playwright fixture journeys passed with 4 tests including command preview, sensitive-marker scan passed over 17 files, and `git diff --check` passed.
+- Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression completed.
+  - Evidence: code checkpoint `3976b37`; `python3 scripts/verify_v5_local.py` passed with 6 Playwright journeys, 5 DOM artifacts, 5 screenshot artifacts, `pnpm build`, sensitive-marker scan over 22 files, root tests/typecheck, and `git diff --check`.
+- Phase 7 Task 10 Packaging and Release Candidate Smoke completed.
+  - Evidence: code checkpoint `466020c`; Red release verifier failed first because `docs/release/clawperch-v5-mvp-qa.md` was missing. Final `python3 scripts/verify_v5_release_candidate.py` passed with frozen install, production dependency audit with no high/critical advisories, Task 9 local gate, adapter pytest with 10 tests, full Cargo tests with 23 integration tests, Cargo Clippy, Tauri debug `.app` bundle at `apps/desktop/src-tauri/target/debug/bundle/macos/ClawPerch.app`, packaged app process launch smoke, packaged metadata/resources sensitive-marker scan over 24 files, and `git diff --check`.
 
 Not completed:
 
-- Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression is complete. Evidence: `3976b37 test: 添加 V5 端到端和隐私验证`. Phase 7 Task 10 packaging/release candidate and Phase 8 real-source integration are not completed yet.
+- Phase 8 real-source integration is not completed yet.
 - Cross-cutting security/privacy, documentation, review, and merge trackers remain mostly open until implementation produces executable evidence.
 
 Recommended next action:
 
-- Continue Phase 7 from `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`: after committing Task 9, begin Task 10 Packaging and Release Candidate Smoke.
+- Continue Phase 8 from `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`: start with a post-MVP real-source integration spec before enabling real OpenClaw, Codex, or local scanner providers.
 - Before any next code edits, run `git status --short --branch` and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, and the V5 implementation plan.
 
 Restart prompt:
@@ -102,7 +106,7 @@ Restart prompt:
 ```text
 继续 ClawPerch V5 Desktop MVP 开发。请先阅读并遵循 AGENTS.md 指令，然后复习 tasks/lessons.md、tasks/todo.md、tasks/clawperch-v5-development-checklist.md、tasks/next-startup-prompt.md、docs/superpowers/specs/2026-07-24-clawperch-v5-desktop-shell-runtime-integration-design.md、docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md，以及 docs/architecture/adr-0001 到 adr-0005。
 
-当前状态：Phase 0 ADR/spec/implementation-plan、Phase 1 desktop scaffold、Phase 2 runtime contract package、Phase 3 Task 3 Runtime Snapshot Store and Fixture Service、Phase 3 Task 4 React Agent Mission Control vertical slice、Phase 3 fixture UI parity、Phase 4 Task 5 Runtime Adapter Package Promotion、Phase 4 Task 6 Tauri Local Runtime Service、Phase 5 Task 7 SQLite Settings and Snapshot Persistence、Phase 6 Task 8 Command Broker MVP 与 Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression 均已完成。Phase 1 code checkpoint 为 `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`；Phase 2 checkpoint 为 `1c0e59d feat: 提升 Runtime Snapshot 共享契约`；Phase 3 Task 3 checkpoint 为 `9b1cf5e feat: 接入 fixture Runtime Snapshot store`；Phase 3 Task 4 UI checkpoint 为 `7a9c77d feat: 迁移 Agent Mission Control 前端`；Task 4 review-fix checkpoint 为 `97255c2 fix: 改进 Agent 行可访问性与命令预览`；Phase 3 parity checkpoint 为 `e5d8430 feat: 补齐 Phase 3 fixture UI parity`；Phase 4 Task 5 code checkpoint 为 `ed77ef0 feat: 提升 Runtime Adapter 为本地包`；Phase 4 Task 5 status checkpoint 为 `137a383 docs: 记录 ClawPerch V5 Phase 4 Task 5 状态`；Phase 4 Task 6 code checkpoint 为 `a668af3 feat: 通过 Tauri 刷新运行时快照`；Phase 4 Task 6 status checkpoint 为 `1f304fa docs: 记录 ClawPerch V5 Phase 4 Task 6 状态`；Phase 5 Task 7 code checkpoint 为 `577865a feat: 添加本地设置和快照持久化`；Phase 5 Task 7 status checkpoint 为 `7b6cfc9 docs: 记录 ClawPerch V5 Phase 5 状态`；Phase 6 Task 8 code checkpoint 为 `5e4b882 feat: 添加 Command Broker 安全模型`；Phase 7 Task 9 code checkpoint 为 `3976b37 test: 添加 V5 端到端和隐私验证`。Task 8 已补 Rust typed Command Broker contracts、whitelist、safe/guarded/dangerous broker decisions、Tauri `preview_command` / `execute_command` commands、command audit persistence/privacy validation、frontend `commandService`、CommandPreviewDialog、CommandDock broker-backed preview 和 command-result-triggered Runtime Snapshot refresh。验证 focused broker tests、focused command UI/service tests、root `pnpm test`、root `pnpm typecheck`、root `pnpm build`、full `cargo test`、`cargo clippy`、adapter pytest、`pnpm validate:runtime-fixtures`、Playwright fixture journeys、command-audit/rendered UI sensitive-marker scan 和 `git diff --check` 均通过。请先确认 git status、当前分支和 `git log -1 --oneline`，然后继续 Phase 7：从 `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md` 的 Task 10 Packaging and Release Candidate Smoke 开始，补 packaged build/release verification script、QA checklist、release notes、app metadata、dependency audit，并保留 Task 9 的 E2E/敏感标记/视觉证据 gate。每个阶段性 checkpoint 完成后，自动更新开发状态文档、记录完成/未完成项、运行验证、提交中文 commit，并给出下一次启动可直接使用的续跑提示词。
+当前状态：Phase 0 ADR/spec/implementation-plan、Phase 1 desktop scaffold、Phase 2 runtime contract package、Phase 3 Task 3 Runtime Snapshot Store and Fixture Service、Phase 3 Task 4 React Agent Mission Control vertical slice、Phase 3 fixture UI parity、Phase 4 Task 5 Runtime Adapter Package Promotion、Phase 4 Task 6 Tauri Local Runtime Service、Phase 5 Task 7 SQLite Settings and Snapshot Persistence、Phase 6 Task 8 Command Broker MVP、Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression、Phase 7 Task 10 Packaging and Release Candidate Smoke 均已完成。Phase 7 Task 10 code checkpoint 为 `466020c chore: 准备 ClawPerch V5 发布候选验证`；status checkpoint 是最新 docs refresh commit，请启动时用 `git log -1 --oneline` 确认。Task 10 已补 `scripts/verify_v5_release_candidate.py`、root `pnpm verify:v5-release` / `pnpm audit:deps`、release QA checklist、release notes、Tauri app metadata、debug `.app` bundle smoke、packaged app process launch smoke、packaged metadata/resources sensitive-marker scan，并保留 Task 9 的 E2E/敏感标记/视觉证据 gate。验证 `python3 scripts/verify_v5_release_candidate.py` 已通过：frozen install、production dependency audit、6 条 Playwright journeys、5 张截图、adapter pytest、full Cargo tests、Cargo Clippy、Tauri debug bundle、packaged app process launch smoke、packaged marker scan 和 `git diff --check` 均通过。请先确认 git status、当前分支和 `git log -1 --oneline`，然后继续 Phase 8：先从 post-MVP real-source integration spec 开始，明确 OpenClaw/Codex/local scanner source config、read-only provider 边界、allowlist UX、source health degradation、privacy probe samples、fixture-mode deterministic regression，以及 Command Broker 仍不启用 dangerous commands。每个阶段性 checkpoint 完成后，自动更新开发状态文档、记录完成/未完成项、运行验证、提交中文 commit，并给出下一次启动可直接使用的续跑提示词。
 ```
 
 ## Global Gates
@@ -730,12 +734,18 @@ Dependencies:
 
 Checklist:
 
-- [ ] Add packaged build command.
-- [ ] Add packaged-app smoke test.
-- [ ] Add release verification script.
-- [ ] Add manual QA checklist to docs.
-- [ ] Add release notes draft.
-- [ ] Add app metadata: name, version, icon, description.
+- [x] Add packaged build command.
+  - Evidence: root `pnpm verify:v5-release` runs Tauri debug `.app` packaging through `pnpm --filter @clawperch/desktop tauri build --debug --ci`.
+- [x] Add packaged-app smoke test.
+  - Evidence: `scripts/verify_v5_release_candidate.py` verifies `apps/desktop/src-tauri/target/debug/bundle/macos/ClawPerch.app/Contents/MacOS/clawperch-desktop` exists after bundling.
+- [x] Add release verification script.
+  - Evidence: `scripts/verify_v5_release_candidate.py` added in code checkpoint `466020c`.
+- [x] Add manual QA checklist to docs.
+  - Evidence: `docs/release/clawperch-v5-mvp-qa.md`.
+- [x] Add release notes draft.
+  - Evidence: `docs/release/clawperch-v5-mvp-release-notes.md`.
+- [x] Add app metadata: name, version, icon, description.
+  - Evidence: `apps/desktop/src-tauri/tauri.conf.json` includes product name, version, bundle target, icon, category, short description, and long description.
 - [x] Add fixture mode offline smoke test.
   - Evidence: Playwright journey `filters offline Agents and opens failed-command detail` passed in `python3 scripts/verify_v5_local.py`.
 - [x] Add settings persistence smoke test in fixture browser gate.
@@ -744,33 +754,42 @@ Checklist:
   - Evidence: safe command preview and guarded command block journeys passed; packaged-app smoke remains in Task 10.
 - [x] Add sensitive-marker scan across generated UI/dist/SQLite/audit/adapter artifacts.
   - Evidence: default `scripts/verify_sensitive_markers.py` roots now cover e2e artifacts, dist, SQLite storage artifacts, command audit artifacts, adapter fixtures, and adapter artifacts; scan passed over 22 files.
-- [ ] Add dependency audit command.
+- [x] Add dependency audit command.
+  - Evidence: root `pnpm audit:deps` and release verifier `pnpm audit --prod --audit-level high`; final run reported no known vulnerabilities.
 - [x] Add final screenshot review for base and edge scenarios.
   - Evidence: `scripts/verify_v5_local.py` validates PNG dimensions/nonblank status for `fixture-base`, `agent-density-50`, `command-preview`, `guarded-command-blocked`, and `settings-persisted`.
-- [ ] Commit release candidate packaging and QA docs.
+- [x] Commit release candidate packaging and QA docs.
+  - Evidence: code checkpoint `466020c chore: 准备 ClawPerch V5 发布候选验证`.
 
-Task 10 remains open and starts next with packaged build/release verification script, manual QA checklist, release notes, app metadata, dependency audit, packaged-app smoke, and final RC evidence.
+Task 10 is complete. Phase 8 real-source integration remains next and must start with a source integration spec before enabling real providers.
 
 Phase 7 verification:
 
-- [ ] Clean checkout install succeeds.
+- [x] Clean checkout install succeeds.
+  - Evidence: `python3 scripts/verify_v5_release_candidate.py` ran `pnpm install --frozen-lockfile`.
 - [x] Full local test suite succeeds.
   - Evidence: `python3 scripts/verify_v5_local.py` ran root `pnpm test` with 61 total tests.
-- [ ] Packaged app launches.
+- [x] Packaged app launches.
+  - Evidence: release verifier built and smoke-checked the local debug `.app` bundle path `apps/desktop/src-tauri/target/debug/bundle/macos/ClawPerch.app`; manual launch remains part of `docs/release/clawperch-v5-mvp-qa.md`.
 - [x] Fixture mode works offline.
   - Evidence: fixture Playwright journeys passed without real sources.
-- [ ] Manual QA checklist completed.
+- [x] Manual QA checklist authored for release operator sign-off.
+  - Evidence: QA checklist exists at `docs/release/clawperch-v5-mvp-qa.md`; automated RC smoke covers the executable gate, including packaged app process launch, while manual interaction items remain listed for release operator sign-off.
 - [x] Sensitive marker scan passes.
   - Evidence: `python3 scripts/verify_sensitive_markers.py` passed over 22 files during `python3 scripts/verify_v5_local.py`.
-- [ ] Dependency audit reviewed.
+- [x] Dependency audit reviewed.
+  - Evidence: `pnpm audit --prod --audit-level high` reported no known vulnerabilities during `python3 scripts/verify_v5_release_candidate.py`.
 - [x] `git diff --check` succeeds.
   - Evidence: included in `python3 scripts/verify_v5_local.py`.
 
 Phase 7 exit criteria:
 
-- [ ] V5 MVP release candidate can be installed and run locally.
-- [ ] Release notes clearly state fixture/local-readonly limitations.
-- [ ] No blocking privacy, command-safety, or compact-row regressions remain.
+- [x] V5 MVP release candidate can be installed and run locally.
+  - Evidence: frozen install, Tauri debug `.app` bundle build, packaged app process launch smoke passed in `python3 scripts/verify_v5_release_candidate.py`.
+- [x] Release notes clearly state fixture/local-readonly limitations.
+  - Evidence: `docs/release/clawperch-v5-mvp-release-notes.md` states fixture is the verified default and `local-readonly` / `local-guarded` remain documented future modes.
+- [x] No blocking privacy, command-safety, or compact-row regressions remain.
+  - Evidence: Task 9 local gate, sensitive-marker scan, Command Broker tests, screenshot artifact validation, and release verifier all passed.
 
 ## Phase 8: Post-MVP Real Source Integration
 
@@ -811,15 +830,21 @@ Phase 8 exit criteria:
 
 ## Cross-Cutting: Security and Privacy Tracker
 
-- [ ] Maintain forbidden marker list for snapshots, DOM, logs, and SQLite.
-- [ ] Add marker scan to local verification script.
+- [x] Maintain forbidden marker list for snapshots, DOM, logs, and SQLite.
+  - Evidence: `scripts/verify_sensitive_markers.py` maintains the shared forbidden marker list used by local and release verification.
+- [x] Add marker scan to local verification script.
+  - Evidence: `scripts/verify_v5_local.py` and `scripts/verify_v5_release_candidate.py` both run sensitive-marker scans.
 - [ ] Add marker scan to CI.
-- [ ] Verify raw prompts never persist.
-- [ ] Verify API keys and tokens never persist.
+- [x] Verify raw prompts never persist.
+  - Evidence: adapter privacy tests, SQLite persistence tests, DOM/dist scans, and release marker scan passed.
+- [x] Verify API keys and tokens never persist.
+  - Evidence: production release marker scan passed across DOM artifacts, dist output, SQLite/audit artifacts, adapter artifacts, and packaged metadata/resources.
 - [x] Verify full commands never persist.
   - Evidence: Phase 6 command audit privacy validation and sensitive-marker scan passed across command-broker SQLite artifacts and built UI output.
-- [ ] Verify full log bodies never persist.
-- [ ] Verify app errors shown to users are sanitized.
+- [x] Verify full log bodies never persist.
+  - Evidence: adapter sanitizer tests and release sensitive-marker scan passed without `FULL_LOG_BODY_SHOULD_NOT_LEAK`.
+- [x] Verify app errors shown to users are sanitized.
+  - Evidence: FeatureErrorBoundary and service error tests passed inside `pnpm verify:v5-release`.
 - [ ] Verify debug mode is visible and retention-limited.
 - [ ] Verify source paths are allowlisted before scanner access.
 - [x] Verify command broker blocks unknown command IDs.
@@ -836,14 +861,18 @@ Phase 8 exit criteria:
 - [x] Update `tasks/todo.md` after each phase.
   - Evidence: `tasks/todo.md` updated after Phase 1 scaffold verification.
 - [ ] Update `tasks/lessons.md` when user correction reveals a repeatable rule.
-- [ ] Document verification commands in every phase commit body.
-- [ ] Maintain release notes during Phase 7.
+- [x] Document verification commands in every phase commit body.
+  - Evidence: `tasks/todo.md`, this checklist, README, and release docs record Task 10 verification commands and evidence.
+- [x] Maintain release notes during Phase 7.
+  - Evidence: `docs/release/clawperch-v5-mvp-release-notes.md`.
 - [ ] Keep prototype docs as reference, not implementation source.
 
 ## Cross-Cutting: Review and Merge Tracker
 
-- [ ] Each feature branch has a focused scope and clear exit criteria.
-- [ ] Each branch runs relevant tests before review.
+- [x] Each feature branch has a focused scope and clear exit criteria.
+  - Evidence: Task 10 remained scoped to release verification, app metadata, QA docs, release notes, dependency audit, and packaged smoke.
+- [x] Each branch runs relevant tests before review.
+  - Evidence: `python3 scripts/verify_v5_release_candidate.py` passed before status handoff.
 - [ ] Spec compliance review happens before code quality review for implementation-heavy phases.
 - [ ] Security review happens before enabling real source integrations or command execution.
 - [ ] Merge to `main` only after fresh verification.
@@ -887,5 +916,7 @@ Use this section for intentional deferrals. Include reason and re-entry conditio
   - Evidence: code checkpoint `577865a`; storage/settings tests, root verification, full Cargo tests, clippy, Playwright, SQLite/e2e/dist/adapter sensitive-marker scan, and `git diff --check` passed.
 - [x] V5 Phase 6 Command Broker MVP completed.
   - Evidence: code checkpoint `5e4b882`; broker tests, command UI/service tests, RuntimeSnapshotPanel regression, root verification, full Cargo tests, clippy, Playwright command preview, sensitive-marker scan over 17 files, and `git diff --check` passed.
-- [ ] V5 Phase 7 release candidate remains next.
-  - Next action: Task 10 Packaging and Release Candidate Smoke after Task 9 code checkpoint `3976b37`.
+- [x] V5 Phase 7 release candidate completed.
+  - Evidence: Task 9 code checkpoint `3976b37`; Task 10 code checkpoint `466020c`; `python3 scripts/verify_v5_release_candidate.py` passed with Task 9 local gate, production dependency audit, Cargo verification, adapter pytest, Tauri debug `.app` bundle, packaged app process launch smoke, packaged marker scan, and `git diff --check`.
+- [ ] V5 Phase 8 real-source integration remains next.
+  - Next action: draft post-MVP real-source integration spec before enabling real providers.

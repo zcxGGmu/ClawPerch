@@ -202,7 +202,7 @@
 - [x] Execute Phase 4: adapter package and local runtime service.
 - [x] Execute Phase 5: settings and SQLite persistence.
 - [x] Execute Phase 6: Command Broker MVP.
-- [ ] Execute Phase 7: packaging and release candidate.
+- [x] Execute Phase 7: packaging and release candidate.
 - [ ] Execute Phase 8: post-MVP real source integration.
 
 ## Phase 2 Runtime Contract Package Checkpoint
@@ -368,6 +368,28 @@ Phase 7 Task 9 planning notes:
 - Existing E2E already covers fixture launch, base Agent render, 20/50 density, offline filter, failed-command detail, filtered-detail preservation, and a safe command preview path.
 - Current gaps before Task 9 implementation: guarded command block state is not independently asserted, settings refresh interval is not verified across UI state reload, visual screenshots only cover base and 50-Agent density, and the default sensitive-marker scan omits SQLite storage and command-audit artifact directories.
 
+## Phase 7 Task 10 Packaging and Release Candidate Smoke Checkpoint
+
+Status: complete. Code checkpoint: `466020c chore: 准备 ClawPerch V5 发布候选验证`.
+
+- [x] Confirm startup git status, current branch, and latest handoff/status commit before Task 10 edits.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `fc87031 docs: 记录 ClawPerch V5 Phase 7 Task 9 状态`.
+- [x] Review inline AGENTS.md instructions, lessons, V5 checklist, next-startup prompt, V5 integration spec, Task 10 plan, and ADRs 0001-0005.
+- [x] Write release verification script that keeps the Task 9 E2E / sensitive-marker / screenshot gate and adds packaged build, app metadata, release docs, and dependency audit checks.
+  - Evidence: `scripts/verify_v5_release_candidate.py` validates release docs, Tauri metadata, root scripts, frozen install, production dependency audit, Task 9 local gate, adapter pytest, Cargo test/clippy, Tauri debug `.app` bundle, packaged metadata/resources marker scan, and `git diff --check`.
+- [x] Run the release verification script before metadata/docs are complete and record the expected Red evidence.
+  - Red evidence: first run failed with `Missing required release file: docs/release/clawperch-v5-mvp-qa.md`.
+- [x] Add manual QA checklist and release notes under `docs/release/`.
+  - Evidence: added `docs/release/clawperch-v5-mvp-qa.md` and `docs/release/clawperch-v5-mvp-release-notes.md`.
+- [x] Update app metadata in `apps/desktop/src-tauri/tauri.conf.json` and package scripts without changing runtime behavior.
+  - Evidence: Tauri bundle metadata now includes app target, icon, category, short description, and long description; root scripts include `verify:v5-release` and `audit:deps`.
+- [x] Run Task 10 verification: release candidate verifier, packaged build smoke, dependency audit, Task 9 local gate, sensitive-marker scan, root tests/typecheck/build, Cargo tests/clippy, adapter pytest, and `git diff --check`.
+  - Evidence: `python3 scripts/verify_v5_release_candidate.py` passed. It ran frozen install, `pnpm audit --prod --audit-level high` with no known vulnerabilities, `pnpm verify:v5-local` with 6 Playwright journeys and 5 screenshots, adapter pytest with 10 tests, full Cargo tests with 23 integration tests, Cargo Clippy with `-D warnings`, Tauri debug bundle at `apps/desktop/src-tauri/target/debug/bundle/macos/ClawPerch.app`, packaged app process launch smoke, packaged metadata/resources sensitive-marker scan over 24 files, and `git diff --check`.
+- [x] Update V5 checklist, this todo file, and next-startup prompt with Phase 7 Task 10 evidence and next action.
+  - Evidence: refreshed docs after code checkpoint `466020c chore: 准备 ClawPerch V5 发布候选验证`; next action is Phase 8 post-MVP real-source integration planning.
+- [x] Commit the Phase 7 Task 10 checkpoint with a Chinese commit message.
+  - Evidence: code checkpoint `466020c chore: 准备 ClawPerch V5 发布候选验证`; status checkpoint commit follows this docs refresh.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.
@@ -389,9 +411,9 @@ Phase 7 Task 9 planning notes:
 - Phase 3 Task 3 copies the V4.8 generated Runtime Snapshot into `apps/desktop/src/fixtures/runtime/base-runtime-snapshot.json`, adds a validating fixture service, adds `RuntimeSnapshotStore`, and adds selector coverage for visible Agents, selected detail preservation, available commands, runtime health, and governance summary.
 - Phase 3 Task 3 Red evidence: `pnpm --filter @clawperch/desktop test -- --run runtimeSnapshot` failed before implementation because `runtimeSnapshotStore` and `runtimeSnapshotSelectors` modules did not exist.
 - Phase 3 Task 3 verification evidence: focused runtimeSnapshot tests passed with 12 tests, `pnpm --filter @clawperch/desktop typecheck` passed, root `pnpm test` passed with 24 total tests across runtime-contract and desktop, and `git diff --check` passed.
-- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 Task 7 SQLite Settings and Snapshot Persistence, and Phase 6 Task 8 Command Broker MVP.
-- Not completed yet: Phase 7 release candidate and Phase 8 real-source integration.
-- Next startup should begin with Phase 7 / Task 9 “E2E, Sensitive Marker Scan, and Visual Regression” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
+- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 Task 7 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, and Phase 7 Task 10 Packaging and Release Candidate Smoke.
+- Not completed yet: Phase 8 real-source integration.
+- Next startup should begin with Phase 8 “Post-MVP Real Source Integration” by drafting the source integration spec before enabling any real provider.
 
 - Task 3 is now closed with a stable code checkpoint at `9b1cf5e feat: 接入 fixture Runtime Snapshot store`.
 - Phase 3 Task 4 Red evidence: `pnpm --filter @clawperch/desktop test -- --run Agent` failed before implementation because `AgentRow` and `AgentDetailDrawer` modules did not exist.
@@ -428,4 +450,4 @@ Phase 7 Task 9 planning notes:
 - Phase 6 Task 8 implementation adds Rust typed Command Broker contracts, whitelist and decision logic, Tauri `preview_command` / `execute_command` commands, command audit persistence/privacy validation, frontend `commandService`, `CommandPreviewDialog`, broker-backed `CommandDock`, and command-result-triggered Runtime Snapshot refresh.
 - Phase 6 Task 8 verification evidence: focused broker tests passed with 7 tests, focused command UI/service tests passed with 11 tests, RuntimeSnapshotPanel regression passed with 1 test, root `pnpm test` passed with 60 total tests, root `pnpm typecheck`, root `pnpm build`, full `cargo test`, `cargo clippy -- -D warnings`, adapter pytest with 10 tests, `pnpm validate:runtime-fixtures`, Playwright fixture journeys with 4 tests including command preview, sensitive-marker scan over 17 files, and `git diff --check` all passed.
 - Remaining Phase 6 work before exit: none for MVP Task 8; dangerous command execution remains intentionally blocked, and real-source command integration remains deferred to Phase 8.
-- Next implementation step: Phase 7 Task 10 “Packaging and Release Candidate Smoke” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
+- Next implementation step: Phase 8 “Post-MVP Real Source Integration”; start with a real-source integration spec and keep fixture mode deterministic.
