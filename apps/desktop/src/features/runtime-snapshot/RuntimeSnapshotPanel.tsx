@@ -187,10 +187,7 @@ export function RuntimeSnapshotSurface({
           <FeatureErrorBoundary featureName={copy.controlPlane.governancePanel}>
             <GovernancePanel snapshot={state.snapshot} />
           </FeatureErrorBoundary>
-          <SettingsPanel
-            mode={runtimeHealth.mode}
-            privacyEvidence={runtimeHealth.privacyEvidence}
-          />
+          <SettingsPanel />
         </div>
       </div>
     </section>

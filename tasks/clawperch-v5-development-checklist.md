@@ -524,55 +524,94 @@ Phase 4 exit criteria:
 
 Goal: persist settings, source config, runtime snapshots, adapter runs, and command audit metadata locally and safely.
 
+Status: completed for MVP Task 7 scope on branch `codex/phase4-runtime-adapter`.
+
 Dependencies:
 
 - Phase 4 local runtime service functional.
 
 Checklist:
 
-- [ ] Add SQLite dependency decision to ADR if needed.
-- [ ] Add migration runner.
-- [ ] Add `schema_migrations` table.
-- [ ] Add `settings` table.
-- [ ] Add `source_configs` table.
-- [ ] Add `runtime_snapshots` table.
-- [ ] Add `adapter_runs` table.
-- [ ] Add `command_audits` table.
-- [ ] Add typed settings schema.
-- [ ] Add settings read command.
-- [ ] Add settings save command.
-- [ ] Add settings validation before write.
-- [ ] Add settings validation after read.
+- [x] Add SQLite dependency decision to ADR if needed.
+  - Evidence: ADR 0004 now records `rusqlite` with bundled SQLite for the Tauri-owned storage boundary.
+- [x] Add migration runner.
+  - Evidence: `SqliteStorage::run_migrations()` and `storage_migrations.rs` integration tests passed.
+- [x] Add `schema_migrations` table.
+  - Evidence: empty database migration test asserts `schema_migrations` exists and version `1` is recorded.
+- [x] Add `settings` table.
+  - Evidence: empty database migration test asserts `settings` exists.
+- [x] Add `source_configs` table.
+  - Evidence: empty database migration test asserts `source_configs` exists.
+- [x] Add `runtime_snapshots` table.
+  - Evidence: empty database migration test asserts `runtime_snapshots` exists and persistence tests write/read IDs.
+- [x] Add `adapter_runs` table.
+  - Evidence: empty database migration test asserts `adapter_runs` exists and adapter run summary persistence test passes.
+- [x] Add `command_audits` table.
+  - Evidence: empty database migration test asserts `command_audits` exists for Phase 6 broker use.
+- [x] Add typed settings schema.
+  - Evidence: Rust `AppSettings` / `AppSettingsPatch` and frontend `AppSettings` / `SettingsPatch` added with validation.
+- [x] Add settings read command.
+  - Evidence: `get_settings` Tauri command registered and frontend `settingsService` IPC test passes.
+- [x] Add settings save command.
+  - Evidence: `save_settings` Tauri command registered and frontend save/reset IPC tests pass.
+- [x] Add settings validation before write.
+  - Evidence: invalid refresh interval test rejects value before persistence.
+- [x] Add settings validation after read.
+  - Evidence: settings round-trip and reopen tests validate loaded settings.
 - [ ] Add source-config allowlist validation.
-- [ ] Add snapshot persistence after successful adapter refresh.
-- [ ] Add snapshot retention by count.
+  - Status: deferred to Phase 8 real-source integration because Task 7 only creates the `source_configs` table; no real source paths are user-editable yet.
+- [x] Add snapshot persistence after successful adapter refresh.
+  - Evidence: runtime snapshot command persistence test writes accepted snapshot and adapter run through the refresh path.
+- [x] Add snapshot retention by count.
+  - Evidence: default retention test keeps latest 25 snapshots and removes older rows.
 - [ ] Add snapshot retention by age if configurable.
-- [ ] Add adapter run summary persistence.
-- [ ] Add storage error typed responses.
-- [ ] Add `SettingsPanel` integration.
-- [ ] Add reset-to-safe-defaults action.
-- [ ] Add clear snapshot cache action.
-- [ ] Add tests for migration from empty database.
-- [ ] Add tests for invalid settings rejection.
-- [ ] Add tests for snapshot retention cleanup.
-- [ ] Add tests for storage sensitive-marker scan.
+  - Status: not configurable in Task 7 settings schema; re-enter when an age retention setting is introduced.
+- [x] Add adapter run summary persistence.
+  - Evidence: direct adapter summary persistence test and refresh-path persistence test pass.
+- [x] Add storage error typed responses.
+  - Evidence: `RuntimeErrorCode::ValidationFailed` / `StorageUnavailable` / `PrivacyBlocked` mapping added for settings/storage commands.
+- [x] Add `SettingsPanel` integration.
+  - Evidence: `SettingsPanel` loads persisted settings through `settingsService` and focused component tests pass.
+- [x] Add reset-to-safe-defaults action.
+  - Evidence: SettingsPanel reset test and `settingsService.resetToSafeDefaults()` test pass.
+- [x] Add clear snapshot cache action.
+  - Evidence: `clear_snapshot_cache` command, service method, panel action, and storage clear test pass.
+- [x] Add tests for migration from empty database.
+  - Evidence: `empty_database_runs_initial_migration_and_creates_required_tables` passed.
+- [x] Add tests for invalid settings rejection.
+  - Evidence: `invalid_settings_value_is_rejected_before_write` passed.
+- [x] Add tests for snapshot retention cleanup.
+  - Evidence: `snapshot_retention_keeps_latest_twenty_five_by_default` passed.
+- [x] Add tests for storage sensitive-marker scan.
+  - Evidence: forbidden marker rejection test passed; SQLite artifact marker scan passed with 1 file scanned.
 - [ ] Commit persistence and settings feature.
+  - Status: pending final status-doc update and commit.
 
 Phase 5 verification:
 
-- [ ] SQLite migration tests pass.
-- [ ] Settings round-trip tests pass.
-- [ ] Desktop restart preserves settings.
-- [ ] Invalid settings are rejected before persistence.
-- [ ] Snapshot cache can be cleared.
-- [ ] Sensitive marker scan passes against SQLite rows.
-- [ ] `git diff --check` succeeds.
+- [x] SQLite migration tests pass.
+  - Evidence: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test storage_migrations` passed with 9 tests.
+- [x] Settings round-trip tests pass.
+  - Evidence: settings round-trip and storage reopen tests passed in `storage_migrations`.
+- [x] Desktop restart preserves settings.
+  - Evidence: `settings_survive_storage_reopen` writes settings, drops storage, reopens the same database, and reads the same settings.
+- [x] Invalid settings are rejected before persistence.
+  - Evidence: invalid refresh interval test returns `StorageErrorCode::ValidationFailed`.
+- [x] Snapshot cache can be cleared.
+  - Evidence: storage clear test and SettingsPanel clear-cache test pass.
+- [x] Sensitive marker scan passes against SQLite rows.
+  - Evidence: `python3 scripts/verify_sensitive_markers.py apps/desktop/src-tauri/tests/.artifacts/storage` passed with 1 SQLite artifact scanned.
+- [x] `git diff --check` succeeds.
+  - Evidence: `git diff --check` passed after implementation and e2e rerun.
 
 Phase 5 exit criteria:
 
-- [ ] User settings persist locally.
-- [ ] Accepted Runtime Snapshots persist with retention limits.
-- [ ] No raw prompt, secret, full command, or full log body is persisted.
+- [x] User settings persist locally.
+  - Evidence: `settings_survive_storage_reopen`, `get_settings` / `save_settings`, and frontend settings tests passed.
+- [x] Accepted Runtime Snapshots persist with retention limits.
+  - Evidence: refresh-path persistence test and 25-row retention test passed.
+- [x] No raw prompt, secret, full command, or full log body is persisted.
+  - Evidence: forbidden-marker rejection test and SQLite artifact marker scan passed.
 
 ## Phase 6: Command Broker MVP
 

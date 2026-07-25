@@ -284,6 +284,35 @@
 - [x] Update V5 checklist, this todo file, and next-startup prompt with evidence and next action.
 - [x] Commit the Phase 4 Task 6 checkpoint with a Chinese commit message.
 
+## Phase 5 SQLite Settings and Snapshot Persistence Checkpoint
+
+- [x] Confirm startup git status, current branch, and latest handoff/status commit before Phase 5 edits.
+- [x] Review inline AGENTS.md instructions, lessons, V5 checklist, next-startup prompt, V5 integration spec, Task 7 plan, and ADRs 0001-0005.
+- [x] Check in implementation plan before code edits: TDD starts with Rust storage migration/settings/snapshot retention tests, then frontend settings service/panel tests.
+- [x] Write failing SQLite migration tests for empty database schema creation and `schema_migrations` tracking.
+- [x] Write failing Rust settings tests for default load, invalid value rejection, round-trip validation, and reset-to-safe-defaults behavior.
+- [x] Write failing Rust snapshot persistence tests for accepted snapshot persistence, latest-snapshot load, default retention count of 25, adapter run summary persistence, and cache clearing.
+- [x] Write failing frontend `settingsService` and `SettingsPanel` tests for IPC parsing, current mode/privacy display, refresh interval save, safe defaults reset, and clear snapshot cache action.
+- [x] Implement Rust storage migrations, settings schema validation, settings commands, snapshot persistence, adapter run persistence, and retention cleanup.
+- [x] Wire accepted Runtime Snapshots from `refresh_runtime_snapshot` into storage while preserving last-valid in-memory behavior.
+- [x] Implement frontend `settingsService` IPC boundary and upgrade `SettingsPanel` from placeholder to persisted settings controls.
+- [x] Run Phase 5 verification: focused Cargo storage tests, focused frontend SettingsPanel/settingsService tests, root test/typecheck/build, Cargo test/clippy, SQLite sensitive-marker scan, Playwright fixture journeys, and `git diff --check`.
+- [x] Update V5 checklist, this todo file, and next-startup prompt with Phase 5 evidence and next action.
+- [ ] Commit the Phase 5 checkpoint with a Chinese commit message.
+
+Phase 5 Red evidence:
+
+- Rust storage tests failed before implementation with `could not find storage in clawperch_desktop`.
+- Frontend settings tests failed before implementation because `settingsService` did not exist.
+
+Phase 5 verification evidence:
+
+- Focused storage tests passed: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test storage_migrations` with 9 tests.
+- Focused settings tests passed: `pnpm --filter @clawperch/desktop test -- --run SettingsPanel settingsService` with 9 tests.
+- Root verification passed: `pnpm test` with 51 total tests, `pnpm typecheck`, `pnpm build`, full `cargo test`, `cargo clippy -- -D warnings`, adapter pytest with 10 tests, and `pnpm validate:runtime-fixtures`.
+- Playwright fixture journeys passed after installing the missing local Chromium runtime: `pnpm --filter @clawperch/desktop test:e2e` with 4 tests.
+- Privacy and whitespace verification passed: SQLite/e2e/dist/adapter sensitive marker scan over 15 files and `git diff --check`.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.

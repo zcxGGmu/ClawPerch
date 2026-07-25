@@ -46,8 +46,8 @@ export const copy = {
   },
   settings: {
     title: "设置",
-    placeholder: "设置面板占位",
-    body: "后续阶段将接入刷新间隔、来源配置和本地持久化。",
+    placeholder: "设置已接入本地持久化",
+    body: "管理本地刷新、隐私边界、快照保留和缓存清理。",
   },
 } as const;
 

@@ -8,6 +8,7 @@ pub enum RuntimeErrorCode {
     SourceConfigInvalid,
     SourceDegraded,
     StorageUnavailable,
+    ValidationFailed,
     CommandBlocked,
     CommandFailed,
     Unknown,

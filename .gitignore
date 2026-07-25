@@ -7,6 +7,7 @@ dist/
 apps/*/node_modules/
 apps/*/dist/
 apps/*/e2e/.artifacts/
+apps/*/src-tauri/tests/.artifacts/
 packages/runtime-adapter/py/tests/.artifacts/
 apps/*/src-tauri/target/
 apps/*/src-tauri/gen/

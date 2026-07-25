@@ -5,8 +5,10 @@ use std::path::{Path, PathBuf};
 use clawperch_desktop::adapter_runner::{AdapterRunner, AdapterRunnerConfig};
 use clawperch_desktop::commands::runtime_snapshot::{
     get_runtime_snapshot_with_runner, refresh_runtime_snapshot_with_runner,
+    refresh_runtime_snapshot_with_runner_and_storage,
 };
 use clawperch_desktop::runtime_error::RuntimeErrorCode;
+use clawperch_desktop::storage::SqliteStorage;
 use serde_json::Value;
 
 fn repo_root() -> PathBuf {
@@ -141,6 +143,15 @@ fn fake_runner_with_timeout(
     })
 }
 
+fn migrated_storage(temp_dir: &Path) -> SqliteStorage {
+    let storage = SqliteStorage::open(temp_dir.join("clawperch.sqlite3"))
+        .expect("SQLite storage should open");
+    storage
+        .run_migrations()
+        .expect("SQLite migrations should run");
+    storage
+}
+
 fn write_timeout_scenario(path: &Path) {
     let scenario = serde_json::json!({
         "exit_code": 0,
@@ -194,6 +205,35 @@ fn runtime_snapshot_command_invokes_packaged_fixture_adapter() {
         response.data.expect("adapter response should include data")["mode"],
         Value::String("fixture".to_string())
     );
+}
+
+#[test]
+fn runtime_snapshot_command_persists_accepted_snapshot_and_adapter_run() {
+    let temp_dir = tempfile::tempdir().expect("temp dir should be available");
+    let scenario_path = temp_dir.path().join("scenario.json");
+    let adapter_snapshot_path = write_adapter_snapshot(temp_dir.path());
+    write_scenario(
+        &scenario_path,
+        0,
+        "ok",
+        "",
+        "generated valid Runtime Snapshot",
+        Some(&adapter_snapshot_path),
+    );
+
+    let runner = fake_runner(temp_dir.path(), &scenario_path);
+    let storage = migrated_storage(temp_dir.path());
+    let response = refresh_runtime_snapshot_with_runner_and_storage(&runner, Some(&storage));
+
+    assert!(response.ok);
+    assert_eq!(storage.runtime_snapshot_ids().unwrap().len(), 1);
+
+    let latest_run = storage
+        .latest_adapter_run()
+        .unwrap()
+        .expect("adapter run should persist");
+    assert_eq!(latest_run.status, "ok");
+    assert_eq!(latest_run.agent_count, 8);
 }
 
 #[test]

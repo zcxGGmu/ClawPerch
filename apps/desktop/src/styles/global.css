@@ -614,3 +614,47 @@ select {
   color: #cbd5e1;
   background: rgba(148, 163, 184, 0.08);
 }
+
+.settings-panel__field {
+  display: grid;
+  gap: 7px;
+  color: #93a4bd;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.settings-panel__field input {
+  width: 100%;
+  height: 36px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 8px;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.92);
+  padding: 0 10px;
+}
+
+.settings-panel__actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.settings-panel__actions button {
+  min-height: 34px;
+  border: 1px solid rgba(80, 203, 165, 0.36);
+  border-radius: 8px;
+  color: #d1fae5;
+  background: rgba(20, 184, 166, 0.12);
+  cursor: pointer;
+}
+
+.settings-panel__actions button:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+.settings-panel__status {
+  margin-top: 12px !important;
+  color: #8ff0cc !important;
+  font-size: 13px;
+}
