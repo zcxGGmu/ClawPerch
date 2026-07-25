@@ -392,7 +392,7 @@ Status: complete. Code checkpoint: `466020c chore: 准备 ClawPerch V5 发布候
 
 ## Phase 8 Post-MVP Real Source Integration Spec Checkpoint
 
-Status: in progress. Scope: spec-only checkpoint before enabling any real source provider.
+Status: complete. Spec checkpoint: `130b6c3 docs: 编写 ClawPerch V5 Phase 8 真实来源集成规格`. Scope: spec-only checkpoint before enabling any real source provider.
 
 - [x] Confirm startup git status, current branch, and latest handoff/status commit before Phase 8 edits.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `9b8e184 docs: 记录 ClawPerch V5 Phase 7 Task 10 状态`.
@@ -404,10 +404,14 @@ Status: in progress. Scope: spec-only checkpoint before enabling any real source
   - Evidence: `docs/superpowers/specs/2026-07-25-clawperch-v5-post-mvp-real-source-integration-design.md`.
 - [x] Explicitly define OpenClaw/Codex/local scanner source config, read-only provider boundaries, allowlist UX, source health degradation, privacy probe samples, fixture-mode deterministic regression, and Command Broker dangerous-command non-regression.
   - Evidence: spec sections 5-11 cover the required Phase 8 boundaries.
-- [ ] Verify the Phase 8 spec checkpoint.
-- [ ] Commit the Phase 8 spec checkpoint with a Chinese commit message.
-- [ ] Update V5 checklist, this todo file, and next-startup prompt with the Phase 8 spec checkpoint SHA and next action.
-- [ ] Commit the Phase 8 spec status handoff with a Chinese commit message.
+- [x] Verify the Phase 8 spec checkpoint.
+  - Evidence: placeholder scan over the Phase 8 spec/status docs produced no matches; `git diff --check` passed.
+- [x] Commit the Phase 8 spec checkpoint with a Chinese commit message.
+  - Evidence: `130b6c3 docs: 编写 ClawPerch V5 Phase 8 真实来源集成规格`.
+- [x] Update V5 checklist, this todo file, and next-startup prompt with the Phase 8 spec checkpoint SHA and next action.
+  - Evidence: this status refresh records next action as the source config contract + persistence implementation plan before real providers are enabled.
+- [x] Commit the Phase 8 spec status handoff with a Chinese commit message.
+  - Evidence: status checkpoint is this docs refresh commit.
 
 ## Review
 
@@ -417,7 +421,7 @@ Status: in progress. Scope: spec-only checkpoint before enabling any real source
 - Phase 0 architecture artifacts drafted on 2026-07-24: ADRs 0001-0005, V5 desktop shell/runtime integration spec, and V5 desktop MVP implementation plan.
 - Phase 0 was approved to proceed by the user's 2026-07-24 continuation instruction.
 - Phase 0 architecture checkpoint: `51f834b docs: 编写 ClawPerch V5 Phase 0 架构规划`.
-- Phase 8 source integration spec has started with a spec-only checkpoint; real OpenClaw, Codex, local scanner, and dangerous command execution remain disabled until follow-on implementation plans/tests are written.
+- Phase 8 source integration spec checkpoint: `130b6c3 docs: 编写 ClawPerch V5 Phase 8 真实来源集成规格`. It is spec-only: real OpenClaw, Codex, local scanner, and dangerous command execution remain disabled until follow-on implementation plans/tests are written.
 - Previous handoff/status checkpoint before Phase 2: `c6fff49 docs: 同步 ClawPerch V5 续跑提示`; run `git log -1 --oneline` at startup to confirm the newest status commit.
 - Phase 1 scaffold checkpoint: `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`.
 - Phase 1 status checkpoint: `86540d6 docs: 记录 ClawPerch V5 Phase 1 验证状态`.
