@@ -358,9 +358,10 @@ Phase 6 verification evidence:
   - Evidence: added browser fixture settings persistence behind the service boundary; Tauri environments still use SQLite IPC.
 - [x] Run Task 9 verification: Playwright journeys, sensitive-marker scan, root tests/typecheck/build, and `git diff --check`.
   - Evidence: `python3 scripts/verify_v5_local.py` passed; it ran 6 Playwright journeys, validated 5 DOM artifacts and 5 screenshots, ran `pnpm build`, scanned 22 files for sensitive markers, ran root `pnpm test` with 61 total tests, ran root `pnpm typecheck`, and ran `git diff --check`.
-- [ ] Update V5 checklist, this todo file, and next-startup prompt with Phase 7 Task 9 evidence and next action.
-  - Status: in progress after code verification; docs refresh pending.
-- [ ] Commit the Phase 7 Task 9 checkpoint with a Chinese commit message.
+- [x] Update V5 checklist, this todo file, and next-startup prompt with Phase 7 Task 9 evidence and next action.
+  - Evidence: refreshed docs after code checkpoint `3976b37 test: 添加 V5 端到端和隐私验证`; next action is Phase 7 Task 10 packaging/release candidate.
+- [x] Commit the Phase 7 Task 9 checkpoint with a Chinese commit message.
+  - Evidence: code checkpoint `3976b37 test: 添加 V5 端到端和隐私验证`; status checkpoint commit follows this docs refresh.
 
 Phase 7 Task 9 planning notes:
 
@@ -427,4 +428,4 @@ Phase 7 Task 9 planning notes:
 - Phase 6 Task 8 implementation adds Rust typed Command Broker contracts, whitelist and decision logic, Tauri `preview_command` / `execute_command` commands, command audit persistence/privacy validation, frontend `commandService`, `CommandPreviewDialog`, broker-backed `CommandDock`, and command-result-triggered Runtime Snapshot refresh.
 - Phase 6 Task 8 verification evidence: focused broker tests passed with 7 tests, focused command UI/service tests passed with 11 tests, RuntimeSnapshotPanel regression passed with 1 test, root `pnpm test` passed with 60 total tests, root `pnpm typecheck`, root `pnpm build`, full `cargo test`, `cargo clippy -- -D warnings`, adapter pytest with 10 tests, `pnpm validate:runtime-fixtures`, Playwright fixture journeys with 4 tests including command preview, sensitive-marker scan over 17 files, and `git diff --check` all passed.
 - Remaining Phase 6 work before exit: none for MVP Task 8; dangerous command execution remains intentionally blocked, and real-source command integration remains deferred to Phase 8.
-- Next implementation step: Phase 7 Task 9 “E2E, Sensitive Marker Scan, and Visual Regression” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.
+- Next implementation step: Phase 7 Task 10 “Packaging and Release Candidate Smoke” in `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md`.

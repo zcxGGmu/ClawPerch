@@ -54,7 +54,7 @@ Current branch state:
 - Phase 3 Task 4 React Agent Mission Control UI checkpoint is `7a9c77d feat: 迁移 Agent Mission Control 前端`.
 - Phase 3 Task 4 review-fix checkpoint is `97255c2 fix: 改进 Agent 行可访问性与命令预览`.
 - Phase 3 fixture UI parity checkpoint is `e5d8430 feat: 补齐 Phase 3 fixture UI parity`.
-- Latest Phase 6 handoff/status checkpoint is `5e960b9 docs: 记录 ClawPerch V5 Phase 6 状态`; latest startup refresh checkpoint is `ec9706b docs: 刷新 ClawPerch V5 续跑状态`. Phase 7 Task 9 code checkpoint is pending commit.
+- Latest Phase 6 handoff/status checkpoint is `5e960b9 docs: 记录 ClawPerch V5 Phase 6 状态`; latest startup refresh checkpoint is `ec9706b docs: 刷新 ClawPerch V5 续跑状态`. Phase 7 Task 9 code checkpoint is `3976b37 test: 添加 V5 端到端和隐私验证`; Phase 7 Task 9 status checkpoint is this docs refresh commit.
 
 Completed:
 
@@ -89,7 +89,7 @@ Completed:
 
 Not completed:
 
-- Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression is complete in the working tree and pending checkpoint commit; Phase 7 Task 10 packaging/release candidate and Phase 8 real-source integration are not completed yet.
+- Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression is complete. Evidence: `3976b37 test: 添加 V5 端到端和隐私验证`. Phase 7 Task 10 packaging/release candidate and Phase 8 real-source integration are not completed yet.
 - Cross-cutting security/privacy, documentation, review, and merge trackers remain mostly open until implementation produces executable evidence.
 
 Recommended next action:
@@ -102,7 +102,7 @@ Restart prompt:
 ```text
 继续 ClawPerch V5 Desktop MVP 开发。请先阅读并遵循 AGENTS.md 指令，然后复习 tasks/lessons.md、tasks/todo.md、tasks/clawperch-v5-development-checklist.md、tasks/next-startup-prompt.md、docs/superpowers/specs/2026-07-24-clawperch-v5-desktop-shell-runtime-integration-design.md、docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md，以及 docs/architecture/adr-0001 到 adr-0005。
 
-当前状态：Phase 0 ADR/spec/implementation-plan、Phase 1 desktop scaffold、Phase 2 runtime contract package、Phase 3 Task 3 Runtime Snapshot Store and Fixture Service、Phase 3 Task 4 React Agent Mission Control vertical slice、Phase 3 fixture UI parity、Phase 4 Task 5 Runtime Adapter Package Promotion、Phase 4 Task 6 Tauri Local Runtime Service、Phase 5 Task 7 SQLite Settings and Snapshot Persistence 与 Phase 6 Task 8 Command Broker MVP 均已完成。Phase 1 code checkpoint 为 `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`；Phase 2 checkpoint 为 `1c0e59d feat: 提升 Runtime Snapshot 共享契约`；Phase 3 Task 3 checkpoint 为 `9b1cf5e feat: 接入 fixture Runtime Snapshot store`；Phase 3 Task 4 UI checkpoint 为 `7a9c77d feat: 迁移 Agent Mission Control 前端`；Task 4 review-fix checkpoint 为 `97255c2 fix: 改进 Agent 行可访问性与命令预览`；Phase 3 parity checkpoint 为 `e5d8430 feat: 补齐 Phase 3 fixture UI parity`；Phase 4 Task 5 code checkpoint 为 `ed77ef0 feat: 提升 Runtime Adapter 为本地包`；Phase 4 Task 5 status checkpoint 为 `137a383 docs: 记录 ClawPerch V5 Phase 4 Task 5 状态`；Phase 4 Task 6 code checkpoint 为 `a668af3 feat: 通过 Tauri 刷新运行时快照`；Phase 4 Task 6 status checkpoint 为 `1f304fa docs: 记录 ClawPerch V5 Phase 4 Task 6 状态`；Phase 5 Task 7 code checkpoint 为 `577865a feat: 添加本地设置和快照持久化`；Phase 5 Task 7 status checkpoint 为 `7b6cfc9 docs: 记录 ClawPerch V5 Phase 5 状态`；Phase 6 Task 8 code checkpoint 为 `5e4b882 feat: 添加 Command Broker 安全模型`。Task 8 已补 Rust typed Command Broker contracts、whitelist、safe/guarded/dangerous broker decisions、Tauri `preview_command` / `execute_command` commands、command audit persistence/privacy validation、frontend `commandService`、CommandPreviewDialog、CommandDock broker-backed preview 和 command-result-triggered Runtime Snapshot refresh。验证 focused broker tests、focused command UI/service tests、root `pnpm test`、root `pnpm typecheck`、root `pnpm build`、full `cargo test`、`cargo clippy`、adapter pytest、`pnpm validate:runtime-fixtures`、Playwright fixture journeys、command-audit/rendered UI sensitive-marker scan 和 `git diff --check` 均通过。请先确认 git status、当前分支和 `git log -1 --oneline`，然后继续 Phase 7：从 `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md` 的 Task 9 开始，强化 E2E、Sensitive Marker Scan 和 Visual Regression（尤其 command preview、settings persistence、DOM/dist/SQLite/audit artifacts），再进入 Task 10 packaging/release candidate。每个阶段性 checkpoint 完成后，自动更新开发状态文档、记录完成/未完成项、运行验证、提交中文 commit，并给出下一次启动可直接使用的续跑提示词。
+当前状态：Phase 0 ADR/spec/implementation-plan、Phase 1 desktop scaffold、Phase 2 runtime contract package、Phase 3 Task 3 Runtime Snapshot Store and Fixture Service、Phase 3 Task 4 React Agent Mission Control vertical slice、Phase 3 fixture UI parity、Phase 4 Task 5 Runtime Adapter Package Promotion、Phase 4 Task 6 Tauri Local Runtime Service、Phase 5 Task 7 SQLite Settings and Snapshot Persistence、Phase 6 Task 8 Command Broker MVP 与 Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression 均已完成。Phase 1 code checkpoint 为 `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`；Phase 2 checkpoint 为 `1c0e59d feat: 提升 Runtime Snapshot 共享契约`；Phase 3 Task 3 checkpoint 为 `9b1cf5e feat: 接入 fixture Runtime Snapshot store`；Phase 3 Task 4 UI checkpoint 为 `7a9c77d feat: 迁移 Agent Mission Control 前端`；Task 4 review-fix checkpoint 为 `97255c2 fix: 改进 Agent 行可访问性与命令预览`；Phase 3 parity checkpoint 为 `e5d8430 feat: 补齐 Phase 3 fixture UI parity`；Phase 4 Task 5 code checkpoint 为 `ed77ef0 feat: 提升 Runtime Adapter 为本地包`；Phase 4 Task 5 status checkpoint 为 `137a383 docs: 记录 ClawPerch V5 Phase 4 Task 5 状态`；Phase 4 Task 6 code checkpoint 为 `a668af3 feat: 通过 Tauri 刷新运行时快照`；Phase 4 Task 6 status checkpoint 为 `1f304fa docs: 记录 ClawPerch V5 Phase 4 Task 6 状态`；Phase 5 Task 7 code checkpoint 为 `577865a feat: 添加本地设置和快照持久化`；Phase 5 Task 7 status checkpoint 为 `7b6cfc9 docs: 记录 ClawPerch V5 Phase 5 状态`；Phase 6 Task 8 code checkpoint 为 `5e4b882 feat: 添加 Command Broker 安全模型`；Phase 7 Task 9 code checkpoint 为 `3976b37 test: 添加 V5 端到端和隐私验证`。Task 8 已补 Rust typed Command Broker contracts、whitelist、safe/guarded/dangerous broker decisions、Tauri `preview_command` / `execute_command` commands、command audit persistence/privacy validation、frontend `commandService`、CommandPreviewDialog、CommandDock broker-backed preview 和 command-result-triggered Runtime Snapshot refresh。验证 focused broker tests、focused command UI/service tests、root `pnpm test`、root `pnpm typecheck`、root `pnpm build`、full `cargo test`、`cargo clippy`、adapter pytest、`pnpm validate:runtime-fixtures`、Playwright fixture journeys、command-audit/rendered UI sensitive-marker scan 和 `git diff --check` 均通过。请先确认 git status、当前分支和 `git log -1 --oneline`，然后继续 Phase 7：从 `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md` 的 Task 10 Packaging and Release Candidate Smoke 开始，补 packaged build/release verification script、QA checklist、release notes、app metadata、dependency audit，并保留 Task 9 的 E2E/敏感标记/视觉证据 gate。每个阶段性 checkpoint 完成后，自动更新开发状态文档、记录完成/未完成项、运行验证、提交中文 commit，并给出下一次启动可直接使用的续跑提示词。
 ```
 
 ## Global Gates
@@ -716,7 +716,7 @@ Phase 6 exit criteria:
 
 Goal: produce a locally installable MVP candidate and verify it from a clean environment.
 
-Task 9 status: complete in working tree, pending checkpoint commit.
+Task 9 status: complete. Code checkpoint: `3976b37 test: 添加 V5 端到端和隐私验证`.
 
 Task 9 evidence:
 
@@ -748,6 +748,8 @@ Checklist:
 - [x] Add final screenshot review for base and edge scenarios.
   - Evidence: `scripts/verify_v5_local.py` validates PNG dimensions/nonblank status for `fixture-base`, `agent-density-50`, `command-preview`, `guarded-command-blocked`, and `settings-persisted`.
 - [ ] Commit release candidate packaging and QA docs.
+
+Task 10 remains open and starts next with packaged build/release verification script, manual QA checklist, release notes, app metadata, dependency audit, packaged-app smoke, and final RC evidence.
 
 Phase 7 verification:
 
@@ -886,4 +888,4 @@ Use this section for intentional deferrals. Include reason and re-entry conditio
 - [x] V5 Phase 6 Command Broker MVP completed.
   - Evidence: code checkpoint `5e4b882`; broker tests, command UI/service tests, RuntimeSnapshotPanel regression, root verification, full Cargo tests, clippy, Playwright command preview, sensitive-marker scan over 17 files, and `git diff --check` passed.
 - [ ] V5 Phase 7 release candidate remains next.
-  - Next action: Task 9 E2E, Sensitive Marker Scan, and Visual Regression before Task 10 packaging/release candidate.
+  - Next action: Task 10 Packaging and Release Candidate Smoke after Task 9 code checkpoint `3976b37`.
