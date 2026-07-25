@@ -489,7 +489,7 @@ Status: complete after implementation. Scope: source-config v1 schema/types, SQL
 - [x] Implement first real OpenClaw read-only provider behind source config.
   - Evidence: `d361bb0 feat: 添加 OpenClaw 只读来源 provider`.
 
-Review: source-config contract/persistence is complete and the first OpenClaw read-only provider is now implemented behind source config. Real Codex provider, local scanner reads, local-guarded mutations, and dangerous commands remain disabled.
+Review: source-config contract/persistence is complete. OpenClaw and Codex read-only providers are now implemented behind source config. Local scanner reads, local-guarded mutations, and dangerous commands remain disabled.
 
 ## Phase 8 OpenClaw Read-Only Provider Checkpoint
 
@@ -515,7 +515,33 @@ Status: complete. Code checkpoint: `d361bb0 feat: 添加 OpenClaw 只读来源 p
 - [x] Commit the OpenClaw provider checkpoint with a Chinese commit message.
   - Evidence: `d361bb0 feat: 添加 OpenClaw 只读来源 provider`.
 
-Review: OpenClaw local-state read-only provider is now the first real-source provider boundary. It reads only `agents.json` under an explicit `rootPath`, maps sanitized OpenClaw Agent/task summaries into a validated Runtime Snapshot, supports disabled-provider `unknown` health, blocks privacy probe payloads with exit `30`, degrades timeout simulations with exit `10`, and does not alter fixture-mode output. Real Codex provider, local scanner reads, logs ingestion, source health history UI, local-guarded mutations, and dangerous commands remain not completed.
+Review: OpenClaw local-state read-only provider is now the first real-source provider boundary. It reads only `agents.json` under an explicit `rootPath`, maps sanitized OpenClaw Agent/task summaries into a validated Runtime Snapshot, supports disabled-provider `unknown` health, blocks privacy probe payloads with exit `30`, degrades timeout simulations with exit `10`, and does not alter fixture-mode output. Codex is now completed in the next checkpoint. Local scanner reads, logs ingestion, source health history UI, local-guarded mutations, and dangerous commands remain not completed.
+
+## Phase 8 Codex Read-Only Provider Checkpoint
+
+Status: complete. Code checkpoint: `60aea9f feat: 添加 Codex 只读来源 provider`. Scope: add the next read-only provider boundary for Codex session indexes behind source config. Local scanner reads, logs ingestion, local-guarded mutations, and dangerous commands remain disabled.
+
+- [x] Confirm startup git status, current branch, and latest handoff/status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `6b8ef84 docs: 记录 ClawPerch V5 Phase 8 OpenClaw provider 状态`.
+- [x] Review user-provided AGENTS.md instructions, lessons, todo, V5 checklist, next-startup prompt, Phase 8 specs/plans, ADRs 0001-0005, and current adapter/source-config boundaries.
+- [x] Plan and check in before implementation.
+  - Plan: write Codex provider Red tests first, confirm expected failures, then add the minimum adapter/provider implementation needed to pass without enabling local scanner/log real reads or dangerous commands.
+- [x] Write Codex provider Red tests covering source config enabled/disabled behavior.
+- [x] Write Codex provider Red tests covering session root canonical path validation.
+- [x] Write Codex provider Red tests covering provider-specific privacy probes.
+- [x] Write Codex provider Red tests covering source health degradation.
+- [x] Write Codex provider Red tests covering fixture deterministic regression and OpenClaw provider non-regression.
+- [x] Run the focused Red test command and record the expected failure output.
+  - Red evidence: `python3 -m pytest packages/runtime-adapter/py/tests/test_runtime_adapter.py -q -k "codex_provider or codex_relative or codex_privacy or codex_timeout or codex_local_readonly"` failed with 6 failures because enabled `codex-session-index` still returned `SourceConfigInvalid` and privacy/degradation cases could not reach Codex payload loading.
+- [x] Implement the minimum Codex read-only provider boundary behind `codex-session-index`.
+  - Evidence: `packages/runtime-adapter/py/clawperch_adapter/providers.py` now dispatches `codex-session-index` to explicit `sessionRoots/*/sessions.json`, canonicalizes absolute/relative roots, rejects relative root escapes, scans the raw Codex session envelope before mapping summaries, and still rejects local scanner/log real reads in this checkpoint.
+- [x] Run focused Green verification plus fixture/privacy/Command Broker regressions.
+  - Green evidence: focused Codex provider tests passed with 7 tests; focused OpenClaw non-regression passed with 6 tests; full adapter pytest passed with 30 tests; `pnpm validate:runtime-fixtures` passed with 10 tests; `pnpm --filter @clawperch/runtime-contract test -- --run source-config` passed with 5 tests; `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml source_config` passed with 7 source-config command/storage tests; `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test command_broker` passed with 9 tests; focused desktop settings/source/command tests passed with 31 tests; `pnpm test` passed with 76 total JS/TS tests; `pnpm typecheck`, `pnpm build`, full Cargo tests, Cargo Clippy, Playwright fixture journeys with 6 tests, sensitive-marker scan over 22 files, and `git diff --check` all passed.
+- [x] Update V5 checklist, this todo file, and next-startup prompt with completed/unfinished scope and verification evidence.
+- [x] Commit the Codex provider checkpoint with a Chinese commit message.
+  - Evidence: `60aea9f feat: 添加 Codex 只读来源 provider`.
+
+Review: Codex session-index read-only provider is now the second real-source provider boundary. It reads only `sessions.json` under explicit `sessionRoots`, maps sanitized Codex session/task summaries into a validated Runtime Snapshot, supports disabled-provider `unknown` health through existing semantics, blocks provider-specific privacy probes with exit `30`, degrades timeout simulations with exit `10`, preserves OpenClaw payloads when Codex is degraded, and does not alter fixture-mode output. Local scanner reads, logs ingestion, source health history UI, local-guarded mutations, and dangerous commands remain not completed.
 
 ## Review
 

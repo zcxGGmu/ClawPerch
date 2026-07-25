@@ -61,7 +61,8 @@ Current branch state:
 - Phase 8 Task 2 SQLite source-config storage checkpoint: `3076a3d feat: 持久化 source config 并校验 allowlist`.
 - Phase 8 Task 3 Tauri source-config command checkpoint: `bdb777d feat: 暴露 source config 本地命令`; path-preview validation fix checkpoint: `d0f1ce7 fix: 校验 source config 路径预览`.
 - Phase 8 source-config completion status checkpoint is `43ac5b7 docs: 记录 ClawPerch V5 Phase 8 source config 完成状态`.
-- Phase 8 OpenClaw read-only provider checkpoint is `d361bb0 feat: 添加 OpenClaw 只读来源 provider`. Next implementation action is Codex read-only provider Red tests behind source config.
+- Phase 8 OpenClaw read-only provider checkpoint is `d361bb0 feat: 添加 OpenClaw 只读来源 provider`.
+- Phase 8 Codex read-only provider checkpoint is `60aea9f feat: 添加 Codex 只读来源 provider`. Next implementation action is the local scanner read-only provider checkpoint behind source config.
 
 Completed:
 
@@ -105,18 +106,19 @@ Completed:
   - Evidence: command checkpoint `bdb777d`; review-fix checkpoint `d0f1ce7`; `get_source_config`, `save_source_config`, and `preview_source_config_path` are registered in Tauri and backed by SQLite storage; path preview now reuses storage allowlist/canonical validation. Verification passed: focused source-config command tests with 4 tests, source-config Cargo filter, Rust fmt check, Command Broker regression with 7 tests, Cargo Clippy with `-D warnings`, and `git diff --check`.
 - Phase 8 OpenClaw read-only provider checkpoint completed.
   - Evidence: code checkpoint `d361bb0 feat: 添加 OpenClaw 只读来源 provider`; Red OpenClaw tests failed first because enabled `openclaw-local-state` still returned `SourceConfigInvalid`; Green verification passed with focused OpenClaw provider tests, full adapter pytest with 23 tests, fixture validation, source-config contract/storage tests, Command Broker regression, desktop settings/source/command tests, root tests/typecheck/build, full Cargo tests, Cargo Clippy, Playwright fixture journeys, sensitive-marker scan, and `git diff --check`.
+- Phase 8 Codex read-only provider checkpoint completed.
+  - Evidence: code checkpoint `60aea9f feat: 添加 Codex 只读来源 provider`; Red Codex tests failed first because enabled `codex-session-index` still returned `SourceConfigInvalid`; Green verification passed with focused Codex provider tests, OpenClaw non-regression, full adapter pytest with 30 tests, fixture validation, source-config contract/storage tests, Command Broker regression, desktop settings/source/command tests, root tests/typecheck/build, full Cargo tests, Cargo Clippy, Playwright fixture journeys, sensitive-marker scan, and `git diff --check`.
 
 Not completed:
 
-- Phase 8 Codex read-only provider is not completed yet.
 - Phase 8 local scanner read-only provider is not completed yet.
 - Source health history UI, provider-specific docs, local-guarded mutations, and dangerous command execution are not completed.
 - Cross-cutting security/privacy, documentation, review, and merge trackers remain mostly open until implementation produces executable evidence.
 
 Recommended next action:
 
-- Continue Phase 8 with the Codex read-only provider checkpoint, starting with Red tests for source config enable/disable, session root canonical path, privacy probe, source health degradation, fixture determinism, and OpenClaw provider non-regression.
-- Do not enable local scanner reads, logs ingestion, local-guarded mutation, or dangerous commands; Codex real reads must remain behind source config and Red tests.
+- Continue Phase 8 with the local scanner read-only provider checkpoint, starting with Red tests for allowlisted root metadata reads, symlink/root escape rejection, scan budgets, privacy probes, source health degradation, fixture determinism, and OpenClaw/Codex provider non-regression.
+- Do not enable logs ingestion, local-guarded mutation, or dangerous commands; local scanner reads must remain allowlist-only and behind Red tests.
 - Before any next code edits, run `git status --short --branch` and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, the Phase 8 source integration spec, and the V5 implementation plan.
 
 Restart prompt:
@@ -843,27 +845,30 @@ Checklist:
   - Evidence: focused source-config, Rust source_config, command_broker, adapter pytest, fixture validation, desktop focused tests/typecheck, sensitive-marker scan, `git diff --check`, and Playwright fixture journeys passed. E2E strict-role regression was fixed in `65cf1c9 fix: 稳定设置状态可访问定位`.
 - [x] Add read-only OpenClaw provider behind source config.
   - Evidence: code checkpoint `d361bb0 feat: 添加 OpenClaw 只读来源 provider`; adapter now reads only `rootPath/agents.json` for `openclaw-local-state`, canonicalizes/rejects unsafe roots, blocks privacy probes with exit `30`, degrades timeout simulation with exit `10`, and keeps Codex/localScanner/log real reads disabled.
-- [ ] Add read-only Codex session provider behind source config.
+- [x] Add read-only Codex session provider behind source config.
+  - Evidence: code checkpoint `60aea9f feat: 添加 Codex 只读来源 provider`; adapter now reads only `sessionRoots/*/sessions.json` for `codex-session-index`, canonicalizes/rejects unsafe roots, blocks Codex privacy probes with exit `30`, degrades timeout simulation with exit `10`, and keeps localScanner/log real reads disabled.
 - [ ] Add local scanner source health history.
 - [ ] Add provider-specific error states.
 - [ ] Add real-source privacy probe samples.
 - [x] Add tests proving one provider failure does not break fixture mode.
-  - Evidence: `test_openclaw_local_readonly_does_not_change_fixture_generation` proves a local-readonly OpenClaw run does not alter deterministic fixture output; `pnpm validate:runtime-fixtures` passed with 10 tests.
-- [ ] Add tests proving one provider failure does not break other enabled providers.
+  - Evidence: `test_openclaw_local_readonly_does_not_change_fixture_generation` and `test_codex_local_readonly_does_not_change_fixture_generation` prove local-readonly provider runs do not alter deterministic fixture output; `pnpm validate:runtime-fixtures` passed with 10 tests.
+- [x] Add tests proving one provider failure does not break other enabled providers.
+  - Evidence: `test_codex_local_readonly_failure_does_not_break_openclaw_payload` proves a degraded Codex source returns exit `10` while OpenClaw payload still maps into the Runtime Snapshot.
 - [ ] Add UI source health inspection without raw logs.
 - [ ] Add documentation for configuring real sources.
-- [ ] Commit first real-source integration in read-only mode.
+- [x] Commit first real-source integration in read-only mode.
+  - Evidence: OpenClaw checkpoint `d361bb0` and Codex checkpoint `60aea9f` are both read-only provider commits.
 
 Phase 8 verification:
 
 - [x] Fixture mode remains deterministic.
-  - Evidence: Task 6 adapter regression compares fixture output before/after source-config v1 shape and `pnpm validate:runtime-fixtures` passed.
+  - Evidence: Task 6 adapter regression compares fixture output before/after source-config v1 shape; OpenClaw and Codex fixture determinism tests passed; `pnpm validate:runtime-fixtures` passed.
 - [x] Real provider can be disabled independently.
-  - Evidence: `test_local_readonly_disabled_openclaw_reports_unknown_without_payload` passed; disabled OpenClaw reports `sourceHealth.openclaw.state = unknown` and contributes no OpenClaw Agent payload.
+  - Evidence: disabled OpenClaw and disabled Codex semantics report `sourceHealth.<provider>.state = unknown` and contribute no disabled-provider payload.
 - [x] Privacy sanitizer blocks injected sensitive fields from real provider samples.
-  - Evidence: `test_local_readonly_openclaw_privacy_probe_returns_exit_30` passed and writes no output snapshot; source-config path privacy probes also remain green.
+  - Evidence: `test_local_readonly_openclaw_privacy_probe_returns_exit_30` and `test_local_readonly_codex_privacy_probe_returns_exit_30` passed and write no output snapshot; source-config path privacy probes also remain green.
 - [x] Source failure creates degraded source health, not UI crash.
-  - Evidence: `test_local_readonly_openclaw_timeout_degrades_source_health` passed with adapter exit `10`, valid local-readonly Runtime Snapshot, and `sourceHealth.openclaw.state = degraded`.
+  - Evidence: OpenClaw and Codex timeout degradation tests passed with adapter exit `10`, valid local-readonly Runtime Snapshots, and degraded provider source health.
 - [x] Read-only source integration does not enable guarded or dangerous commands.
   - Evidence: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test command_broker` passed with 9 tests; dangerous `execute_shell_command` remains blocked in fixture, local-readonly, and local-guarded contexts.
 - [x] Command Broker dangerous commands remain blocked in fixture, local-readonly, and local-guarded contexts.
@@ -874,9 +879,9 @@ Phase 8 source-config checkpoint exit criteria:
 - [x] Source-config contract/persistence checkpoint is verified end to end.
   - Evidence: Task 9 full gate and Playwright fixture journeys passed after `65cf1c9`; real providers remain disabled.
 - [x] First real source can feed Runtime Snapshot safely.
-  - Evidence: OpenClaw local-state provider checkpoint `d361bb0` maps allowlisted `agents.json` summaries into a validated local-readonly Runtime Snapshot; full adapter pytest passed with 23 tests.
+  - Evidence: OpenClaw local-state provider checkpoint `d361bb0` maps allowlisted `agents.json` summaries, and Codex session-index provider checkpoint `60aea9f` maps allowlisted `sessions.json` summaries into validated local-readonly Runtime Snapshots; full adapter pytest passed with 30 tests.
 - [x] Real-source integration remains behind adapter and source-config boundaries.
-  - Evidence: OpenClaw real-source parsing lives in `packages/runtime-adapter/py/clawperch_adapter/providers.py`; React continues to use service/validated snapshot boundaries, and Codex/localScanner/log real reads remain rejected in this checkpoint.
+  - Evidence: OpenClaw and Codex real-source parsing live in `packages/runtime-adapter/py/clawperch_adapter/providers.py`; React continues to use service/validated snapshot boundaries, and localScanner/log real reads remain rejected in this checkpoint.
 
 ## Cross-Cutting: Security and Privacy Tracker
 
@@ -969,5 +974,5 @@ Use this section for intentional deferrals. Include reason and re-entry conditio
   - Evidence: code checkpoint `5e4b882`; broker tests, command UI/service tests, RuntimeSnapshotPanel regression, root verification, full Cargo tests, clippy, Playwright command preview, sensitive-marker scan over 17 files, and `git diff --check` passed.
 - [x] V5 Phase 7 release candidate completed.
   - Evidence: Task 9 code checkpoint `3976b37`; Task 10 code checkpoint `466020c`; `python3 scripts/verify_v5_release_candidate.py` passed with Task 9 local gate, production dependency audit, Cargo verification, adapter pytest, Tauri debug `.app` bundle, packaged app process launch smoke, packaged marker scan, and `git diff --check`.
-- [ ] V5 Phase 8 real-source integration remains next.
-  - Next action: execute source config Task 3 Tauri source-config load/save/path-preview commands before enabling any real providers.
+- [ ] V5 Phase 8 real-source integration remains in progress.
+  - Next action: execute the local scanner read-only provider checkpoint after OpenClaw `d361bb0` and Codex `60aea9f`; keep logs ingestion, local-guarded mutations, and dangerous commands disabled.
