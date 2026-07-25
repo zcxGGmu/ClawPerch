@@ -5,6 +5,10 @@ import {
   type AppSettings,
   type SettingsService,
 } from "../../services/settingsService";
+import {
+  DEFAULT_SOURCE_CONFIG,
+  type SourceConfigService,
+} from "../../services/sourceConfigService";
 import { SettingsPanel } from "./SettingsPanel";
 
 function createSettingsService(initialSettings: AppSettings): SettingsService {
@@ -39,6 +43,42 @@ function createSettingsService(initialSettings: AppSettings): SettingsService {
       ok: true as const,
       clearedSnapshots: 2,
       completedAt: "2026-07-25T05:03:00Z",
+    })),
+  };
+}
+
+function createSourceConfigTestService(
+  initialConfig = DEFAULT_SOURCE_CONFIG,
+): SourceConfigService {
+  let currentConfig = initialConfig;
+
+  return {
+    load: vi.fn(async () => ({
+      ok: true as const,
+      config: currentConfig,
+      completedAt: "2026-07-25T06:00:00Z",
+    })),
+    save: vi.fn(async (config) => {
+      currentConfig = config;
+      return {
+        ok: true as const,
+        config: currentConfig,
+        completedAt: "2026-07-25T06:01:00Z",
+      };
+    }),
+    resetToDisabledDefaults: vi.fn(async () => {
+      currentConfig = DEFAULT_SOURCE_CONFIG;
+      return {
+        ok: true as const,
+        config: currentConfig,
+        completedAt: "2026-07-25T06:02:00Z",
+      };
+    }),
+    previewPath: vi.fn(async (rawPath) => ({
+      ok: true as const,
+      canonicalPath: rawPath.trim(),
+      allowed: rawPath.trim().length > 0,
+      completedAt: "2026-07-25T06:03:00Z",
     })),
   };
 }
@@ -98,5 +138,81 @@ describe("SettingsPanel", () => {
       expect(service.clearSnapshotCache).toHaveBeenCalled();
     });
     expect(await screen.findByText("已清理 2 个快照")).toBeInTheDocument();
+  });
+
+  it("shows disabled provider state and does not read real sources by default", async () => {
+    render(
+      <SettingsPanel
+        service={createSettingsService(DEFAULT_APP_SETTINGS)}
+        sourceConfigService={createSourceConfigTestService()}
+      />,
+    );
+
+    expect(await screen.findByText("OpenClaw 未启用")).toBeInTheDocument();
+    expect(screen.getByText("Codex 未启用")).toBeInTheDocument();
+    expect(screen.getByText("Local Scanner 未启用")).toBeInTheDocument();
+    expect(screen.getByText("Logs 未启用")).toBeInTheDocument();
+  });
+
+  it("blocks enabling OpenClaw until a canonical path is previewed", async () => {
+    const sourceConfigService = createSourceConfigTestService();
+    render(
+      <SettingsPanel
+        service={createSettingsService(DEFAULT_APP_SETTINGS)}
+        sourceConfigService={sourceConfigService}
+      />,
+    );
+
+    fireEvent.click(await screen.findByRole("checkbox", { name: "启用 OpenClaw" }));
+    fireEvent.click(screen.getByRole("button", { name: "保存来源配置" }));
+
+    expect(await screen.findByText("启用 OpenClaw 前需要先添加并预览路径")).toBeInTheDocument();
+    expect(sourceConfigService.save).not.toHaveBeenCalled();
+  });
+
+  it("persists Local Scanner scan budgets through the source config service", async () => {
+    const sourceConfigService = createSourceConfigTestService();
+    render(
+      <SettingsPanel
+        service={createSettingsService(DEFAULT_APP_SETTINGS)}
+        sourceConfigService={sourceConfigService}
+      />,
+    );
+
+    fireEvent.change(await screen.findByRole("spinbutton", { name: "Local Scanner 最大深度" }), {
+      target: { value: "6" },
+    });
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Local Scanner 最大文件数" }), {
+      target: { value: "1200" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "保存来源配置" }));
+
+    await waitFor(() => {
+      expect(sourceConfigService.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          providers: expect.objectContaining({
+            localScanner: expect.objectContaining({
+              maxDepth: 6,
+              maxFiles: 1200,
+            }),
+          }),
+        }),
+      );
+    });
+  });
+
+  it("keeps fixture-safe reset visible after source config edits", async () => {
+    const sourceConfigService = createSourceConfigTestService();
+    render(
+      <SettingsPanel
+        service={createSettingsService(DEFAULT_APP_SETTINGS)}
+        sourceConfigService={sourceConfigService}
+      />,
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "恢复来源安全默认" }));
+
+    expect(await screen.findByText("所有真实来源已关闭")).toBeInTheDocument();
+    expect(screen.getByText("fixture")).toBeInTheDocument();
   });
 });

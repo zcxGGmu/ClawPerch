@@ -5,20 +5,55 @@ import {
   type AppSettings,
   type SettingsService,
 } from "../../services/settingsService";
+import {
+  createSourceConfigService,
+  DEFAULT_SOURCE_CONFIG,
+  type SourceConfigService,
+} from "../../services/sourceConfigService";
+import type { SourceConfig } from "@clawperch/runtime-contract";
 import { copy } from "../copy";
 
 interface SettingsPanelProps {
   service?: SettingsService;
+  sourceConfigService?: SourceConfigService;
 }
 
 type SaveStatus = "idle" | "loading" | "saved" | "error";
+type SourceProviderKey = keyof SourceConfig["providers"];
+type SourcePathProviderKey = "openclaw" | "codex" | "localScanner" | "logs";
 
-export function SettingsPanel({ service }: SettingsPanelProps) {
+const SOURCE_PROVIDER_LABELS: Record<SourceProviderKey, string> = {
+  openclaw: "OpenClaw",
+  codex: "Codex",
+  localScanner: "Local Scanner",
+  logs: "Logs",
+};
+
+const SOURCE_PATH_LABELS: Record<SourcePathProviderKey, string> = {
+  openclaw: "OpenClaw 路径",
+  codex: "Codex 路径",
+  localScanner: "Local Scanner 根目录",
+  logs: "Logs 根目录",
+};
+
+export function SettingsPanel({ service, sourceConfigService }: SettingsPanelProps) {
   const settingsService = useMemo(() => service ?? createSettingsService(), [service]);
+  const activeSourceConfigService = useMemo(
+    () => sourceConfigService ?? createSourceConfigService(),
+    [sourceConfigService],
+  );
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_APP_SETTINGS);
+  const [sourceConfig, setSourceConfig] = useState<SourceConfig>(DEFAULT_SOURCE_CONFIG);
+  const [sourcePathInputs, setSourcePathInputs] = useState<Record<SourcePathProviderKey, string>>({
+    openclaw: DEFAULT_SOURCE_CONFIG.providers.openclaw.rootPath ?? "",
+    codex: DEFAULT_SOURCE_CONFIG.providers.codex.sessionRoots?.[0] ?? "",
+    localScanner: DEFAULT_SOURCE_CONFIG.providers.localScanner.allowlistedRoots?.[0] ?? "",
+    logs: DEFAULT_SOURCE_CONFIG.providers.logs.allowlistedRoots?.[0] ?? "",
+  });
   const [refreshInterval, setRefreshInterval] = useState(String(DEFAULT_APP_SETTINGS.refreshIntervalSeconds));
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [message, setMessage] = useState<string>("设置正在加载");
+  const [sourceMessage, setSourceMessage] = useState<string>("来源配置正在加载");
 
   useEffect(() => {
     let mounted = true;
@@ -46,6 +81,32 @@ export function SettingsPanel({ service }: SettingsPanelProps) {
       mounted = false;
     };
   }, [settingsService]);
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadSourceConfig() {
+      const result = await activeSourceConfigService.load();
+
+      if (!mounted) {
+        return;
+      }
+
+      if (result.ok) {
+        setSourceConfig(result.config);
+        setSourcePathInputs(pathsFromSourceConfig(result.config));
+        setSourceMessage("来源配置已加载");
+      } else {
+        setSourceMessage(result.error.message);
+      }
+    }
+
+    void loadSourceConfig();
+
+    return () => {
+      mounted = false;
+    };
+  }, [activeSourceConfigService]);
 
   async function handleSave() {
     const nextRefreshInterval = Number(refreshInterval);
@@ -92,6 +153,94 @@ export function SettingsPanel({ service }: SettingsPanelProps) {
 
     setSaveStatus("error");
     setMessage(result.error.message);
+  }
+
+  function toggleProvider(provider: SourceProviderKey) {
+    setSourceConfig((current) => ({
+      ...current,
+      providers: {
+        ...current.providers,
+        [provider]: {
+          ...current.providers[provider],
+          enabled: !current.providers[provider].enabled,
+        },
+      },
+    }));
+  }
+
+  function updateScannerBudget(key: "maxDepth" | "maxFiles", value: number) {
+    setSourceConfig((current) => ({
+      ...current,
+      providers: {
+        ...current.providers,
+        localScanner: {
+          ...current.providers.localScanner,
+          [key]: value,
+        },
+      },
+    }));
+  }
+
+  function updatePathInput(provider: SourcePathProviderKey, value: string) {
+    setSourcePathInputs((current) => ({
+      ...current,
+      [provider]: value,
+    }));
+  }
+
+  async function handlePreviewPath(provider: SourcePathProviderKey) {
+    const rawPath = sourcePathInputs[provider];
+    const result = await activeSourceConfigService.previewPath(rawPath);
+
+    if (!result.ok) {
+      setSourceMessage(result.error.message);
+      return;
+    }
+
+    if (!result.allowed) {
+      setSourceMessage(`${SOURCE_PROVIDER_LABELS[provider]} 路径不在允许范围内`);
+      return;
+    }
+
+    setSourceConfig((current) => applyPreviewedPath(current, provider, result.canonicalPath));
+    setSourcePathInputs((current) => ({
+      ...current,
+      [provider]: result.canonicalPath,
+    }));
+    setSourceMessage(`${SOURCE_PROVIDER_LABELS[provider]} 路径已预览`);
+  }
+
+  async function handleSaveSourceConfig() {
+    const pathMessage = firstMissingEnabledPathMessage(sourceConfig);
+
+    if (pathMessage) {
+      setSourceMessage(pathMessage);
+      return;
+    }
+
+    const result = await activeSourceConfigService.save(sourceConfig);
+
+    if (result.ok) {
+      setSourceConfig(result.config);
+      setSourcePathInputs(pathsFromSourceConfig(result.config));
+      setSourceMessage("来源配置已保存");
+      return;
+    }
+
+    setSourceMessage(result.error.message);
+  }
+
+  async function handleResetSourceConfig() {
+    const result = await activeSourceConfigService.resetToDisabledDefaults();
+
+    if (result.ok) {
+      setSourceConfig(result.config);
+      setSourcePathInputs(pathsFromSourceConfig(result.config));
+      setSourceMessage("所有真实来源已关闭");
+      return;
+    }
+
+    setSourceMessage(result.error.message);
   }
 
   return (
@@ -143,6 +292,164 @@ export function SettingsPanel({ service }: SettingsPanelProps) {
       <p className="settings-panel__status" role="status">
         {message}
       </p>
+      <section className="settings-panel__sources" aria-label={copy.settings.sourcesTitle}>
+        <div className="panel-heading">
+          <h3>{copy.settings.sourcesTitle}</h3>
+          <p>{copy.settings.sourcesBody}</p>
+        </div>
+        <div className="settings-panel__source-list">
+          {(Object.keys(SOURCE_PROVIDER_LABELS) as SourceProviderKey[]).map((provider) => {
+            const enabled = sourceConfig.providers[provider].enabled;
+            const label = SOURCE_PROVIDER_LABELS[provider];
+
+            return (
+              <label className="settings-panel__source-row" key={provider}>
+                <input
+                  aria-label={`启用 ${label}`}
+                  type="checkbox"
+                  checked={enabled}
+                  onChange={() => toggleProvider(provider)}
+                />
+                <span>{enabled ? `${label} 已启用` : `${label} 未启用`}</span>
+              </label>
+            );
+          })}
+        </div>
+        {(Object.keys(SOURCE_PATH_LABELS) as SourcePathProviderKey[]).map((provider) => (
+          <div className="settings-panel__path-row" key={provider}>
+            <label className="settings-panel__field">
+              <span>{SOURCE_PATH_LABELS[provider]}</span>
+              <input
+                aria-label={SOURCE_PATH_LABELS[provider]}
+                type="text"
+                value={sourcePathInputs[provider]}
+                onChange={(event) => updatePathInput(provider, event.target.value)}
+              />
+            </label>
+            <button type="button" onClick={() => void handlePreviewPath(provider)}>
+              预览 {SOURCE_PROVIDER_LABELS[provider]} 路径
+            </button>
+          </div>
+        ))}
+        <label className="settings-panel__field">
+          <span>Local Scanner 最大深度</span>
+          <input
+            aria-label="Local Scanner 最大深度"
+            min={1}
+            max={8}
+            type="number"
+            value={sourceConfig.providers.localScanner.maxDepth}
+            onChange={(event) => updateScannerBudget("maxDepth", Number(event.target.value))}
+          />
+        </label>
+        <label className="settings-panel__field">
+          <span>Local Scanner 最大文件数</span>
+          <input
+            aria-label="Local Scanner 最大文件数"
+            min={1}
+            max={5000}
+            type="number"
+            value={sourceConfig.providers.localScanner.maxFiles}
+            onChange={(event) => updateScannerBudget("maxFiles", Number(event.target.value))}
+          />
+        </label>
+        <div className="settings-panel__actions">
+          <button type="button" onClick={() => void handleSaveSourceConfig()}>
+            保存来源配置
+          </button>
+          <button type="button" onClick={() => void handleResetSourceConfig()}>
+            恢复来源安全默认
+          </button>
+        </div>
+        <p className="settings-panel__status" role="status">
+          {sourceMessage}
+        </p>
+      </section>
     </section>
   );
+}
+
+function pathsFromSourceConfig(config: SourceConfig): Record<SourcePathProviderKey, string> {
+  return {
+    openclaw: config.providers.openclaw.rootPath ?? "",
+    codex: config.providers.codex.sessionRoots?.[0] ?? "",
+    localScanner: config.providers.localScanner.allowlistedRoots?.[0] ?? "",
+    logs: config.providers.logs.allowlistedRoots?.[0] ?? "",
+  };
+}
+
+function applyPreviewedPath(
+  config: SourceConfig,
+  provider: SourcePathProviderKey,
+  canonicalPath: string,
+): SourceConfig {
+  if (provider === "openclaw") {
+    return {
+      ...config,
+      providers: {
+        ...config.providers,
+        openclaw: {
+          ...config.providers.openclaw,
+          rootPath: canonicalPath,
+        },
+      },
+    };
+  }
+
+  if (provider === "codex") {
+    return {
+      ...config,
+      providers: {
+        ...config.providers,
+        codex: {
+          ...config.providers.codex,
+          sessionRoots: [canonicalPath],
+        },
+      },
+    };
+  }
+
+  if (provider === "localScanner") {
+    return {
+      ...config,
+      providers: {
+        ...config.providers,
+        localScanner: {
+          ...config.providers.localScanner,
+          allowlistedRoots: [canonicalPath],
+        },
+      },
+    };
+  }
+
+  return {
+    ...config,
+    providers: {
+      ...config.providers,
+      logs: {
+        ...config.providers.logs,
+        allowlistedRoots: [canonicalPath],
+      },
+    },
+  };
+}
+
+function firstMissingEnabledPathMessage(config: SourceConfig): string | undefined {
+  if (config.providers.openclaw.enabled && !config.providers.openclaw.rootPath?.trim()) {
+    return "启用 OpenClaw 前需要先添加并预览路径";
+  }
+
+  if (config.providers.codex.enabled && !config.providers.codex.sessionRoots?.length) {
+    return "启用 Codex 前需要先添加并预览路径";
+  }
+
+  if (config.providers.localScanner.enabled && !config.providers.localScanner.allowlistedRoots?.length) {
+    return "启用 Local Scanner 前需要先添加并预览路径";
+  }
+
+  if (config.providers.logs.enabled && !config.providers.logs.allowlistedRoots?.length) {
+    return "启用 Logs 前需要先添加并预览路径";
+  }
+
+  return undefined;
 }

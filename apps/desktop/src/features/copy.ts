@@ -48,6 +48,8 @@ export const copy = {
     title: "设置",
     placeholder: "设置已接入本地持久化",
     body: "管理本地刷新、隐私边界、快照保留和缓存清理。",
+    sourcesTitle: "来源配置",
+    sourcesBody: "真实来源默认关闭；fixture 模式不读取本机 OpenClaw、Codex、文件或日志。",
   },
 } as const;
 

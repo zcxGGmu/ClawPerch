@@ -686,6 +686,58 @@ select {
   padding: 0 10px;
 }
 
+.settings-panel__sources {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  padding-top: 16px;
+}
+
+.settings-panel__sources h3 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 16px;
+}
+
+.settings-panel__source-list {
+  display: grid;
+  gap: 8px;
+}
+
+.settings-panel__source-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+  color: #dbeafe;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.settings-panel__source-row input {
+  width: 16px;
+  height: 16px;
+  accent-color: #50cba5;
+}
+
+.settings-panel__path-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.settings-panel__path-row button {
+  min-height: 36px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 8px;
+  color: #dbeafe;
+  background: rgba(30, 41, 59, 0.72);
+  padding: 0 10px;
+  cursor: pointer;
+}
+
 .settings-panel__actions {
   display: grid;
   gap: 8px;
