@@ -68,23 +68,30 @@ def build_runtime_snapshot(
     agents: List[Dict[str, Any]] = []
     tasks: List[Dict[str, Any]] = []
 
-    for item in sources["openclaw"].payload["agents"]:
-        agent, task = agent_from_openclaw(item)
-        agents.append(agent)
-        if task:
+    openclaw_source = sources.get("openclaw")
+    if openclaw_source and openclaw_source.enabled:
+        for item in openclaw_source.payload["agents"]:
+            agent, task = agent_from_openclaw(item)
+            agents.append(agent)
+            if task:
+                tasks.append(task)
+
+    local_source = sources.get("localScanner")
+    if local_source and local_source.enabled:
+        for item in local_source.payload["processes"]:
+            agent, task = agent_from_local(item)
+            agents.append(agent)
             tasks.append(task)
 
-    for item in sources["localScanner"].payload["processes"]:
-        agent, task = agent_from_local(item)
-        agents.append(agent)
-        tasks.append(task)
+    codex_source = sources.get("codex")
+    if codex_source and codex_source.enabled:
+        for item in codex_source.payload["sessions"]:
+            agent, task = agent_from_codex(item)
+            agents.append(agent)
+            tasks.append(task)
 
-    for item in sources["codex"].payload["sessions"]:
-        agent, task = agent_from_codex(item)
-        agents.append(agent)
-        tasks.append(task)
-
-    events = [event_from_log(item) for item in sources["logs"].payload["events"]]
+    logs_source = sources.get("logs")
+    events = [event_from_log(item) for item in logs_source.payload["events"]] if logs_source and logs_source.enabled else []
     cost_summary = build_cost_summary(agents)
     governance = build_governance_signals(agents, tasks, events, cost_summary)
     status_rank = {item["status"]: item["sortRank"] for item in STATUS_DEFINITIONS}
@@ -282,6 +289,13 @@ def build_source_health(sources: Dict[str, ProviderSource]) -> Dict[str, Dict[st
         "logs": {"state": "degraded", "label": "Evidence Logs Fixture", "reason": "ROUTER 最近日志缺失"},
     }
     for provider_name, source in sources.items():
+        if not source.enabled:
+            health[provider_name] = {
+                "state": "unknown",
+                "label": f"{health[provider_name]['label']} disabled",
+                "reason": source.health_reason,
+            }
+            continue
         if source.health_state == "degraded":
             health[provider_name] = {
                 "state": "degraded",

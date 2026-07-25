@@ -58,8 +58,8 @@ def generate(args: argparse.Namespace) -> int:
     output_path = Path(args.output)
     try:
         config_path = Path(args.sources)
-        config = load_source_config(config_path)
-        sources = load_provider_sources(config_path)
+        config = load_source_config(config_path, mode=args.mode)
+        sources = load_provider_sources(config_path, mode=args.mode)
         snapshot = build_runtime_snapshot(
             sources,
             mode=args.mode,

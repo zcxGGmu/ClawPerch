@@ -28,7 +28,12 @@ FORBIDDEN_MARKERS = [
 ]
 
 
-def run_adapter(tmp_path: Path, config_path: Path, *extra_args: str) -> subprocess.CompletedProcess[str]:
+def run_adapter(
+    tmp_path: Path,
+    config_path: Path,
+    *extra_args: str,
+    mode: str = "fixture",
+) -> subprocess.CompletedProcess[str]:
     output_path = tmp_path / "runtime-snapshot.json"
     env = os.environ.copy()
     env["PYTHONPATH"] = str(PY_ROOT)
@@ -43,7 +48,7 @@ def run_adapter(tmp_path: Path, config_path: Path, *extra_args: str) -> subproce
             "--output",
             str(output_path),
             "--mode",
-            "fixture",
+            mode,
             "--privacy",
             "strict",
             *extra_args,
@@ -60,9 +65,9 @@ def load_output(tmp_path: Path) -> dict[str, Any]:
     return json.loads((tmp_path / "runtime-snapshot.json").read_text(encoding="utf-8"))
 
 
-def assert_runtime_snapshot_contract(snapshot: dict[str, Any]) -> None:
+def assert_runtime_snapshot_contract(snapshot: dict[str, Any], expected_mode: str = "fixture") -> None:
     assert snapshot["schemaVersion"] == "clawperch.agent-runtime-state.v2"
-    assert snapshot["mode"] == "fixture"
+    assert snapshot["mode"] == expected_mode
     assert snapshot["privacyMode"] == {
         "hideRawPrompt": True,
         "hideSecrets": True,
@@ -230,3 +235,44 @@ def test_unexpected_provider_error_returns_exit_50_with_sanitized_summary(tmp_pa
     assert "AdapterUnavailable" in result.stdout
     assert not (tmp_path / "runtime-snapshot.json").exists()
     assert_sanitized_text(result.stdout, result.stderr)
+
+
+def test_local_readonly_disabled_codex_reports_unknown_without_codex_payload(tmp_path: Path) -> None:
+    config = read_config()
+    config["schemaVersion"] = "clawperch.source-config.v1"
+    config["mode"] = "local-readonly"
+    config["privacy"] = "strict"
+    for provider in config["providers"].values():
+        provider["path"] = str(FIXTURES / provider["path"])
+    config["providers"]["codex"]["enabled"] = False
+    config["providers"]["openclaw"]["kind"] = "openclaw-fixture"
+    config["providers"]["localScanner"]["kind"] = "local-scanner-fixture"
+    config["providers"]["logs"]["kind"] = "logs-fixture"
+    config_path = write_config(tmp_path, config)
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 0
+    snapshot = load_output(tmp_path)
+    assert_runtime_snapshot_contract(snapshot, expected_mode="local-readonly")
+    assert snapshot["sourceHealth"]["codex"]["state"] == "unknown"
+    assert all(agent["provider"] != "codex" for agent in snapshot["agents"])
+
+
+def test_fixture_generation_ignores_saved_real_source_config_shape(tmp_path: Path) -> None:
+    fixture_result = run_adapter(tmp_path, SOURCE_CONFIG)
+    assert fixture_result.returncode == 0
+    fixture_snapshot = load_output(tmp_path)
+
+    config = read_config()
+    config["schemaVersion"] = "clawperch.source-config.v1"
+    config["mode"] = "fixture"
+    config["privacy"] = "strict"
+    config_path = write_config(tmp_path, config)
+    second_dir = tmp_path / "second"
+    second_dir.mkdir()
+
+    second_result = run_adapter(second_dir, config_path)
+
+    assert second_result.returncode == 0
+    assert load_output(second_dir) == fixture_snapshot

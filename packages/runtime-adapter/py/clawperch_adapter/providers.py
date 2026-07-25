@@ -27,17 +27,27 @@ class ProviderSource:
     payload: Dict[str, Any]
     health_state: str = "healthy"
     health_reason: str = ""
+    enabled: bool = True
 
 
-def load_provider_sources(config_path: Path) -> Dict[str, ProviderSource]:
-    config = load_source_config(config_path)
+def load_provider_sources(config_path: Path, mode: str = "fixture") -> Dict[str, ProviderSource]:
+    config = load_source_config(config_path, mode=mode)
     providers = config["providers"]
     sources: Dict[str, ProviderSource] = {}
 
     for provider_name in REQUIRED_PROVIDERS:
         provider_config = providers[provider_name]
         if not provider_config.get("enabled", False):
-            raise SourceConfigError(f"provider {provider_name} must be enabled for fixture generation")
+            if mode == "fixture":
+                raise SourceConfigError(f"provider {provider_name} must be enabled for fixture generation")
+            sources[provider_name] = ProviderSource(
+                name=provider_name,
+                payload={},
+                health_state="unknown",
+                health_reason="provider disabled by source config",
+                enabled=False,
+            )
+            continue
 
         simulate = provider_config.get("simulate")
         if simulate == "unexpected-error":
@@ -60,12 +70,13 @@ def load_provider_sources(config_path: Path) -> Dict[str, ProviderSource]:
             payload=payload,
             health_state=health_state,
             health_reason=reason,
+            enabled=True,
         )
 
     return sources
 
 
-def load_source_config(config_path: Path) -> Dict[str, Any]:
+def load_source_config(config_path: Path, mode: str = "fixture") -> Dict[str, Any]:
     try:
         config = json.loads(config_path.read_text(encoding="utf-8"))
     except FileNotFoundError as exc:
@@ -81,14 +92,17 @@ def load_source_config(config_path: Path) -> Dict[str, Any]:
         provider_config = providers.get(provider_name)
         if not isinstance(provider_config, dict):
             raise SourceConfigError(f"source config missing provider {provider_name}")
-        validate_provider_config(provider_name, provider_config)
+        validate_provider_config(provider_name, provider_config, mode=mode)
 
     return config
 
 
-def validate_provider_config(provider_name: str, provider_config: Mapping[str, Any]) -> None:
-    if provider_config.get("enabled") is not True:
+def validate_provider_config(provider_name: str, provider_config: Mapping[str, Any], mode: str = "fixture") -> None:
+    enabled = provider_config.get("enabled") is True
+    if not enabled and mode == "fixture":
         raise SourceConfigError(f"provider {provider_name} must set enabled true")
+    if not enabled:
+        return
     if not isinstance(provider_config.get("kind"), str) or not provider_config["kind"].strip():
         raise SourceConfigError(f"provider {provider_name} requires kind")
     if not isinstance(provider_config.get("path"), str) or not provider_config["path"].strip():
