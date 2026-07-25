@@ -465,7 +465,9 @@ Status: in progress. Startup evidence: `git status --short` returned clean outpu
   - Red evidence: `python3 -m pytest packages/runtime-adapter/py/tests -q -k privacy` failed because source-config path markers returned exit `0` instead of privacy exit `30`.
   - Green evidence: adapter pytest passed with 16 tests; `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test source_config_storage` passed with 6 tests; `python3 scripts/verify_sensitive_markers.py` passed across 22 files; `git diff --check` passed.
   - Code checkpoint: `0b49c54 test: 添加 source config 隐私红线回归`.
-- [ ] Task 8: lock Command Broker dangerous-command blocking regressions.
+- [x] Task 8: lock Command Broker dangerous-command blocking regressions.
+  - Regression evidence: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test command_broker` passed with 9 tests; `pnpm --filter @clawperch/desktop test -- --run commandService CommandPreviewDialog CommandDock` passed with 12 tests; `git diff --check` passed.
+  - Code checkpoint: `809c309 test: 固定危险命令阻断回归`.
 - [ ] Task 9: run full source-config checkpoint verification and refresh status handoff docs.
 
 ## Review

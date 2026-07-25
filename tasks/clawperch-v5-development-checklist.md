@@ -834,6 +834,8 @@ Checklist:
   - Evidence: code checkpoint `48ab990 feat: 支持 source config 禁用来源语义`; local-readonly disabled Codex now produces `sourceHealth.codex.state = unknown` and no Codex Agent payload while fixture generation remains deterministic.
 - [x] Add source-config privacy red tests.
   - Evidence: code checkpoint `0b49c54 test: 添加 source config 隐私红线回归`; adapter tests inject forbidden markers into source-config path fields and return exit `30`; Rust storage rejects token-like paths with sanitized error messages.
+- [x] Add Command Broker dangerous-block regression.
+  - Evidence: code checkpoint `809c309 test: 固定危险命令阻断回归`; broker integration tests prove `execute_shell_command` remains blocked in `fixture`, `local-readonly`, and `local-guarded`; frontend command service test proves dangerous preview IPC args contain no forbidden shell markers.
 - [ ] Add read-only OpenClaw provider behind source config.
 - [ ] Add read-only Codex session provider behind source config.
 - [ ] Add local scanner source health history.
@@ -854,7 +856,8 @@ Phase 8 verification:
   - Current evidence: source-config path privacy probes pass; provider-specific real-source samples remain open until real providers are introduced.
 - [ ] Source failure creates degraded source health, not UI crash.
 - [ ] Read-only source integration does not enable guarded or dangerous commands.
-- [ ] Command Broker dangerous commands remain blocked in fixture, local-readonly, and local-guarded contexts.
+- [x] Command Broker dangerous commands remain blocked in fixture, local-readonly, and local-guarded contexts.
+  - Evidence: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test command_broker` passed with 9 tests after adding local-readonly/local-guarded dangerous-command regressions.
 
 Phase 8 exit criteria:
 
