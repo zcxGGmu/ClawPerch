@@ -130,6 +130,21 @@ def write_codex_sessions(root: Path, payload: dict[str, Any] | None = None) -> P
     return state_path
 
 
+def write_local_scanner_workspace(root: Path) -> Path:
+    (root / "src").mkdir(parents=True, exist_ok=True)
+    (root / "docs").mkdir(parents=True, exist_ok=True)
+    (root / "node_modules" / "ignored").mkdir(parents=True, exist_ok=True)
+    (root / "target").mkdir(parents=True, exist_ok=True)
+    (root / "README.md").write_text("LOCAL_SCANNER_BODY_SHOULD_NOT_APPEAR\n", encoding="utf-8")
+    (root / "src" / "main.ts").write_text("export const app = 'clawperch';\n", encoding="utf-8")
+    (root / "docs" / "notes.md").write_text("metadata notes only\n", encoding="utf-8")
+    (root / "node_modules" / "ignored" / "package.js").write_text("ignored();\n", encoding="utf-8")
+    (root / "target" / "debug.log").write_text("ignored target output\n", encoding="utf-8")
+    (root / ".env.local").write_text("ignored dotenv value\n", encoding="utf-8")
+    (root / "local-secret.txt").write_text("ignored secret path\n", encoding="utf-8")
+    return root
+
+
 def local_readonly_openclaw_config(root_path: str, *, openclaw_enabled: bool = True) -> dict[str, Any]:
     config = read_config()
     config["schemaVersion"] = "clawperch.source-config.v1"
@@ -189,6 +204,48 @@ def local_readonly_codex_config(session_root: str, *, codex_enabled: bool = True
         "allowlistedRoots": [],
         "maxDepth": 4,
         "maxFiles": 500,
+        "includeGlobs": ["**/*"],
+        "excludeGlobs": [".git/**", "node_modules/**", "target/**", ".env*", "**/*secret*"],
+        "timeoutMs": 1500,
+    }
+    config["providers"]["logs"] = {
+        "enabled": True,
+        "kind": "logs-fixture",
+        "path": "logs_source.json",
+        "timeoutMs": 1000,
+    }
+    return config
+
+
+def local_readonly_local_scanner_config(
+    root_path: str,
+    *,
+    max_depth: int = 4,
+    max_files: int = 500,
+    local_scanner_enabled: bool = True,
+) -> dict[str, Any]:
+    config = read_config()
+    config["schemaVersion"] = "clawperch.source-config.v1"
+    config["mode"] = "local-readonly"
+    config["privacy"] = "strict"
+    config["providers"]["openclaw"] = {
+        "enabled": True,
+        "kind": "openclaw-fixture",
+        "path": "openclaw_agents.json",
+        "timeoutMs": 1500,
+    }
+    config["providers"]["codex"] = {
+        "enabled": False,
+        "kind": "codex-session-index",
+        "sessionRoots": [],
+        "timeoutMs": 1500,
+    }
+    config["providers"]["localScanner"] = {
+        "enabled": local_scanner_enabled,
+        "kind": "local-scanner-readonly",
+        "allowlistedRoots": [root_path] if root_path else [],
+        "maxDepth": max_depth,
+        "maxFiles": max_files,
         "includeGlobs": ["**/*"],
         "excludeGlobs": [".git/**", "node_modules/**", "target/**", ".env*", "**/*secret*"],
         "timeoutMs": 1500,
@@ -644,3 +701,154 @@ def test_codex_local_readonly_does_not_change_fixture_generation(tmp_path: Path)
     after_result = run_adapter(after_dir, SOURCE_CONFIG)
     assert after_result.returncode == 0
     assert load_output(after_dir) == fixture_snapshot
+
+
+def test_local_readonly_local_scanner_reads_allowlisted_root_metadata_without_file_bodies(tmp_path: Path) -> None:
+    scanner_root = write_local_scanner_workspace(tmp_path / "workspace")
+    config_path = write_config(tmp_path, local_readonly_local_scanner_config(str(scanner_root)))
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 0, result.stdout
+    snapshot = load_output(tmp_path)
+    assert_runtime_snapshot_contract(snapshot, expected_mode="local-readonly")
+    health = snapshot["sourceHealth"]["localScanner"]
+    assert health["state"] == "healthy"
+    assert health["label"] == "Local Scanner Read-Only Source"
+    assert "files=3" in health["reason"]
+    assert "extensions=.md:2,.ts:1" in health["reason"]
+    assert all(agent["provider"] != "local" for agent in snapshot["agents"])
+    snapshot_text = json.dumps(snapshot, ensure_ascii=False)
+    assert "LOCAL_SCANNER_BODY_SHOULD_NOT_APPEAR" not in snapshot_text
+    assert "ignored dotenv value" not in snapshot_text
+    assert_sanitized_text(result.stdout, result.stderr, snapshot_text)
+
+
+def test_local_readonly_local_scanner_relative_root_escape_returns_exit_40(tmp_path: Path) -> None:
+    outside_root = write_local_scanner_workspace(tmp_path.parent / f"{tmp_path.name}-outside-scanner")
+    assert outside_root.exists()
+    config_path = write_config(tmp_path, local_readonly_local_scanner_config(f"../{outside_root.name}"))
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 40
+    assert "SourceConfigInvalid" in result.stdout
+    assert not (tmp_path / "runtime-snapshot.json").exists()
+    assert_sanitized_text(result.stdout, result.stderr)
+
+
+def test_local_readonly_local_scanner_symlink_root_returns_exit_40(tmp_path: Path) -> None:
+    outside_root = write_local_scanner_workspace(tmp_path / "outside-scanner")
+    symlink_root = tmp_path / "scanner-link"
+    symlink_root.symlink_to(outside_root, target_is_directory=True)
+    config_path = write_config(tmp_path, local_readonly_local_scanner_config(str(symlink_root)))
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 40
+    assert "SourceConfigInvalid" in result.stdout
+    assert not (tmp_path / "runtime-snapshot.json").exists()
+    assert_sanitized_text(result.stdout, result.stderr)
+
+
+def test_local_readonly_local_scanner_max_files_budget_degrades_source_health(tmp_path: Path) -> None:
+    scanner_root = write_local_scanner_workspace(tmp_path / "workspace")
+    config_path = write_config(tmp_path, local_readonly_local_scanner_config(str(scanner_root), max_files=2))
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 10, result.stdout
+    snapshot = load_output(tmp_path)
+    assert_runtime_snapshot_contract(snapshot, expected_mode="local-readonly")
+    health = snapshot["sourceHealth"]["localScanner"]
+    assert health["state"] == "degraded"
+    assert "maxFiles=2" in health["reason"]
+    assert "files=2" in health["reason"]
+    assert_sanitized_text(result.stdout, result.stderr, json.dumps(snapshot, ensure_ascii=False))
+
+
+def test_local_readonly_local_scanner_privacy_probe_returns_exit_30(tmp_path: Path) -> None:
+    scanner_root = write_local_scanner_workspace(tmp_path / "workspace")
+    (scanner_root / "docs" / "probe.md").write_text(
+        "UNAUTHORIZED_FILE_CONTENT_SHOULD_NOT_LEAK\n",
+        encoding="utf-8",
+    )
+    config_path = write_config(tmp_path, local_readonly_local_scanner_config(str(scanner_root)))
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 30
+    assert "PrivacyBlocked" in result.stdout
+    assert not (tmp_path / "runtime-snapshot.json").exists()
+    assert_sanitized_text(result.stdout, result.stderr)
+
+
+def test_local_readonly_local_scanner_timeout_degrades_source_health(tmp_path: Path) -> None:
+    scanner_root = write_local_scanner_workspace(tmp_path / "workspace")
+    config = local_readonly_local_scanner_config(str(scanner_root))
+    config["providers"]["localScanner"]["simulate"] = "timeout"
+    config_path = write_config(tmp_path, config)
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 10, result.stdout
+    snapshot = load_output(tmp_path)
+    assert_runtime_snapshot_contract(snapshot, expected_mode="local-readonly")
+    assert snapshot["sourceHealth"]["localScanner"]["state"] == "degraded"
+    assert_sanitized_text(result.stdout, result.stderr, json.dumps(snapshot, ensure_ascii=False))
+
+
+def test_local_scanner_local_readonly_does_not_change_fixture_generation(tmp_path: Path) -> None:
+    before_dir = tmp_path / "before"
+    before_dir.mkdir()
+    before_result = run_adapter(before_dir, SOURCE_CONFIG)
+    assert before_result.returncode == 0
+    fixture_snapshot = load_output(before_dir)
+
+    scanner_root = write_local_scanner_workspace(tmp_path / "workspace")
+    real_config_path = write_config(tmp_path, local_readonly_local_scanner_config(str(scanner_root)))
+    real_dir = tmp_path / "real"
+    real_dir.mkdir()
+    real_result = run_adapter(real_dir, real_config_path, mode="local-readonly")
+    assert real_result.returncode == 0, real_result.stdout
+
+    after_dir = tmp_path / "after"
+    after_dir.mkdir()
+    after_result = run_adapter(after_dir, SOURCE_CONFIG)
+    assert after_result.returncode == 0
+    assert load_output(after_dir) == fixture_snapshot
+
+
+def test_local_scanner_failure_does_not_break_openclaw_or_codex_payload(tmp_path: Path) -> None:
+    openclaw_root = tmp_path / "openclaw-state"
+    codex_root = tmp_path / "codex-sessions"
+    scanner_root = write_local_scanner_workspace(tmp_path / "workspace")
+    write_openclaw_state(openclaw_root)
+    write_codex_sessions(codex_root)
+    config = local_readonly_local_scanner_config(str(scanner_root))
+    config["providers"]["openclaw"] = {
+        "enabled": True,
+        "kind": "openclaw-local-state",
+        "rootPath": str(openclaw_root),
+        "timeoutMs": 1500,
+    }
+    config["providers"]["codex"] = {
+        "enabled": True,
+        "kind": "codex-session-index",
+        "sessionRoots": [str(codex_root)],
+        "timeoutMs": 1500,
+    }
+    config["providers"]["localScanner"]["simulate"] = "timeout"
+    config_path = write_config(tmp_path, config)
+
+    result = run_adapter(tmp_path, config_path, mode="local-readonly")
+
+    assert result.returncode == 10, result.stdout
+    snapshot = load_output(tmp_path)
+    assert_runtime_snapshot_contract(snapshot, expected_mode="local-readonly")
+    assert snapshot["sourceHealth"]["openclaw"]["state"] == "healthy"
+    assert snapshot["sourceHealth"]["codex"]["state"] == "healthy"
+    assert snapshot["sourceHealth"]["localScanner"]["state"] == "degraded"
+    assert {"openclaw", "codex"}.issubset({agent["provider"] for agent in snapshot["agents"]})
+    assert all(agent["provider"] != "local" for agent in snapshot["agents"])
+    assert_sanitized_text(result.stdout, result.stderr, json.dumps(snapshot, ensure_ascii=False))

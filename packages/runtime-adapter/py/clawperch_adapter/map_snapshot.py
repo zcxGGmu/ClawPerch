@@ -296,6 +296,13 @@ def build_source_health(sources: Dict[str, ProviderSource]) -> Dict[str, Dict[st
                 "reason": source.health_reason,
             }
             continue
+        if provider_name == "localScanner" and source.payload.get("providerKind") == "local-scanner-readonly":
+            health[provider_name] = {
+                "state": source.health_state,
+                "label": "Local Scanner Read-Only Source",
+                "reason": source.health_reason,
+            }
+            continue
         if source.health_state == "degraded":
             health[provider_name] = {
                 "state": "degraded",
