@@ -430,7 +430,25 @@ Status: complete. Plan checkpoint: `e196d7f docs: 编写 ClawPerch V5 Phase 8 so
 - [x] Commit the Phase 8 source config implementation plan with a Chinese commit message.
   - Evidence: `e196d7f docs: 编写 ClawPerch V5 Phase 8 source config 实施计划`.
 - [ ] Execute the source config contract + persistence implementation plan after plan check-in.
-  - Next action: start plan Task 1 by writing failing `packages/runtime-contract/tests/source-config-schema.test.ts`; do not enable real providers before the source-config Red tests and persistence boundary exist.
+  - Progress: Task 1 shared source-config contract completed at `411d033 feat: 添加 source config 共享契约`; do not enable real providers before the storage/allowlist boundary exists.
+
+## Phase 8 Source Config Contract and Persistence Implementation Checkpoint
+
+Status: in progress. Startup evidence: `git status --short` returned clean output, `git branch --show-current` returned `codex/phase4-runtime-adapter`, and `git log -1 --oneline` returned `2da0bc1 docs: 记录 ClawPerch V5 Phase 8 source config 计划状态`.
+
+- [x] Review user-provided AGENTS.md instructions, lessons, todo, V5 checklist, next-startup prompt, V5 specs/plans, ADRs 0001-0005, and the Phase 8 source config implementation plan.
+- [x] Task 1: implement shared source-config v1 schema/types/validator with Red-Green contract tests.
+  - Red evidence: `pnpm --filter @clawperch/runtime-contract test -- --run source-config` failed with 5 failures because `validateSourceConfig` was not exported.
+  - Green evidence: focused source-config tests passed with 5 tests, runtime-contract regression passed with 15 tests across runtime snapshot and source config, `pnpm --filter @clawperch/runtime-contract typecheck` passed, and `git diff --check` passed.
+  - Code checkpoint: `411d033 feat: 添加 source config 共享契约`.
+- [ ] Task 2: implement SQLite `source_configs` read/write storage and allowlist validation.
+- [ ] Task 3: expose Tauri source-config load/save/path-preview commands.
+- [ ] Task 4: add frontend source-config service and browser fallback.
+- [ ] Task 5: integrate source-config controls into SettingsPanel without enabling real reads.
+- [ ] Task 6: support adapter disabled-provider semantics while preserving fixture determinism.
+- [ ] Task 7: add source-config privacy probe Red tests.
+- [ ] Task 8: lock Command Broker dangerous-command blocking regressions.
+- [ ] Task 9: run full source-config checkpoint verification and refresh status handoff docs.
 
 ## Review
 

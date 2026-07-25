@@ -57,6 +57,7 @@ Current branch state:
 - Latest Phase 6 handoff/status checkpoint is `5e960b9 docs: 记录 ClawPerch V5 Phase 6 状态`; latest startup refresh checkpoint is `ec9706b docs: 刷新 ClawPerch V5 续跑状态`. Phase 7 Task 9 code checkpoint is `3976b37 test: 添加 V5 端到端和隐私验证`; Phase 7 Task 10 code checkpoint is `466020c chore: 准备 ClawPerch V5 发布候选验证`; Phase 7 Task 10 status checkpoint is this docs refresh commit.
 - Phase 8 source integration spec checkpoint: `130b6c3 docs: 编写 ClawPerch V5 Phase 8 真实来源集成规格`; status checkpoint: `e87d6fa docs: 记录 ClawPerch V5 Phase 8 规格状态`. Spec path: `docs/superpowers/specs/2026-07-25-clawperch-v5-post-mvp-real-source-integration-design.md`.
 - Phase 8 source config contract/persistence implementation plan checkpoint: `e196d7f docs: 编写 ClawPerch V5 Phase 8 source config 实施计划`. Plan path: `docs/superpowers/plans/2026-07-25-clawperch-v5-phase8-source-config-contract-persistence.md`; status checkpoint is this docs refresh commit.
+- Phase 8 Task 1 shared source-config contract checkpoint: `411d033 feat: 添加 source config 共享契约`. Next implementation action is Task 2 SQLite `source_configs` storage and allowlist validation.
 
 Completed:
 
@@ -813,7 +814,8 @@ Checklist:
   - Evidence: `docs/superpowers/specs/2026-07-25-clawperch-v5-post-mvp-real-source-integration-design.md`; this is a spec-only checkpoint and does not enable real providers.
 - [x] Create source config contract/persistence implementation plan.
   - Evidence: `docs/superpowers/plans/2026-07-25-clawperch-v5-phase8-source-config-contract-persistence.md`; checkpoint `e196d7f docs: 编写 ClawPerch V5 Phase 8 source config 实施计划`. This is a plan-only checkpoint and does not enable real providers.
-- [ ] Implement source config schema/types and shared validator.
+- [x] Implement source config schema/types and shared validator.
+  - Evidence: code checkpoint `411d033 feat: 添加 source config 共享契约`; Red run failed because `validateSourceConfig` was not exported; focused source-config tests passed with 5 tests, runtime-contract regression passed with 15 tests, runtime-contract typecheck passed, and `git diff --check` passed.
 - [ ] Implement SQLite `source_configs` read/write commands.
 - [ ] Implement path allowlist validation and canonical path preview.
 - [ ] Add read-only OpenClaw provider behind source config.
@@ -934,4 +936,4 @@ Use this section for intentional deferrals. Include reason and re-entry conditio
 - [x] V5 Phase 7 release candidate completed.
   - Evidence: Task 9 code checkpoint `3976b37`; Task 10 code checkpoint `466020c`; `python3 scripts/verify_v5_release_candidate.py` passed with Task 9 local gate, production dependency audit, Cargo verification, adapter pytest, Tauri debug `.app` bundle, packaged app process launch smoke, packaged marker scan, and `git diff --check`.
 - [ ] V5 Phase 8 real-source integration remains next.
-  - Next action: draft post-MVP real-source integration spec before enabling real providers.
+  - Next action: execute source config Task 2 SQLite `source_configs` storage and allowlist validation before enabling any real providers.
