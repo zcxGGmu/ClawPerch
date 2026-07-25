@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clawperch.local/schemas/source-config-v1.schema.json",
+  "title": "ClawPerch Source Config v1",
+  "type": "object",
+  "required": ["schemaVersion", "mode", "privacy", "providers"],
+  "properties": {
+    "schemaVersion": {
+      "const": "clawperch.source-config.v1"
+    },
+    "mode": {
+      "enum": ["fixture", "local-readonly", "local-guarded"]
+    },
+    "privacy": {
+      "const": "strict"
+    },
+    "providers": {
+      "type": "object",
+      "required": ["openclaw", "codex", "localScanner", "logs"],
+      "additionalProperties": false,
+      "properties": {
+        "openclaw": {
+          "type": "object",
+          "required": ["enabled", "kind", "timeoutMs"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "kind": { "enum": ["openclaw-local-state", "openclaw-fixture"] },
+            "rootPath": { "type": "string" },
+            "path": { "type": "string" },
+            "timeoutMs": { "type": "integer", "minimum": 100, "maximum": 10000 }
+          },
+          "additionalProperties": false
+        },
+        "codex": {
+          "type": "object",
+          "required": ["enabled", "kind", "timeoutMs"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "kind": { "enum": ["codex-session-index", "codex-fixture"] },
+            "sessionRoots": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "path": { "type": "string" },
+            "timeoutMs": { "type": "integer", "minimum": 100, "maximum": 10000 }
+          },
+          "additionalProperties": false
+        },
+        "localScanner": {
+          "type": "object",
+          "required": ["enabled", "kind", "maxDepth", "maxFiles", "includeGlobs", "excludeGlobs", "timeoutMs"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "kind": { "enum": ["local-scanner-readonly", "local-scanner-fixture"] },
+            "allowlistedRoots": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "path": { "type": "string" },
+            "maxDepth": { "type": "integer", "minimum": 1, "maximum": 8 },
+            "maxFiles": { "type": "integer", "minimum": 1, "maximum": 5000 },
+            "includeGlobs": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "excludeGlobs": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "timeoutMs": { "type": "integer", "minimum": 100, "maximum": 10000 }
+          },
+          "additionalProperties": false
+        },
+        "logs": {
+          "type": "object",
+          "required": ["enabled", "kind", "timeoutMs"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "kind": { "enum": ["sanitized-evidence-log", "logs-fixture"] },
+            "allowlistedRoots": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "path": { "type": "string" },
+            "timeoutMs": { "type": "integer", "minimum": 100, "maximum": 10000 }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

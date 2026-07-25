@@ -155,3 +155,77 @@ export type RuntimeSnapshotValidationResult =
       ok: false;
       errors: string[];
     };
+
+export const SOURCE_CONFIG_SCHEMA_VERSION = "clawperch.source-config.v1" as const;
+
+export type SourceConfigSchemaVersion = typeof SOURCE_CONFIG_SCHEMA_VERSION;
+export type SourceConfigMode = RuntimeMode;
+export type SourceConfigPrivacy = "strict";
+
+export type SourceConfigProviderKind =
+  | "openclaw-local-state"
+  | "codex-session-index"
+  | "local-scanner-readonly"
+  | "sanitized-evidence-log"
+  | "openclaw-fixture"
+  | "codex-fixture"
+  | "local-scanner-fixture"
+  | "logs-fixture";
+
+export interface SourceConfig {
+  schemaVersion: SourceConfigSchemaVersion;
+  mode: SourceConfigMode;
+  privacy: SourceConfigPrivacy;
+  providers: {
+    openclaw: OpenClawSourceConfig;
+    codex: CodexSourceConfig;
+    localScanner: LocalScannerSourceConfig;
+    logs: LogsSourceConfig;
+  };
+}
+
+export interface OpenClawSourceConfig {
+  enabled: boolean;
+  kind: "openclaw-local-state" | "openclaw-fixture";
+  rootPath?: string;
+  path?: string;
+  timeoutMs: number;
+}
+
+export interface CodexSourceConfig {
+  enabled: boolean;
+  kind: "codex-session-index" | "codex-fixture";
+  sessionRoots?: string[];
+  path?: string;
+  timeoutMs: number;
+}
+
+export interface LocalScannerSourceConfig {
+  enabled: boolean;
+  kind: "local-scanner-readonly" | "local-scanner-fixture";
+  allowlistedRoots?: string[];
+  path?: string;
+  maxDepth: number;
+  maxFiles: number;
+  includeGlobs: string[];
+  excludeGlobs: string[];
+  timeoutMs: number;
+}
+
+export interface LogsSourceConfig {
+  enabled: boolean;
+  kind: "sanitized-evidence-log" | "logs-fixture";
+  allowlistedRoots?: string[];
+  path?: string;
+  timeoutMs: number;
+}
+
+export type SourceConfigValidationResult =
+  | {
+      ok: true;
+      data: SourceConfig;
+    }
+  | {
+      ok: false;
+      errors: string[];
+    };

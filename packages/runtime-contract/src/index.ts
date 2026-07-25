@@ -1,7 +1,11 @@
-export { validateRuntimeSnapshot } from "./validate";
+export { validateRuntimeSnapshot, validateSourceConfig } from "./validate";
 export type {
   AgentStatus,
+  CodexSourceConfig,
   CommandRiskLevel,
+  LocalScannerSourceConfig,
+  LogsSourceConfig,
+  OpenClawSourceConfig,
   RuntimeAgent,
   RuntimeCommandTemplate,
   RuntimeCostSummary,
@@ -17,7 +21,13 @@ export type {
   RuntimeSourceHealth,
   RuntimeStatusDefinition,
   RuntimeTask,
+  SourceConfig,
+  SourceConfigMode,
+  SourceConfigPrivacy,
+  SourceConfigProviderKind,
+  SourceConfigSchemaVersion,
+  SourceConfigValidationResult,
   SourceHealthState,
   SourceProvider,
 } from "./types";
-export { RUNTIME_SNAPSHOT_SCHEMA_VERSION } from "./types";
+export { RUNTIME_SNAPSHOT_SCHEMA_VERSION, SOURCE_CONFIG_SCHEMA_VERSION } from "./types";
