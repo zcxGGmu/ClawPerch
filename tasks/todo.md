@@ -690,6 +690,26 @@ Status: complete. Scope: add CI wiring for existing Phase 8/9 safety and release
 
 Review: Phase 10 adds CI release-gate hardening only. Pull requests and branch pushes now run the focused Phase 9 diagnostics/sensitive-marker/dangerous-block gate, while `main` and manual workflow runs also run the heavier Phase 8 read-only real-source release gate. The workflow does not run packaged release smoke on every PR and does not enable logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, age-based diagnostic retention, or raw provider payload persistence.
 
+## Phase 11 Age-Based Diagnostic Retention Planning Checkpoint
+
+Status: planning in progress. Scope: add a count-and-age retention policy for sanitized Runtime Snapshots and adapter-run summaries without enabling logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, or raw provider payload persistence.
+
+- [x] Confirm Phase 11 direction after Phase 10 completion.
+  - Evidence: user confirmed the recommended next phase as age-based diagnostic retention.
+- [x] Review current Phase 9 diagnostic-retention implementation before writing Phase 11 docs.
+  - Evidence: reviewed Rust diagnostic retention tests, `DiagnosticRetentionStatus`, settings validation, adapter-run retention, diagnostics service, SettingsPanel, and Phase 9 gate script.
+- [x] Write ADR 0008 for age-based diagnostic retention.
+  - Evidence: `docs/architecture/adr-0008-age-based-diagnostic-retention.md`.
+- [x] Write Phase 11 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-26-clawperch-v5-age-based-diagnostic-retention-design.md`.
+- [x] Write Phase 11 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-26-clawperch-v5-phase11-age-based-diagnostic-retention.md`.
+- [x] Run Phase 11 planning self-review and commit the planning checkpoint.
+  - Evidence: placeholder scan over ADR 0008, Phase 11 spec, and Phase 11 plan passed; `git diff --check` passed before planning checkpoint commit.
+- [ ] Start Phase 11 implementation with Red tests from the plan.
+
+Review: Phase 11 is intentionally narrower than logs ingestion or local-guarded mutation. It adds a `diagnosticRetentionMaxAgeDays` policy, keeps count retention active, and preserves `rawPayloadRetention = blocked`. Implementation has not started yet; the next action is Red tests for Rust settings/storage/status and frontend settings/diagnostics UI.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.

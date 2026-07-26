@@ -68,8 +68,9 @@ Current branch state:
 - Phase 8 provider-specific source documentation/error-state guidance checkpoint is `37e0924 docs: 添加真实来源 provider 指南`.
 - Phase 8 release gate/status consolidation checkpoint is `493a086 test: 巩固 Phase 8 真实来源发布门禁`.
 - Phase 9 Diagnostic Retention & Release Gate code/spec checkpoint is `ff51673 feat: 添加诊断保留发布门禁`.
-- Phase 9 handoff/status checkpoint is this docs refresh commit; fresh handoff verification passed with `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`. Logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, age-based diagnostic retention, and raw provider payload persistence remain blocked/deferred.
-- Phase 10 CI Release Gate Hardening is in progress; ADR/spec/plan are written, Red gate failed first because `.github/workflows/release-gates.yml` did not exist, and Green `pnpm verify:phase10-ci-gate` passed after adding the workflow.
+- Phase 9 handoff/status checkpoint is `6a1089c docs: 记录 ClawPerch V5 Phase 9 诊断保留状态`; handoff verification passed with `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`.
+- Phase 10 CI Release Gate Hardening is complete at `81ba141 ci: 添加 Phase 10 发布门禁自动化`; Green verification passed with `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`.
+- Phase 11 Age-Based Diagnostic Retention planning is in progress; ADR 0008, Phase 11 spec, and Phase 11 implementation plan are written. Implementation has not started yet.
 
 Completed:
 
@@ -125,24 +126,26 @@ Completed:
   - Evidence: `python3 scripts/verify_phase8_real_source_release_gate.py` passed; it ran provider guidance verification, adapter pytest with 38 tests, runtime fixture validation with 10 tests, source-health Rust tests with 2 tests, focused desktop source/settings/command tests with 32 tests, Playwright fixture journeys with 6 tests, desktop production build, Command Broker dangerous-block regression with 9 tests, sensitive-marker scan over 22 files, raw-leak scan over 23 files, and `git diff --check`.
 - Phase 9 Diagnostic Retention & Release Gate checkpoint completed.
   - Evidence: code/spec checkpoint `ff51673 feat: 添加诊断保留发布门禁`; Red tests failed first for missing diagnostic retention Rust APIs, frontend diagnostics service/UI, and Phase 9 gate script. Green verification passed with focused diagnostic Rust tests, runtime snapshot/source health Rust regressions, focused diagnostics/settings frontend tests, desktop typecheck, Phase 9 gate, full Cargo tests, Cargo Clippy, Rust fmt check, root tests/typecheck/build, adapter pytest with 38 tests, runtime fixture validation, Phase 8 release gate, and `git diff --check`. Handoff verification re-ran `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`.
-- Phase 10 CI Release Gate Hardening in progress.
-  - Evidence: ADR 0007, Phase 10 spec/plan, `scripts/verify_phase10_ci_release_gate.py`, root `pnpm verify:phase10-ci-gate`, and `.github/workflows/release-gates.yml` add CI release-gate wiring without changing runtime source, scanner, command, retention, or payload boundaries.
+- Phase 10 CI Release Gate Hardening completed.
+  - Evidence: code checkpoint `81ba141 ci: 添加 Phase 10 发布门禁自动化`; `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check` passed.
+- Phase 11 Age-Based Diagnostic Retention planning checkpoint started.
+  - Evidence: `docs/architecture/adr-0008-age-based-diagnostic-retention.md`, `docs/superpowers/specs/2026-07-26-clawperch-v5-age-based-diagnostic-retention-design.md`, and `docs/superpowers/plans/2026-07-26-clawperch-v5-phase11-age-based-diagnostic-retention.md` define the count-and-age diagnostic retention scope.
 
 Not completed:
 
-- Logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broad scanner access, age-based diagnostic retention, and raw provider payload persistence are not completed.
+- Logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broad scanner access, Phase 11 age-based diagnostic retention implementation, and raw provider payload persistence are not completed.
 - Cross-cutting security/privacy, documentation, review, and merge trackers remain mostly open until implementation produces executable evidence.
 
 Recommended next action:
 
-- Treat the Phase 8 read-only real-source integration line and Phase 9 diagnostic retention line as release-gated after this checkpoint.
-- Do not enable logs ingestion, local-guarded mutation, dangerous commands, broad scanner access, age-based diagnostic retention, or raw provider payload persistence without a new spec/ADR, Red tests, and explicit implementation plan.
-- Before any next code edits, run `git status --short --branch`, confirm the latest status commit with `git log -1 --oneline`, and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, the Phase 8 and Phase 9 specs, ADR 0006, and the V5 implementation plan.
+- Treat the Phase 8 read-only real-source integration line, Phase 9 diagnostic retention line, and Phase 10 CI release-gate line as release-gated after this checkpoint.
+- Continue Phase 11 by writing and running Red tests from `docs/superpowers/plans/2026-07-26-clawperch-v5-phase11-age-based-diagnostic-retention.md`.
+- Do not enable logs ingestion, local-guarded mutation, dangerous commands, broad scanner access, or raw provider payload persistence during Phase 11.
 
 Restart prompt:
 
 ```text
-Use the current prompt in `tasks/next-startup-prompt.md`. It now resumes from the Phase 9 Diagnostic Retention & Release Gate checkpoint after code/spec checkpoint `ff51673 feat: 添加诊断保留发布门禁`.
+Use the current prompt in `tasks/next-startup-prompt.md`. It now resumes from the Phase 11 Age-Based Diagnostic Retention planning checkpoint after latest confirmed code checkpoint `81ba141 ci: 添加 Phase 10 发布门禁自动化`.
 ```
 
 ## Global Gates
@@ -1000,6 +1003,40 @@ Phase 10 exit criteria:
   - Evidence: Phase 9 and Phase 8 gates both run Command Broker dangerous-block regressions.
 - [x] Phase 10 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, age-based retention, or raw provider payload persistence.
   - Evidence: ADR/spec non-goals and Phase 10 verifier docs tokens preserve those exclusions.
+
+## Phase 11: Age-Based Diagnostic Retention
+
+Goal: add count-and-age retention for sanitized Runtime Snapshots and adapter-run summaries without changing source ingestion, scanner, command, or raw-payload boundaries.
+
+Dependencies:
+
+- Phase 9 diagnostic retention release gate complete.
+- Phase 10 CI release-gate hardening complete.
+
+Checklist:
+
+- [x] Select Phase 11 scope after comparing deferred post-MVP directions.
+  - Evidence: user confirmed the recommended Phase 11 direction: age-based diagnostic retention.
+- [x] Create ADR 0008 for age-based diagnostic retention.
+  - Evidence: `docs/architecture/adr-0008-age-based-diagnostic-retention.md` defines `diagnosticRetentionMaxAgeDays`, count-and-age retention, and blocked raw-payload scope.
+- [x] Create the Phase 11 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-26-clawperch-v5-age-based-diagnostic-retention-design.md` defines retention contract, storage behavior, UI behavior, gate requirements, and Red test requirements.
+- [x] Create the Phase 11 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-26-clawperch-v5-phase11-age-based-diagnostic-retention.md` defines Red tests, Rust/frontend implementation, verification gate, full verification, and handoff tasks.
+- [ ] Add Rust Red tests for settings validation, age pruning, and diagnostic status.
+- [ ] Implement Rust settings/storage/command age-retention behavior.
+- [ ] Add frontend Red tests for settings, diagnostics service, and Settings UI.
+- [ ] Implement frontend age-retention parsing and Chinese UI copy.
+- [ ] Add focused Phase 11 verification gate.
+- [ ] Run final Phase 11 verification and handoff updates.
+
+Phase 11 exit criteria:
+
+- [ ] Runtime Snapshots and adapter-run summaries satisfy both count and age retention.
+- [ ] Diagnostic status shows the age policy and oldest retained timestamps without raw payloads.
+- [ ] Settings can save the age policy through typed service boundaries.
+- [ ] Phase 8, Phase 9, and Phase 10 gates remain green.
+- [ ] Phase 11 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, or raw provider payload persistence.
 
 ## Cross-Cutting: Security and Privacy Tracker
 
