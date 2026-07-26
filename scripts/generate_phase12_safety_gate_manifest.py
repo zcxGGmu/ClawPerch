@@ -13,6 +13,8 @@ DEFAULT_OUTPUT_DIR = ROOT / "apps" / "desktop" / "e2e" / ".artifacts" / "safety-
 SCHEMA_VERSION = "clawperch.safety-gate-manifest.v1"
 
 GATES: dict[str, tuple[str, list[str]]] = {
+    "phase13": ("phase13-ci-safety-refresh", ["pnpm", "verify:phase13-ci-safety-refresh-gate"]),
+    "phase12": ("phase12-safety-manifest", ["pnpm", "verify:phase12-safety-manifest-gate"]),
     "phase11": ("phase11-age-retention", ["pnpm", "verify:phase11-age-retention-gate"]),
     "phase10": ("phase10-ci-gate", ["pnpm", "verify:phase10-ci-gate"]),
     "phase9": ("phase9-diagnostics", ["pnpm", "verify:phase9-diagnostics-gate"]),
@@ -45,7 +47,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--gates",
-        default="phase11,phase10,phase9,phase8",
+        default="phase13,phase12,phase11,phase10,phase9,phase8",
         help="Comma-separated allowlisted gate IDs to include.",
     )
     parser.add_argument(

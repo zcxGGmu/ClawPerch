@@ -41,6 +41,8 @@ REQUIRED_DOC_TOKENS = [
 ]
 
 EXPECTED_GATE_IDS = [
+    "phase13-ci-safety-refresh",
+    "phase12-safety-manifest",
     "phase11-age-retention",
     "phase10-ci-gate",
     "phase9-diagnostics",
@@ -48,6 +50,8 @@ EXPECTED_GATE_IDS = [
 ]
 
 EXPECTED_COMMANDS = [
+    "pnpm verify:phase13-ci-safety-refresh-gate",
+    "pnpm verify:phase12-safety-manifest-gate",
     "pnpm verify:phase11-age-retention-gate",
     "pnpm verify:phase10-ci-gate",
     "pnpm verify:phase9-diagnostics-gate",

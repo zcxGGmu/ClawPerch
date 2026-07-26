@@ -101,6 +101,14 @@ pnpm verify:phase13-ci-safety-refresh-gate
 
 The Phase 13 gate proves CI runs the latest Phase 9/11/12 fast safety chain and keeps Phase 8 on main/manual paths without enabling new runtime capabilities or uploading raw artifacts.
 
+### Phase 14 Safety Gate Chain Evidence Alignment
+
+```bash
+pnpm verify:phase14-safety-chain-gate
+```
+
+The Phase 14 gate proves local safety-gate evidence records the latest `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, and `pnpm verify:phase8-release-gate` chain without retaining raw outputs, uploading artifacts, or enabling logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, or raw provider payload persistence.
+
 ### Frontend Fixture Verification
 
 ```bash
