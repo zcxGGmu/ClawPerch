@@ -74,6 +74,7 @@ Current branch state:
 - Phase 12 Safety Gate Evidence Manifest is complete at `1a7f71d feat: 添加 Phase 12 安全门禁证据清单`; Green verification passed with `pnpm verify:phase12-safety-manifest-gate`, focused Phase 12 pytest, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`.
 - Phase 13 CI Safety Gate Refresh implementation checkpoint is `c1ba964 ci: 刷新 Phase 13 安全门禁链路`; Red verifier failed first before workflow changes, then final Phase 13/12/11/10/9/8 gates passed.
 - Latest status checkpoint before this implementation handoff is `5004ba5 docs: 刷新 Phase 13 续跑状态与习惯`; this refresh records the completed Phase 13 implementation state.
+- Phase 14 Safety Gate Chain Evidence Alignment planning/Red checkpoint is `bc41f24 docs: 规划 Phase 14 安全门禁证据链对齐`; Red pytest currently fails because the default manifest still starts with Phase 11 and does not mention Phase 13. Implementation has not started.
 
 Completed:
 
@@ -1137,6 +1138,40 @@ Phase 13 exit criteria:
 - [x] Focused Phase 13 verifier rejects missing Phase 11/12 CI steps, `pnpm verify:v5-release`, `actions/upload-artifact`, and dangerous command markers.
 - [x] Phase 13 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, or CI artifact upload.
 
+## Phase 14: Safety Gate Chain Evidence Alignment
+
+Goal: align sanitized local safety-gate evidence with the latest Phase 13 CI safety chain before any higher-risk post-MVP work starts.
+
+Dependencies:
+
+- Phase 12 safety-gate evidence manifest complete.
+- Phase 13 CI safety-gate refresh complete.
+
+Checklist:
+
+- [x] Select Phase 14 scope after Phase 13 completion.
+  - Evidence: selected an evidence/reporting-only hardening slice because the Phase 12 local manifest still records Phase 8/9/10/11 evidence while Phase 13 is now the latest CI safety-chain proof.
+- [x] Create ADR 0011 for safety-gate evidence chain alignment.
+  - Evidence: `docs/architecture/adr-0011-safety-gate-chain-evidence-alignment.md` defines the evidence-chain gap, gate order, non-goals, and blocked scopes.
+- [x] Create the Phase 14 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-26-clawperch-v5-safety-gate-chain-evidence-alignment-design.md` defines the Phase 13/12/11/10/9/8 default manifest chain, verifier requirements, and Red test requirements.
+- [x] Create the Phase 14 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-26-clawperch-v5-phase14-safety-gate-chain-evidence-alignment.md` defines Red tests, manifest generator alignment, focused verifier, final gates, and handoff tasks.
+- [x] Start Phase 14 with Red pytest before implementation.
+  - Red evidence: `python3 -m pytest scripts/tests/test_phase14_safety_gate_chain_consistency.py -q` failed with 2 failures because the current default manifest starts with `phase11-age-retention` and the Markdown report does not mention `phase13-ci-safety-refresh`.
+- [x] Commit the Phase 14 planning and Red-test checkpoint.
+  - Evidence: `bc41f24 docs: 规划 Phase 14 安全门禁证据链对齐`.
+- [ ] Implement Phase 14 manifest generator alignment.
+- [ ] Add the focused Phase 14 verifier and root package script.
+- [ ] Update Phase 12 verifier expectations and README documentation.
+- [ ] Run final Phase 14/13/12/11/10/9/8 gates and commit the implementation checkpoint.
+
+Phase 14 exit criteria:
+
+- [ ] Default safety-gate manifest includes Phase 13 first, then Phase 12/11/10/9/8.
+- [ ] Focused Phase 14 verifier rejects stale gate chains, CI artifact upload, packaged release smoke in pull-request CI, dangerous command markers, raw output markers, and absolute local paths.
+- [ ] Phase 14 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw output retention, CI artifact upload, or any new runtime capability.
+
 ## Cross-Cutting: Security and Privacy Tracker
 
 - [x] Maintain forbidden marker list for snapshots, DOM, logs, and SQLite.
@@ -1242,3 +1277,5 @@ Use this section for intentional deferrals. Include reason and re-entry conditio
   - Evidence: Phase 12 adds a sanitized manifest generator, focused verification gate, root package script, README documentation, and pytest coverage; Red checks failed before the generator existed, and Green verification passed with Phase 12/11/10/9/8 gates.
 - [x] V5 Phase 13 CI Safety Gate Refresh implementation completed.
   - Evidence: implementation checkpoint `c1ba964 ci: 刷新 Phase 13 安全门禁链路`; Red verifier failed first for missing Phase 11/12 CI steps, then Green verification passed with Phase 13/12/11/10/9/8 gates and `git diff --check`.
+- [x] V5 Phase 14 Safety Gate Chain Evidence Alignment planning and Red tests completed.
+  - Evidence: planning/Red checkpoint `bc41f24 docs: 规划 Phase 14 安全门禁证据链对齐`; `python3 -m pytest scripts/tests/test_phase14_safety_gate_chain_consistency.py -q` fails as expected until the manifest generator includes Phase 13 first.

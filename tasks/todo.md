@@ -791,6 +791,33 @@ Status: implementation complete. Scope: refresh CI release-gates wiring so pull 
 
 Review: Phase 13 is intentionally CI-only release hardening. It adds no artifact upload and does not enable logs ingestion, `local-guarded` mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw output retention, or any new runtime capability. The next post-MVP capability must start with a new ADR/spec/implementation plan and Red tests before changing source ingestion, mutation, scanner, command, retention, or payload-persistence boundaries.
 
+## Phase 14 Safety Gate Chain Evidence Alignment Planning and Red Checkpoint
+
+Status: planning and Red tests complete. Planning/Red checkpoint: `bc41f24 docs: 规划 Phase 14 安全门禁证据链对齐`. Scope: align sanitized local safety-gate evidence with the latest Phase 13 CI safety chain; implementation has not started.
+
+- [x] Confirm startup git status, current branch, and latest status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `9fbbe67 docs: 记录 Phase 13 CI 安全门禁实现状态`.
+- [x] Review project lessons, todo, V5 checklist, next-startup prompt, Phase 8/9/10/11/12/13 specs and plans, ADR 0001-0010, current workflow, and gate scripts.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative. Reviewed `tasks/lessons.md`, this file, `tasks/clawperch-v5-development-checklist.md`, `tasks/next-startup-prompt.md`, ADR 0001-0010, Phase 8/9/10/11/12/13 specs/plans, `.github/workflows/release-gates.yml`, Phase 12 manifest generator/verifier, Phase 13 CI verifier, and README gate docs.
+- [x] Choose the next low-risk post-MVP slice.
+  - Evidence: selected Phase 14 Safety Gate Chain Evidence Alignment because the Phase 12 local manifest still records Phase 8/9/10/11 evidence while Phase 13 added the latest CI safety chain.
+- [x] Write ADR 0011.
+  - Evidence: `docs/architecture/adr-0011-safety-gate-chain-evidence-alignment.md`.
+- [x] Write Phase 14 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-26-clawperch-v5-safety-gate-chain-evidence-alignment-design.md`.
+- [x] Write Phase 14 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-26-clawperch-v5-phase14-safety-gate-chain-evidence-alignment.md`.
+- [x] Add Phase 14 Red tests before implementation.
+  - Evidence: `scripts/tests/test_phase14_safety_gate_chain_consistency.py` asserts the default safety manifest starts with `phase13-ci-safety-refresh` and names it in Markdown.
+- [x] Run the Phase 14 Red tests and confirm expected failure.
+  - Red evidence: `python3 -m pytest scripts/tests/test_phase14_safety_gate_chain_consistency.py -q` failed with 2 failures because the current default manifest starts with `phase11-age-retention` and the Markdown report does not mention `phase13-ci-safety-refresh`.
+- [x] Run planning-doc checks before checkpoint commit.
+  - Evidence: placeholder scan over ADR 0011, Phase 14 spec, and Phase 14 plan passed; `git diff --check` passed.
+- [x] Commit the Phase 14 planning and Red-test checkpoint.
+  - Evidence: `bc41f24 docs: 规划 Phase 14 安全门禁证据链对齐`.
+
+Review: Phase 14 planning is intentionally evidence/reporting hardening only. It adds no logs ingestion, `local-guarded` mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw output retention, CI artifact upload, or runtime capability. Next implementation should start from the existing Red pytest and update only the manifest generator, focused verifier, README, package script, and status docs.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.
@@ -814,10 +841,10 @@ Review: Phase 13 is intentionally CI-only release hardening. It adds no artifact
 - Phase 3 Task 3 copies the V4.8 generated Runtime Snapshot into `apps/desktop/src/fixtures/runtime/base-runtime-snapshot.json`, adds a validating fixture service, adds `RuntimeSnapshotStore`, and adds selector coverage for visible Agents, selected detail preservation, available commands, runtime health, and governance summary.
 - Phase 3 Task 3 Red evidence: `pnpm --filter @clawperch/desktop test -- --run runtimeSnapshot` failed before implementation because `runtimeSnapshotStore` and `runtimeSnapshotSelectors` modules did not exist.
 - Phase 3 Task 3 verification evidence: focused runtimeSnapshot tests passed with 12 tests, `pnpm --filter @clawperch/desktop typecheck` passed, root `pnpm test` passed with 24 total tests across runtime-contract and desktop, and `git diff --check` passed.
-- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 Packaging and Release Candidate Smoke, Phase 8 read-only real-source integration/release gate, Phase 9 diagnostic retention release gate, Phase 10 CI release-gate hardening, Phase 11 age-based diagnostic retention, Phase 12 safety-gate evidence manifest implementation, and Phase 13 CI safety-gate refresh implementation.
+- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 Packaging and Release Candidate Smoke, Phase 8 read-only real-source integration/release gate, Phase 9 diagnostic retention release gate, Phase 10 CI release-gate hardening, Phase 11 age-based diagnostic retention, Phase 12 safety-gate evidence manifest implementation, Phase 13 CI safety-gate refresh implementation, and Phase 14 safety-gate chain evidence alignment planning/Red-test checkpoint.
 - Phase 8 read-only real-source integration is release-gated through the consolidated Phase 8 gate; Phase 9 diagnostic retention is release-gated through `pnpm verify:phase9-diagnostics-gate`.
 - Not completed yet: logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broader scanner capability, new retention behavior beyond Phase 11, and any raw provider payload persistence.
-- Next startup should confirm the newest status commit, then choose any further post-MVP capability only after a new ADR/spec/plan and Red tests.
+- Next startup should confirm the newest status commit, then continue Phase 14 implementation from the Red pytest without enabling logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, or raw provider payload persistence.
 
 - Task 3 is now closed with a stable code checkpoint at `9b1cf5e feat: 接入 fixture Runtime Snapshot store`.
 - Phase 3 Task 4 Red evidence: `pnpm --filter @clawperch/desktop test -- --run Agent` failed before implementation because `AgentRow` and `AgentDetailDrawer` modules did not exist.
