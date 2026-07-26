@@ -65,6 +65,9 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
     logs: DEFAULT_SOURCE_CONFIG.providers.logs.allowlistedRoots?.[0] ?? "",
   });
   const [refreshInterval, setRefreshInterval] = useState(String(DEFAULT_APP_SETTINGS.refreshIntervalSeconds));
+  const [diagnosticRetentionMaxAgeDays, setDiagnosticRetentionMaxAgeDays] = useState(
+    String(DEFAULT_APP_SETTINGS.diagnosticRetentionMaxAgeDays),
+  );
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [message, setMessage] = useState<string>("设置正在加载");
   const [diagnosticsMessage, setDiagnosticsMessage] = useState<string>("诊断保留正在加载");
@@ -83,6 +86,7 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
       if (result.ok) {
         setSettings(result.settings);
         setRefreshInterval(String(result.settings.refreshIntervalSeconds));
+        setDiagnosticRetentionMaxAgeDays(String(result.settings.diagnosticRetentionMaxAgeDays));
         setMessage("设置已加载");
       } else {
         setSaveStatus("error");
@@ -150,12 +154,17 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
 
   async function handleSave() {
     const nextRefreshInterval = Number(refreshInterval);
+    const nextDiagnosticRetentionMaxAgeDays = Number(diagnosticRetentionMaxAgeDays);
     setSaveStatus("loading");
-    const result = await settingsService.save({ refreshIntervalSeconds: nextRefreshInterval });
+    const result = await settingsService.save({
+      refreshIntervalSeconds: nextRefreshInterval,
+      diagnosticRetentionMaxAgeDays: nextDiagnosticRetentionMaxAgeDays,
+    });
 
     if (result.ok) {
       setSettings(result.settings);
       setRefreshInterval(String(result.settings.refreshIntervalSeconds));
+      setDiagnosticRetentionMaxAgeDays(String(result.settings.diagnosticRetentionMaxAgeDays));
       setSaveStatus("saved");
       setMessage("设置已保存");
       return;
@@ -172,6 +181,7 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
     if (result.ok) {
       setSettings(result.settings);
       setRefreshInterval(String(result.settings.refreshIntervalSeconds));
+      setDiagnosticRetentionMaxAgeDays(String(result.settings.diagnosticRetentionMaxAgeDays));
       setSaveStatus("saved");
       setMessage("已恢复安全默认");
       return;
@@ -318,6 +328,17 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
           onChange={(event) => setRefreshInterval(event.target.value)}
         />
       </label>
+      <label className="settings-panel__field">
+        <span>诊断最大保留天数</span>
+        <input
+          aria-label="诊断最大保留天数"
+          min={1}
+          max={365}
+          type="number"
+          value={diagnosticRetentionMaxAgeDays}
+          onChange={(event) => setDiagnosticRetentionMaxAgeDays(event.target.value)}
+        />
+      </label>
       <div className="settings-panel__actions">
         <button type="button" onClick={handleSave} disabled={saveStatus === "loading"}>
           保存设置
@@ -350,6 +371,22 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
             <dt>运行摘要</dt>
             <dd>{`运行摘要 ${diagnosticRetentionStatus.retainedAdapterRuns} / ${diagnosticRetentionStatus.adapterRunRetentionCount}`}</dd>
           </div>
+          <div>
+            <dt>时间保留</dt>
+            <dd>{`时间保留 ${diagnosticRetentionStatus.diagnosticRetentionMaxAgeDays} 天`}</dd>
+          </div>
+          {diagnosticRetentionStatus.oldestRetainedSnapshotAt ? (
+            <div>
+              <dt>最旧快照</dt>
+              <dd>{`最旧快照 ${diagnosticRetentionStatus.oldestRetainedSnapshotAt}`}</dd>
+            </div>
+          ) : null}
+          {diagnosticRetentionStatus.oldestRetainedAdapterRunAt ? (
+            <div>
+              <dt>最旧运行摘要</dt>
+              <dd>{`最旧运行摘要 ${diagnosticRetentionStatus.oldestRetainedAdapterRunAt}`}</dd>
+            </div>
+          ) : null}
           <div>
             <dt>原始 payload</dt>
             <dd>原始 payload 阻止</dd>

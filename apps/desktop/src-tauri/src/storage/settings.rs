@@ -35,6 +35,8 @@ pub struct AppSettings {
     pub runtime_mode: RuntimeMode,
     pub snapshot_retention_count: u64,
     pub debug_retention_enabled: bool,
+    #[serde(default = "default_diagnostic_retention_max_age_days")]
+    pub diagnostic_retention_max_age_days: u64,
 }
 
 impl Default for AppSettings {
@@ -45,6 +47,7 @@ impl Default for AppSettings {
             runtime_mode: RuntimeMode::Fixture,
             snapshot_retention_count: 25,
             debug_retention_enabled: false,
+            diagnostic_retention_max_age_days: default_diagnostic_retention_max_age_days(),
         }
     }
 }
@@ -57,6 +60,7 @@ pub struct AppSettingsPatch {
     pub runtime_mode: Option<RuntimeMode>,
     pub snapshot_retention_count: Option<u64>,
     pub debug_retention_enabled: Option<bool>,
+    pub diagnostic_retention_max_age_days: Option<u64>,
 }
 
 impl AppSettings {
@@ -77,6 +81,9 @@ impl AppSettings {
             debug_retention_enabled: patch
                 .debug_retention_enabled
                 .unwrap_or(self.debug_retention_enabled),
+            diagnostic_retention_max_age_days: patch
+                .diagnostic_retention_max_age_days
+                .unwrap_or(self.diagnostic_retention_max_age_days),
         }
     }
 }
@@ -100,6 +107,13 @@ pub fn validate_settings(settings: &AppSettings) -> StorageResult<()> {
         return Err(StorageError::new(
             StorageErrorCode::ValidationFailed,
             "snapshotRetentionCount must be between 1 and 100",
+        ));
+    }
+
+    if !(1..=365).contains(&settings.diagnostic_retention_max_age_days) {
+        return Err(StorageError::new(
+            StorageErrorCode::ValidationFailed,
+            "diagnosticRetentionMaxAgeDays must be between 1 and 365",
         ));
     }
 
@@ -157,4 +171,8 @@ fn now() -> String {
     OffsetDateTime::now_utc()
         .format(&Rfc3339)
         .unwrap_or_else(|_| "1970-01-01T00:00:00Z".to_string())
+}
+
+fn default_diagnostic_retention_max_age_days() -> u64 {
+    30
 }

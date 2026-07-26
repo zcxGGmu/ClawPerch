@@ -77,6 +77,14 @@ pnpm verify:phase10-ci-gate
 
 The Phase 10 gate verifies GitHub Actions release-gate wiring: pull requests and branch pushes run the fast Phase 9 safety gate, while `main` and manual runs also execute the heavier Phase 8 read-only real-source gate after installing Playwright Chromium dependencies. It moves sensitive-marker scanning and dangerous-command blocking into CI without enabling logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, age-based retention, or raw provider payload persistence.
 
+### Phase 11 Age-Based Diagnostic Retention Gate
+
+```bash
+pnpm verify:phase11-age-retention-gate
+```
+
+The Phase 11 gate proves sanitized Runtime Snapshots and adapter-run summaries are pruned by both count and age, Settings renders the active age policy without raw payloads, the Phase 9 upstream safety gate remains green, and sensitive-marker scanning still passes. It does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, or raw provider payload persistence.
+
 ### Frontend Fixture Verification
 
 ```bash

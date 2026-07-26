@@ -26,6 +26,7 @@ describe("settingsService", () => {
         runtimeMode: "fixture",
         snapshotRetentionCount: 25,
         debugRetentionEnabled: false,
+        diagnosticRetentionMaxAgeDays: 30,
       },
       requestId: "settings-load-1",
       completedAt: "2026-07-25T04:00:00Z",
@@ -41,6 +42,7 @@ describe("settingsService", () => {
         runtimeMode: "fixture",
         snapshotRetentionCount: 25,
         debugRetentionEnabled: false,
+        diagnosticRetentionMaxAgeDays: 30,
       },
       requestId: "settings-load-1",
       completedAt: "2026-07-25T04:00:00Z",
@@ -98,6 +100,46 @@ describe("settingsService", () => {
     });
   });
 
+  it("saves diagnostic age retention through save_settings IPC", async () => {
+    invokeMock.mockResolvedValue({
+      ok: true,
+      data: {
+        ...DEFAULT_APP_SETTINGS,
+        diagnosticRetentionMaxAgeDays: 14,
+      },
+      requestId: "settings-save-age-1",
+      completedAt: "2026-07-26T06:00:00Z",
+    });
+
+    const service = createIpcSettingsService();
+
+    await expect(service.save({ diagnosticRetentionMaxAgeDays: 14 })).resolves.toMatchObject({
+      ok: true,
+      settings: {
+        diagnosticRetentionMaxAgeDays: 14,
+      },
+      requestId: "settings-save-age-1",
+    });
+    expect(invokeMock).toHaveBeenCalledWith("save_settings", {
+      patch: { diagnosticRetentionMaxAgeDays: 14 },
+    });
+  });
+
+  it("rejects invalid diagnostic age retention patches before IPC", async () => {
+    const service = createIpcSettingsService(() => "2026-07-26T06:01:00Z");
+
+    await expect(service.save({ diagnosticRetentionMaxAgeDays: 0 })).resolves.toMatchObject({
+      ok: false,
+      error: {
+        code: "ValidationFailed",
+        message: "诊断最大保留天数必须介于 1 到 365",
+        retryable: false,
+      },
+      completedAt: "2026-07-26T06:01:00Z",
+    });
+    expect(invokeMock).not.toHaveBeenCalled();
+  });
+
   it("resets settings to safe defaults through save_settings IPC", async () => {
     invokeMock.mockResolvedValue({
       ok: true,
@@ -142,10 +184,16 @@ describe("settingsService", () => {
     const storage = createMemoryStorage();
     const firstService = createBrowserSettingsService(storage, () => "2026-07-25T05:00:00Z");
 
-    await expect(firstService.save({ refreshIntervalSeconds: 180 })).resolves.toMatchObject({
+    await expect(
+      firstService.save({
+        refreshIntervalSeconds: 180,
+        diagnosticRetentionMaxAgeDays: 14,
+      }),
+    ).resolves.toMatchObject({
       ok: true,
       settings: {
         refreshIntervalSeconds: 180,
+        diagnosticRetentionMaxAgeDays: 14,
       },
     });
 
@@ -156,6 +204,7 @@ describe("settingsService", () => {
       settings: {
         ...DEFAULT_APP_SETTINGS,
         refreshIntervalSeconds: 180,
+        diagnosticRetentionMaxAgeDays: 14,
       },
       completedAt: "2026-07-25T05:01:00Z",
     });

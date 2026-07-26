@@ -98,7 +98,27 @@ pub fn save_settings_with_storage(
     let next = current.apply_patch(patch);
 
     match storage.save_settings(&next) {
-        Ok(()) => CommandResponse::ok(next, request_id, completed_at),
+        Ok(()) => {
+            if let Err(error) = storage
+                .enforce_snapshot_retention(next.snapshot_retention_count)
+                .and_then(|_| storage.enforce_adapter_run_retention(next.snapshot_retention_count))
+                .and_then(|_| {
+                    storage.enforce_diagnostic_age_retention(
+                        &completed_at,
+                        next.diagnostic_retention_max_age_days,
+                    )
+                })
+            {
+                return CommandResponse::error(
+                    None,
+                    runtime_error_from_storage(error),
+                    request_id,
+                    completed_at,
+                );
+            }
+
+            CommandResponse::ok(next, request_id, completed_at)
+        }
         Err(error) => CommandResponse::error(
             None,
             runtime_error_from_storage(error),

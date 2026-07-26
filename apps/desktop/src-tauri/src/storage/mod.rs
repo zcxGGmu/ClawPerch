@@ -191,6 +191,15 @@ impl SqliteStorage {
         snapshots::enforce_adapter_run_retention(&connection, retention_count)
     }
 
+    pub fn enforce_diagnostic_age_retention(
+        &self,
+        now_utc: &str,
+        max_age_days: u64,
+    ) -> StorageResult<()> {
+        let connection = self.connection()?;
+        snapshots::enforce_diagnostic_age_retention(&connection, now_utc, max_age_days)
+    }
+
     pub fn diagnostic_retention_status(&self) -> StorageResult<DiagnosticRetentionStatus> {
         let settings = self.load_settings()?;
         let connection = self.connection()?;

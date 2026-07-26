@@ -1,6 +1,8 @@
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::Serialize;
 use serde_json::Value;
+use time::format_description::well_known::Rfc3339;
+use time::{Duration, OffsetDateTime};
 
 use super::settings::{AppSettings, RuntimeMode};
 use super::{
@@ -88,10 +90,13 @@ pub struct ClearSnapshotCacheResult {
 pub struct DiagnosticRetentionStatus {
     pub debug_retention_enabled: bool,
     pub snapshot_retention_count: u64,
+    pub diagnostic_retention_max_age_days: u64,
     pub retained_snapshots: u64,
     pub retained_adapter_runs: u64,
     pub adapter_run_retention_count: u64,
     pub raw_payload_retention: String,
+    pub oldest_retained_snapshot_at: Option<String>,
+    pub oldest_retained_adapter_run_at: Option<String>,
 }
 
 impl RuntimeSnapshotInsert {
@@ -322,6 +327,37 @@ pub fn enforce_adapter_run_retention(
     Ok(())
 }
 
+pub fn enforce_diagnostic_age_retention(
+    connection: &Connection,
+    now_utc: &str,
+    max_age_days: u64,
+) -> StorageResult<()> {
+    if !(1..=365).contains(&max_age_days) {
+        return Err(StorageError::new(
+            StorageErrorCode::ValidationFailed,
+            "diagnosticRetentionMaxAgeDays must be between 1 and 365",
+        ));
+    }
+
+    let now = parse_rfc3339_timestamp(now_utc, "diagnostic retention now")?;
+    let cutoff = now - Duration::days(max_age_days as i64);
+    let cutoff = cutoff.format(&Rfc3339).map_err(|error| {
+        StorageError::new(
+            StorageErrorCode::ValidationFailed,
+            format!("Unable to format diagnostic retention cutoff: {error}"),
+        )
+    })?;
+
+    connection
+        .execute("DELETE FROM runtime_snapshots WHERE created_at < ?1", [&cutoff])
+        .map_err(unavailable)?;
+    connection
+        .execute("DELETE FROM adapter_runs WHERE started_at < ?1", [&cutoff])
+        .map_err(unavailable)?;
+
+    Ok(())
+}
+
 pub fn diagnostic_retention_status(
     connection: &Connection,
     settings: &AppSettings,
@@ -329,10 +365,60 @@ pub fn diagnostic_retention_status(
     Ok(DiagnosticRetentionStatus {
         debug_retention_enabled: settings.debug_retention_enabled,
         snapshot_retention_count: settings.snapshot_retention_count,
+        diagnostic_retention_max_age_days: settings.diagnostic_retention_max_age_days,
         retained_snapshots: runtime_snapshot_count(connection)?,
         retained_adapter_runs: adapter_run_count(connection)?,
         adapter_run_retention_count: settings.snapshot_retention_count,
         raw_payload_retention: "blocked".to_string(),
+        oldest_retained_snapshot_at: oldest_runtime_snapshot_created_at(connection)?,
+        oldest_retained_adapter_run_at: oldest_adapter_run_started_at(connection)?,
+    })
+}
+
+fn oldest_runtime_snapshot_created_at(connection: &Connection) -> StorageResult<Option<String>> {
+    let timestamp = connection
+        .query_row(
+            "SELECT created_at FROM runtime_snapshots ORDER BY created_at ASC, id ASC LIMIT 1",
+            [],
+            |row| row.get::<_, String>(0),
+        )
+        .optional()
+        .map_err(unavailable)?;
+
+    validate_optional_timestamp(timestamp, "oldest retained Runtime Snapshot")
+}
+
+fn oldest_adapter_run_started_at(connection: &Connection) -> StorageResult<Option<String>> {
+    let timestamp = connection
+        .query_row(
+            "SELECT started_at FROM adapter_runs ORDER BY started_at ASC, id ASC LIMIT 1",
+            [],
+            |row| row.get::<_, String>(0),
+        )
+        .optional()
+        .map_err(unavailable)?;
+
+    validate_optional_timestamp(timestamp, "oldest retained adapter run")
+}
+
+fn validate_optional_timestamp(
+    timestamp: Option<String>,
+    label: &str,
+) -> StorageResult<Option<String>> {
+    if let Some(timestamp) = timestamp {
+        parse_rfc3339_timestamp(&timestamp, label)?;
+        return Ok(Some(timestamp));
+    }
+
+    Ok(None)
+}
+
+fn parse_rfc3339_timestamp(value: &str, label: &str) -> StorageResult<OffsetDateTime> {
+    OffsetDateTime::parse(value, &Rfc3339).map_err(|error| {
+        StorageError::new(
+            StorageErrorCode::ValidationFailed,
+            format!("{label} timestamp is invalid: {error}"),
+        )
     })
 }
 

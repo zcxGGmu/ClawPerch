@@ -9,6 +9,7 @@ export interface AppSettings {
   runtimeMode: RuntimeMode;
   snapshotRetentionCount: number;
   debugRetentionEnabled: boolean;
+  diagnosticRetentionMaxAgeDays: number;
 }
 
 export type SettingsPatch = Partial<AppSettings>;
@@ -66,6 +67,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   runtimeMode: "fixture",
   snapshotRetentionCount: 25,
   debugRetentionEnabled: false,
+  diagnosticRetentionMaxAgeDays: 30,
 };
 
 const SETTINGS_ERROR_CODES = new Set<SettingsErrorCode>([
@@ -387,7 +389,8 @@ function validateAppSettings(input: unknown):
     settings.privacyMode !== "strict" ||
     !isRuntimeMode(settings.runtimeMode) ||
     typeof settings.snapshotRetentionCount !== "number" ||
-    typeof settings.debugRetentionEnabled !== "boolean"
+    typeof settings.debugRetentionEnabled !== "boolean" ||
+    typeof settings.diagnosticRetentionMaxAgeDays !== "number"
   ) {
     return { ok: false, message: "settings shape is invalid" };
   }
@@ -420,6 +423,15 @@ function validateSettingsPatch(input: SettingsPatch): { ok: true } | { ok: false
       input.snapshotRetentionCount > 100)
   ) {
     return { ok: false, message: "快照保留数量必须介于 1 到 100" };
+  }
+
+  if (
+    input.diagnosticRetentionMaxAgeDays !== undefined &&
+    (!Number.isInteger(input.diagnosticRetentionMaxAgeDays) ||
+      input.diagnosticRetentionMaxAgeDays < 1 ||
+      input.diagnosticRetentionMaxAgeDays > 365)
+  ) {
+    return { ok: false, message: "诊断最大保留天数必须介于 1 到 365" };
   }
 
   return { ok: true };

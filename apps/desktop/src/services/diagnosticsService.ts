@@ -5,10 +5,13 @@ export type RawPayloadRetention = "blocked";
 export interface DiagnosticRetentionStatus {
   debugRetentionEnabled: boolean;
   snapshotRetentionCount: number;
+  diagnosticRetentionMaxAgeDays: number;
   retainedSnapshots: number;
   retainedAdapterRuns: number;
   adapterRunRetentionCount: number;
   rawPayloadRetention: RawPayloadRetention;
+  oldestRetainedSnapshotAt?: string;
+  oldestRetainedAdapterRunAt?: string;
 }
 
 export type DiagnosticsResult =
@@ -32,6 +35,7 @@ export interface DiagnosticsService {
 export const DEFAULT_DIAGNOSTIC_RETENTION_STATUS: DiagnosticRetentionStatus = {
   debugRetentionEnabled: false,
   snapshotRetentionCount: 25,
+  diagnosticRetentionMaxAgeDays: 30,
   retainedSnapshots: 1,
   retainedAdapterRuns: 1,
   adapterRunRetentionCount: 25,
@@ -121,10 +125,13 @@ function parseDiagnosticRetentionStatus(input: unknown): DiagnosticRetentionStat
   if (
     typeof status.debugRetentionEnabled !== "boolean" ||
     !isCount(status.snapshotRetentionCount) ||
+    !isRetentionAge(status.diagnosticRetentionMaxAgeDays) ||
     !isCount(status.retainedSnapshots) ||
     !isCount(status.retainedAdapterRuns) ||
     !isCount(status.adapterRunRetentionCount) ||
-    status.rawPayloadRetention !== "blocked"
+    status.rawPayloadRetention !== "blocked" ||
+    !isOptionalString(status.oldestRetainedSnapshotAt) ||
+    !isOptionalString(status.oldestRetainedAdapterRunAt)
   ) {
     return undefined;
   }
@@ -146,6 +153,14 @@ function diagnosticsError(
 
 function isCount(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0;
+}
+
+function isRetentionAge(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 365;
+}
+
+function isOptionalString(value: unknown): value is string | undefined {
+  return value === undefined || typeof value === "string";
 }
 
 function isRecord(input: unknown): input is Record<string, unknown> {

@@ -254,7 +254,12 @@ fn persist_adapter_run_response(
 
 fn enforce_diagnostic_retention(storage: &SqliteStorage) -> crate::storage::StorageResult<()> {
     let settings = storage.load_settings()?;
-    storage.enforce_adapter_run_retention(settings.snapshot_retention_count)
+    storage.enforce_snapshot_retention(settings.snapshot_retention_count)?;
+    storage.enforce_adapter_run_retention(settings.snapshot_retention_count)?;
+    storage.enforce_diagnostic_age_retention(
+        &completed_at(),
+        settings.diagnostic_retention_max_age_days,
+    )
 }
 
 fn runtime_mode_from_str(value: &str) -> RuntimeMode {

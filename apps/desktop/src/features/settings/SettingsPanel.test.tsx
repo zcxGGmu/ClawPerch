@@ -91,10 +91,13 @@ function createDiagnosticsTestService(): DiagnosticsService {
       status: {
         debugRetentionEnabled: false,
         snapshotRetentionCount: 25,
+        diagnosticRetentionMaxAgeDays: 30,
         retainedSnapshots: 2,
         retainedAdapterRuns: 3,
         adapterRunRetentionCount: 25,
         rawPayloadRetention: "blocked" as const,
+        oldestRetainedSnapshotAt: "2026-07-20T00:00:00Z",
+        oldestRetainedAdapterRunAt: "2026-07-20T00:00:01Z",
       },
       completedAt: "2026-07-26T04:03:00Z",
     })),
@@ -124,7 +127,10 @@ describe("SettingsPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: "保存设置" }));
 
     await waitFor(() => {
-      expect(service.save).toHaveBeenCalledWith({ refreshIntervalSeconds: 180 });
+      expect(service.save).toHaveBeenCalledWith({
+        refreshIntervalSeconds: 180,
+        diagnosticRetentionMaxAgeDays: 30,
+      });
     });
     expect(await screen.findByRole("status", { name: "设置状态" })).toHaveTextContent("设置已保存");
   });
@@ -245,8 +251,28 @@ describe("SettingsPanel", () => {
     expect(await screen.findByText("诊断保留")).toBeInTheDocument();
     expect(screen.getByText("运行摘要 3 / 25")).toBeInTheDocument();
     expect(screen.getByText("快照 2 / 25")).toBeInTheDocument();
+    expect(screen.getByText("时间保留 30 天")).toBeInTheDocument();
+    expect(screen.getByText("最旧快照 2026-07-20T00:00:00Z")).toBeInTheDocument();
+    expect(screen.getByText("最旧运行摘要 2026-07-20T00:00:01Z")).toBeInTheDocument();
     expect(screen.getByText("原始 payload 阻止")).toBeInTheDocument();
     expect(screen.getByText("仅保留 sanitized summaries")).toBeInTheDocument();
     expect(screen.queryByText("/Users/zq/private/raw-workspace")).not.toBeInTheDocument();
+  });
+
+  it("persists diagnostic max age through the settings panel", async () => {
+    const service = createSettingsService(DEFAULT_APP_SETTINGS);
+    render(<SettingsPanel service={service} diagnosticsService={createDiagnosticsTestService()} />);
+
+    fireEvent.change(await screen.findByRole("spinbutton", { name: "诊断最大保留天数" }), {
+      target: { value: "14" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "保存设置" }));
+
+    await waitFor(() => {
+      expect(service.save).toHaveBeenCalledWith({
+        refreshIntervalSeconds: 60,
+        diagnosticRetentionMaxAgeDays: 14,
+      });
+    });
   });
 });
