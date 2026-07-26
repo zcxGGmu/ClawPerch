@@ -756,6 +756,30 @@ Status: complete. Code checkpoint: `1a7f71d feat: 添加 Phase 12 安全门禁�
 
 Review: Phase 12 remains a release-hardening/reporting slice. It creates a sanitized JSON/Markdown evidence manifest under ignored local artifacts, records Phase 8/9/10/11 gate status and duration metadata, rejects unknown gate IDs, and keeps raw command output, provider payloads, logs, prompts, full commands, scanner file contents, adapter stdout/stderr, and absolute local paths out of persisted artifacts.
 
+## Phase 13 CI Safety Gate Refresh Planning Checkpoint
+
+Status: planning complete; implementation and Red tests not started. Scope: refresh CI release-gates wiring so pull requests and branch pushes run the latest Phase 9/11/12 safety chain while `main` and manual runs keep the Phase 8 read-only real-source gate.
+
+- [x] Confirm startup git status, current branch, and latest status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `04c1243 docs: 记录 Phase 12 安全门禁证据清单状态`.
+- [x] Review project lessons, todo, V5 checklist, next-startup prompt, Phase 8/9/10/11/12 specs and plans, ADR 0001-0009, current workflow, and gate scripts.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative. Reviewed `tasks/lessons.md`, this file, `tasks/clawperch-v5-development-checklist.md`, `tasks/next-startup-prompt.md`, ADR 0001-0009, Phase 8/9/10/11/12 specs/plans, `.github/workflows/release-gates.yml`, `scripts/verify_phase10_ci_release_gate.py`, `scripts/verify_phase11_age_retention_gate.py`, and `scripts/verify_phase12_safety_manifest_gate.py`.
+- [x] Choose the next low-risk post-MVP planning slice.
+  - Evidence: selected Phase 13 CI Safety Gate Refresh because current CI still runs Phase 9 fast and Phase 8 heavy gates but does not yet run Phase 11 age-retention or Phase 12 safety-manifest gates.
+- [x] Write ADR 0010 for the latest CI safety-gate chain.
+  - Evidence: `docs/architecture/adr-0010-ci-safety-gate-refresh.md`.
+- [x] Write Phase 13 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-26-clawperch-v5-ci-safety-gate-refresh-design.md`.
+- [x] Write Phase 13 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-26-clawperch-v5-phase13-ci-safety-gate-refresh.md`.
+- [ ] Commit the Phase 13 planning checkpoint.
+- [ ] Check in before starting Phase 13 Red tests.
+- [ ] Start Phase 13 implementation with the Red gate from the plan.
+- [ ] Implement Phase 13 CI workflow refresh.
+- [ ] Run final Phase 13 verification and commit the implementation checkpoint.
+
+Review: Phase 13 is intentionally CI-only release hardening. It does not enable logs ingestion, `local-guarded` mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw output retention, or CI artifact upload. Red tests and workflow implementation are not started until after this planning checkpoint is reviewed.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.
