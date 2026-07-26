@@ -71,7 +71,7 @@ Current branch state:
 - Phase 9 handoff/status checkpoint is `6a1089c docs: 记录 ClawPerch V5 Phase 9 诊断保留状态`; handoff verification passed with `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`.
 - Phase 10 CI Release Gate Hardening is complete at `81ba141 ci: 添加 Phase 10 发布门禁自动化`; Green verification passed with `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`.
 - Phase 11 Age-Based Diagnostic Retention is complete at `533dcf9 feat: 添加 Phase 11 诊断年龄保留策略`; Green verification passed with `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, full Cargo tests, Cargo Clippy, root tests/typecheck/build, and `git diff --check`.
-- Phase 12 Safety Gate Evidence Manifest implementation is complete and awaiting checkpoint commit; Green verification passed with `pnpm verify:phase12-safety-manifest-gate`, focused Phase 12 pytest, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`.
+- Phase 12 Safety Gate Evidence Manifest is complete at `1a7f71d feat: 添加 Phase 12 安全门禁证据清单`; Green verification passed with `pnpm verify:phase12-safety-manifest-gate`, focused Phase 12 pytest, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`.
 
 Completed:
 
@@ -131,18 +131,18 @@ Completed:
   - Evidence: code checkpoint `81ba141 ci: 添加 Phase 10 发布门禁自动化`; `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check` passed.
 - Phase 11 Age-Based Diagnostic Retention completed.
   - Evidence: code checkpoint `533dcf9 feat: 添加 Phase 11 诊断年龄保留策略`; `pnpm verify:phase11-age-retention-gate` passed and handoff status commit `e4bdd32 docs: 记录 Phase 11 诊断年龄保留状态` records completion.
-- Phase 12 Safety Gate Evidence Manifest implementation completed.
-  - Evidence: Red verifier failed first because `scripts/generate_phase12_safety_gate_manifest.py` was missing; Red pytest failed 2 tests for the missing generator. Green verification passed with the Phase 12 gate, focused Phase 12 pytest, Phase 11/10/9/8 gates, and `git diff --check`.
+- Phase 12 Safety Gate Evidence Manifest completed.
+  - Evidence: code checkpoint `1a7f71d feat: 添加 Phase 12 安全门禁证据清单`; Red verifier failed first because `scripts/generate_phase12_safety_gate_manifest.py` was missing; Red pytest failed 2 tests for the missing generator. Green verification passed with the Phase 12 gate, focused Phase 12 pytest, Phase 11/10/9/8 gates, and `git diff --check`.
 
 Not completed:
 
 - Logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, and raw provider payload persistence are not completed.
-- Cross-cutting security/privacy, documentation, review, and merge trackers remain mostly open until implementation produces executable evidence.
+- Cross-cutting merge/release decision trackers remain open until the user chooses the next integration step.
 
 Recommended next action:
 
-- Commit the Phase 12 implementation checkpoint, then refresh final handoff docs with the implementation SHA.
-- Do not enable logs ingestion, local-guarded mutation, dangerous commands, broad scanner access, new retention behavior, or raw provider payload persistence without a new ADR/spec/plan and Red tests.
+- Choose the next post-MVP capability only after a new ADR/spec/plan and Red tests.
+- Do not enable logs ingestion, local-guarded mutation, dangerous commands, broad scanner access, new retention behavior, or raw provider payload persistence without that new planning checkpoint.
 
 Restart prompt:
 
@@ -1070,14 +1070,15 @@ Checklist:
 - [x] Commit the Phase 12 planning checkpoint.
   - Evidence: `10f8f48 docs: 规划 Phase 12 安全门禁证据清单`.
 - [x] Complete the Phase 12 planning handoff update before Red tests.
-  - Evidence: this status refresh records completed/unfinished scope and updates the next-startup prompt; Phase 12 Red tests are intentionally still pending.
+  - Evidence: the prior status refresh recorded completed/unfinished planning scope and updated the next-startup prompt before this implementation checkpoint.
 - [x] Start Phase 12 implementation with Red tests after the next explicit continuation request.
   - Evidence: `python3 scripts/verify_phase12_safety_manifest_gate.py` failed first because the generator was missing; `python3 -m pytest scripts/tests/test_phase12_safety_gate_manifest.py -q` failed 2 tests before implementation.
 - [x] Implement sanitized manifest generator and focused Phase 12 verification gate.
   - Evidence: added sanitized JSON/Markdown generator, focused verifier, root package script, README documentation, and generator pytest coverage.
 - [x] Run final Phase 12 verification.
   - Evidence: `pnpm verify:phase12-safety-manifest-gate`, focused Phase 12 pytest, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check` passed.
-- [ ] Commit the Phase 12 implementation checkpoint and handoff updates.
+- [x] Commit the Phase 12 implementation checkpoint and handoff updates.
+  - Evidence: implementation checkpoint `1a7f71d feat: 添加 Phase 12 安全门禁证据清单`; this handoff refresh records the checkpoint and next-startup prompt.
 
 Phase 12 exit criteria:
 

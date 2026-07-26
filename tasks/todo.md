@@ -721,7 +721,7 @@ Review: Phase 11 remains intentionally narrower than logs ingestion or local-gua
 
 ## Phase 12 Safety Gate Evidence Manifest Checkpoint
 
-Status: implementation complete; handoff docs pending. Scope: add a sanitized safety-gate evidence manifest without enabling logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, or raw provider payload persistence.
+Status: complete. Code checkpoint: `1a7f71d feat: 添加 Phase 12 安全门禁证据清单`. Scope: add a sanitized safety-gate evidence manifest without enabling logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, or raw provider payload persistence.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `e4bdd32 docs: 记录 Phase 11 诊断年龄保留状态`.
@@ -738,7 +738,7 @@ Status: implementation complete; handoff docs pending. Scope: add a sanitized sa
 - [x] Commit the Phase 12 planning checkpoint.
   - Evidence: `10f8f48 docs: 规划 Phase 12 安全门禁证据清单`.
 - [x] Check in with the user before starting Phase 12 Red tests.
-  - Evidence: this handoff refresh documents completed vs. unfinished scope and returns a copyable next-startup prompt; Phase 12 Red tests and implementation remain not started.
+  - Evidence: the prior handoff refresh documented completed vs. unfinished scope and returned a copyable next-startup prompt before this implementation checkpoint.
 - [x] Confirm Phase 12 implementation startup state after the explicit continuation request.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `638725c docs: 刷新 Phase 12 续跑状态`.
 - [x] Re-review Phase 12 ADR/spec/plan and adjacent Phase 8/9/10/11 safety boundaries before code edits.
@@ -749,7 +749,10 @@ Status: implementation complete; handoff docs pending. Scope: add a sanitized sa
   - Evidence: added `scripts/generate_phase12_safety_gate_manifest.py`, `scripts/verify_phase12_safety_manifest_gate.py`, `scripts/tests/test_phase12_safety_gate_manifest.py`, root `pnpm verify:phase12-safety-manifest-gate`, and README Phase 12 documentation.
 - [x] Run final Phase 12 verification.
   - Evidence: `pnpm verify:phase12-safety-manifest-gate`, focused Phase 12 pytest, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check` passed.
-- [ ] Commit the Phase 12 implementation checkpoint and then update final handoff docs.
+- [x] Commit the Phase 12 implementation checkpoint.
+  - Evidence: `1a7f71d feat: 添加 Phase 12 安全门禁证据清单`.
+- [x] Update final handoff docs.
+  - Evidence: this status refresh records the Phase 12 implementation checkpoint, completed/unfinished scope, verification evidence, and next-startup prompt.
 
 Review: Phase 12 remains a release-hardening/reporting slice. It creates a sanitized JSON/Markdown evidence manifest under ignored local artifacts, records Phase 8/9/10/11 gate status and duration metadata, rejects unknown gate IDs, and keeps raw command output, provider payloads, logs, prompts, full commands, scanner file contents, adapter stdout/stderr, and absolute local paths out of persisted artifacts.
 
