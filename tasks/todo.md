@@ -826,9 +826,9 @@ Status: complete. Planning/Red checkpoint: `bc41f24 docs: 规划 Phase 14 安全
 
 Review: Phase 14 is intentionally evidence/reporting hardening only. It adds no logs ingestion, `local-guarded` mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw output retention, CI artifact upload, or runtime capability. The next post-MVP capability must start with a new ADR/spec/implementation plan and Red tests before changing source ingestion, mutation, scanner, command, retention, or payload-persistence boundaries.
 
-## Phase 15 Safety Handoff Freshness Gate Planning Checkpoint
+## Phase 15 Safety Handoff Freshness Gate Checkpoint
 
-Status: planning and Red tests started. Scope: add a documentation/startup-handoff freshness gate without changing runtime/source/command/scanner/retention behavior.
+Status: complete. Planning/Red checkpoint: `de77e00 docs: 规划 Phase 15 安全交接新鲜度门禁`. Implementation checkpoint: `e9f9895 test: 添加 Phase 15 安全交接新鲜度门禁`. Scope: add a documentation/startup-handoff freshness gate without changing runtime/source/command/scanner/retention behavior.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `b9a76fb docs: 记录 Phase 14 安全门禁证据链状态`.
@@ -850,7 +850,9 @@ Status: planning and Red tests started. Scope: add a documentation/startup-hando
   - Evidence: added `scripts/verify_phase15_safety_handoff_freshness.py`, root `pnpm verify:phase15-safety-handoff-gate`, README Phase 15 docs, and handoff freshness checks for startup commands, Phase 14 checkpoint tokens, upstream gates, and blocked scopes.
 - [x] Run final Phase 15/14/13/12/11/10/9/8 gates.
   - Evidence: `python3 -m pytest scripts/tests/test_phase15_safety_handoff_freshness.py -q`, `pnpm verify:phase15-safety-handoff-gate`, `pnpm verify:phase14-safety-chain-gate`, `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, Phase 15 Python compile, and `git diff --check` passed.
-- [ ] Commit Phase 15 implementation and final status handoff.
+- [x] Commit Phase 15 implementation checkpoint.
+  - Evidence: `e9f9895 test: 添加 Phase 15 安全交接新鲜度门禁`.
+- [ ] Commit final Phase 15 status handoff.
 
 Review: Phase 15 is intentionally handoff/documentation hardening only. It requires future startups to confirm `git status --short --branch`, `git branch --show-current`, and `git log -1 --oneline`; it must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
 
