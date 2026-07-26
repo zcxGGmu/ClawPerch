@@ -595,6 +595,22 @@ Status: complete. Code checkpoint: `a610d2e feat: 添加来源健康历史检查
 
 Review: Source health inspection/history now uses the existing sanitized adapter run store instead of adding a new table. The UI displays OpenClaw/Codex/Local Scanner health history states, keeps fixture-mode history deterministic outside Tauri, and sanitizes forbidden markers/local paths before render. Provider-specific docs/error guidance, logs ingestion, local-guarded mutations, and dangerous command execution remain not completed.
 
+## Phase 8 Provider-Specific Source Documentation/Error-State Guidance Checkpoint
+
+Status: in progress. Scope: document provider-specific real-source configuration and error-state guidance while keeping fixture mode deterministic, real providers disabled by default, local scanner allowlist-only, metadata/summaries-only, and Command Broker dangerous commands blocked.
+
+- [x] Confirm startup git status, current branch, and latest handoff/status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `8792a20 docs: 记录 ClawPerch V5 Phase 8 来源健康状态`.
+- [x] Review user-provided AGENTS.md instructions, lessons, todo, V5 checklist, next-startup prompt, Phase 8 specs/plans, ADRs 0001-0005, and current provider/source-health/Command Broker boundaries.
+  - Evidence: repo-local `AGENTS.md` is not present; user-provided AGENTS instructions are authoritative. Reviewed Phase 8 source integration spec, V5 desktop shell/runtime spec, ADRs 0001-0005, source-health history tests, adapter provider tests, Command Broker regressions, and current README/release docs.
+- [ ] Write Red documentation check for provider-specific configuration and error-state guidance.
+- [ ] Run the Red documentation check and record expected failure.
+- [ ] Add provider-specific source configuration/error-state guidance for OpenClaw, Codex, and Local Scanner.
+- [ ] Link the guidance from README and document the required regression commands.
+- [ ] Run focused Green verification: provider guidance check, adapter pytest, runtime fixture validation, source health UI tests, sensitive-marker scan, Command Broker dangerous-block regression, and `git diff --check`.
+- [ ] Update V5 checklist, this todo file, and next-startup prompt with completed/unfinished scope and verification evidence.
+- [ ] Commit the provider documentation/error-state guidance checkpoint with a Chinese commit message.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.

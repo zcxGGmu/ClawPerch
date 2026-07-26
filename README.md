@@ -43,6 +43,16 @@ PYTHONPATH=packages/runtime-adapter/py python3 -m clawperch_adapter.cli generate
 
 The promoted adapter package reads fixture providers from `packages/runtime-adapter/fixtures/`, generates a schema-valid `clawperch.agent-runtime-state.v2` Runtime Snapshot, maps degraded source runs to exit code `10`, and blocks privacy probe markers before output is written.
 
+### Real Source Provider Guidance
+
+Phase 8 read-only provider setup and error-state guidance is documented at `docs/operations/clawperch-v5-real-source-provider-guidance.md`.
+
+```bash
+pnpm verify:source-guidance
+```
+
+The guidance keeps real providers disabled by default, Local Scanner roots allowlist-only, provider output metadata/summaries-only, fixture mode deterministic, and Command Broker dangerous commands blocked.
+
 ### Frontend Fixture Verification
 
 ```bash
