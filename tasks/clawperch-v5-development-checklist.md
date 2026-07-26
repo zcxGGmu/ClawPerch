@@ -76,7 +76,7 @@ Current branch state:
 - Latest status checkpoint before this implementation handoff is `5004ba5 docs: 刷新 Phase 13 续跑状态与习惯`; this refresh records the completed Phase 13 implementation state.
 - Phase 14 Safety Gate Chain Evidence Alignment is complete at `a55581c test: 对齐 Phase 14 安全门禁证据链`; Red pytest failed first at planning checkpoint `bc41f24`, then final Phase 14/13/12/11/10/9/8 gates passed.
 - Phase 15 Safety Handoff Freshness Gate is complete at `e9f9895 test: 添加 Phase 15 安全交接新鲜度门禁`; Red pytest failed first at planning checkpoint `de77e00`, then final Phase 15/14/13/12/11/10/9/8 gates passed.
-- Phase 16 Safety Gate Index Consistency is in implementation after planning/Red checkpoint `4b35e1f docs: 规划 Phase 16 安全门禁索引一致性`; added scope is release/docs/verifier metadata only and must not change runtime/source/command/scanner/retention behavior.
+- Phase 16 Safety Gate Index Consistency is complete at `32e40ae test: 添加 Phase 16 安全门禁索引一致性`; Red pytest failed first at planning checkpoint `4b35e1f`, then final Phase 16/15/14/13/12/11/10/9/8 gates passed.
 
 Completed:
 
@@ -1246,7 +1246,7 @@ Checklist:
 - [x] Implement the safety-gate index, focused verifier, root package script, and README documentation.
   - Evidence: added `docs/release/clawperch-v5-safety-gate-index.json`, `scripts/verify_phase16_safety_gate_index.py`, root `pnpm verify:phase16-safety-index-gate`, and README Phase 16 docs.
 - [x] Run final Phase 16/15/14/13/12/11/10/9/8 gates and commit implementation checkpoint.
-  - Evidence: final gates passed; implementation checkpoint will record `docs/release/clawperch-v5-safety-gate-index.json`, `scripts/verify_phase16_safety_gate_index.py`, root `pnpm verify:phase16-safety-index-gate`, README docs, and task handoff updates.
+  - Evidence: final gates passed; implementation checkpoint `32e40ae test: 添加 Phase 16 安全门禁索引一致性`.
 
 Phase 16 exit criteria:
 
@@ -1364,3 +1364,5 @@ Use this section for intentional deferrals. Include reason and re-entry conditio
   - Evidence: planning/Red checkpoint `bc41f24 docs: 规划 Phase 14 安全门禁证据链对齐`; implementation checkpoint `a55581c test: 对齐 Phase 14 安全门禁证据链`; final Phase 14/13/12/11/10/9/8 gates passed.
 - [x] V5 Phase 15 Safety Handoff Freshness Gate completed.
   - Evidence: planning/Red checkpoint `de77e00 docs: 规划 Phase 15 安全交接新鲜度门禁`; implementation checkpoint `e9f9895 test: 添加 Phase 15 安全交接新鲜度门禁`; final Phase 15/14/13/12/11/10/9/8 gates passed.
+- [x] V5 Phase 16 Safety Gate Index Consistency completed.
+  - Evidence: planning/Red checkpoint `4b35e1f docs: 规划 Phase 16 安全门禁索引一致性`; implementation checkpoint `32e40ae test: 添加 Phase 16 安全门禁索引一致性`; final Phase 16/15/14/13/12/11/10/9/8 gates passed.

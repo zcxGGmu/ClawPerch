@@ -852,13 +852,14 @@ Status: complete. Planning/Red checkpoint: `de77e00 docs: 规划 Phase 15 安全
   - Evidence: `python3 -m pytest scripts/tests/test_phase15_safety_handoff_freshness.py -q`, `pnpm verify:phase15-safety-handoff-gate`, `pnpm verify:phase14-safety-chain-gate`, `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, Phase 15 Python compile, and `git diff --check` passed.
 - [x] Commit Phase 15 implementation checkpoint.
   - Evidence: `e9f9895 test: 添加 Phase 15 安全交接新鲜度门禁`.
-- [ ] Commit final Phase 15 status handoff.
+- [x] Commit final Phase 15 status handoff.
+  - Evidence: `bb5191c docs: 记录 Phase 15 安全交接新鲜度状态`.
 
 Review: Phase 15 is intentionally handoff/documentation hardening only. It requires future startups to confirm `git status --short --branch`, `git branch --show-current`, and `git log -1 --oneline`; it must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
 
 ## Phase 16 Safety Gate Index Consistency Checkpoint
 
-Status: planning/Red in progress. Scope: add a checked-in safety-gate index and drift verifier without changing runtime/source/command/scanner/retention behavior.
+Status: complete. Planning/Red checkpoint: `4b35e1f docs: 规划 Phase 16 安全门禁索引一致性`. Implementation checkpoint: `32e40ae test: 添加 Phase 16 安全门禁索引一致性`. Scope: add a checked-in safety-gate index and drift verifier without changing runtime/source/command/scanner/retention behavior.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `bb5191c docs: 记录 Phase 15 安全交接新鲜度状态`.
@@ -884,8 +885,10 @@ Status: planning/Red in progress. Scope: add a checked-in safety-gate index and 
   - Evidence: `python3 -m pytest scripts/tests/test_phase16_safety_gate_index.py -q`, `pnpm verify:phase16-safety-index-gate`, `pnpm verify:phase15-safety-handoff-gate`, `pnpm verify:phase14-safety-chain-gate`, `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, Phase 16 Python compile, and `git diff --check` passed.
 - [x] Request code review and resolve Critical/Important findings.
   - Evidence: attempted native code-review subagent handoff, but the tool rejected the payload with a `message`/`items` exclusivity validation error; local review then checked Phase 16 scope, circularity, forbidden markers, index order, blocked scopes, and verifier coverage. No Critical or Important findings remained after `pnpm verify:phase16-safety-index-gate` and the full upstream gate chain passed.
-- [ ] Commit Phase 16 implementation checkpoint.
-- [ ] Commit final Phase 16 status handoff.
+- [x] Commit Phase 16 implementation checkpoint.
+  - Evidence: `32e40ae test: 添加 Phase 16 安全门禁索引一致性`.
+- [x] Commit final Phase 16 status handoff.
+  - Evidence: this status docs refresh records the Phase 16 handoff; fresh handoff verification passed with `python3 -m pytest scripts/tests/test_phase16_safety_gate_index.py -q`, `pnpm verify:phase16-safety-index-gate`, `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`. Run `git log -1 --oneline` after commit to confirm the newest status checkpoint.
 
 Review: Phase 16 is intentionally metadata/release-hardening only. It must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
 
