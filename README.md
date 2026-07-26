@@ -85,6 +85,14 @@ pnpm verify:phase11-age-retention-gate
 
 The Phase 11 gate proves sanitized Runtime Snapshots and adapter-run summaries are pruned by both count and age, Settings renders the active age policy without raw payloads, the Phase 9 upstream safety gate remains green, and sensitive-marker scanning still passes. It does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, or raw provider payload persistence.
 
+### Phase 12 Safety Gate Evidence Manifest
+
+```bash
+pnpm verify:phase12-safety-manifest-gate
+```
+
+The Phase 12 gate proves sanitized release-gate evidence can be generated without retaining raw command output, raw provider payloads, local paths, prompts, logs, scanner file contents, or adapter stdout/stderr. It records Phase 8/9/10/11 gate status metadata and keeps logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, and raw provider payload persistence blocked.
+
 ### Frontend Fixture Verification
 
 ```bash

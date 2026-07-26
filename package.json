@@ -14,6 +14,7 @@
     "verify:phase9-diagnostics-gate": "python3 scripts/verify_phase9_diagnostic_retention_gate.py",
     "verify:phase10-ci-gate": "python3 scripts/verify_phase10_ci_release_gate.py",
     "verify:phase11-age-retention-gate": "python3 scripts/verify_phase11_age_retention_gate.py",
+    "verify:phase12-safety-manifest-gate": "python3 scripts/verify_phase12_safety_manifest_gate.py",
     "validate:runtime-fixtures": "pnpm --filter @clawperch/runtime-contract validate:fixtures",
     "verify:scaffold": "bash scripts/verify_v5_scaffold.sh",
     "verify:v5-local": "python3 scripts/verify_v5_local.py",

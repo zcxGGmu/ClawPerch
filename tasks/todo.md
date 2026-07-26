@@ -719,9 +719,9 @@ Status: complete. Scope: add a count-and-age retention policy for sanitized Runt
 
 Review: Phase 11 remains intentionally narrower than logs ingestion or local-guarded mutation. It adds `diagnosticRetentionMaxAgeDays`, keeps count retention active, prunes only sanitized diagnostic rows by age, renders age policy in Settings, and preserves `rawPayloadRetention = blocked`.
 
-## Phase 12 Safety Gate Evidence Manifest Planning Checkpoint
+## Phase 12 Safety Gate Evidence Manifest Checkpoint
 
-Status: planning checkpoint. Scope: add a sanitized safety-gate evidence manifest plan without enabling logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, or raw provider payload persistence. Implementation and Red tests are pending user review/confirmation.
+Status: implementation complete; handoff docs pending. Scope: add a sanitized safety-gate evidence manifest without enabling logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, or raw provider payload persistence.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `e4bdd32 docs: 记录 Phase 11 诊断年龄保留状态`.
@@ -739,9 +739,19 @@ Status: planning checkpoint. Scope: add a sanitized safety-gate evidence manifes
   - Evidence: `10f8f48 docs: 规划 Phase 12 安全门禁证据清单`.
 - [x] Check in with the user before starting Phase 12 Red tests.
   - Evidence: this handoff refresh documents completed vs. unfinished scope and returns a copyable next-startup prompt; Phase 12 Red tests and implementation remain not started.
-- [ ] Start Phase 12 Red tests from the implementation plan after the next explicit continuation request.
+- [x] Confirm Phase 12 implementation startup state after the explicit continuation request.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `638725c docs: 刷新 Phase 12 续跑状态`.
+- [x] Re-review Phase 12 ADR/spec/plan and adjacent Phase 8/9/10/11 safety boundaries before code edits.
+  - Evidence: reviewed ADR 0001-0009, Phase 12 safety manifest spec/plan, README gate sections, existing Phase 8/9/10/11 verifier scripts, `.gitignore` artifact rules, and Phase 12 status trackers.
+- [x] Start Phase 12 Red tests from the implementation plan.
+  - Red evidence: `python3 scripts/verify_phase12_safety_manifest_gate.py` failed with `Missing required Phase 12 file: scripts/generate_phase12_safety_gate_manifest.py`; `python3 -m pytest scripts/tests/test_phase12_safety_gate_manifest.py -q` failed 2 tests because the generator file did not exist.
+- [x] Implement sanitized manifest generator and focused Phase 12 verification gate.
+  - Evidence: added `scripts/generate_phase12_safety_gate_manifest.py`, `scripts/verify_phase12_safety_manifest_gate.py`, `scripts/tests/test_phase12_safety_gate_manifest.py`, root `pnpm verify:phase12-safety-manifest-gate`, and README Phase 12 documentation.
+- [x] Run final Phase 12 verification.
+  - Evidence: `pnpm verify:phase12-safety-manifest-gate`, focused Phase 12 pytest, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check` passed.
+- [ ] Commit the Phase 12 implementation checkpoint and then update final handoff docs.
 
-Review: Phase 12 is intentionally a release-hardening/reporting slice. It should create a sanitized JSON/Markdown evidence manifest under ignored local artifacts, record Phase 8/9/10/11 gate outcomes, and keep raw command output, provider payloads, logs, prompts, full commands, scanner file contents, adapter stdout/stderr, and absolute local paths out of persisted artifacts.
+Review: Phase 12 remains a release-hardening/reporting slice. It creates a sanitized JSON/Markdown evidence manifest under ignored local artifacts, records Phase 8/9/10/11 gate status and duration metadata, rejects unknown gate IDs, and keeps raw command output, provider payloads, logs, prompts, full commands, scanner file contents, adapter stdout/stderr, and absolute local paths out of persisted artifacts.
 
 ## Review
 
@@ -766,10 +776,10 @@ Review: Phase 12 is intentionally a release-hardening/reporting slice. It should
 - Phase 3 Task 3 copies the V4.8 generated Runtime Snapshot into `apps/desktop/src/fixtures/runtime/base-runtime-snapshot.json`, adds a validating fixture service, adds `RuntimeSnapshotStore`, and adds selector coverage for visible Agents, selected detail preservation, available commands, runtime health, and governance summary.
 - Phase 3 Task 3 Red evidence: `pnpm --filter @clawperch/desktop test -- --run runtimeSnapshot` failed before implementation because `runtimeSnapshotStore` and `runtimeSnapshotSelectors` modules did not exist.
 - Phase 3 Task 3 verification evidence: focused runtimeSnapshot tests passed with 12 tests, `pnpm --filter @clawperch/desktop typecheck` passed, root `pnpm test` passed with 24 total tests across runtime-contract and desktop, and `git diff --check` passed.
-- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 Packaging and Release Candidate Smoke, Phase 8 read-only real-source integration/release gate, Phase 9 diagnostic retention release gate, Phase 10 CI release-gate hardening, and Phase 11 age-based diagnostic retention.
+- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 Packaging and Release Candidate Smoke, Phase 8 read-only real-source integration/release gate, Phase 9 diagnostic retention release gate, Phase 10 CI release-gate hardening, Phase 11 age-based diagnostic retention, and Phase 12 safety-gate evidence manifest implementation.
 - Phase 8 read-only real-source integration is release-gated through the consolidated Phase 8 gate; Phase 9 diagnostic retention is release-gated through `pnpm verify:phase9-diagnostics-gate`.
-- Not completed yet: Phase 12 Red tests, Phase 12 implementation, logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broader scanner capability, and any raw provider payload persistence.
-- Next startup should confirm the newest status commit, review the Phase 12 ADR/spec/plan, and continue with the Red verifier/unit tests from the Phase 12 implementation plan if the user asks to proceed.
+- Not completed yet: logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broader scanner capability, new retention behavior beyond Phase 11, and any raw provider payload persistence.
+- Next startup should confirm the newest status commit, then choose any further post-MVP capability only after a new ADR/spec/plan and Red tests.
 
 - Task 3 is now closed with a stable code checkpoint at `9b1cf5e feat: 接入 fixture Runtime Snapshot store`.
 - Phase 3 Task 4 Red evidence: `pnpm --filter @clawperch/desktop test -- --run Agent` failed before implementation because `AgentRow` and `AgentDetailDrawer` modules did not exist.
