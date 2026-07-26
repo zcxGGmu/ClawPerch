@@ -923,9 +923,24 @@ Status: complete. Planning/Red checkpoint: `f214391 docs: 规划 Phase 17 发布
 - [x] Commit Phase 17 implementation checkpoint.
   - Evidence: `368fa65 feat: 添加 Phase 17 发布就绪面板`.
 - [x] Commit final Phase 17 status handoff.
-  - Evidence: this status docs refresh records the Phase 17 handoff; fresh handoff verification passed with `pnpm verify:phase17-release-readiness-gate` and `git diff --check`. Run `git log -1 --oneline` after commit to confirm the newest status checkpoint.
+  - Evidence: `c923874 docs: 记录 Phase 17 发布就绪面板状态`; fresh handoff verification passed with `pnpm verify:phase17-release-readiness-gate` and `git diff --check`. Run `git log -1 --oneline` at startup to confirm the newest status checkpoint.
 
 Review: Phase 17 must remain read-only Settings UI only. It must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+
+## 2026-07-27 Status Handoff Refresh
+
+Status: complete. Scope: documentation/status refresh only after the completed Phase 17 checkpoint; no app, runtime, source, command, scanner, retention, CI artifact, or provider behavior changes.
+
+- [x] Confirm current branch, clean starting point, and latest status checkpoint.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `c923874 docs: 记录 Phase 17 发布就绪面板状态`.
+- [x] Refresh development status docs with completed vs. unfinished scope.
+  - Evidence: updated this file, `tasks/clawperch-v5-development-checklist.md`, and `tasks/next-startup-prompt.md` to show Phase 17 is complete and the next action is a new low-risk post-MVP slice only after ADR/spec/plan and Red tests.
+- [x] Reinforce the stage-exit handoff habit.
+  - Evidence: `tasks/lessons.md` now states the ClawPerch stage-exit handoff is a mandatory exit gate, including status docs, completed/unfinished scope, verification evidence, next-startup prompt, and Chinese status commit.
+- [x] Run handoff verification before committing this refresh.
+  - Evidence: `pnpm verify:phase17-release-readiness-gate` and `git diff --check` passed on 2026-07-27 before the docs/status commit.
+
+Review: This refresh documents current progress for the next Codex startup. Completed work is Phase 0 through Phase 17. Not completed remains intentionally unchanged: logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior beyond Phase 11, raw command output retention, CI artifact upload, and raw provider payload persistence.
 
 ## Review
 
@@ -936,7 +951,7 @@ Review: Phase 17 must remain read-only Settings UI only. It must keep fixture mo
 - Phase 0 was approved to proceed by the user's 2026-07-24 continuation instruction.
 - Phase 0 architecture checkpoint: `51f834b docs: 编写 ClawPerch V5 Phase 0 架构规划`.
 - Phase 8 source integration spec checkpoint: `130b6c3 docs: 编写 ClawPerch V5 Phase 8 真实来源集成规格`. It is spec-only: real OpenClaw, Codex, local scanner, and dangerous command execution remain disabled until follow-on implementation plans/tests are written.
-- Phase 8 source config contract/persistence implementation plan checkpoint: `e196d7f docs: 编写 ClawPerch V5 Phase 8 source config 实施计划`. It is plan-only: implementation has not started yet.
+- Phase 8 source config contract/persistence implementation plan checkpoint: `e196d7f docs: 编写 ClawPerch V5 Phase 8 source config 实施计划`. It was plan-only at that checkpoint; implementation later completed through source-config persistence and the read-only OpenClaw/Codex/Local Scanner provider line.
 - Previous handoff/status checkpoint before Phase 2: `c6fff49 docs: 同步 ClawPerch V5 续跑提示`; run `git log -1 --oneline` at startup to confirm the newest status commit.
 - Phase 1 scaffold checkpoint: `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`.
 - Phase 1 status checkpoint: `86540d6 docs: 记录 ClawPerch V5 Phase 1 验证状态`.
@@ -950,10 +965,10 @@ Review: Phase 17 must remain read-only Settings UI only. It must keep fixture mo
 - Phase 3 Task 3 copies the V4.8 generated Runtime Snapshot into `apps/desktop/src/fixtures/runtime/base-runtime-snapshot.json`, adds a validating fixture service, adds `RuntimeSnapshotStore`, and adds selector coverage for visible Agents, selected detail preservation, available commands, runtime health, and governance summary.
 - Phase 3 Task 3 Red evidence: `pnpm --filter @clawperch/desktop test -- --run runtimeSnapshot` failed before implementation because `runtimeSnapshotStore` and `runtimeSnapshotSelectors` modules did not exist.
 - Phase 3 Task 3 verification evidence: focused runtimeSnapshot tests passed with 12 tests, `pnpm --filter @clawperch/desktop typecheck` passed, root `pnpm test` passed with 24 total tests across runtime-contract and desktop, and `git diff --check` passed.
-- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 Packaging and Release Candidate Smoke, Phase 8 read-only real-source integration/release gate, Phase 9 diagnostic retention release gate, Phase 10 CI release-gate hardening, Phase 11 age-based diagnostic retention, Phase 12 safety-gate evidence manifest implementation, Phase 13 CI safety-gate refresh implementation, and Phase 14 safety-gate chain evidence alignment implementation.
+- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 Packaging and Release Candidate Smoke, Phase 8 read-only real-source integration/release gate, Phase 9 diagnostic retention release gate, Phase 10 CI release-gate hardening, Phase 11 age-based diagnostic retention, Phase 12 safety-gate evidence manifest implementation, Phase 13 CI safety-gate refresh implementation, Phase 14 safety-gate chain evidence alignment implementation, Phase 15 safety handoff freshness gate, Phase 16 safety gate index consistency, and Phase 17 Settings release-readiness panel.
 - Phase 8 read-only real-source integration is release-gated through the consolidated Phase 8 gate; Phase 9 diagnostic retention is release-gated through `pnpm verify:phase9-diagnostics-gate`.
-- Not completed yet: logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broader scanner capability, new retention behavior beyond Phase 11, and any raw provider payload persistence.
-- Next startup should confirm the newest status commit, then choose the next low-risk post-MVP capability only after a new ADR/spec/implementation plan and Red tests, without enabling logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, or raw provider payload persistence by default.
+- Not completed yet: logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broader scanner capability, new retention behavior beyond Phase 11, raw command output retention, CI artifact upload, and any raw provider payload persistence.
+- Next startup should confirm the newest status commit, then choose the next low-risk post-MVP capability only after a new ADR/spec/implementation plan and Red tests, without enabling logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, raw command output retention, CI artifact upload, or raw provider payload persistence by default.
 
 - Task 3 is now closed with a stable code checkpoint at `9b1cf5e feat: 接入 fixture Runtime Snapshot store`.
 - Phase 3 Task 4 Red evidence: `pnpm --filter @clawperch/desktop test -- --run Agent` failed before implementation because `AgentRow` and `AgentDetailDrawer` modules did not exist.
