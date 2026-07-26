@@ -71,7 +71,7 @@ Current branch state:
 - Phase 9 handoff/status checkpoint is `6a1089c docs: 记录 ClawPerch V5 Phase 9 诊断保留状态`; handoff verification passed with `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`.
 - Phase 10 CI Release Gate Hardening is complete at `81ba141 ci: 添加 Phase 10 发布门禁自动化`; Green verification passed with `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`.
 - Phase 11 Age-Based Diagnostic Retention is complete at `533dcf9 feat: 添加 Phase 11 诊断年龄保留策略`; Green verification passed with `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, full Cargo tests, Cargo Clippy, root tests/typecheck/build, and `git diff --check`.
-- Phase 12 Safety Gate Evidence Manifest planning checkpoint is in progress; ADR 0009, the Phase 12 design spec, and the Phase 12 implementation plan define a sanitized reporting-only slice. Red tests and implementation are pending user review/confirmation.
+- Phase 12 Safety Gate Evidence Manifest planning checkpoint is complete at `10f8f48 docs: 规划 Phase 12 安全门禁证据清单`; ADR 0009, the Phase 12 design spec, and the Phase 12 implementation plan define a sanitized reporting-only slice. Red tests and implementation are not started.
 
 Completed:
 
@@ -132,23 +132,23 @@ Completed:
 - Phase 11 Age-Based Diagnostic Retention completed.
   - Evidence: code checkpoint `533dcf9 feat: 添加 Phase 11 诊断年龄保留策略`; `pnpm verify:phase11-age-retention-gate` passed and handoff status commit `e4bdd32 docs: 记录 Phase 11 诊断年龄保留状态` records completion.
 - Phase 12 Safety Gate Evidence Manifest planning checkpoint started.
-  - Evidence: `docs/architecture/adr-0009-safety-gate-evidence-manifest.md`, `docs/superpowers/specs/2026-07-26-clawperch-v5-safety-gate-evidence-manifest-design.md`, and `docs/superpowers/plans/2026-07-26-clawperch-v5-phase12-safety-gate-evidence-manifest.md` define a sanitized evidence-reporting scope.
+  - Evidence: planning checkpoint `10f8f48 docs: 规划 Phase 12 安全门禁证据清单`; `docs/architecture/adr-0009-safety-gate-evidence-manifest.md`, `docs/superpowers/specs/2026-07-26-clawperch-v5-safety-gate-evidence-manifest-design.md`, and `docs/superpowers/plans/2026-07-26-clawperch-v5-phase12-safety-gate-evidence-manifest.md` define a sanitized evidence-reporting scope.
 
 Not completed:
 
-- Phase 12 implementation, logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broad scanner access, and raw provider payload persistence are not completed.
+- Phase 12 Red tests, Phase 12 implementation, logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broad scanner access, and raw provider payload persistence are not completed.
 - Cross-cutting security/privacy, documentation, review, and merge trackers remain mostly open until implementation produces executable evidence.
 
 Recommended next action:
 
-- Review the Phase 12 Safety Gate Evidence Manifest ADR/spec/plan, then start implementation with Red tests only after user confirmation.
+- Review the Phase 12 Safety Gate Evidence Manifest ADR/spec/plan, then start implementation with Red verifier/unit tests when the user asks to proceed.
 - Treat the Phase 8 read-only real-source integration line, Phase 9 diagnostic retention line, Phase 10 CI release-gate line, and Phase 11 age-retention line as release-gated before Phase 12 implementation.
 - Do not enable logs ingestion, local-guarded mutation, dangerous commands, broad scanner access, new retention behavior, or raw provider payload persistence during Phase 12.
 
 Restart prompt:
 
 ```text
-Use the current prompt in `tasks/next-startup-prompt.md`. It now resumes from the Phase 12 Safety Gate Evidence Manifest planning checkpoint after latest confirmed status commit `e4bdd32 docs: 记录 Phase 11 诊断年龄保留状态`.
+Use the current prompt in `tasks/next-startup-prompt.md`. It now resumes from the Phase 12 Safety Gate Evidence Manifest planning checkpoint after planning commit `10f8f48 docs: 规划 Phase 12 安全门禁证据清单`.
 ```
 
 ## Global Gates
@@ -1068,7 +1068,11 @@ Checklist:
   - Evidence: `docs/superpowers/specs/2026-07-26-clawperch-v5-safety-gate-evidence-manifest-design.md` defines manifest schema, CLI boundary, verification gate requirements, and Red test requirements.
 - [x] Create the Phase 12 implementation plan.
   - Evidence: `docs/superpowers/plans/2026-07-26-clawperch-v5-phase12-safety-gate-evidence-manifest.md` defines Red verifier/tests, generator implementation, Phase 12 gate, full verification, and handoff tasks.
-- [ ] Start Phase 12 implementation with Red tests after user review/confirmation.
+- [x] Commit the Phase 12 planning checkpoint.
+  - Evidence: `10f8f48 docs: 规划 Phase 12 安全门禁证据清单`.
+- [x] Complete the Phase 12 planning handoff update before Red tests.
+  - Evidence: this status refresh records completed/unfinished scope and updates the next-startup prompt; Phase 12 Red tests are intentionally still pending.
+- [ ] Start Phase 12 implementation with Red tests after the next explicit continuation request.
 - [ ] Implement sanitized manifest generator and focused Phase 12 verification gate.
 - [ ] Run final Phase 12 verification and handoff updates.
 
@@ -1182,4 +1186,4 @@ Use this section for intentional deferrals. Include reason and re-entry conditio
 - [x] V5 Phase 11 Age-Based Diagnostic Retention completed.
   - Evidence: code checkpoint `533dcf9 feat: 添加 Phase 11 诊断年龄保留策略`; `pnpm verify:phase11-age-retention-gate` passed; sanitized Runtime Snapshots and adapter-run summaries now satisfy count-and-age retention, Settings renders the age policy, raw payload retention remains blocked, and logs ingestion/local-guarded mutations/dangerous commands/broad scanner access/raw provider payload persistence remain deferred.
 - [x] V5 Phase 12 Safety Gate Evidence Manifest planning checkpoint started.
-  - Evidence: ADR 0009, Phase 12 design spec, and Phase 12 implementation plan were added; implementation and Red tests are pending user review/confirmation.
+  - Evidence: planning checkpoint `10f8f48 docs: 规划 Phase 12 安全门禁证据清单`; ADR 0009, Phase 12 design spec, and Phase 12 implementation plan were added; implementation and Red tests are not started.

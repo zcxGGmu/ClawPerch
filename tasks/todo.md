@@ -735,7 +735,11 @@ Status: planning checkpoint. Scope: add a sanitized safety-gate evidence manifes
   - Evidence: `docs/superpowers/specs/2026-07-26-clawperch-v5-safety-gate-evidence-manifest-design.md`.
 - [x] Write Phase 12 implementation plan.
   - Evidence: `docs/superpowers/plans/2026-07-26-clawperch-v5-phase12-safety-gate-evidence-manifest.md`.
-- [ ] Check in with the user before starting Phase 12 Red tests.
+- [x] Commit the Phase 12 planning checkpoint.
+  - Evidence: `10f8f48 docs: 规划 Phase 12 安全门禁证据清单`.
+- [x] Check in with the user before starting Phase 12 Red tests.
+  - Evidence: this handoff refresh documents completed vs. unfinished scope and returns a copyable next-startup prompt; Phase 12 Red tests and implementation remain not started.
+- [ ] Start Phase 12 Red tests from the implementation plan after the next explicit continuation request.
 
 Review: Phase 12 is intentionally a release-hardening/reporting slice. It should create a sanitized JSON/Markdown evidence manifest under ignored local artifacts, record Phase 8/9/10/11 gate outcomes, and keep raw command output, provider payloads, logs, prompts, full commands, scanner file contents, adapter stdout/stderr, and absolute local paths out of persisted artifacts.
 
@@ -764,8 +768,8 @@ Review: Phase 12 is intentionally a release-hardening/reporting slice. It should
 - Phase 3 Task 3 verification evidence: focused runtimeSnapshot tests passed with 12 tests, `pnpm --filter @clawperch/desktop typecheck` passed, root `pnpm test` passed with 24 total tests across runtime-contract and desktop, and `git diff --check` passed.
 - Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 Packaging and Release Candidate Smoke, Phase 8 read-only real-source integration/release gate, Phase 9 diagnostic retention release gate, Phase 10 CI release-gate hardening, and Phase 11 age-based diagnostic retention.
 - Phase 8 read-only real-source integration is release-gated through the consolidated Phase 8 gate; Phase 9 diagnostic retention is release-gated through `pnpm verify:phase9-diagnostics-gate`.
-- Not completed yet: Phase 12 implementation, logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broader scanner capability, and any raw provider payload persistence.
-- Next startup should confirm the newest status commit and continue Phase 12 only after reviewing the new ADR/spec/plan, then start with Red tests if approved.
+- Not completed yet: Phase 12 Red tests, Phase 12 implementation, logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broader scanner capability, and any raw provider payload persistence.
+- Next startup should confirm the newest status commit, review the Phase 12 ADR/spec/plan, and continue with the Red verifier/unit tests from the Phase 12 implementation plan if the user asks to proceed.
 
 - Task 3 is now closed with a stable code checkpoint at `9b1cf5e feat: 接入 fixture Runtime Snapshot store`.
 - Phase 3 Task 4 Red evidence: `pnpm --filter @clawperch/desktop test -- --run Agent` failed before implementation because `AgentRow` and `AgentDetailDrawer` modules did not exist.
