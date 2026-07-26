@@ -72,8 +72,8 @@ Current branch state:
 - Phase 10 CI Release Gate Hardening is complete at `81ba141 ci: 添加 Phase 10 发布门禁自动化`; Green verification passed with `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`.
 - Phase 11 Age-Based Diagnostic Retention is complete at `533dcf9 feat: 添加 Phase 11 诊断年龄保留策略`; Green verification passed with `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, full Cargo tests, Cargo Clippy, root tests/typecheck/build, and `git diff --check`.
 - Phase 12 Safety Gate Evidence Manifest is complete at `1a7f71d feat: 添加 Phase 12 安全门禁证据清单`; Green verification passed with `pnpm verify:phase12-safety-manifest-gate`, focused Phase 12 pytest, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`.
-- Phase 13 CI Safety Gate Refresh planning checkpoint is `b71530b docs: 规划 Phase 13 CI 安全门禁刷新`; Red tests and implementation are not started.
-- Latest status checkpoint before this handoff refresh is `e273614 docs: 记录 Phase 13 CI 安全门禁规划状态`; this refresh reinforces the automatic status-doc and next-startup-prompt habit.
+- Phase 13 CI Safety Gate Refresh implementation checkpoint is `c1ba964 ci: 刷新 Phase 13 安全门禁链路`; Red verifier failed first before workflow changes, then final Phase 13/12/11/10/9/8 gates passed.
+- Latest status checkpoint before this implementation handoff is `5004ba5 docs: 刷新 Phase 13 续跑状态与习惯`; this refresh records the completed Phase 13 implementation state.
 
 Completed:
 
@@ -138,13 +138,12 @@ Completed:
 
 Not completed:
 
-- Phase 13 Red tests, CI workflow refresh, focused Phase 13 gate script, README update, final verification, and implementation checkpoint are not completed.
 - Logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, and raw provider payload persistence are not completed.
 - Cross-cutting merge/release decision trackers remain open until the user chooses the next integration step.
 
 Recommended next action:
 
-- Review the Phase 13 CI Safety Gate Refresh ADR/spec/plan, then start Red tests only after check-in.
+- Choose the next post-MVP capability only after a new ADR/spec/implementation plan and Red tests; do not expand runtime capability from the Phase 13 CI-only slice.
 - Do not enable logs ingestion, local-guarded mutation, dangerous commands, broad scanner access, new retention behavior, or raw provider payload persistence without that new planning checkpoint.
 
 Restart prompt:
@@ -1119,20 +1118,24 @@ Checklist:
 - [x] Commit the Phase 13 planning checkpoint.
   - Evidence: `b71530b docs: 规划 Phase 13 CI 安全门禁刷新`.
 - [x] Complete the Phase 13 planning handoff update before Red tests.
-  - Evidence: this status refresh records completed planning scope and keeps Red tests/implementation open.
+  - Evidence: the planning status refresh recorded completed planning scope and intentionally left Red tests/implementation open for the next continuation.
 - [x] Reinforce automatic status handoff habit after user reminder.
   - Evidence: `tasks/lessons.md` now explicitly requires status docs, next-startup prompt, Chinese handoff commit, and copyable continuation prompt after every stage checkpoint.
-- [ ] Start Phase 13 implementation with the Red verifier.
-- [ ] Implement the focused Phase 13 CI safety-refresh gate.
-- [ ] Add Phase 11 and Phase 12 fast-gate steps to `.github/workflows/release-gates.yml`.
-- [ ] Run final Phase 13 verification and handoff updates.
+- [x] Start Phase 13 implementation with the Red verifier.
+  - Evidence: `python3 scripts/verify_phase13_ci_safety_gate_refresh.py` failed before workflow changes because Phase 11 and Phase 12 fast-gate commands were missing.
+- [x] Implement the focused Phase 13 CI safety-refresh gate.
+  - Evidence: `scripts/verify_phase13_ci_safety_gate_refresh.py` verifies package script wiring, ADR/spec/plan tokens, workflow triggers, Phase 9/11/12 ordering, Phase 8 Playwright ordering, and forbidden CI tokens.
+- [x] Add Phase 11 and Phase 12 fast-gate steps to `.github/workflows/release-gates.yml`.
+  - Evidence: fast safety job now runs `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase11-age-retention-gate`, then `pnpm verify:phase12-safety-manifest-gate`.
+- [x] Run final Phase 13 verification and handoff updates.
+  - Evidence: `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check` passed.
 
 Phase 13 exit criteria:
 
-- [ ] CI fast job keeps Phase 9 visible and adds Phase 11 then Phase 12 in that order.
-- [ ] CI heavy job keeps Phase 8 main/manual scope and installs Playwright before running.
-- [ ] Focused Phase 13 verifier rejects missing Phase 11/12 CI steps, `pnpm verify:v5-release`, `actions/upload-artifact`, and dangerous command markers.
-- [ ] Phase 13 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, or CI artifact upload.
+- [x] CI fast job keeps Phase 9 visible and adds Phase 11 then Phase 12 in that order.
+- [x] CI heavy job keeps Phase 8 main/manual scope and installs Playwright before running.
+- [x] Focused Phase 13 verifier rejects missing Phase 11/12 CI steps, `pnpm verify:v5-release`, `actions/upload-artifact`, and dangerous command markers.
+- [x] Phase 13 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, or CI artifact upload.
 
 ## Cross-Cutting: Security and Privacy Tracker
 
@@ -1237,5 +1240,5 @@ Use this section for intentional deferrals. Include reason and re-entry conditio
   - Evidence: code checkpoint `533dcf9 feat: 添加 Phase 11 诊断年龄保留策略`; `pnpm verify:phase11-age-retention-gate` passed; sanitized Runtime Snapshots and adapter-run summaries now satisfy count-and-age retention, Settings renders the age policy, raw payload retention remains blocked, and logs ingestion/local-guarded mutations/dangerous commands/broad scanner access/raw provider payload persistence remain deferred.
 - [x] V5 Phase 12 Safety Gate Evidence Manifest implementation completed.
   - Evidence: Phase 12 adds a sanitized manifest generator, focused verification gate, root package script, README documentation, and pytest coverage; Red checks failed before the generator existed, and Green verification passed with Phase 12/11/10/9/8 gates.
-- [x] V5 Phase 13 CI Safety Gate Refresh planning completed.
-  - Evidence: planning checkpoint `b71530b docs: 规划 Phase 13 CI 安全门禁刷新`; ADR 0010, the Phase 13 design spec, and the Phase 13 implementation plan define a CI-only release-hardening slice; Red tests and workflow implementation are not started.
+- [x] V5 Phase 13 CI Safety Gate Refresh implementation completed.
+  - Evidence: implementation checkpoint `c1ba964 ci: 刷新 Phase 13 安全门禁链路`; Red verifier failed first for missing Phase 11/12 CI steps, then Green verification passed with Phase 13/12/11/10/9/8 gates and `git diff --check`.

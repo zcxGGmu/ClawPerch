@@ -758,7 +758,7 @@ Review: Phase 12 remains a release-hardening/reporting slice. It creates a sanit
 
 ## Phase 13 CI Safety Gate Refresh Planning Checkpoint
 
-Status: planning complete; implementation and Red tests not started. Scope: refresh CI release-gates wiring so pull requests and branch pushes run the latest Phase 9/11/12 safety chain while `main` and manual runs keep the Phase 8 read-only real-source gate.
+Status: implementation complete. Scope: refresh CI release-gates wiring so pull requests and branch pushes run the latest Phase 9/11/12 safety chain while `main` and manual runs keep the Phase 8 read-only real-source gate.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `04c1243 docs: 记录 Phase 12 安全门禁证据清单状态`.
@@ -775,16 +775,21 @@ Status: planning complete; implementation and Red tests not started. Scope: refr
 - [x] Commit the Phase 13 planning checkpoint.
   - Evidence: `b71530b docs: 规划 Phase 13 CI 安全门禁刷新`.
 - [x] Check in before starting Phase 13 Red tests.
-  - Evidence: this handoff stops after the ADR/spec/plan checkpoint; Phase 13 Red tests and workflow implementation remain not started.
+  - Evidence: the planning handoff stopped after the ADR/spec/plan checkpoint; Phase 13 Red tests and workflow implementation were intentionally deferred until the next explicit continuation.
 - [x] Reinforce the automatic handoff/status-update habit after the user's explicit reminder.
   - Evidence: `tasks/lessons.md` records that future stage checkpoints must refresh status docs, commit the handoff in Chinese, and return a directly copyable next-startup prompt even when docs already look current.
 - [x] Refresh the next-startup prompt after the Phase 13 planning checkpoint.
   - Evidence: `tasks/next-startup-prompt.md` points the next session to Phase 13 Red verifier work before any CI workflow changes.
-- [ ] Start Phase 13 implementation with the Red gate from the plan.
-- [ ] Implement Phase 13 CI workflow refresh.
-- [ ] Run final Phase 13 verification and commit the implementation checkpoint.
+- [x] Start Phase 13 implementation with the Red gate from the plan.
+  - Red evidence: after adding `scripts/verify_phase13_ci_safety_gate_refresh.py` and root `verify:phase13-ci-safety-refresh-gate`, `python3 scripts/verify_phase13_ci_safety_gate_refresh.py` failed because `.github/workflows/release-gates.yml` was missing `pnpm verify:phase11-age-retention-gate` and `pnpm verify:phase12-safety-manifest-gate`.
+- [x] Implement Phase 13 CI workflow refresh.
+  - Evidence: `.github/workflows/release-gates.yml` now runs Phase 9, Phase 11, then Phase 12 in the fast safety job; the Phase 8 read-only real-source gate remains scoped to `main`/manual and still installs Playwright before running.
+- [x] Add the focused Phase 13 verifier and README documentation.
+  - Evidence: added `scripts/verify_phase13_ci_safety_gate_refresh.py`, root `pnpm verify:phase13-ci-safety-refresh-gate`, and README Phase 13 gate documentation.
+- [x] Run final Phase 13 verification and commit the implementation checkpoint.
+  - Evidence: `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check` passed. Code checkpoint: `c1ba964 ci: 刷新 Phase 13 安全门禁链路`.
 
-Review: Phase 13 is intentionally CI-only release hardening. It does not enable logs ingestion, `local-guarded` mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw output retention, or CI artifact upload. Red tests and workflow implementation are not started until after this planning checkpoint is reviewed. The handoff habit is now reinforced in `tasks/lessons.md` so future phase completions automatically update status docs and return a copyable continuation prompt.
+Review: Phase 13 is intentionally CI-only release hardening. It adds no artifact upload and does not enable logs ingestion, `local-guarded` mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw output retention, or any new runtime capability. The next post-MVP capability must start with a new ADR/spec/implementation plan and Red tests before changing source ingestion, mutation, scanner, command, retention, or payload-persistence boundaries.
 
 ## Review
 
@@ -809,7 +814,7 @@ Review: Phase 13 is intentionally CI-only release hardening. It does not enable 
 - Phase 3 Task 3 copies the V4.8 generated Runtime Snapshot into `apps/desktop/src/fixtures/runtime/base-runtime-snapshot.json`, adds a validating fixture service, adds `RuntimeSnapshotStore`, and adds selector coverage for visible Agents, selected detail preservation, available commands, runtime health, and governance summary.
 - Phase 3 Task 3 Red evidence: `pnpm --filter @clawperch/desktop test -- --run runtimeSnapshot` failed before implementation because `runtimeSnapshotStore` and `runtimeSnapshotSelectors` modules did not exist.
 - Phase 3 Task 3 verification evidence: focused runtimeSnapshot tests passed with 12 tests, `pnpm --filter @clawperch/desktop typecheck` passed, root `pnpm test` passed with 24 total tests across runtime-contract and desktop, and `git diff --check` passed.
-- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 Packaging and Release Candidate Smoke, Phase 8 read-only real-source integration/release gate, Phase 9 diagnostic retention release gate, Phase 10 CI release-gate hardening, Phase 11 age-based diagnostic retention, and Phase 12 safety-gate evidence manifest implementation.
+- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 Packaging and Release Candidate Smoke, Phase 8 read-only real-source integration/release gate, Phase 9 diagnostic retention release gate, Phase 10 CI release-gate hardening, Phase 11 age-based diagnostic retention, Phase 12 safety-gate evidence manifest implementation, and Phase 13 CI safety-gate refresh implementation.
 - Phase 8 read-only real-source integration is release-gated through the consolidated Phase 8 gate; Phase 9 diagnostic retention is release-gated through `pnpm verify:phase9-diagnostics-gate`.
 - Not completed yet: logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broader scanner capability, new retention behavior beyond Phase 11, and any raw provider payload persistence.
 - Next startup should confirm the newest status commit, then choose any further post-MVP capability only after a new ADR/spec/plan and Red tests.
