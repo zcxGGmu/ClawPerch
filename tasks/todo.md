@@ -204,6 +204,7 @@
 - [x] Execute Phase 6: Command Broker MVP.
 - [x] Execute Phase 7: packaging and release candidate.
 - [x] Execute Phase 8: post-MVP real source integration.
+- [x] Execute Phase 9: diagnostic retention and release gate hardening.
 
 ## Phase 2 Runtime Contract Package Checkpoint
 
@@ -641,6 +642,29 @@ Status: complete. Scope: consolidate the read-only real-source release gate with
 
 Review: Phase 8 read-only real-source integration now has a consolidated release gate. The gate proved provider guidance, privacy probes, deterministic fixtures, source health history, Playwright fixture journeys, source defaults, Command Broker dangerous-block behavior, sensitive-marker scanning, and raw log/path/prompt leak checks. Playwright DOM artifacts now redact Vite local development paths before writing `e2e/.artifacts/dom/*.html`. Logs ingestion beyond checked-in fixture summaries, local-guarded mutations, and dangerous command execution remain intentionally deferred and still require a new spec/ADR plus Red tests.
 
+## Phase 9 Diagnostic Retention & Release Gate Checkpoint
+
+Status: complete. Code/spec checkpoint: `ff51673 feat: 添加诊断保留发布门禁`. Scope: make diagnostic retention explicit, bounded, visible, and release-gated without enabling logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, or raw provider payload persistence.
+
+- [x] Confirm startup git status, current branch, and latest release-gate checkpoint.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `493a086 test: 巩固 Phase 8 真实来源发布门禁` at Phase 9 startup.
+- [x] Write the Phase 9 ADR, design spec, and implementation plan before code edits.
+  - Evidence: `docs/architecture/adr-0006-diagnostic-retention-release-gate.md`, `docs/superpowers/specs/2026-07-26-clawperch-v5-diagnostic-retention-release-gate-design.md`, and `docs/superpowers/plans/2026-07-26-clawperch-v5-phase9-diagnostic-retention-release-gate.md`.
+- [x] Start with Red diagnostic retention tests and a Red gate check.
+  - Red evidence: Rust diagnostic retention test failed because `get_diagnostic_retention_status_with_storage`, `enforce_adapter_run_retention`, and `adapter_run_ids` did not exist; frontend diagnostics tests failed because `diagnosticsService` and the `诊断保留` Settings block did not exist; `python3 scripts/verify_phase9_diagnostic_retention_gate.py` failed because the gate script did not exist.
+- [x] Implement bounded diagnostic retention storage, command, service, and Settings UI.
+  - Evidence: SQLite now reports snapshot/adapter-run summary counts, prunes adapter runs by configured retention count, exposes `get_diagnostic_retention_status`, and Settings renders sanitized diagnostic retention state only.
+- [x] Add the focused Phase 9 diagnostic retention release gate.
+  - Evidence: `scripts/verify_phase9_diagnostic_retention_gate.py` and root `pnpm verify:phase9-diagnostics-gate` verify ADR/spec/plan scope tokens, diagnostic retention tests, Settings diagnostics UI, Command Broker dangerous-block regression, sensitive-marker scan, and `git diff --check`.
+- [x] Run Green Phase 9 and broader regression verification before the code/spec checkpoint.
+  - Evidence: focused diagnostic Rust tests, runtime snapshot/source health Rust regressions, focused diagnostics/settings frontend tests, desktop typecheck, Phase 9 gate, full Cargo tests, Cargo Clippy, Rust fmt check, root `pnpm test`, root `pnpm typecheck`, root `pnpm build`, adapter pytest with 38 tests, runtime fixture validation, Phase 8 release gate, and `git diff --check` passed.
+- [x] Commit the Phase 9 code/spec checkpoint with a Chinese commit message.
+  - Evidence: `ff51673 feat: 添加诊断保留发布门禁`.
+- [x] Update V5 checklist, this todo file, and next-startup prompt with completed/unfinished scope and verification evidence.
+  - Evidence: this status docs refresh records the Phase 9 handoff; fresh handoff verification passed with `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`. Run `git log -1 --oneline` after commit to confirm the newest status checkpoint.
+
+Review: Phase 9 hardens diagnostics by making retention state visible and bounded while keeping raw payload retention blocked. It does not enable logs ingestion, raw adapter output retention, local file content persistence, broad scanner access, guarded/dangerous commands, or new real-source provider kinds. The next post-MVP capability must start with a new spec/ADR, implementation plan, and Red tests before changing any source-ingestion, mutation, scanner, command, or payload-persistence boundary.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.
@@ -664,10 +688,10 @@ Review: Phase 8 read-only real-source integration now has a consolidated release
 - Phase 3 Task 3 copies the V4.8 generated Runtime Snapshot into `apps/desktop/src/fixtures/runtime/base-runtime-snapshot.json`, adds a validating fixture service, adds `RuntimeSnapshotStore`, and adds selector coverage for visible Agents, selected detail preservation, available commands, runtime health, and governance summary.
 - Phase 3 Task 3 Red evidence: `pnpm --filter @clawperch/desktop test -- --run runtimeSnapshot` failed before implementation because `runtimeSnapshotStore` and `runtimeSnapshotSelectors` modules did not exist.
 - Phase 3 Task 3 verification evidence: focused runtimeSnapshot tests passed with 12 tests, `pnpm --filter @clawperch/desktop typecheck` passed, root `pnpm test` passed with 24 total tests across runtime-contract and desktop, and `git diff --check` passed.
-- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 Packaging and Release Candidate Smoke, Phase 8 real-source integration spec, Phase 8 source config contract/persistence implementation plan, Phase 8 source config implementation, Phase 8 OpenClaw read-only provider, Phase 8 Codex read-only provider, Phase 8 Local Scanner read-only provider, and Phase 8 source health inspection/history.
-- Phase 8 read-only real-source integration is release-gated through the consolidated Phase 8 gate.
-- Not completed yet: logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broader scanner capability, and any raw provider payload persistence.
-- Next startup should confirm the newest release-gate/status commit and start any new post-MVP capability with a new spec/ADR plus Red tests.
+- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 Packaging and Release Candidate Smoke, Phase 8 read-only real-source integration/release gate, and Phase 9 diagnostic retention release gate.
+- Phase 8 read-only real-source integration is release-gated through the consolidated Phase 8 gate; Phase 9 diagnostic retention is release-gated through `pnpm verify:phase9-diagnostics-gate`.
+- Not completed yet: logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broader scanner capability, age-based diagnostic retention, and any raw provider payload persistence.
+- Next startup should confirm the newest status commit and start any new post-MVP capability with a new spec/ADR plus Red tests.
 
 - Task 3 is now closed with a stable code checkpoint at `9b1cf5e feat: 接入 fixture Runtime Snapshot store`.
 - Phase 3 Task 4 Red evidence: `pnpm --filter @clawperch/desktop test -- --run Agent` failed before implementation because `AgentRow` and `AgentDetailDrawer` modules did not exist.

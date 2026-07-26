@@ -66,7 +66,9 @@ Current branch state:
 - Phase 8 Local Scanner read-only provider checkpoint is `47b3760 feat: 添加 Local Scanner 只读来源 provider`.
 - Phase 8 source health inspection/history checkpoint is `a610d2e feat: 添加来源健康历史检查`.
 - Phase 8 provider-specific source documentation/error-state guidance checkpoint is `37e0924 docs: 添加真实来源 provider 指南`.
-- Phase 8 release gate/status consolidation checkpoint is this checkpoint commit; logs ingestion, local-guarded mutations, and dangerous command execution remain blocked/deferred.
+- Phase 8 release gate/status consolidation checkpoint is `493a086 test: 巩固 Phase 8 真实来源发布门禁`.
+- Phase 9 Diagnostic Retention & Release Gate code/spec checkpoint is `ff51673 feat: 添加诊断保留发布门禁`.
+- Phase 9 handoff/status checkpoint is this docs refresh commit; fresh handoff verification passed with `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`. Logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, age-based diagnostic retention, and raw provider payload persistence remain blocked/deferred.
 
 Completed:
 
@@ -120,22 +122,24 @@ Completed:
   - Evidence: code checkpoint `37e0924 docs: 添加真实来源 provider 指南`; Red documentation check failed first because the provider guidance file and README link were missing. Green verification passed with `pnpm verify:source-guidance`, adapter pytest with 38 tests, runtime fixture validation with 10 tests, focused desktop source/settings/command tests with 32 tests, sensitive-marker scan over 22 files, Command Broker dangerous-block regression with 9 tests, and `git diff --check`.
 - Phase 8 release gate/status consolidation checkpoint completed.
   - Evidence: `python3 scripts/verify_phase8_real_source_release_gate.py` passed; it ran provider guidance verification, adapter pytest with 38 tests, runtime fixture validation with 10 tests, source-health Rust tests with 2 tests, focused desktop source/settings/command tests with 32 tests, Playwright fixture journeys with 6 tests, desktop production build, Command Broker dangerous-block regression with 9 tests, sensitive-marker scan over 22 files, raw-leak scan over 23 files, and `git diff --check`.
+- Phase 9 Diagnostic Retention & Release Gate checkpoint completed.
+  - Evidence: code/spec checkpoint `ff51673 feat: 添加诊断保留发布门禁`; Red tests failed first for missing diagnostic retention Rust APIs, frontend diagnostics service/UI, and Phase 9 gate script. Green verification passed with focused diagnostic Rust tests, runtime snapshot/source health Rust regressions, focused diagnostics/settings frontend tests, desktop typecheck, Phase 9 gate, full Cargo tests, Cargo Clippy, Rust fmt check, root tests/typecheck/build, adapter pytest with 38 tests, runtime fixture validation, Phase 8 release gate, and `git diff --check`. Handoff verification re-ran `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`.
 
 Not completed:
 
-- Phase 8 logs ingestion beyond checked-in fixture summaries, local-guarded mutations, and dangerous command execution are not completed.
+- Logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broad scanner access, age-based diagnostic retention, and raw provider payload persistence are not completed.
 - Cross-cutting security/privacy, documentation, review, and merge trackers remain mostly open until implementation produces executable evidence.
 
 Recommended next action:
 
-- Treat the Phase 8 read-only real-source integration line as release-gated after this checkpoint.
-- Do not enable logs ingestion, local-guarded mutation, or dangerous commands without a new spec/ADR, Red tests, and explicit implementation plan.
-- Before any next code edits, run `git status --short --branch`, confirm the latest release-gate/status commit with `git log -1 --oneline`, and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, the Phase 8 source integration spec, and the V5 implementation plan.
+- Treat the Phase 8 read-only real-source integration line and Phase 9 diagnostic retention line as release-gated after this checkpoint.
+- Do not enable logs ingestion, local-guarded mutation, dangerous commands, broad scanner access, age-based diagnostic retention, or raw provider payload persistence without a new spec/ADR, Red tests, and explicit implementation plan.
+- Before any next code edits, run `git status --short --branch`, confirm the latest status commit with `git log -1 --oneline`, and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, the Phase 8 and Phase 9 specs, ADR 0006, and the V5 implementation plan.
 
 Restart prompt:
 
 ```text
-Use the current prompt in `tasks/next-startup-prompt.md`. It now resumes from the Phase 8 Codex read-only provider checkpoint after OpenClaw checkpoint `d361bb0 feat: 添加 OpenClaw 只读来源 provider`.
+Use the current prompt in `tasks/next-startup-prompt.md`. It now resumes from the Phase 9 Diagnostic Retention & Release Gate checkpoint after code/spec checkpoint `ff51673 feat: 添加诊断保留发布门禁`.
 ```
 
 ## Global Gates
@@ -907,6 +911,52 @@ Phase 8 source-config checkpoint exit criteria:
 - [x] Real-source integration remains behind adapter and source-config boundaries.
   - Evidence: OpenClaw, Codex, and Local Scanner real-source parsing live in `packages/runtime-adapter/py/clawperch_adapter/providers.py`; React continues to use service/validated snapshot boundaries, and logs real reads remain rejected in this checkpoint.
 
+## Phase 9: Diagnostic Retention & Release Gate
+
+Goal: make diagnostic retention explicit, bounded, visible, and release-gated without changing real-source, scanner, command, or raw-payload boundaries.
+
+Dependencies:
+
+- Phase 8 read-only real-source release gate complete.
+- ADR 0006 and Phase 9 spec/plan written before implementation.
+
+Checklist:
+
+- [x] Create ADR 0006 for diagnostic retention release gating.
+  - Evidence: `docs/architecture/adr-0006-diagnostic-retention-release-gate.md` defines sanitized counts only, `rawPayloadRetention = blocked`, adapter-run summary retention by count, and blocked non-goals.
+- [x] Create the Phase 9 diagnostic retention design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-26-clawperch-v5-diagnostic-retention-release-gate-design.md` records goals, non-goals, command boundary, storage behavior, UI behavior, and Red test requirements.
+- [x] Create the Phase 9 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-26-clawperch-v5-phase9-diagnostic-retention-release-gate.md` defines Rust, frontend, gate, verification, and handoff tasks.
+- [x] Add adapter-run summary retention by configured count.
+  - Evidence: diagnostic retention Rust test verifies seven sanitized adapter runs pruned to the latest three through `enforce_adapter_run_retention(3)`.
+- [x] Add sanitized diagnostic retention status command.
+  - Evidence: `get_diagnostic_retention_status` / `get_diagnostic_retention_status_with_storage` returns debug flag, snapshot retention count, retained snapshot count, adapter-run summary count, adapter-run retention count, and `rawPayloadRetention = blocked` without paths, prompts, commands, logs, or raw payloads.
+- [x] Enforce adapter-run retention after Runtime Snapshot refresh.
+  - Evidence: runtime snapshot command regression stayed green after pruning adapter-run summaries by `settings.snapshot_retention_count`.
+- [x] Add frontend diagnostics service and Settings diagnostic retention block.
+  - Evidence: `diagnosticsService` parses the Tauri envelope with deterministic browser fallback; `SettingsPanel` renders `诊断保留`, snapshot count, run-summary count, `原始 payload 阻止`, and sanitized-summaries-only copy.
+- [x] Add focused Phase 9 release gate.
+  - Evidence: `scripts/verify_phase9_diagnostic_retention_gate.py` and root `pnpm verify:phase9-diagnostics-gate` verify docs scope, diagnostic Rust/frontend tests, Command Broker dangerous-block regression, sensitive-marker scan, and `git diff --check`.
+
+Phase 9 verification:
+
+- [x] Red tests ran before implementation.
+  - Evidence: Rust diagnostic test failed for missing diagnostic APIs, frontend tests failed for missing `diagnosticsService` / `诊断保留` UI, and the Phase 9 gate failed while missing.
+- [x] Focused Phase 9 gate passes.
+  - Evidence: `python3 scripts/verify_phase9_diagnostic_retention_gate.py` and `pnpm verify:phase9-diagnostics-gate` passed at code/spec checkpoint `ff51673`.
+- [x] Broader regression suite passed before code/spec checkpoint.
+  - Evidence: full Cargo tests, Cargo Clippy, Rust fmt check, root `pnpm test`, root `pnpm typecheck`, root `pnpm build`, adapter pytest with 38 tests, runtime fixture validation, Phase 8 release gate, and `git diff --check` passed.
+
+Phase 9 exit criteria:
+
+- [x] Diagnostic retention is visible and retention-limited.
+  - Evidence: Settings renders retention counts and raw-payload blocked state; Rust storage prunes adapter-run summaries by count.
+- [x] Raw provider payload persistence remains blocked.
+  - Evidence: diagnostic status returns counts/policy only and sensitive-marker scan remains part of the Phase 9 gate.
+- [x] Phase 9 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, or age-based retention.
+  - Evidence: ADR/spec non-goals and Phase 9 gate scope tokens explicitly preserve those exclusions.
+
 ## Cross-Cutting: Security and Privacy Tracker
 
 - [x] Maintain forbidden marker list for snapshots, DOM, logs, and SQLite.
@@ -924,9 +974,10 @@ Phase 8 source-config checkpoint exit criteria:
   - Evidence: adapter sanitizer tests and release sensitive-marker scan passed without `FULL_LOG_BODY_SHOULD_NOT_LEAK`.
 - [x] Verify app errors shown to users are sanitized.
   - Evidence: FeatureErrorBoundary and service error tests passed inside `pnpm verify:v5-release`.
-- [ ] Verify debug mode is visible and retention-limited.
-- [ ] Verify source paths are allowlisted before scanner access.
-  - Current evidence: source-config storage and path-preview tests reject broad roots, invalid paths, symlink escapes, and sensitive path markers before saving or previewing provider paths; real scanner access is still not enabled.
+- [x] Verify debug mode is visible and retention-limited.
+  - Evidence: Phase 9 diagnostic retention status exposes `debugRetentionEnabled`, snapshot retention count, retained snapshots, retained adapter-run summaries, adapter-run retention count, and `rawPayloadRetention = blocked`; Settings renders the sanitized `诊断保留` block and `pnpm verify:phase9-diagnostics-gate` passed.
+- [x] Verify source paths are allowlisted before scanner access.
+  - Evidence: source-config storage/path-preview tests reject broad roots, invalid paths, symlink escapes, and sensitive path markers; Local Scanner read-only provider tests enforce explicit `allowlistedRoots`, reject root escapes/symlink roots, cap `maxDepth` / `maxFiles`, and keep scanner output metadata/summaries-only.
 - [x] Verify command broker blocks unknown command IDs.
   - Evidence: focused `command_broker` integration tests passed and unknown command attempts are audited as blocked.
 - [x] Verify dangerous commands remain blocked in V5 MVP.
@@ -939,10 +990,10 @@ Phase 8 source-config checkpoint exit criteria:
 - [ ] Keep V5 development plan current when architecture decisions change.
 - [ ] Add ADRs for decisions that change architecture boundaries.
 - [x] Update `tasks/todo.md` after each phase.
-  - Evidence: `tasks/todo.md` updated after Phase 1 scaffold verification.
+  - Evidence: `tasks/todo.md` updated through the Phase 9 Diagnostic Retention & Release Gate handoff.
 - [ ] Update `tasks/lessons.md` when user correction reveals a repeatable rule.
 - [x] Document verification commands in every phase commit body.
-  - Evidence: `tasks/todo.md`, this checklist, README, and release docs record Task 10 verification commands and evidence.
+  - Evidence: `tasks/todo.md`, this checklist, README, and release docs record Phase 9 verification commands and evidence.
 - [x] Maintain release notes during Phase 7.
   - Evidence: `docs/release/clawperch-v5-mvp-release-notes.md`.
 - [ ] Keep prototype docs as reference, not implementation source.
@@ -952,7 +1003,7 @@ Phase 8 source-config checkpoint exit criteria:
 - [x] Each feature branch has a focused scope and clear exit criteria.
   - Evidence: Task 10 remained scoped to release verification, app metadata, QA docs, release notes, dependency audit, and packaged smoke.
 - [x] Each branch runs relevant tests before review.
-  - Evidence: `python3 scripts/verify_v5_release_candidate.py` passed before status handoff.
+  - Evidence: `pnpm verify:phase9-diagnostics-gate` and the broader Phase 9 regression suite passed before status handoff.
 - [ ] Spec compliance review happens before code quality review for implementation-heavy phases.
 - [ ] Security review happens before enabling real source integrations or command execution.
 - [ ] Merge to `main` only after fresh verification.
@@ -1000,3 +1051,5 @@ Use this section for intentional deferrals. Include reason and re-entry conditio
   - Evidence: Task 9 code checkpoint `3976b37`; Task 10 code checkpoint `466020c`; `python3 scripts/verify_v5_release_candidate.py` passed with Task 9 local gate, production dependency audit, Cargo verification, adapter pytest, Tauri debug `.app` bundle, packaged app process launch smoke, packaged marker scan, and `git diff --check`.
 - [x] V5 Phase 8 read-only real-source integration release gate completed.
   - Evidence: `python3 scripts/verify_phase8_real_source_release_gate.py` passed; logs ingestion beyond checked-in fixture summaries, local-guarded mutations, and dangerous command execution remain deferred.
+- [x] V5 Phase 9 Diagnostic Retention & Release Gate completed.
+  - Evidence: code/spec checkpoint `ff51673 feat: 添加诊断保留发布门禁`; `pnpm verify:phase9-diagnostics-gate` passed; diagnostic retention is visible and bounded, raw payload retention remains blocked, and logs ingestion/local-guarded mutations/dangerous commands/broad scanner access remain deferred.
