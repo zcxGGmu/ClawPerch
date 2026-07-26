@@ -123,5 +123,8 @@ fn source_config_error_message_sanitizes_token_like_paths() {
         .save_source_config(&config)
         .expect_err("token-like path should fail safely");
 
-    assert_eq!(error.message(), "Storage operation failed with sanitized details");
+    assert_eq!(
+        error.message(),
+        "Storage operation failed with sanitized details"
+    );
 }

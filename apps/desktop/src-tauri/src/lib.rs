@@ -21,6 +21,7 @@ pub fn build_app() -> tauri::Builder<tauri::Wry> {
             commands::source_config::get_source_config,
             commands::source_config::preview_source_config_path,
             commands::source_config::save_source_config,
+            commands::runtime_snapshot::get_source_health_history,
             commands::runtime_snapshot::get_runtime_snapshot,
             commands::runtime_snapshot::refresh_runtime_snapshot,
         ])

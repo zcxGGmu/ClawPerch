@@ -471,6 +471,7 @@ select {
 .task-pipeline__list,
 .governance-panel__signals,
 .governance-panel__source-health ul,
+.governance-panel__source-history ol,
 .command-dock__buttons {
   margin: 0;
   padding: 0;
@@ -479,7 +480,8 @@ select {
 
 .task-pipeline__list,
 .governance-panel__signals,
-.governance-panel__source-health ul {
+.governance-panel__source-health ul,
+.governance-panel__source-history ol {
   display: grid;
   gap: 10px;
 }
@@ -561,7 +563,8 @@ select {
 }
 
 .governance-panel__signals li,
-.governance-panel__source-health li {
+.governance-panel__source-health li,
+.governance-panel__source-history li {
   display: grid;
   gap: 4px;
   border-top: 1px solid rgba(148, 163, 184, 0.14);
@@ -569,6 +572,7 @@ select {
 }
 
 .governance-panel__source-health,
+.governance-panel__source-history,
 .governance-panel__cost {
   margin-top: 16px;
 }
@@ -576,6 +580,18 @@ select {
 .governance-panel__source-health li {
   grid-template-columns: minmax(0, 1fr) auto;
   color: #cbd5e1;
+}
+
+.governance-panel__source-history li div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.governance-panel__source-history p {
+  margin: 0;
+  color: #93a4bd;
+  font-size: 12px;
 }
 
 .panel-heading {

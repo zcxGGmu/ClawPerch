@@ -1,4 +1,5 @@
 use rusqlite::{params, Connection, OptionalExtension};
+use serde::Serialize;
 use serde_json::Value;
 
 use super::settings::RuntimeMode;
@@ -54,6 +55,22 @@ pub struct AdapterRunRecord {
     pub agent_count: u64,
     pub task_count: u64,
     pub event_count: u64,
+    pub error_code: Option<String>,
+    pub sanitized_message: Option<String>,
+    pub started_at: String,
+    pub completed_at: Option<String>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SourceHealthHistoryEntry {
+    pub run_id: String,
+    pub mode: String,
+    pub status: String,
+    pub provider: String,
+    pub state: String,
+    pub label: String,
+    pub reason: Option<String>,
     pub error_code: Option<String>,
     pub sanitized_message: Option<String>,
     pub started_at: String,
@@ -211,8 +228,10 @@ pub fn persist_adapter_run(connection: &Connection, run: AdapterRunInsert) -> St
         )
     })?;
     validate_no_forbidden_markers(&source_states_json)?;
+    validate_no_raw_local_paths(&source_states_json)?;
     if let Some(message) = &run.sanitized_message {
         validate_no_forbidden_markers(message)?;
+        validate_no_raw_local_paths(message)?;
     }
 
     connection
@@ -237,6 +256,33 @@ pub fn persist_adapter_run(connection: &Connection, run: AdapterRunInsert) -> St
         .map_err(unavailable)?;
 
     Ok(())
+}
+
+pub fn source_health_history(
+    connection: &Connection,
+    limit: u64,
+) -> StorageResult<Vec<SourceHealthHistoryEntry>> {
+    let bounded_limit = limit.clamp(1, 50);
+    let mut statement = connection
+        .prepare(
+            "SELECT id, mode, status, source_states_json, agent_count, task_count, event_count, \
+             error_code, sanitized_message, started_at, completed_at \
+             FROM adapter_runs ORDER BY started_at DESC, id DESC LIMIT ?1",
+        )
+        .map_err(unavailable)?;
+    let rows = statement
+        .query_map([bounded_limit as i64], adapter_run_record_from_row)
+        .map_err(unavailable)?;
+
+    let mut history = Vec::new();
+
+    for row in rows {
+        let record = validate_adapter_run_record(row.map_err(unavailable)?)?;
+        append_source_history_entries(&mut history, &record);
+    }
+
+    history.truncate(bounded_limit as usize);
+    Ok(history)
 }
 
 pub fn latest_adapter_run(connection: &Connection) -> StorageResult<Option<AdapterRunRecord>> {
@@ -315,10 +361,121 @@ fn validate_adapter_run_record(record: AdapterRunRecord) -> StorageResult<Adapte
         )
     })?;
     validate_no_forbidden_markers(&raw)?;
+    validate_no_raw_local_paths(&raw)?;
     if let Some(message) = &record.sanitized_message {
         validate_no_forbidden_markers(message)?;
+        validate_no_raw_local_paths(message)?;
     }
     Ok(record)
+}
+
+fn append_source_history_entries(
+    history: &mut Vec<SourceHealthHistoryEntry>,
+    record: &AdapterRunRecord,
+) {
+    for provider in ["openclaw", "codex", "localScanner", "logs"] {
+        let Some(source_state) = record.source_states_json.get(provider) else {
+            continue;
+        };
+        history.push(source_history_entry(record, provider, source_state));
+    }
+}
+
+fn source_history_entry(
+    record: &AdapterRunRecord,
+    provider: &str,
+    source_state: &Value,
+) -> SourceHealthHistoryEntry {
+    let state = source_state
+        .as_object()
+        .and_then(|object| object.get("state"))
+        .and_then(Value::as_str)
+        .or_else(|| source_state.as_str())
+        .filter(|state| {
+            matches!(
+                *state,
+                "healthy" | "warn" | "degraded" | "offline" | "unknown"
+            )
+        })
+        .unwrap_or("unknown")
+        .to_string();
+    let label = source_state
+        .as_object()
+        .and_then(|object| object.get("label"))
+        .and_then(Value::as_str)
+        .map(sanitize_history_text)
+        .unwrap_or_else(|| provider_label(provider).to_string());
+    let reason = source_state
+        .as_object()
+        .and_then(|object| object.get("reason"))
+        .and_then(Value::as_str)
+        .map(sanitize_history_text)
+        .filter(|value| !value.trim().is_empty());
+
+    SourceHealthHistoryEntry {
+        run_id: record.id.clone(),
+        mode: record.mode.as_str().to_string(),
+        status: record.status.clone(),
+        provider: provider.to_string(),
+        state,
+        label,
+        reason,
+        error_code: record.error_code.clone(),
+        sanitized_message: record
+            .sanitized_message
+            .as_deref()
+            .map(sanitize_history_text),
+        started_at: record.started_at.clone(),
+        completed_at: record.completed_at.clone(),
+    }
+}
+
+fn provider_label(provider: &str) -> &str {
+    match provider {
+        "openclaw" => "OpenClaw",
+        "codex" => "Codex",
+        "localScanner" => "Local Scanner",
+        "logs" => "Logs",
+        _ => "Source",
+    }
+}
+
+fn sanitize_history_text(value: &str) -> String {
+    let mut sanitized = value.to_string();
+    for marker in [
+        "RAW_PROMPT_SHOULD_NOT_LEAK",
+        "SECRET_VALUE_SHOULD_NOT_LEAK",
+        "API_KEY_SHOULD_NOT_LEAK",
+        "FULL_COMMAND_SHOULD_NOT_LEAK",
+        "FULL_LOG_BODY_SHOULD_NOT_LEAK",
+        "UNAUTHORIZED_FILE_CONTENT_SHOULD_NOT_LEAK",
+    ] {
+        sanitized = sanitized.replace(marker, "[redacted]");
+    }
+
+    if contains_raw_local_path(&sanitized) {
+        return "[redacted local path]".to_string();
+    }
+
+    sanitized
+}
+
+fn validate_no_raw_local_paths(value: &str) -> StorageResult<()> {
+    if contains_raw_local_path(value) {
+        return Err(StorageError::new(
+            StorageErrorCode::SensitiveDataBlocked,
+            "Adapter run history contains a raw local path",
+        ));
+    }
+
+    Ok(())
+}
+
+fn contains_raw_local_path(value: &str) -> bool {
+    value.contains("/Users/")
+        || value.contains("/home/")
+        || value.contains("/private/")
+        || value.contains("\\Users\\")
 }
 
 fn array_len(snapshot: &Value, key: &str) -> StorageResult<u64> {

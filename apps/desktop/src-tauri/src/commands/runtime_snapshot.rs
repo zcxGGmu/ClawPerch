@@ -6,7 +6,9 @@ use uuid::Uuid;
 use crate::adapter_runner::{AdapterRunner, AdapterRunnerResult};
 use crate::commands::settings::{runtime_error_from_storage, LocalStorageState};
 use crate::runtime_error::{CommandResponse, RuntimeError, RuntimeErrorCode};
-use crate::storage::{AdapterRunInsert, RuntimeMode, RuntimeSnapshotInsert, SqliteStorage};
+use crate::storage::{
+    AdapterRunInsert, RuntimeMode, RuntimeSnapshotInsert, SourceHealthHistoryEntry, SqliteStorage,
+};
 
 #[derive(Default)]
 pub struct LocalRuntimeState {
@@ -30,6 +32,14 @@ pub fn refresh_runtime_snapshot(
 #[tauri::command]
 pub fn get_runtime_snapshot(state: tauri::State<'_, LocalRuntimeState>) -> CommandResponse<Value> {
     get_runtime_snapshot_with_runner(&state.runner)
+}
+
+#[tauri::command]
+pub fn get_source_health_history(
+    storage: tauri::State<'_, LocalStorageState>,
+    limit: Option<u64>,
+) -> CommandResponse<Vec<SourceHealthHistoryEntry>> {
+    get_source_health_history_with_storage(storage.storage(), limit)
 }
 
 pub fn refresh_runtime_snapshot_with_runner(runner: &AdapterRunner) -> CommandResponse<Value> {
@@ -94,6 +104,24 @@ pub fn get_runtime_snapshot_with_runner(runner: &AdapterRunner) -> CommandRespon
                 "Runtime Snapshot cache is empty",
                 true,
             ),
+            request_id,
+            completed_at,
+        ),
+    }
+}
+
+pub fn get_source_health_history_with_storage(
+    storage: &SqliteStorage,
+    limit: Option<u64>,
+) -> CommandResponse<Vec<SourceHealthHistoryEntry>> {
+    let request_id = format!("source-health-history-{}", Uuid::new_v4());
+    let completed_at = completed_at();
+
+    match storage.source_health_history(limit.unwrap_or(12)) {
+        Ok(history) => CommandResponse::ok(history, request_id, completed_at),
+        Err(error) => CommandResponse::error(
+            None,
+            runtime_error_from_storage(error),
             request_id,
             completed_at,
         ),

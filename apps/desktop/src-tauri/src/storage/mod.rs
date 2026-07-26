@@ -14,7 +14,7 @@ pub use command_audits::{CommandAuditInsert, CommandAuditRecord};
 pub use settings::{AppSettings, AppSettingsPatch, RuntimeMode};
 pub use snapshots::{
     AdapterRunInsert, AdapterRunRecord, ClearSnapshotCacheResult, RuntimeSnapshotInsert,
-    RuntimeSnapshotRecord,
+    RuntimeSnapshotRecord, SourceHealthHistoryEntry,
 };
 pub use source_config::{
     CodexSourceConfig, LocalScannerSourceConfig, LogsSourceConfig, OpenClawSourceConfig,
@@ -174,6 +174,14 @@ impl SqliteStorage {
     pub fn latest_adapter_run(&self) -> StorageResult<Option<AdapterRunRecord>> {
         let connection = self.connection()?;
         snapshots::latest_adapter_run(&connection)
+    }
+
+    pub fn source_health_history(
+        &self,
+        limit: u64,
+    ) -> StorageResult<Vec<SourceHealthHistoryEntry>> {
+        let connection = self.connection()?;
+        snapshots::source_health_history(&connection, limit)
     }
 
     pub fn persist_command_audit(&self, audit: CommandAuditInsert) -> StorageResult<()> {
