@@ -1,0 +1,106 @@
+{
+  "schemaVersion": "clawperch.safety-gate-index.v1",
+  "updatedAt": "2026-07-26",
+  "gates": [
+    {
+      "id": "phase16-safety-index",
+      "phase": 16,
+      "scriptName": "verify:phase16-safety-index-gate",
+      "command": "pnpm verify:phase16-safety-index-gate",
+      "scriptPath": "scripts/verify_phase16_safety_gate_index.py",
+      "scope": "release-hardening",
+      "runsUpstream": "phase15-safety-handoff"
+    },
+    {
+      "id": "phase15-safety-handoff",
+      "phase": 15,
+      "scriptName": "verify:phase15-safety-handoff-gate",
+      "command": "pnpm verify:phase15-safety-handoff-gate",
+      "scriptPath": "scripts/verify_phase15_safety_handoff_freshness.py",
+      "scope": "handoff-freshness",
+      "runsUpstream": "phase14-safety-chain"
+    },
+    {
+      "id": "phase14-safety-chain",
+      "phase": 14,
+      "scriptName": "verify:phase14-safety-chain-gate",
+      "command": "pnpm verify:phase14-safety-chain-gate",
+      "scriptPath": "scripts/verify_phase14_safety_gate_chain.py",
+      "scope": "evidence-chain",
+      "runsUpstream": "phase13-ci-safety-refresh"
+    },
+    {
+      "id": "phase13-ci-safety-refresh",
+      "phase": 13,
+      "scriptName": "verify:phase13-ci-safety-refresh-gate",
+      "command": "pnpm verify:phase13-ci-safety-refresh-gate",
+      "scriptPath": "scripts/verify_phase13_ci_safety_gate_refresh.py",
+      "scope": "ci-wiring",
+      "runsUpstream": "phase12-safety-manifest"
+    },
+    {
+      "id": "phase12-safety-manifest",
+      "phase": 12,
+      "scriptName": "verify:phase12-safety-manifest-gate",
+      "command": "pnpm verify:phase12-safety-manifest-gate",
+      "scriptPath": "scripts/verify_phase12_safety_manifest_gate.py",
+      "scope": "sanitized-evidence",
+      "runsUpstream": "phase11-age-retention"
+    },
+    {
+      "id": "phase11-age-retention",
+      "phase": 11,
+      "scriptName": "verify:phase11-age-retention-gate",
+      "command": "pnpm verify:phase11-age-retention-gate",
+      "scriptPath": "scripts/verify_phase11_age_retention_gate.py",
+      "scope": "diagnostic-retention",
+      "runsUpstream": "phase10-ci-gate"
+    },
+    {
+      "id": "phase10-ci-gate",
+      "phase": 10,
+      "scriptName": "verify:phase10-ci-gate",
+      "command": "pnpm verify:phase10-ci-gate",
+      "scriptPath": "scripts/verify_phase10_ci_release_gate.py",
+      "scope": "ci-release-gate",
+      "runsUpstream": "phase9-diagnostics"
+    },
+    {
+      "id": "phase9-diagnostics",
+      "phase": 9,
+      "scriptName": "verify:phase9-diagnostics-gate",
+      "command": "pnpm verify:phase9-diagnostics-gate",
+      "scriptPath": "scripts/verify_phase9_diagnostic_retention_gate.py",
+      "scope": "diagnostic-status",
+      "runsUpstream": "phase8-release"
+    },
+    {
+      "id": "phase8-release",
+      "phase": 8,
+      "scriptName": "verify:phase8-release-gate",
+      "command": "pnpm verify:phase8-release-gate",
+      "scriptPath": "scripts/verify_phase8_real_source_release_gate.py",
+      "scope": "read-only-real-source",
+      "runsUpstream": null
+    }
+  ],
+  "blockedScopes": {
+    "logsIngestion": "blocked",
+    "localGuardedMutations": "blocked",
+    "dangerousCommands": "blocked",
+    "broadScannerAccess": "blocked",
+    "newRetentionBehavior": "blocked",
+    "rawProviderPayloadPersistence": "blocked",
+    "rawCommandOutputRetention": "blocked",
+    "ciArtifactUpload": "blocked"
+  },
+  "redaction": {
+    "rawCommandOutputRetained": false,
+    "rawProviderPayloadRetained": false,
+    "localPathsRetained": false,
+    "promptsRetained": false,
+    "logsRetained": false,
+    "adapterStdoutStderrRetained": false,
+    "scannerFileContentsRetained": false
+  }
+}

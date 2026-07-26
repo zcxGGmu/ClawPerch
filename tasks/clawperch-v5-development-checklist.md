@@ -76,7 +76,7 @@ Current branch state:
 - Latest status checkpoint before this implementation handoff is `5004ba5 docs: 刷新 Phase 13 续跑状态与习惯`; this refresh records the completed Phase 13 implementation state.
 - Phase 14 Safety Gate Chain Evidence Alignment is complete at `a55581c test: 对齐 Phase 14 安全门禁证据链`; Red pytest failed first at planning checkpoint `bc41f24`, then final Phase 14/13/12/11/10/9/8 gates passed.
 - Phase 15 Safety Handoff Freshness Gate is complete at `e9f9895 test: 添加 Phase 15 安全交接新鲜度门禁`; Red pytest failed first at planning checkpoint `de77e00`, then final Phase 15/14/13/12/11/10/9/8 gates passed.
-- Phase 16 Safety Gate Index Consistency is in planning/Red: ADR/spec/plan and `scripts/tests/test_phase16_safety_gate_index.py` are being added. Scope is release/docs/verifier metadata only and must not change runtime/source/command/scanner/retention behavior.
+- Phase 16 Safety Gate Index Consistency is in implementation after planning/Red checkpoint `4b35e1f docs: 规划 Phase 16 安全门禁索引一致性`; added scope is release/docs/verifier metadata only and must not change runtime/source/command/scanner/retention behavior.
 
 Completed:
 
@@ -1219,6 +1219,41 @@ Phase 15 exit criteria:
   - Evidence: `pnpm verify:phase15-safety-handoff-gate` passed.
 - [x] Phase 15 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
   - Evidence: Phase 15 changed only planning docs, README, package script wiring, task handoff docs, and a docs verifier/test; final Phase 15/14/13/12/11/10/9/8 gates passed.
+
+## Phase 16: Safety Gate Index Consistency
+
+Goal: add a checked-in safety-gate index and drift verifier so package scripts, README, task handoff docs, and gate metadata stay synchronized with the latest Phase 16/15/14/13/12/11/10/9/8 safety chain.
+
+Dependencies:
+
+- Phase 15 safety handoff freshness gate complete.
+- Current latest status commit confirmed with `git status --short --branch`, `git branch --show-current`, and `git log -1 --oneline`.
+
+Checklist:
+
+- [x] Select Phase 16 scope after Phase 15 completion.
+  - Evidence: selected a release/docs/verifier-only safety gate index consistency slice because Phase 15 hardened startup handoff, but gate labels still appear across package scripts, README, task docs, and manifest tooling.
+- [x] Create ADR 0013.
+  - Evidence: `docs/architecture/adr-0013-safety-gate-index-consistency.md`.
+- [x] Create the Phase 16 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-26-clawperch-v5-safety-gate-index-consistency-design.md`.
+- [x] Create the Phase 16 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-26-clawperch-v5-phase16-safety-gate-index-consistency.md`.
+- [x] Start Phase 16 with Red pytest before implementation.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase16_safety_gate_index.py -q` failed because `scripts/verify_phase16_safety_gate_index.py` did not exist.
+- [x] Commit the Phase 16 planning and Red-test checkpoint.
+  - Evidence: `4b35e1f docs: 规划 Phase 16 安全门禁索引一致性`.
+- [x] Implement the safety-gate index, focused verifier, root package script, and README documentation.
+  - Evidence: added `docs/release/clawperch-v5-safety-gate-index.json`, `scripts/verify_phase16_safety_gate_index.py`, root `pnpm verify:phase16-safety-index-gate`, and README Phase 16 docs.
+- [x] Run final Phase 16/15/14/13/12/11/10/9/8 gates and commit implementation checkpoint.
+  - Evidence: final gates passed; implementation checkpoint will record `docs/release/clawperch-v5-safety-gate-index.json`, `scripts/verify_phase16_safety_gate_index.py`, root `pnpm verify:phase16-safety-index-gate`, README docs, and task handoff updates.
+
+Phase 16 exit criteria:
+
+- [x] Focused Phase 16 verifier rejects stale package/doc/task gate labels, missing package scripts, missing blocked scopes, redaction drift, Phase 12 generator circularity, Phase 15 verifier circularity, and forbidden raw-output markers.
+  - Evidence: `pnpm verify:phase16-safety-index-gate` passed after docs were updated.
+- [x] Phase 16 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+  - Evidence: Phase 16 changed only ADR/spec/plan docs, a release JSON index, a Python verifier/test, package script wiring, README, and task handoff docs; final Phase 16/15/14/13/12/11/10/9/8 gates passed.
 
 ## Cross-Cutting: Security and Privacy Tracker
 

@@ -876,10 +876,14 @@ Status: planning/Red in progress. Scope: add a checked-in safety-gate index and 
   - Evidence: `scripts/tests/test_phase16_safety_gate_index.py` runs the future Phase 16 verifier.
 - [x] Run the Phase 16 Red test and confirm expected failure.
   - Red evidence: `python3 -m pytest scripts/tests/test_phase16_safety_gate_index.py -q` failed because `scripts/verify_phase16_safety_gate_index.py` does not exist.
-- [ ] Commit Phase 16 planning/Red checkpoint.
-- [ ] Implement Phase 16 safety-gate index, verifier, package script, README section, and handoff doc checks.
-- [ ] Run final Phase 16/15/14/13/12/11/10/9/8 gates.
-- [ ] Request code review and resolve Critical/Important findings.
+- [x] Commit Phase 16 planning/Red checkpoint.
+  - Evidence: `4b35e1f docs: 规划 Phase 16 安全门禁索引一致性`.
+- [x] Implement Phase 16 safety-gate index, verifier, package script, README section, and handoff doc checks.
+  - Evidence: added `docs/release/clawperch-v5-safety-gate-index.json`, `scripts/verify_phase16_safety_gate_index.py`, root `pnpm verify:phase16-safety-index-gate`, README Phase 16 docs, and checks for package/doc/task drift, Phase 12 generator defaults, Phase 15 circularity, blocked scopes, redaction flags, upstream Phase 15 gate, and `git diff --check`.
+- [x] Run final Phase 16/15/14/13/12/11/10/9/8 gates.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase16_safety_gate_index.py -q`, `pnpm verify:phase16-safety-index-gate`, `pnpm verify:phase15-safety-handoff-gate`, `pnpm verify:phase14-safety-chain-gate`, `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, Phase 16 Python compile, and `git diff --check` passed.
+- [x] Request code review and resolve Critical/Important findings.
+  - Evidence: attempted native code-review subagent handoff, but the tool rejected the payload with a `message`/`items` exclusivity validation error; local review then checked Phase 16 scope, circularity, forbidden markers, index order, blocked scopes, and verifier coverage. No Critical or Important findings remained after `pnpm verify:phase16-safety-index-gate` and the full upstream gate chain passed.
 - [ ] Commit Phase 16 implementation checkpoint.
 - [ ] Commit final Phase 16 status handoff.
 

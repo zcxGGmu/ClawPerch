@@ -18,6 +18,7 @@
     "verify:phase13-ci-safety-refresh-gate": "python3 scripts/verify_phase13_ci_safety_gate_refresh.py",
     "verify:phase14-safety-chain-gate": "python3 scripts/verify_phase14_safety_gate_chain.py",
     "verify:phase15-safety-handoff-gate": "python3 scripts/verify_phase15_safety_handoff_freshness.py",
+    "verify:phase16-safety-index-gate": "python3 scripts/verify_phase16_safety_gate_index.py",
     "validate:runtime-fixtures": "pnpm --filter @clawperch/runtime-contract validate:fixtures",
     "verify:scaffold": "bash scripts/verify_v5_scaffold.sh",
     "verify:v5-local": "python3 scripts/verify_v5_local.py",
