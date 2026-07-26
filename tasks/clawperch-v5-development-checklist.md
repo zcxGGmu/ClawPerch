@@ -73,6 +73,7 @@ Current branch state:
 - Phase 11 Age-Based Diagnostic Retention is complete at `533dcf9 feat: 添加 Phase 11 诊断年龄保留策略`; Green verification passed with `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, full Cargo tests, Cargo Clippy, root tests/typecheck/build, and `git diff --check`.
 - Phase 12 Safety Gate Evidence Manifest is complete at `1a7f71d feat: 添加 Phase 12 安全门禁证据清单`; Green verification passed with `pnpm verify:phase12-safety-manifest-gate`, focused Phase 12 pytest, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`.
 - Phase 13 CI Safety Gate Refresh planning checkpoint is `b71530b docs: 规划 Phase 13 CI 安全门禁刷新`; Red tests and implementation are not started.
+- Latest status checkpoint before this handoff refresh is `e273614 docs: 记录 Phase 13 CI 安全门禁规划状态`; this refresh reinforces the automatic status-doc and next-startup-prompt habit.
 
 Completed:
 
@@ -1119,6 +1120,8 @@ Checklist:
   - Evidence: `b71530b docs: 规划 Phase 13 CI 安全门禁刷新`.
 - [x] Complete the Phase 13 planning handoff update before Red tests.
   - Evidence: this status refresh records completed planning scope and keeps Red tests/implementation open.
+- [x] Reinforce automatic status handoff habit after user reminder.
+  - Evidence: `tasks/lessons.md` now explicitly requires status docs, next-startup prompt, Chinese handoff commit, and copyable continuation prompt after every stage checkpoint.
 - [ ] Start Phase 13 implementation with the Red verifier.
 - [ ] Implement the focused Phase 13 CI safety-refresh gate.
 - [ ] Add Phase 11 and Phase 12 fast-gate steps to `.github/workflows/release-gates.yml`.

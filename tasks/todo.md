@@ -776,11 +776,15 @@ Status: planning complete; implementation and Red tests not started. Scope: refr
   - Evidence: `b71530b docs: 规划 Phase 13 CI 安全门禁刷新`.
 - [x] Check in before starting Phase 13 Red tests.
   - Evidence: this handoff stops after the ADR/spec/plan checkpoint; Phase 13 Red tests and workflow implementation remain not started.
+- [x] Reinforce the automatic handoff/status-update habit after the user's explicit reminder.
+  - Evidence: `tasks/lessons.md` records that future stage checkpoints must refresh status docs, commit the handoff in Chinese, and return a directly copyable next-startup prompt even when docs already look current.
+- [x] Refresh the next-startup prompt after the Phase 13 planning checkpoint.
+  - Evidence: `tasks/next-startup-prompt.md` points the next session to Phase 13 Red verifier work before any CI workflow changes.
 - [ ] Start Phase 13 implementation with the Red gate from the plan.
 - [ ] Implement Phase 13 CI workflow refresh.
 - [ ] Run final Phase 13 verification and commit the implementation checkpoint.
 
-Review: Phase 13 is intentionally CI-only release hardening. It does not enable logs ingestion, `local-guarded` mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw output retention, or CI artifact upload. Red tests and workflow implementation are not started until after this planning checkpoint is reviewed.
+Review: Phase 13 is intentionally CI-only release hardening. It does not enable logs ingestion, `local-guarded` mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw output retention, or CI artifact upload. Red tests and workflow implementation are not started until after this planning checkpoint is reviewed. The handoff habit is now reinforced in `tasks/lessons.md` so future phase completions automatically update status docs and return a copyable continuation prompt.
 
 ## Review
 
