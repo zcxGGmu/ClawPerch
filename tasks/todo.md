@@ -856,6 +856,35 @@ Status: complete. Planning/Red checkpoint: `de77e00 docs: 规划 Phase 15 安全
 
 Review: Phase 15 is intentionally handoff/documentation hardening only. It requires future startups to confirm `git status --short --branch`, `git branch --show-current`, and `git log -1 --oneline`; it must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
 
+## Phase 16 Safety Gate Index Consistency Checkpoint
+
+Status: planning/Red in progress. Scope: add a checked-in safety-gate index and drift verifier without changing runtime/source/command/scanner/retention behavior.
+
+- [x] Confirm startup git status, current branch, and latest status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `bb5191c docs: 记录 Phase 15 安全交接新鲜度状态`.
+- [x] Review project lessons, todo, V5 checklist, next-startup prompt, Phase 8/9/10/11/12/13/14/15 specs and plans, ADR 0001-0012, current workflow, and gate scripts.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative. Reviewed `tasks/lessons.md`, this file, `tasks/clawperch-v5-development-checklist.md`, `tasks/next-startup-prompt.md`, ADR 0001-0012, requested Phase 8-15 specs/plans, Phase 12 manifest generator/verifier, Phase 13/14/15 verifiers, README gate docs, and startup git state.
+- [x] Choose the next low-risk post-MVP slice.
+  - Evidence: selected Phase 16 Safety Gate Index Consistency because it only checks package/docs/task gate-index drift and does not expand runtime/source/command/retention capability from Phase 15.
+- [x] Write ADR 0013.
+  - Evidence: `docs/architecture/adr-0013-safety-gate-index-consistency.md`.
+- [x] Write Phase 16 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-26-clawperch-v5-safety-gate-index-consistency-design.md`.
+- [x] Write Phase 16 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-26-clawperch-v5-phase16-safety-gate-index-consistency.md`.
+- [x] Add Phase 16 Red test before implementation.
+  - Evidence: `scripts/tests/test_phase16_safety_gate_index.py` runs the future Phase 16 verifier.
+- [x] Run the Phase 16 Red test and confirm expected failure.
+  - Red evidence: `python3 -m pytest scripts/tests/test_phase16_safety_gate_index.py -q` failed because `scripts/verify_phase16_safety_gate_index.py` does not exist.
+- [ ] Commit Phase 16 planning/Red checkpoint.
+- [ ] Implement Phase 16 safety-gate index, verifier, package script, README section, and handoff doc checks.
+- [ ] Run final Phase 16/15/14/13/12/11/10/9/8 gates.
+- [ ] Request code review and resolve Critical/Important findings.
+- [ ] Commit Phase 16 implementation checkpoint.
+- [ ] Commit final Phase 16 status handoff.
+
+Review: Phase 16 is intentionally metadata/release-hardening only. It must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.

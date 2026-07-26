@@ -76,6 +76,7 @@ Current branch state:
 - Latest status checkpoint before this implementation handoff is `5004ba5 docs: 刷新 Phase 13 续跑状态与习惯`; this refresh records the completed Phase 13 implementation state.
 - Phase 14 Safety Gate Chain Evidence Alignment is complete at `a55581c test: 对齐 Phase 14 安全门禁证据链`; Red pytest failed first at planning checkpoint `bc41f24`, then final Phase 14/13/12/11/10/9/8 gates passed.
 - Phase 15 Safety Handoff Freshness Gate is complete at `e9f9895 test: 添加 Phase 15 安全交接新鲜度门禁`; Red pytest failed first at planning checkpoint `de77e00`, then final Phase 15/14/13/12/11/10/9/8 gates passed.
+- Phase 16 Safety Gate Index Consistency is in planning/Red: ADR/spec/plan and `scripts/tests/test_phase16_safety_gate_index.py` are being added. Scope is release/docs/verifier metadata only and must not change runtime/source/command/scanner/retention behavior.
 
 Completed:
 
