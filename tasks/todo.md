@@ -826,6 +826,32 @@ Status: complete. Planning/Red checkpoint: `bc41f24 docs: 规划 Phase 14 安全
 
 Review: Phase 14 is intentionally evidence/reporting hardening only. It adds no logs ingestion, `local-guarded` mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw output retention, CI artifact upload, or runtime capability. The next post-MVP capability must start with a new ADR/spec/implementation plan and Red tests before changing source ingestion, mutation, scanner, command, retention, or payload-persistence boundaries.
 
+## Phase 15 Safety Handoff Freshness Gate Planning Checkpoint
+
+Status: planning and Red tests started. Scope: add a documentation/startup-handoff freshness gate without changing runtime/source/command/scanner/retention behavior.
+
+- [x] Confirm startup git status, current branch, and latest status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `b9a76fb docs: 记录 Phase 14 安全门禁证据链状态`.
+- [x] Review project lessons, todo, V5 checklist, next-startup prompt, Phase 8/9/10/11/12/13/14 specs and plans, ADR 0001-0011, current workflow, and gate scripts.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative. Reviewed `tasks/lessons.md`, this file, `tasks/clawperch-v5-development-checklist.md`, `tasks/next-startup-prompt.md`, ADR 0001-0011, requested Phase 8-14 specs/plans, Phase 12 manifest generator/verifier, Phase 13/14 verifiers, README gate docs, and startup git state.
+- [x] Choose the next low-risk post-MVP slice.
+  - Evidence: selected Phase 15 Safety Handoff Freshness Gate because it only checks README/status/checklist/next-startup prompt freshness and does not expand runtime/source/command/retention capability from Phase 14.
+- [x] Write ADR 0012.
+  - Evidence: `docs/architecture/adr-0012-safety-handoff-freshness-gate.md`.
+- [x] Write Phase 15 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-26-clawperch-v5-safety-handoff-freshness-gate-design.md`.
+- [x] Write Phase 15 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-26-clawperch-v5-phase15-safety-handoff-freshness-gate.md`.
+- [x] Add Phase 15 Red test before implementation.
+  - Evidence: `scripts/tests/test_phase15_safety_handoff_freshness.py` runs the future Phase 15 verifier.
+- [x] Run the Phase 15 Red test and confirm expected failure.
+  - Red evidence: `python3 -m pytest scripts/tests/test_phase15_safety_handoff_freshness.py -q` failed because `scripts/verify_phase15_safety_handoff_freshness.py` does not exist.
+- [ ] Implement Phase 15 verifier, package script, README documentation, and handoff doc checks.
+- [ ] Run final Phase 15/14/13/12/11/10/9/8 gates.
+- [ ] Commit Phase 15 implementation and final status handoff.
+
+Review: Phase 15 is intentionally handoff/documentation hardening only. It must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.

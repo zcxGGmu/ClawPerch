@@ -1179,6 +1179,39 @@ Phase 14 exit criteria:
 - [x] Phase 14 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw output retention, CI artifact upload, or any new runtime capability.
   - Evidence: Phase 14 changed only the manifest generator, Phase 12/14 verifier expectations, root package script, and README; full Phase 13/12/11/10/9/8 gates passed.
 
+## Phase 15: Safety Handoff Freshness Gate
+
+Goal: prove README, task status, checklist, and next-startup prompt remain synchronized with the latest safety chain and blocked-scope reminders before any higher-risk post-MVP work starts.
+
+Dependencies:
+
+- Phase 14 safety-gate chain evidence alignment complete.
+- Latest status checkpoint confirmed with `git log -1 --oneline`.
+
+Checklist:
+
+- [x] Select Phase 15 scope after Phase 14 completion.
+  - Evidence: selected a handoff/documentation-only release-hardening slice because Phase 14 aligned the safety evidence chain, but startup/status handoff files still rely on manual freshness checks.
+- [x] Create ADR 0012 for safety handoff freshness.
+  - Evidence: `docs/architecture/adr-0012-safety-handoff-freshness-gate.md` defines the stale-handoff risk, freshness contract, non-goals, and blocked scopes.
+- [x] Create the Phase 15 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-26-clawperch-v5-safety-handoff-freshness-gate-design.md` defines required startup commands, gate labels, Phase 14 checkpoint tokens, verifier behavior, and Red test requirements.
+- [x] Create the Phase 15 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-26-clawperch-v5-phase15-safety-handoff-freshness-gate.md` defines planning, Red tests, verifier implementation, final gates, and handoff tasks.
+- [x] Start Phase 15 with Red pytest before implementation.
+  - Red evidence: `python3 -m pytest scripts/tests/test_phase15_safety_handoff_freshness.py -q` failed because `scripts/verify_phase15_safety_handoff_freshness.py` does not exist.
+- [ ] Commit the Phase 15 planning and Red-test checkpoint.
+- [ ] Implement the focused Phase 15 verifier and root package script.
+- [ ] Update README and handoff docs with Phase 15 gate documentation.
+- [ ] Run final Phase 15/14/13/12/11/10/9/8 gates and commit implementation checkpoint.
+
+Phase 15 exit criteria:
+
+- [ ] Handoff docs require startup confirmation of `git status --short --branch`, `git branch --show-current`, and `git log -1 --oneline`.
+- [ ] Handoff docs mention Phase 14 checkpoint `a55581c`, latest startup status checkpoint `b9a76fb`, Phase 15 gate, and upstream Phase 14/13/12/11/10/9/8 gates.
+- [ ] Focused Phase 15 verifier rejects stale handoff docs and missing blocked-scope reminders.
+- [ ] Phase 15 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+
 ## Cross-Cutting: Security and Privacy Tracker
 
 - [x] Maintain forbidden marker list for snapshots, DOM, logs, and SQLite.
