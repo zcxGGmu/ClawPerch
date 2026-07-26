@@ -846,11 +846,13 @@ Status: planning and Red tests started. Scope: add a documentation/startup-hando
   - Evidence: `scripts/tests/test_phase15_safety_handoff_freshness.py` runs the future Phase 15 verifier.
 - [x] Run the Phase 15 Red test and confirm expected failure.
   - Red evidence: `python3 -m pytest scripts/tests/test_phase15_safety_handoff_freshness.py -q` failed because `scripts/verify_phase15_safety_handoff_freshness.py` does not exist.
-- [ ] Implement Phase 15 verifier, package script, README documentation, and handoff doc checks.
-- [ ] Run final Phase 15/14/13/12/11/10/9/8 gates.
+- [x] Implement Phase 15 verifier, package script, README documentation, and handoff doc checks.
+  - Evidence: added `scripts/verify_phase15_safety_handoff_freshness.py`, root `pnpm verify:phase15-safety-handoff-gate`, README Phase 15 docs, and handoff freshness checks for startup commands, Phase 14 checkpoint tokens, upstream gates, and blocked scopes.
+- [x] Run final Phase 15/14/13/12/11/10/9/8 gates.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase15_safety_handoff_freshness.py -q`, `pnpm verify:phase15-safety-handoff-gate`, `pnpm verify:phase14-safety-chain-gate`, `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, Phase 15 Python compile, and `git diff --check` passed.
 - [ ] Commit Phase 15 implementation and final status handoff.
 
-Review: Phase 15 is intentionally handoff/documentation hardening only. It must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+Review: Phase 15 is intentionally handoff/documentation hardening only. It requires future startups to confirm `git status --short --branch`, `git branch --show-current`, and `git log -1 --oneline`; it must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
 
 ## Review
 

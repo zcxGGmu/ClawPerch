@@ -1200,17 +1200,23 @@ Checklist:
   - Evidence: `docs/superpowers/plans/2026-07-26-clawperch-v5-phase15-safety-handoff-freshness-gate.md` defines planning, Red tests, verifier implementation, final gates, and handoff tasks.
 - [x] Start Phase 15 with Red pytest before implementation.
   - Red evidence: `python3 -m pytest scripts/tests/test_phase15_safety_handoff_freshness.py -q` failed because `scripts/verify_phase15_safety_handoff_freshness.py` does not exist.
-- [ ] Commit the Phase 15 planning and Red-test checkpoint.
-- [ ] Implement the focused Phase 15 verifier and root package script.
-- [ ] Update README and handoff docs with Phase 15 gate documentation.
-- [ ] Run final Phase 15/14/13/12/11/10/9/8 gates and commit implementation checkpoint.
+- [x] Commit the Phase 15 planning and Red-test checkpoint.
+  - Evidence: `de77e00 docs: 规划 Phase 15 安全交接新鲜度门禁`.
+- [x] Implement the focused Phase 15 verifier and root package script.
+  - Evidence: added `scripts/verify_phase15_safety_handoff_freshness.py` and root `pnpm verify:phase15-safety-handoff-gate`; upstream chain remains `pnpm verify:phase14-safety-chain-gate`, `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, and `pnpm verify:phase8-release-gate`.
+- [x] Update README and handoff docs with Phase 15 gate documentation.
+  - Evidence: README documents Phase 15; task docs mention startup `git status --short --branch`, `git branch --show-current`, and `git log -1 --oneline` checks plus blocked scopes.
+- [x] Run final Phase 15/14/13/12/11/10/9/8 gates and commit implementation checkpoint.
+  - Evidence: final gates passed; implementation checkpoint commit is pending until this verified state is committed.
 
 Phase 15 exit criteria:
 
-- [ ] Handoff docs require startup confirmation of `git status --short --branch`, `git branch --show-current`, and `git log -1 --oneline`.
-- [ ] Handoff docs mention Phase 14 checkpoint `a55581c`, latest startup status checkpoint `b9a76fb`, Phase 15 gate, and upstream Phase 14/13/12/11/10/9/8 gates.
-- [ ] Focused Phase 15 verifier rejects stale handoff docs and missing blocked-scope reminders.
-- [ ] Phase 15 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+- [x] Handoff docs require startup confirmation of `git status --short --branch`, `git branch --show-current`, and `git log -1 --oneline`.
+- [x] Handoff docs mention Phase 14 checkpoint `a55581c`, latest startup status checkpoint `b9a76fb`, Phase 15 gate, and upstream Phase 14/13/12/11/10/9/8 gates.
+- [x] Focused Phase 15 verifier rejects stale handoff docs and missing blocked-scope reminders.
+  - Evidence: `pnpm verify:phase15-safety-handoff-gate` passed.
+- [x] Phase 15 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+  - Evidence: Phase 15 changed only planning docs, README, package script wiring, task handoff docs, and a docs verifier/test; final Phase 15/14/13/12/11/10/9/8 gates passed.
 
 ## Cross-Cutting: Security and Privacy Tracker
 
