@@ -18,6 +18,7 @@ import {
 } from "../../services/sourceConfigService";
 import type { SourceConfig } from "@clawperch/runtime-contract";
 import { copy } from "../copy";
+import { releaseReadiness } from "./releaseReadiness";
 
 interface SettingsPanelProps {
   service?: SettingsService;
@@ -395,6 +396,55 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
         <p className="settings-panel__status" role="status" aria-label="诊断保留状态">
           {diagnosticsMessage}
         </p>
+      </section>
+      <section className="settings-panel__sources settings-panel__release-readiness" aria-label="发布就绪">
+        <div className="panel-heading">
+          <h3>{releaseReadiness.title}</h3>
+          <p>{releaseReadiness.body}</p>
+        </div>
+        <dl>
+          <div>
+            <dt>最新门禁</dt>
+            <dd>{releaseReadiness.latestGateLabel}</dd>
+          </div>
+          <div>
+            <dt>门禁数量</dt>
+            <dd>{releaseReadiness.gateCountLabel}</dd>
+          </div>
+          <div>
+            <dt>元数据来源</dt>
+            <dd>{releaseReadiness.sourceLabel}</dd>
+          </div>
+        </dl>
+        <div className="settings-panel__readiness-grid">
+          <section aria-label="发布就绪安全门禁">
+            <h4>安全门禁链</h4>
+            <ul className="settings-panel__readiness-list">
+              {releaseReadiness.gates.map((gate) => (
+                <li key={gate.command}>
+                  <strong>{gate.label}</strong>
+                  <code>{gate.command}</code>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section aria-label="发布就绪阻止范围">
+            <h4>高风险范围保持阻止</h4>
+            <ul className="settings-panel__readiness-list settings-panel__readiness-list--compact">
+              {releaseReadiness.blockedScopes.map((scope) => (
+                <li key={scope}>{scope}</li>
+              ))}
+            </ul>
+          </section>
+          <section aria-label="发布就绪脱敏状态">
+            <h4>脱敏状态</h4>
+            <ul className="settings-panel__readiness-list settings-panel__readiness-list--compact">
+              {releaseReadiness.redactionFlags.map((flag) => (
+                <li key={flag}>{flag}</li>
+              ))}
+            </ul>
+          </section>
+        </div>
       </section>
       <section className="settings-panel__sources" aria-label={copy.settings.sourcesTitle}>
         <div className="panel-heading">

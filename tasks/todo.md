@@ -894,7 +894,7 @@ Review: Phase 16 is intentionally metadata/release-hardening only. It must keep 
 
 ## Phase 17 Settings Release Readiness Panel Checkpoint
 
-Status: planning and Red tests in progress. Scope: add a read-only Settings release-readiness panel from static checked-in metadata aligned to the Phase 16 safety-gate index, without changing runtime/source/command/scanner/retention behavior.
+Status: implementation in progress. Planning/Red checkpoint: `f214391 docs: 规划 Phase 17 发布就绪面板`. Scope: add a read-only Settings release-readiness panel from static checked-in metadata aligned to the Phase 16 safety-gate index, without changing runtime/source/command/scanner/retention behavior.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `a088b49 docs: 记录 Phase 16 安全门禁索引状态`.
@@ -914,9 +914,12 @@ Status: planning and Red tests in progress. Scope: add a read-only Settings rele
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run SettingsPanel` failed because the `发布就绪` section does not exist; `python3 -m pytest scripts/tests/test_phase17_release_readiness_panel.py -q` failed because `scripts/verify_phase17_release_readiness_panel.py` does not exist.
 - [x] Run planning-doc checks before checkpoint commit.
   - Evidence: placeholder scan over ADR 0014, Phase 17 spec, Phase 17 plan, and Phase 17 pytest passed after correcting the plan's self-check snippet; `git diff --check` passed.
-- [ ] Commit Phase 17 planning/Red checkpoint.
-- [ ] Implement static release-readiness metadata, Settings UI, verifier, package script, README docs, and handoff docs.
-- [ ] Run final Phase 17/16/15/14/13/12/11/10/9/8 gates.
+- [x] Commit Phase 17 planning/Red checkpoint.
+  - Evidence: `f214391 docs: 规划 Phase 17 发布就绪面板`.
+- [x] Implement static release-readiness metadata, Settings UI, verifier, package script, README docs, and handoff docs.
+  - Evidence: added `releaseReadiness.ts`, rendered `发布就绪` in Settings, added `scripts/verify_phase17_release_readiness_panel.py`, root `pnpm verify:phase17-release-readiness-gate`, README Phase 17 docs, and status handoff updates.
+- [x] Run final Phase 17/16/15/14/13/12/11/10/9/8 gates.
+  - Evidence: `pnpm --filter @clawperch/desktop test -- --run SettingsPanel`, `python3 -m pytest scripts/tests/test_phase17_release_readiness_panel.py -q`, `pnpm verify:phase17-release-readiness-gate`, `pnpm verify:phase16-safety-index-gate`, `pnpm verify:phase15-safety-handoff-gate`, `pnpm verify:phase14-safety-chain-gate`, `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 17 Python compile, and `git diff --check` passed.
 - [ ] Commit Phase 17 implementation checkpoint.
 - [ ] Commit final Phase 17 status handoff.
 

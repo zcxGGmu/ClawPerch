@@ -125,6 +125,14 @@ pnpm verify:phase16-safety-index-gate
 
 The Phase 16 gate proves `docs/release/clawperch-v5-safety-gate-index.json`, package scripts, README, task status, checklist, next-startup prompt, and upstream `pnpm verify:phase15-safety-handoff-gate`, `pnpm verify:phase14-safety-chain-gate`, `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, and `pnpm verify:phase8-release-gate` labels stay synchronized. It does not enable logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
 
+### Phase 17 Settings Release Readiness Panel
+
+```bash
+pnpm verify:phase17-release-readiness-gate
+```
+
+The Phase 17 gate proves Settings renders a read-only release-readiness summary from static checked-in metadata aligned to the Phase 16 safety-gate index. It does not enable logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+
 ### Frontend Fixture Verification
 
 ```bash

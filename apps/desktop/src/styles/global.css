@@ -779,3 +779,52 @@ select {
   color: #8ff0cc !important;
   font-size: 13px;
 }
+
+.settings-panel__release-readiness {
+  border-color: rgba(80, 203, 165, 0.24);
+}
+
+.settings-panel__readiness-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.settings-panel__readiness-grid h4 {
+  margin: 0 0 8px;
+  color: #e0f2fe;
+  font-size: 13px;
+}
+
+.settings-panel__readiness-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-panel__readiness-list li {
+  display: grid;
+  gap: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.58);
+  padding: 9px 10px;
+  color: #dbeafe;
+  font-size: 12px;
+}
+
+.settings-panel__readiness-list strong {
+  color: #f8fafc;
+}
+
+.settings-panel__readiness-list code {
+  color: #8ff0cc;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.settings-panel__readiness-list--compact {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
