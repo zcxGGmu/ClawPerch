@@ -191,6 +191,12 @@ cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test command_brok
 git diff --check
 ```
 
+Run this consolidated gate for the full Phase 8 read-only real-source release checkpoint:
+
+```bash
+pnpm verify:phase8-release-gate
+```
+
 This gate covers:
 
 - OpenClaw, Codex, and Local Scanner provider configuration documentation.

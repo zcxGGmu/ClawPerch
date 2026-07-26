@@ -53,6 +53,14 @@ pnpm verify:source-guidance
 
 The guidance keeps real providers disabled by default, Local Scanner roots allowlist-only, provider output metadata/summaries-only, fixture mode deterministic, and Command Broker dangerous commands blocked.
 
+### Phase 8 Real-Source Release Gate
+
+```bash
+pnpm verify:phase8-release-gate
+```
+
+The Phase 8 gate consolidates provider guidance, adapter privacy probes, fixture determinism, source health history, Playwright fixture journeys, production build marker scanning, Command Broker dangerous-block regression, and raw log/path/prompt leak checks. It does not enable logs ingestion, local-guarded mutations, or dangerous command execution.
+
 ### Frontend Fixture Verification
 
 ```bash

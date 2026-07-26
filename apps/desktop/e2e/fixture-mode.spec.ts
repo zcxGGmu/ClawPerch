@@ -129,5 +129,13 @@ test.describe("ClawPerch fixture mode journeys", () => {
 
 async function saveDom(page: Page, name: string) {
   await mkdir(`${ARTIFACT_ROOT}/dom`, { recursive: true });
-  await writeFile(`${ARTIFACT_ROOT}/dom/${name}.html`, await page.content(), "utf8");
+  const sanitizedDom = sanitizeDomArtifact(await page.content());
+  await writeFile(`${ARTIFACT_ROOT}/dom/${name}.html`, sanitizedDom, "utf8");
+}
+
+function sanitizeDomArtifact(content: string) {
+  return content
+    .replace(/data-vite-dev-id="[^"]+"/g, 'data-vite-dev-id="[redacted-dev-source]"')
+    .replace(/\/Users\/[^"'<> )]+/g, "[redacted-local-path]")
+    .replace(/\/home\/[^"'<> )]+/g, "[redacted-local-path]");
 }

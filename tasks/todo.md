@@ -203,7 +203,7 @@
 - [x] Execute Phase 5: settings and SQLite persistence.
 - [x] Execute Phase 6: Command Broker MVP.
 - [x] Execute Phase 7: packaging and release candidate.
-- [ ] Execute Phase 8: post-MVP real source integration.
+- [x] Execute Phase 8: post-MVP real source integration.
 
 ## Phase 2 Runtime Contract Package Checkpoint
 
@@ -619,6 +619,28 @@ Status: complete. Code checkpoint: `37e0924 docs: 添加真实来源 provider �
 
 Review: Provider-specific source documentation/error-state guidance is complete. The new guidance is documentation and verification only; it does not enable logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, or raw provider payload persistence. Next Phase 8 action is the release-gate/status consolidation pass for the read-only real-source integration line.
 
+## Phase 8 Release Gate/Status Consolidation Checkpoint
+
+Status: complete. Scope: consolidate the read-only real-source release gate without enabling logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, raw provider payload persistence, or non-deterministic fixture behavior.
+
+- [x] Confirm startup git status, current branch, and latest handoff/status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `5a359d8 docs: 记录 Phase 8 provider 指南状态`.
+- [x] Review user-provided AGENTS.md instructions, lessons, todo, V5 checklist, next-startup prompt, Phase 8 specs/plans, ADRs 0001-0005, and current release/source verification boundaries.
+  - Evidence: repo-local `AGENTS.md` is not present; user-provided AGENTS instructions are authoritative. Reviewed Phase 8 release gate requirements, provider guidance gate, adapter privacy/determinism tests, source health history tests, sensitive-marker scan, Playwright fixture gate, and Command Broker dangerous-block regressions.
+- [x] Run the Red release-gate check before implementation.
+  - Red evidence: `python3 scripts/verify_phase8_real_source_release_gate.py` failed because the consolidated release-gate script did not exist.
+- [x] Add the consolidated Phase 8 real-source release-gate script and root package command.
+  - Evidence: `scripts/verify_phase8_real_source_release_gate.py` and root `pnpm verify:phase8-release-gate`.
+- [x] Verify the gate covers provider guidance docs, fixture deterministic regression, provider privacy probes, source health history, sensitive-marker scan, Playwright fixture journeys, Command Broker dangerous-block regression, disabled-by-default real providers, allowlist-only scanner defaults, metadata/summaries-only scope, and no raw log/path/prompt leakage.
+  - Evidence: the gate checks `DEFAULT_SOURCE_CONFIG`, fixture provider config, provider guidance tokens, raw leak patterns, and runs the required focused commands.
+- [x] Run focused Green release-gate verification.
+  - Evidence: `python3 scripts/verify_phase8_real_source_release_gate.py` and `pnpm verify:phase8-release-gate` passed; the gate ran `pnpm verify:source-guidance`, adapter pytest with 38 tests, runtime fixture validation with 10 tests, source-health Rust tests with 2 tests, focused desktop source/settings/command tests with 32 tests, Playwright fixture journeys with 6 tests, desktop production build, Command Broker regression with 9 tests, sensitive-marker scan over 22 files, raw-leak scan over 23 files, and `git diff --check`.
+- [x] Update V5 checklist, this todo file, and next-startup prompt with completed/unfinished scope and verification evidence.
+- [x] Commit the Phase 8 release gate/status consolidation checkpoint with a Chinese commit message.
+  - Evidence: this checkpoint commit.
+
+Review: Phase 8 read-only real-source integration now has a consolidated release gate. The gate proved provider guidance, privacy probes, deterministic fixtures, source health history, Playwright fixture journeys, source defaults, Command Broker dangerous-block behavior, sensitive-marker scanning, and raw log/path/prompt leak checks. Playwright DOM artifacts now redact Vite local development paths before writing `e2e/.artifacts/dom/*.html`. Logs ingestion beyond checked-in fixture summaries, local-guarded mutations, and dangerous command execution remain intentionally deferred and still require a new spec/ADR plus Red tests.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.
@@ -643,8 +665,9 @@ Review: Provider-specific source documentation/error-state guidance is complete.
 - Phase 3 Task 3 Red evidence: `pnpm --filter @clawperch/desktop test -- --run runtimeSnapshot` failed before implementation because `runtimeSnapshotStore` and `runtimeSnapshotSelectors` modules did not exist.
 - Phase 3 Task 3 verification evidence: focused runtimeSnapshot tests passed with 12 tests, `pnpm --filter @clawperch/desktop typecheck` passed, root `pnpm test` passed with 24 total tests across runtime-contract and desktop, and `git diff --check` passed.
 - Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 Packaging and Release Candidate Smoke, Phase 8 real-source integration spec, Phase 8 source config contract/persistence implementation plan, Phase 8 source config implementation, Phase 8 OpenClaw read-only provider, Phase 8 Codex read-only provider, Phase 8 Local Scanner read-only provider, and Phase 8 source health inspection/history.
-- Not completed yet: Phase 8 provider-specific docs/error-state guidance, logs ingestion beyond checked-in fixture summaries, local-guarded mutations, and dangerous command execution.
-- Next startup should begin with Phase 8 provider-specific source documentation/error-state guidance after confirming the newest status commit.
+- Phase 8 read-only real-source integration is release-gated through the consolidated Phase 8 gate.
+- Not completed yet: logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broader scanner capability, and any raw provider payload persistence.
+- Next startup should confirm the newest release-gate/status commit and start any new post-MVP capability with a new spec/ADR plus Red tests.
 
 - Task 3 is now closed with a stable code checkpoint at `9b1cf5e feat: 接入 fixture Runtime Snapshot store`.
 - Phase 3 Task 4 Red evidence: `pnpm --filter @clawperch/desktop test -- --run Agent` failed before implementation because `AgentRow` and `AgentDetailDrawer` modules did not exist.

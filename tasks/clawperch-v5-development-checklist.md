@@ -65,7 +65,8 @@ Current branch state:
 - Phase 8 Codex read-only provider checkpoint is `60aea9f feat: 添加 Codex 只读来源 provider`.
 - Phase 8 Local Scanner read-only provider checkpoint is `47b3760 feat: 添加 Local Scanner 只读来源 provider`.
 - Phase 8 source health inspection/history checkpoint is `a610d2e feat: 添加来源健康历史检查`.
-- Phase 8 provider-specific source documentation/error-state guidance checkpoint is `37e0924 docs: 添加真实来源 provider 指南`; latest status handoff is this docs refresh commit. Next implementation action is Phase 8 release gate/status consolidation, while logs ingestion, local-guarded mutations, and dangerous command execution remain blocked.
+- Phase 8 provider-specific source documentation/error-state guidance checkpoint is `37e0924 docs: 添加真实来源 provider 指南`.
+- Phase 8 release gate/status consolidation checkpoint is this checkpoint commit; logs ingestion, local-guarded mutations, and dangerous command execution remain blocked/deferred.
 
 Completed:
 
@@ -117,6 +118,8 @@ Completed:
   - Evidence: code checkpoint `a610d2e feat: 添加来源健康历史检查`; Red Rust test failed first because `get_source_health_history_with_storage` did not exist; Red frontend tests failed because `sourceHealthService` and 来源健康历史 UI did not exist. Green verification passed with source-health Rust tests, sourceHealthService/controlPlane tests, full adapter pytest with 38 tests, runtime fixture validation, source-config and Command Broker regressions, focused desktop tests with 58 tests, root `pnpm test` with 65 desktop tests plus 15 runtime-contract tests, desktop/root typecheck/build, full Cargo tests, Cargo Clippy, Playwright fixture journeys with 6 tests, sensitive-marker scan over 22 files, and `git diff --check`.
 - Phase 8 provider-specific source documentation/error-state guidance checkpoint completed.
   - Evidence: code checkpoint `37e0924 docs: 添加真实来源 provider 指南`; Red documentation check failed first because the provider guidance file and README link were missing. Green verification passed with `pnpm verify:source-guidance`, adapter pytest with 38 tests, runtime fixture validation with 10 tests, focused desktop source/settings/command tests with 32 tests, sensitive-marker scan over 22 files, Command Broker dangerous-block regression with 9 tests, and `git diff --check`.
+- Phase 8 release gate/status consolidation checkpoint completed.
+  - Evidence: `python3 scripts/verify_phase8_real_source_release_gate.py` passed; it ran provider guidance verification, adapter pytest with 38 tests, runtime fixture validation with 10 tests, source-health Rust tests with 2 tests, focused desktop source/settings/command tests with 32 tests, Playwright fixture journeys with 6 tests, desktop production build, Command Broker dangerous-block regression with 9 tests, sensitive-marker scan over 22 files, raw-leak scan over 23 files, and `git diff --check`.
 
 Not completed:
 
@@ -125,9 +128,9 @@ Not completed:
 
 Recommended next action:
 
-- Continue Phase 8 with release gate/status consolidation after provider guidance checkpoint `37e0924`.
-- Do not enable logs ingestion, local-guarded mutation, or dangerous commands; local scanner reads must remain allowlist-only and metadata/summaries-only.
-- Before any next code edits, run `git status --short --branch` and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, the Phase 8 source integration spec, and the V5 implementation plan.
+- Treat the Phase 8 read-only real-source integration line as release-gated after this checkpoint.
+- Do not enable logs ingestion, local-guarded mutation, or dangerous commands without a new spec/ADR, Red tests, and explicit implementation plan.
+- Before any next code edits, run `git status --short --branch`, confirm the latest release-gate/status commit with `git log -1 --oneline`, and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, the Phase 8 source integration spec, and the V5 implementation plan.
 
 Restart prompt:
 
@@ -871,6 +874,8 @@ Checklist:
   - Evidence: `GovernancePanel` renders a 来源健康历史 section via `sourceHealthService`, covers OpenClaw/Codex/Local Scanner `healthy`/`degraded`/`offline`/`unknown` states, sanitizes forbidden markers and local paths, and keeps fixture-mode history deterministic outside Tauri.
 - [x] Add documentation for configuring real sources.
   - Evidence: `37e0924 docs: 添加真实来源 provider 指南` adds `docs/operations/clawperch-v5-real-source-provider-guidance.md`, links it from README, and adds `pnpm verify:source-guidance`.
+- [x] Add consolidated Phase 8 read-only real-source release gate.
+  - Evidence: `scripts/verify_phase8_real_source_release_gate.py` and root `pnpm verify:phase8-release-gate` consolidate provider guidance, fixture deterministic regression, provider privacy probes, source health history, Playwright fixture journeys, production build marker scan, Command Broker dangerous-block regression, default-disabled real source config, allowlist-only scanner defaults, metadata/summaries-only scope, and raw log/path/prompt leak checks.
 - [x] Commit first real-source integration in read-only mode.
   - Evidence: OpenClaw checkpoint `d361bb0` and Codex checkpoint `60aea9f` are both read-only provider commits.
 
@@ -890,6 +895,8 @@ Phase 8 verification:
   - Evidence: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test command_broker` passed with 9 tests after adding local-readonly/local-guarded dangerous-command regressions.
 - [x] Source health inspection history is derived from sanitized adapter run summaries.
   - Evidence: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test source_health_history` passed with 2 tests; `pnpm --filter @clawperch/desktop test -- --run sourceHealthService controlPlane` passed with 7 tests; sensitive-marker scan passed over 22 files after verifying dist did not contain forbidden marker literals.
+- [x] Consolidated release gate passes for the full read-only real-source line.
+  - Evidence: `python3 scripts/verify_phase8_real_source_release_gate.py` passed with adapter provider privacy/determinism tests, fixture validation, source health history, focused desktop UI/service tests, Playwright fixture journeys, desktop build, Command Broker dangerous-block regression, sensitive-marker scan, raw-leak scan, and whitespace check.
 
 Phase 8 source-config checkpoint exit criteria:
 
@@ -991,5 +998,5 @@ Use this section for intentional deferrals. Include reason and re-entry conditio
   - Evidence: code checkpoint `5e4b882`; broker tests, command UI/service tests, RuntimeSnapshotPanel regression, root verification, full Cargo tests, clippy, Playwright command preview, sensitive-marker scan over 17 files, and `git diff --check` passed.
 - [x] V5 Phase 7 release candidate completed.
   - Evidence: Task 9 code checkpoint `3976b37`; Task 10 code checkpoint `466020c`; `python3 scripts/verify_v5_release_candidate.py` passed with Task 9 local gate, production dependency audit, Cargo verification, adapter pytest, Tauri debug `.app` bundle, packaged app process launch smoke, packaged marker scan, and `git diff --check`.
-- [ ] V5 Phase 8 real-source integration remains in progress.
-  - Next action: run the Phase 8 release gate/status consolidation after provider guidance checkpoint `37e0924`; keep logs ingestion, local-guarded mutations, and dangerous commands disabled.
+- [x] V5 Phase 8 read-only real-source integration release gate completed.
+  - Evidence: `python3 scripts/verify_phase8_real_source_release_gate.py` passed; logs ingestion beyond checked-in fixture summaries, local-guarded mutations, and dangerous command execution remain deferred.
