@@ -59,6 +59,12 @@ jobs:
       - name: Run Phase 9 diagnostic safety gate
         run: pnpm verify:phase9-diagnostics-gate
 
+      - name: Run Phase 11 age-retention safety gate
+        run: pnpm verify:phase11-age-retention-gate
+
+      - name: Run Phase 12 safety manifest gate
+        run: pnpm verify:phase12-safety-manifest-gate
+
   read-only-real-source-gate:
     name: Read-Only Real-Source Gate
     runs-on: ubuntu-latest

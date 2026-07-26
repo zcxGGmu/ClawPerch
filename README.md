@@ -93,6 +93,14 @@ pnpm verify:phase12-safety-manifest-gate
 
 The Phase 12 gate proves sanitized release-gate evidence can be generated without retaining raw command output, raw provider payloads, local paths, prompts, logs, scanner file contents, or adapter stdout/stderr. It records Phase 8/9/10/11 gate status metadata and keeps logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, and raw provider payload persistence blocked.
 
+### Phase 13 CI Safety Gate Refresh
+
+```bash
+pnpm verify:phase13-ci-safety-refresh-gate
+```
+
+The Phase 13 gate proves CI runs the latest Phase 9/11/12 fast safety chain and keeps Phase 8 on main/manual paths without enabling new runtime capabilities or uploading raw artifacts.
+
 ### Frontend Fixture Verification
 
 ```bash
