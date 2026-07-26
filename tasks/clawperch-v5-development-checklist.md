@@ -77,6 +77,7 @@ Current branch state:
 - Phase 14 Safety Gate Chain Evidence Alignment is complete at `a55581c test: 对齐 Phase 14 安全门禁证据链`; Red pytest failed first at planning checkpoint `bc41f24`, then final Phase 14/13/12/11/10/9/8 gates passed.
 - Phase 15 Safety Handoff Freshness Gate is complete at `e9f9895 test: 添加 Phase 15 安全交接新鲜度门禁`; Red pytest failed first at planning checkpoint `de77e00`, then final Phase 15/14/13/12/11/10/9/8 gates passed.
 - Phase 16 Safety Gate Index Consistency is complete at `32e40ae test: 添加 Phase 16 安全门禁索引一致性`; Red pytest failed first at planning checkpoint `4b35e1f`, then final Phase 16/15/14/13/12/11/10/9/8 gates passed.
+- Phase 17 Settings Release Readiness Panel is in planning/Red-test checkpoint. Scope: read-only Settings UI backed by static checked-in safety metadata; no runtime/source/command/scanner/retention behavior changes.
 
 Completed:
 
@@ -138,6 +139,8 @@ Completed:
   - Evidence: code checkpoint `533dcf9 feat: 添加 Phase 11 诊断年龄保留策略`; `pnpm verify:phase11-age-retention-gate` passed and handoff status commit `e4bdd32 docs: 记录 Phase 11 诊断年龄保留状态` records completion.
 - Phase 12 Safety Gate Evidence Manifest completed.
   - Evidence: code checkpoint `1a7f71d feat: 添加 Phase 12 安全门禁证据清单`; Red verifier failed first because `scripts/generate_phase12_safety_gate_manifest.py` was missing; Red pytest failed 2 tests for the missing generator. Green verification passed with the Phase 12 gate, focused Phase 12 pytest, Phase 11/10/9/8 gates, and `git diff --check`.
+- Phase 17 Settings Release Readiness Panel planning started.
+  - Evidence: ADR 0014, Phase 17 design spec, Phase 17 implementation plan, SettingsPanel Red UI test, and Phase 17 Red pytest were added. Implementation is not complete until the `发布就绪` panel, static metadata, verifier, README docs, and handoff docs are implemented and verified.
 
 Not completed:
 

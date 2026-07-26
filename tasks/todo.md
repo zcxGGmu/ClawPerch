@@ -892,6 +892,36 @@ Status: complete. Planning/Red checkpoint: `4b35e1f docs: 规划 Phase 16 安全
 
 Review: Phase 16 is intentionally metadata/release-hardening only. It must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
 
+## Phase 17 Settings Release Readiness Panel Checkpoint
+
+Status: planning and Red tests in progress. Scope: add a read-only Settings release-readiness panel from static checked-in metadata aligned to the Phase 16 safety-gate index, without changing runtime/source/command/scanner/retention behavior.
+
+- [x] Confirm startup git status, current branch, and latest status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `a088b49 docs: 记录 Phase 16 安全门禁索引状态`.
+- [x] Review project lessons, todo, V5 checklist, next-startup prompt, Phase 8/9/10/11/12/13/14/15/16 specs and plans, ADR 0001-0013, current workflow, safety-gate index, and Settings UI.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative. Reviewed `tasks/lessons.md`, this file, `tasks/clawperch-v5-development-checklist.md`, `tasks/next-startup-prompt.md`, ADR 0001-0013, requested Phase 8-16 specs/plans, `.github/workflows/release-gates.yml`, `docs/release/clawperch-v5-safety-gate-index.json`, Phase 15/16 verifiers, README gate docs, and `SettingsPanel`.
+- [x] Choose the next low-risk post-MVP slice.
+  - Evidence: selected Phase 17 Settings Release Readiness Panel because it is read-only static UI metadata and does not expand runtime/source/command/scanner/retention capability from Phase 16.
+- [x] Write ADR 0014.
+  - Evidence: `docs/architecture/adr-0014-settings-release-readiness-panel.md`.
+- [x] Write Phase 17 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-26-clawperch-v5-settings-release-readiness-panel-design.md`.
+- [x] Write Phase 17 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-26-clawperch-v5-phase17-settings-release-readiness-panel.md`.
+- [x] Add Phase 17 Red tests before implementation.
+  - Evidence: `SettingsPanel.test.tsx` expects the future `发布就绪` section; `scripts/tests/test_phase17_release_readiness_panel.py` runs the future Phase 17 verifier.
+- [x] Run the Phase 17 Red tests and confirm expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run SettingsPanel` failed because the `发布就绪` section does not exist; `python3 -m pytest scripts/tests/test_phase17_release_readiness_panel.py -q` failed because `scripts/verify_phase17_release_readiness_panel.py` does not exist.
+- [x] Run planning-doc checks before checkpoint commit.
+  - Evidence: placeholder scan over ADR 0014, Phase 17 spec, Phase 17 plan, and Phase 17 pytest passed after correcting the plan's self-check snippet; `git diff --check` passed.
+- [ ] Commit Phase 17 planning/Red checkpoint.
+- [ ] Implement static release-readiness metadata, Settings UI, verifier, package script, README docs, and handoff docs.
+- [ ] Run final Phase 17/16/15/14/13/12/11/10/9/8 gates.
+- [ ] Commit Phase 17 implementation checkpoint.
+- [ ] Commit final Phase 17 status handoff.
+
+Review: Phase 17 must remain read-only Settings UI only. It must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.

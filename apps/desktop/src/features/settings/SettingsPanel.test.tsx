@@ -275,4 +275,23 @@ describe("SettingsPanel", () => {
       });
     });
   });
+
+  it("shows release readiness metadata without runtime gate actions", async () => {
+    render(
+      <SettingsPanel
+        service={createSettingsService(DEFAULT_APP_SETTINGS)}
+        diagnosticsService={createDiagnosticsTestService()}
+        sourceConfigService={createSourceConfigTestService()}
+      />,
+    );
+
+    expect(await screen.findByText("发布就绪")).toBeInTheDocument();
+    expect(screen.getByText("安全门禁 9 项")).toBeInTheDocument();
+    expect(screen.getByText("最新门禁 Phase 16")).toBeInTheDocument();
+    expect(screen.getByText("pnpm verify:phase16-safety-index-gate")).toBeInTheDocument();
+    expect(screen.getByText("Phase 8 / Read-only real-source")).toBeInTheDocument();
+    expect(screen.getByText("logs ingestion 阻止")).toBeInTheDocument();
+    expect(screen.getByText("raw command output 未保留")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "运行安全门禁" })).not.toBeInTheDocument();
+  });
 });
