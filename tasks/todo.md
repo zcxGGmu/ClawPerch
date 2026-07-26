@@ -515,7 +515,7 @@ Status: complete. Code checkpoint: `d361bb0 feat: 添加 OpenClaw 只读来源 p
 - [x] Commit the OpenClaw provider checkpoint with a Chinese commit message.
   - Evidence: `d361bb0 feat: 添加 OpenClaw 只读来源 provider`.
 
-Review: OpenClaw local-state read-only provider is now the first real-source provider boundary. It reads only `agents.json` under an explicit `rootPath`, maps sanitized OpenClaw Agent/task summaries into a validated Runtime Snapshot, supports disabled-provider `unknown` health, blocks privacy probe payloads with exit `30`, degrades timeout simulations with exit `10`, and does not alter fixture-mode output. Codex is now completed in the next checkpoint. Local scanner reads, logs ingestion, source health history UI, local-guarded mutations, and dangerous commands remain not completed.
+Review: OpenClaw local-state read-only provider became the first real-source provider boundary. It reads only `agents.json` under an explicit `rootPath`, maps sanitized OpenClaw Agent/task summaries into a validated Runtime Snapshot, supports disabled-provider `unknown` health, blocks privacy probe payloads with exit `30`, degrades timeout simulations with exit `10`, and does not alter fixture-mode output. At that checkpoint, Codex, Local Scanner, logs ingestion, source health history UI, local-guarded mutations, and dangerous commands were still not completed.
 
 ## Phase 8 Codex Read-Only Provider Checkpoint
 
@@ -541,7 +541,7 @@ Status: complete. Code checkpoint: `60aea9f feat: 添加 Codex 只读来源 prov
 - [x] Commit the Codex provider checkpoint with a Chinese commit message.
   - Evidence: `60aea9f feat: 添加 Codex 只读来源 provider`.
 
-Review: Codex session-index read-only provider is now the second real-source provider boundary. It reads only `sessions.json` under explicit `sessionRoots`, maps sanitized Codex session/task summaries into a validated Runtime Snapshot, supports disabled-provider `unknown` health through existing semantics, blocks provider-specific privacy probes with exit `30`, degrades timeout simulations with exit `10`, preserves OpenClaw payloads when Codex is degraded, and does not alter fixture-mode output. Local scanner reads, logs ingestion, source health history UI, local-guarded mutations, and dangerous commands remain not completed.
+Review: Codex session-index read-only provider became the second real-source provider boundary. It reads only `sessions.json` under explicit `sessionRoots`, maps sanitized Codex session/task summaries into a validated Runtime Snapshot, supports disabled-provider `unknown` health through existing semantics, blocks provider-specific privacy probes with exit `30`, degrades timeout simulations with exit `10`, preserves OpenClaw payloads when Codex is degraded, and does not alter fixture-mode output. At that checkpoint, Local Scanner, logs ingestion, source health history UI, local-guarded mutations, and dangerous commands were still not completed.
 
 ## Phase 8 Local Scanner Read-Only Provider Checkpoint
 
@@ -569,7 +569,31 @@ Status: complete. Code checkpoint: `47b3760 feat: 添加 Local Scanner 只读来
 - [x] Commit the local scanner provider checkpoint with a Chinese commit message.
   - Evidence: `47b3760 feat: 添加 Local Scanner 只读来源 provider`.
 
-Review: Local scanner read-only provider is now the third real-source provider boundary. It reads only explicit allowlisted roots, rejects broad/root-escape/symlink-root paths, counts bounded metadata under `maxDepth` / `maxFiles`, reports source health without adding local Agents, blocks provider-specific privacy probes with exit `30`, degrades scan-budget or timeout cases with exit `10`, preserves OpenClaw/Codex payloads when scanner degrades, and does not alter fixture-mode output. Logs ingestion, source health history UI, local-guarded mutations, and dangerous commands remain not completed.
+Review: Local scanner read-only provider became the third real-source provider boundary. It reads only explicit allowlisted roots, rejects broad/root-escape/symlink-root paths, counts bounded metadata under `maxDepth` / `maxFiles`, reports source health without adding local Agents, blocks provider-specific privacy probes with exit `30`, degrades scan-budget or timeout cases with exit `10`, preserves OpenClaw/Codex payloads when scanner degrades, and does not alter fixture-mode output. At that checkpoint, logs ingestion, source health history UI, local-guarded mutations, and dangerous commands were still not completed.
+
+## Phase 8 Source Health Inspection/History Checkpoint
+
+Status: complete. Code checkpoint: `a610d2e feat: 添加来源健康历史检查`. Scope: derive source health history from sanitized `adapter_runs.source_states_json` / adapter run summaries, expose read-only UI inspection, and keep fixture determinism, privacy, and Command Broker safety unchanged.
+
+- [x] Confirm startup git status, current branch, and latest handoff/status commit.
+  - Evidence: `git status --short` returned clean; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `aa74bd8 docs: 记录阶段交接习惯`, which is newer than the previous `15a94fb` Local Scanner provider status checkpoint named in the startup prompt.
+- [x] Review user-provided AGENTS.md instructions, lessons, todo, V5 checklist, next-startup prompt, Phase 8 specs/plans, ADRs 0001-0005, and current adapter/source-config/runtime boundaries.
+  - Evidence: repo-local `AGENTS.md` is not present; user-provided AGENTS instructions are authoritative. Reviewed Phase 8 source health degradation requirements, SQLite `adapter_runs` rules, Runtime Snapshot validation, Command Broker safety ADR, and current GovernancePanel/sourceHealth rendering.
+- [x] Write Red Rust storage/command tests for source health history from sanitized adapter runs.
+  - Red evidence: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test source_health_history` failed because `get_source_health_history_with_storage` did not exist.
+- [x] Write Red frontend service/UI tests for OpenClaw/Codex/Local Scanner healthy/degraded/offline/unknown history display.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run sourceHealthService controlPlane` failed because `sourceHealthService` did not exist and GovernancePanel did not render 来源健康历史.
+- [x] Implement the minimum storage query, Tauri command, frontend service, and source health inspection UI needed to pass.
+  - Evidence: SQLite exposes bounded `source_health_history` from `adapter_runs.source_states_json`; Tauri registers `get_source_health_history`; React `sourceHealthService` loads IPC/fixture history; GovernancePanel renders 来源健康历史.
+- [x] Add privacy assertions proving history rows do not render raw logs, paths, prompts, full commands, or forbidden markers.
+  - Evidence: Rust adapter-run history rejects raw local paths before SQLite write; frontend service/UI tests redact forbidden markers and `/Users/...`-style paths; dist sensitive-marker scan passed after marker literals were removed from production source.
+- [x] Run focused Green verification plus fixture deterministic, privacy scan, and Command Broker dangerous-block regressions.
+  - Evidence: focused source health Rust tests passed with 2 tests; focused sourceHealthService/controlPlane tests passed with 7 tests; full adapter pytest passed with 38 tests; `pnpm validate:runtime-fixtures` passed with 10 tests; `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml source_config` passed with source-config command/storage tests; Command Broker regression passed with 9 tests; focused desktop tests passed with 58 tests; root `pnpm test` passed with 65 desktop tests plus 15 runtime-contract tests; `pnpm --filter @clawperch/desktop typecheck`, `pnpm build`, full Cargo tests, Cargo Clippy, Playwright fixture journeys with 6 tests, sensitive-marker scan over 22 files, and `git diff --check` all passed.
+- [x] Update V5 checklist, this todo file, and next-startup prompt with completed/unfinished scope and verification evidence.
+- [x] Commit the source health inspection/history checkpoint with a Chinese commit message.
+  - Evidence: `a610d2e feat: 添加来源健康历史检查`; status handoff commit follows this docs refresh.
+
+Review: Source health inspection/history now uses the existing sanitized adapter run store instead of adding a new table. The UI displays OpenClaw/Codex/Local Scanner health history states, keeps fixture-mode history deterministic outside Tauri, and sanitizes forbidden markers/local paths before render. Provider-specific docs/error guidance, logs ingestion, local-guarded mutations, and dangerous command execution remain not completed.
 
 ## Review
 
@@ -594,9 +618,9 @@ Review: Local scanner read-only provider is now the third real-source provider b
 - Phase 3 Task 3 copies the V4.8 generated Runtime Snapshot into `apps/desktop/src/fixtures/runtime/base-runtime-snapshot.json`, adds a validating fixture service, adds `RuntimeSnapshotStore`, and adds selector coverage for visible Agents, selected detail preservation, available commands, runtime health, and governance summary.
 - Phase 3 Task 3 Red evidence: `pnpm --filter @clawperch/desktop test -- --run runtimeSnapshot` failed before implementation because `runtimeSnapshotStore` and `runtimeSnapshotSelectors` modules did not exist.
 - Phase 3 Task 3 verification evidence: focused runtimeSnapshot tests passed with 12 tests, `pnpm --filter @clawperch/desktop typecheck` passed, root `pnpm test` passed with 24 total tests across runtime-contract and desktop, and `git diff --check` passed.
-- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 Packaging and Release Candidate Smoke, Phase 8 real-source integration spec, Phase 8 source config contract/persistence implementation plan, Phase 8 source config implementation, Phase 8 OpenClaw read-only provider, Phase 8 Codex read-only provider, and Phase 8 Local Scanner read-only provider.
-- Not completed yet: Phase 8 source health history UI, provider-specific docs/error-state UI, logs ingestion beyond checked-in fixture summaries, local-guarded mutations, and dangerous command execution.
-- Next startup should begin with Phase 8 source health inspection/history checkpoint after confirming the newest status commit.
+- Completed so far: V4.8 adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADR/spec/implementation-plan docs, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI migration, Phase 3 fixture UI parity, Phase 4 Task 5 Runtime Adapter Package Promotion, Phase 4 Task 6 Tauri Local Runtime Service, Phase 5 SQLite Settings and Snapshot Persistence, Phase 6 Task 8 Command Broker MVP, Phase 7 Task 9 E2E/Sensitive Marker Scan/Visual Regression, Phase 7 Task 10 Packaging and Release Candidate Smoke, Phase 8 real-source integration spec, Phase 8 source config contract/persistence implementation plan, Phase 8 source config implementation, Phase 8 OpenClaw read-only provider, Phase 8 Codex read-only provider, Phase 8 Local Scanner read-only provider, and Phase 8 source health inspection/history.
+- Not completed yet: Phase 8 provider-specific docs/error-state guidance, logs ingestion beyond checked-in fixture summaries, local-guarded mutations, and dangerous command execution.
+- Next startup should begin with Phase 8 provider-specific source documentation/error-state guidance after confirming the newest status commit.
 
 - Task 3 is now closed with a stable code checkpoint at `9b1cf5e feat: 接入 fixture Runtime Snapshot store`.
 - Phase 3 Task 4 Red evidence: `pnpm --filter @clawperch/desktop test -- --run Agent` failed before implementation because `AgentRow` and `AgentDetailDrawer` modules did not exist.

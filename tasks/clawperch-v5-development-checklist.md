@@ -63,7 +63,8 @@ Current branch state:
 - Phase 8 source-config completion status checkpoint is `43ac5b7 docs: 记录 ClawPerch V5 Phase 8 source config 完成状态`.
 - Phase 8 OpenClaw read-only provider checkpoint is `d361bb0 feat: 添加 OpenClaw 只读来源 provider`.
 - Phase 8 Codex read-only provider checkpoint is `60aea9f feat: 添加 Codex 只读来源 provider`.
-- Phase 8 Local Scanner read-only provider checkpoint is `47b3760 feat: 添加 Local Scanner 只读来源 provider`. Next implementation action is source health inspection/history from sanitized adapter run summaries.
+- Phase 8 Local Scanner read-only provider checkpoint is `47b3760 feat: 添加 Local Scanner 只读来源 provider`.
+- Phase 8 source health inspection/history checkpoint is `a610d2e feat: 添加来源健康历史检查`; latest status handoff is this docs refresh commit. Next implementation action is provider-specific source documentation/error-state guidance, while logs ingestion, local-guarded mutations, and dangerous command execution remain blocked.
 
 Completed:
 
@@ -111,15 +112,17 @@ Completed:
   - Evidence: code checkpoint `60aea9f feat: 添加 Codex 只读来源 provider`; Red Codex tests failed first because enabled `codex-session-index` still returned `SourceConfigInvalid`; Green verification passed with focused Codex provider tests, OpenClaw non-regression, full adapter pytest with 30 tests, fixture validation, source-config contract/storage tests, Command Broker regression, desktop settings/source/command tests, root tests/typecheck/build, full Cargo tests, Cargo Clippy, Playwright fixture journeys, sensitive-marker scan, and `git diff --check`.
 - Phase 8 Local Scanner read-only provider checkpoint completed.
   - Evidence: code checkpoint `47b3760 feat: 添加 Local Scanner 只读来源 provider`; Red local scanner tests failed first because enabled `local-scanner-readonly` still returned `SourceConfigInvalid`; Green verification passed with focused local scanner provider tests, full adapter pytest with 38 tests, fixture validation, source-config contract/storage tests, Command Broker regression, desktop settings/source/command/runtime tests, root tests/typecheck/build, full Cargo tests, Cargo Clippy, Playwright fixture journeys, sensitive-marker scan, and `git diff --check`.
+- Phase 8 source health inspection/history checkpoint completed.
+  - Evidence: code checkpoint `a610d2e feat: 添加来源健康历史检查`; Red Rust test failed first because `get_source_health_history_with_storage` did not exist; Red frontend tests failed because `sourceHealthService` and 来源健康历史 UI did not exist. Green verification passed with source-health Rust tests, sourceHealthService/controlPlane tests, full adapter pytest with 38 tests, runtime fixture validation, source-config and Command Broker regressions, focused desktop tests with 58 tests, root `pnpm test` with 65 desktop tests plus 15 runtime-contract tests, desktop/root typecheck/build, full Cargo tests, Cargo Clippy, Playwright fixture journeys with 6 tests, sensitive-marker scan over 22 files, and `git diff --check`.
 
 Not completed:
 
-- Phase 8 source health history UI, provider-specific docs/error-state UI, logs ingestion beyond checked-in fixture summaries, local-guarded mutations, and dangerous command execution are not completed.
+- Phase 8 provider-specific source documentation/error-state guidance, logs ingestion beyond checked-in fixture summaries, local-guarded mutations, and dangerous command execution are not completed.
 - Cross-cutting security/privacy, documentation, review, and merge trackers remain mostly open until implementation produces executable evidence.
 
 Recommended next action:
 
-- Continue Phase 8 with source health inspection/history from sanitized `adapter_runs.source_states_json` and adapter run summaries.
+- Continue Phase 8 with provider-specific source documentation/error-state guidance after source health history checkpoint `a610d2e`.
 - Do not enable logs ingestion, local-guarded mutation, or dangerous commands; local scanner reads must remain allowlist-only and metadata/summaries-only.
 - Before any next code edits, run `git status --short --branch` and review this checklist, `tasks/todo.md`, `tasks/lessons.md`, the Phase 8 source integration spec, and the V5 implementation plan.
 
@@ -851,14 +854,16 @@ Checklist:
   - Evidence: code checkpoint `60aea9f feat: 添加 Codex 只读来源 provider`; adapter now reads only `sessionRoots/*/sessions.json` for `codex-session-index`, canonicalizes/rejects unsafe roots, blocks Codex privacy probes with exit `30`, degrades timeout simulation with exit `10`, and keeps localScanner/log real reads disabled.
 - [x] Add read-only Local Scanner provider behind source config.
   - Evidence: code checkpoint `47b3760 feat: 添加 Local Scanner 只读来源 provider`; adapter now reads bounded metadata only from explicit `allowlistedRoots`, rejects relative escapes and symlink roots, enforces `maxFiles` with degraded source health, blocks privacy probes with exit `30`, does not create local Scanner Agents, and keeps logs real reads disabled.
-- [ ] Add local scanner/source health history.
+- [x] Add local scanner/source health history.
+  - Evidence: code checkpoint `a610d2e feat: 添加来源健康历史检查`; SQLite now derives bounded source health history from sanitized `adapter_runs.source_states_json`, exposes `get_source_health_history`, and blocks raw local paths in adapter run history before SQLite write.
 - [ ] Add provider-specific error states.
 - [ ] Add real-source privacy probe samples.
 - [x] Add tests proving one provider failure does not break fixture mode.
   - Evidence: `test_openclaw_local_readonly_does_not_change_fixture_generation`, `test_codex_local_readonly_does_not_change_fixture_generation`, and `test_local_scanner_local_readonly_does_not_change_fixture_generation` prove local-readonly provider runs do not alter deterministic fixture output; `pnpm validate:runtime-fixtures` passed with 10 tests.
 - [x] Add tests proving one provider failure does not break other enabled providers.
   - Evidence: `test_codex_local_readonly_failure_does_not_break_openclaw_payload` and `test_local_scanner_failure_does_not_break_openclaw_or_codex_payload` prove degraded Codex/localScanner sources return exit `10` while the remaining enabled real providers still map into the Runtime Snapshot.
-- [ ] Add UI source health inspection without raw logs.
+- [x] Add UI source health inspection without raw logs.
+  - Evidence: `GovernancePanel` renders a 来源健康历史 section via `sourceHealthService`, covers OpenClaw/Codex/Local Scanner `healthy`/`degraded`/`offline`/`unknown` states, sanitizes forbidden markers and local paths, and keeps fixture-mode history deterministic outside Tauri.
 - [ ] Add documentation for configuring real sources.
 - [x] Commit first real-source integration in read-only mode.
   - Evidence: OpenClaw checkpoint `d361bb0` and Codex checkpoint `60aea9f` are both read-only provider commits.
@@ -877,6 +882,8 @@ Phase 8 verification:
   - Evidence: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test command_broker` passed with 9 tests; dangerous `execute_shell_command` remains blocked in fixture, local-readonly, and local-guarded contexts.
 - [x] Command Broker dangerous commands remain blocked in fixture, local-readonly, and local-guarded contexts.
   - Evidence: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test command_broker` passed with 9 tests after adding local-readonly/local-guarded dangerous-command regressions.
+- [x] Source health inspection history is derived from sanitized adapter run summaries.
+  - Evidence: `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test source_health_history` passed with 2 tests; `pnpm --filter @clawperch/desktop test -- --run sourceHealthService controlPlane` passed with 7 tests; sensitive-marker scan passed over 22 files after verifying dist did not contain forbidden marker literals.
 
 Phase 8 source-config checkpoint exit criteria:
 
@@ -979,4 +986,4 @@ Use this section for intentional deferrals. Include reason and re-entry conditio
 - [x] V5 Phase 7 release candidate completed.
   - Evidence: Task 9 code checkpoint `3976b37`; Task 10 code checkpoint `466020c`; `python3 scripts/verify_v5_release_candidate.py` passed with Task 9 local gate, production dependency audit, Cargo verification, adapter pytest, Tauri debug `.app` bundle, packaged app process launch smoke, packaged marker scan, and `git diff --check`.
 - [ ] V5 Phase 8 real-source integration remains in progress.
-  - Next action: execute the source health inspection/history checkpoint after Local Scanner `47b3760`; keep logs ingestion, local-guarded mutations, and dangerous commands disabled.
+  - Next action: continue with provider-specific source documentation/error-state guidance after source health history checkpoint `a610d2e`; keep logs ingestion, local-guarded mutations, and dangerous commands disabled.
