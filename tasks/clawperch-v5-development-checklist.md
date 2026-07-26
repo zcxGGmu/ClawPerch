@@ -72,7 +72,7 @@ Current branch state:
 - Phase 10 CI Release Gate Hardening is complete at `81ba141 ci: 添加 Phase 10 发布门禁自动化`; Green verification passed with `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`.
 - Phase 11 Age-Based Diagnostic Retention is complete at `533dcf9 feat: 添加 Phase 11 诊断年龄保留策略`; Green verification passed with `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, full Cargo tests, Cargo Clippy, root tests/typecheck/build, and `git diff --check`.
 - Phase 12 Safety Gate Evidence Manifest is complete at `1a7f71d feat: 添加 Phase 12 安全门禁证据清单`; Green verification passed with `pnpm verify:phase12-safety-manifest-gate`, focused Phase 12 pytest, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`.
-- Phase 13 CI Safety Gate Refresh planning is in progress in this checkpoint. Scope is CI-only: add ADR 0010, a Phase 13 design spec, and an implementation plan before Red tests. Implementation is not started.
+- Phase 13 CI Safety Gate Refresh planning checkpoint is `b71530b docs: 规划 Phase 13 CI 安全门禁刷新`; Red tests and implementation are not started.
 
 Completed:
 
@@ -1115,8 +1115,10 @@ Checklist:
   - Evidence: `docs/superpowers/specs/2026-07-26-clawperch-v5-ci-safety-gate-refresh-design.md` defines fast-gate and heavy-gate responsibilities, verifier requirements, and Red test requirements.
 - [x] Create the Phase 13 implementation plan.
   - Evidence: `docs/superpowers/plans/2026-07-26-clawperch-v5-phase13-ci-safety-gate-refresh.md` defines planning, Red gate, workflow refresh, verification, and handoff tasks.
-- [ ] Commit the Phase 13 planning checkpoint.
-- [ ] Complete the Phase 13 planning handoff update before Red tests.
+- [x] Commit the Phase 13 planning checkpoint.
+  - Evidence: `b71530b docs: 规划 Phase 13 CI 安全门禁刷新`.
+- [x] Complete the Phase 13 planning handoff update before Red tests.
+  - Evidence: this status refresh records completed planning scope and keeps Red tests/implementation open.
 - [ ] Start Phase 13 implementation with the Red verifier.
 - [ ] Implement the focused Phase 13 CI safety-refresh gate.
 - [ ] Add Phase 11 and Phase 12 fast-gate steps to `.github/workflows/release-gates.yml`.
@@ -1233,4 +1235,4 @@ Use this section for intentional deferrals. Include reason and re-entry conditio
 - [x] V5 Phase 12 Safety Gate Evidence Manifest implementation completed.
   - Evidence: Phase 12 adds a sanitized manifest generator, focused verification gate, root package script, README documentation, and pytest coverage; Red checks failed before the generator existed, and Green verification passed with Phase 12/11/10/9/8 gates.
 - [x] V5 Phase 13 CI Safety Gate Refresh planning completed.
-  - Evidence: ADR 0010, the Phase 13 design spec, and the Phase 13 implementation plan define a CI-only release-hardening slice; Red tests and workflow implementation are not started.
+  - Evidence: planning checkpoint `b71530b docs: 规划 Phase 13 CI 安全门禁刷新`; ADR 0010, the Phase 13 design spec, and the Phase 13 implementation plan define a CI-only release-hardening slice; Red tests and workflow implementation are not started.

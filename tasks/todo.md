@@ -772,8 +772,10 @@ Status: planning complete; implementation and Red tests not started. Scope: refr
   - Evidence: `docs/superpowers/specs/2026-07-26-clawperch-v5-ci-safety-gate-refresh-design.md`.
 - [x] Write Phase 13 implementation plan.
   - Evidence: `docs/superpowers/plans/2026-07-26-clawperch-v5-phase13-ci-safety-gate-refresh.md`.
-- [ ] Commit the Phase 13 planning checkpoint.
-- [ ] Check in before starting Phase 13 Red tests.
+- [x] Commit the Phase 13 planning checkpoint.
+  - Evidence: `b71530b docs: 规划 Phase 13 CI 安全门禁刷新`.
+- [x] Check in before starting Phase 13 Red tests.
+  - Evidence: this handoff stops after the ADR/spec/plan checkpoint; Phase 13 Red tests and workflow implementation remain not started.
 - [ ] Start Phase 13 implementation with the Red gate from the plan.
 - [ ] Implement Phase 13 CI workflow refresh.
 - [ ] Run final Phase 13 verification and commit the implementation checkpoint.
