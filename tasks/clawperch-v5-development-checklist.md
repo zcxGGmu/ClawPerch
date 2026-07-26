@@ -70,7 +70,7 @@ Current branch state:
 - Phase 9 Diagnostic Retention & Release Gate code/spec checkpoint is `ff51673 feat: 添加诊断保留发布门禁`.
 - Phase 9 handoff/status checkpoint is `6a1089c docs: 记录 ClawPerch V5 Phase 9 诊断保留状态`; handoff verification passed with `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`.
 - Phase 10 CI Release Gate Hardening is complete at `81ba141 ci: 添加 Phase 10 发布门禁自动化`; Green verification passed with `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`.
-- Phase 11 Age-Based Diagnostic Retention planning is in progress; ADR 0008, Phase 11 spec, and Phase 11 implementation plan are written. Implementation has not started yet.
+- Phase 11 Age-Based Diagnostic Retention is complete at `533dcf9 feat: 添加 Phase 11 诊断年龄保留策略`; Green verification passed with `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, full Cargo tests, Cargo Clippy, root tests/typecheck/build, and `git diff --check`.
 
 Completed:
 
@@ -1023,20 +1023,26 @@ Checklist:
   - Evidence: `docs/superpowers/specs/2026-07-26-clawperch-v5-age-based-diagnostic-retention-design.md` defines retention contract, storage behavior, UI behavior, gate requirements, and Red test requirements.
 - [x] Create the Phase 11 implementation plan.
   - Evidence: `docs/superpowers/plans/2026-07-26-clawperch-v5-phase11-age-based-diagnostic-retention.md` defines Red tests, Rust/frontend implementation, verification gate, full verification, and handoff tasks.
-- [ ] Add Rust Red tests for settings validation, age pruning, and diagnostic status.
-- [ ] Implement Rust settings/storage/command age-retention behavior.
-- [ ] Add frontend Red tests for settings, diagnostics service, and Settings UI.
-- [ ] Implement frontend age-retention parsing and Chinese UI copy.
-- [ ] Add focused Phase 11 verification gate.
-- [ ] Run final Phase 11 verification and handoff updates.
+- [x] Add Rust Red tests for settings validation, age pruning, and diagnostic status.
+  - Evidence: focused Rust test run failed before implementation for missing age-retention settings/status fields and `enforce_diagnostic_age_retention`.
+- [x] Implement Rust settings/storage/command age-retention behavior.
+  - Evidence: `diagnosticRetentionMaxAgeDays` defaults to `30`, validates `1..=365`, prunes Runtime Snapshots and adapter-run summaries by age, exposes oldest retained timestamps, and runs retention after refresh/settings save.
+- [x] Add frontend Red tests for settings, diagnostics service, and Settings UI.
+  - Evidence: focused frontend tests failed with 5 expected missing age-retention parsing/UI failures before implementation.
+- [x] Implement frontend age-retention parsing and Chinese UI copy.
+  - Evidence: Settings service, diagnostics service, and SettingsPanel focused tests passed with 22 tests.
+- [x] Add focused Phase 11 verification gate.
+  - Evidence: `scripts/verify_phase11_age_retention_gate.py`, root `pnpm verify:phase11-age-retention-gate`, and README documentation were added.
+- [x] Run final Phase 11 verification and handoff updates.
+  - Evidence: implementation checkpoint `533dcf9`; final verification passed with Phase 11/10/9/8 gates, full Cargo tests, Cargo Clippy, root tests/typecheck/build, and `git diff --check`.
 
 Phase 11 exit criteria:
 
-- [ ] Runtime Snapshots and adapter-run summaries satisfy both count and age retention.
-- [ ] Diagnostic status shows the age policy and oldest retained timestamps without raw payloads.
-- [ ] Settings can save the age policy through typed service boundaries.
-- [ ] Phase 8, Phase 9, and Phase 10 gates remain green.
-- [ ] Phase 11 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, or raw provider payload persistence.
+- [x] Runtime Snapshots and adapter-run summaries satisfy both count and age retention.
+- [x] Diagnostic status shows the age policy and oldest retained timestamps without raw payloads.
+- [x] Settings can save the age policy through typed service boundaries.
+- [x] Phase 8, Phase 9, and Phase 10 gates remain green.
+- [x] Phase 11 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, or raw provider payload persistence.
 
 ## Cross-Cutting: Security and Privacy Tracker
 
@@ -1137,3 +1143,5 @@ Use this section for intentional deferrals. Include reason and re-entry conditio
   - Evidence: code/spec checkpoint `ff51673 feat: 添加诊断保留发布门禁`; `pnpm verify:phase9-diagnostics-gate` passed; diagnostic retention is visible and bounded, raw payload retention remains blocked, and logs ingestion/local-guarded mutations/dangerous commands/broad scanner access remain deferred.
 - [x] V5 Phase 10 CI Release Gate Hardening completed.
   - Evidence: `pnpm verify:phase10-ci-gate` passed after adding `.github/workflows/release-gates.yml`; CI now runs Phase 9 diagnostics/sensitive-marker/dangerous-block gate on PR/push paths and Phase 8 read-only real-source gate on `main`/manual paths.
+- [x] V5 Phase 11 Age-Based Diagnostic Retention completed.
+  - Evidence: code checkpoint `533dcf9 feat: 添加 Phase 11 诊断年龄保留策略`; `pnpm verify:phase11-age-retention-gate` passed; sanitized Runtime Snapshots and adapter-run summaries now satisfy count-and-age retention, Settings renders the age policy, raw payload retention remains blocked, and logs ingestion/local-guarded mutations/dangerous commands/broad scanner access/raw provider payload persistence remain deferred.

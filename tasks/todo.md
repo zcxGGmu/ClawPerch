@@ -690,9 +690,9 @@ Status: complete. Scope: add CI wiring for existing Phase 8/9 safety and release
 
 Review: Phase 10 adds CI release-gate hardening only. Pull requests and branch pushes now run the focused Phase 9 diagnostics/sensitive-marker/dangerous-block gate, while `main` and manual workflow runs also run the heavier Phase 8 read-only real-source release gate. The workflow does not run packaged release smoke on every PR and does not enable logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, age-based diagnostic retention, or raw provider payload persistence.
 
-## Phase 11 Age-Based Diagnostic Retention Planning Checkpoint
+## Phase 11 Age-Based Diagnostic Retention Checkpoint
 
-Status: planning in progress. Scope: add a count-and-age retention policy for sanitized Runtime Snapshots and adapter-run summaries without enabling logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, or raw provider payload persistence.
+Status: complete. Scope: add a count-and-age retention policy for sanitized Runtime Snapshots and adapter-run summaries without enabling logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, or raw provider payload persistence.
 
 - [x] Confirm Phase 11 direction after Phase 10 completion.
   - Evidence: user confirmed the recommended next phase as age-based diagnostic retention.
@@ -706,9 +706,18 @@ Status: planning in progress. Scope: add a count-and-age retention policy for sa
   - Evidence: `docs/superpowers/plans/2026-07-26-clawperch-v5-phase11-age-based-diagnostic-retention.md`.
 - [x] Run Phase 11 planning self-review and commit the planning checkpoint.
   - Evidence: placeholder scan over ADR 0008, Phase 11 spec, and Phase 11 plan passed; `git diff --check` passed before planning checkpoint commit.
-- [ ] Start Phase 11 implementation with Red tests from the plan.
+- [x] Start Phase 11 implementation with Red tests from the plan.
+  - Red evidence: Rust `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test diagnostic_retention` failed before implementation for missing `diagnostic_retention_max_age_days`, oldest retained timestamp fields, and `enforce_diagnostic_age_retention`; frontend `pnpm --filter @clawperch/desktop test -- --run diagnosticsService SettingsPanel settingsService` failed with 5 expected age-retention/UI failures; `python3 scripts/verify_phase11_age_retention_gate.py` failed because the script did not exist.
+- [x] Implement Rust settings, storage, command, and diagnostic status age retention.
+  - Evidence: added `diagnosticRetentionMaxAgeDays` / `diagnostic_retention_max_age_days`, 1-365 validation, SQLite age pruning for `runtime_snapshots.created_at` and `adapter_runs.started_at`, oldest retained timestamp status fields, and retention enforcement after refresh/settings save.
+- [x] Implement frontend settings, diagnostics service, and Settings UI support.
+  - Evidence: focused frontend tests passed with 22 tests after adding typed parsing, client-side validation, browser fallback persistence, `诊断最大保留天数`, `时间保留 30 天`, and oldest retained timestamp copy.
+- [x] Add focused Phase 11 verification gate.
+  - Evidence: `scripts/verify_phase11_age_retention_gate.py`, root `pnpm verify:phase11-age-retention-gate`, and README Phase 11 gate documentation were added.
+- [x] Run final Phase 11 verification and commit the implementation checkpoint.
+  - Evidence: implementation checkpoint `533dcf9 feat: 添加 Phase 11 诊断年龄保留策略`; verification passed with `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, full Cargo tests, Cargo Clippy, root `pnpm test`, root `pnpm typecheck`, root `pnpm build`, and `git diff --check`.
 
-Review: Phase 11 is intentionally narrower than logs ingestion or local-guarded mutation. It adds a `diagnosticRetentionMaxAgeDays` policy, keeps count retention active, and preserves `rawPayloadRetention = blocked`. Implementation has not started yet; the next action is Red tests for Rust settings/storage/status and frontend settings/diagnostics UI.
+Review: Phase 11 remains intentionally narrower than logs ingestion or local-guarded mutation. It adds `diagnosticRetentionMaxAgeDays`, keeps count retention active, prunes only sanitized diagnostic rows by age, renders age policy in Settings, and preserves `rawPayloadRetention = blocked`.
 
 ## Review
 
