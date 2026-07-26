@@ -6,6 +6,12 @@ import {
   type SettingsService,
 } from "../../services/settingsService";
 import {
+  createDiagnosticsService,
+  DEFAULT_DIAGNOSTIC_RETENTION_STATUS,
+  type DiagnosticRetentionStatus,
+  type DiagnosticsService,
+} from "../../services/diagnosticsService";
+import {
   createSourceConfigService,
   DEFAULT_SOURCE_CONFIG,
   type SourceConfigService,
@@ -16,6 +22,7 @@ import { copy } from "../copy";
 interface SettingsPanelProps {
   service?: SettingsService;
   sourceConfigService?: SourceConfigService;
+  diagnosticsService?: DiagnosticsService;
 }
 
 type SaveStatus = "idle" | "loading" | "saved" | "error";
@@ -36,13 +43,20 @@ const SOURCE_PATH_LABELS: Record<SourcePathProviderKey, string> = {
   logs: "Logs 根目录",
 };
 
-export function SettingsPanel({ service, sourceConfigService }: SettingsPanelProps) {
+export function SettingsPanel({ service, sourceConfigService, diagnosticsService }: SettingsPanelProps) {
   const settingsService = useMemo(() => service ?? createSettingsService(), [service]);
+  const activeDiagnosticsService = useMemo(
+    () => diagnosticsService ?? createDiagnosticsService(),
+    [diagnosticsService],
+  );
   const activeSourceConfigService = useMemo(
     () => sourceConfigService ?? createSourceConfigService(),
     [sourceConfigService],
   );
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_APP_SETTINGS);
+  const [diagnosticRetentionStatus, setDiagnosticRetentionStatus] = useState<DiagnosticRetentionStatus>(
+    DEFAULT_DIAGNOSTIC_RETENTION_STATUS,
+  );
   const [sourceConfig, setSourceConfig] = useState<SourceConfig>(DEFAULT_SOURCE_CONFIG);
   const [sourcePathInputs, setSourcePathInputs] = useState<Record<SourcePathProviderKey, string>>({
     openclaw: DEFAULT_SOURCE_CONFIG.providers.openclaw.rootPath ?? "",
@@ -53,6 +67,7 @@ export function SettingsPanel({ service, sourceConfigService }: SettingsPanelPro
   const [refreshInterval, setRefreshInterval] = useState(String(DEFAULT_APP_SETTINGS.refreshIntervalSeconds));
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [message, setMessage] = useState<string>("设置正在加载");
+  const [diagnosticsMessage, setDiagnosticsMessage] = useState<string>("诊断保留正在加载");
   const [sourceMessage, setSourceMessage] = useState<string>("来源配置正在加载");
 
   useEffect(() => {
@@ -81,6 +96,31 @@ export function SettingsPanel({ service, sourceConfigService }: SettingsPanelPro
       mounted = false;
     };
   }, [settingsService]);
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadDiagnostics() {
+      const result = await activeDiagnosticsService.loadRetentionStatus();
+
+      if (!mounted) {
+        return;
+      }
+
+      if (result.ok) {
+        setDiagnosticRetentionStatus(result.status);
+        setDiagnosticsMessage("诊断保留已加载");
+      } else {
+        setDiagnosticsMessage(result.error.message);
+      }
+    }
+
+    void loadDiagnostics();
+
+    return () => {
+      mounted = false;
+    };
+  }, [activeDiagnosticsService]);
 
   useEffect(() => {
     let mounted = true;
@@ -292,6 +332,33 @@ export function SettingsPanel({ service, sourceConfigService }: SettingsPanelPro
       <p className="settings-panel__status" role="status" aria-label="设置状态">
         {message}
       </p>
+      <section className="settings-panel__sources" aria-label="诊断保留">
+        <div className="panel-heading">
+          <h3>诊断保留</h3>
+          <p>仅保留 sanitized summaries</p>
+        </div>
+        <dl>
+          <div>
+            <dt>诊断开关</dt>
+            <dd>{diagnosticRetentionStatus.debugRetentionEnabled ? "开启" : "关闭"}</dd>
+          </div>
+          <div>
+            <dt>快照</dt>
+            <dd>{`快照 ${diagnosticRetentionStatus.retainedSnapshots} / ${diagnosticRetentionStatus.snapshotRetentionCount}`}</dd>
+          </div>
+          <div>
+            <dt>运行摘要</dt>
+            <dd>{`运行摘要 ${diagnosticRetentionStatus.retainedAdapterRuns} / ${diagnosticRetentionStatus.adapterRunRetentionCount}`}</dd>
+          </div>
+          <div>
+            <dt>原始 payload</dt>
+            <dd>原始 payload 阻止</dd>
+          </div>
+        </dl>
+        <p className="settings-panel__status" role="status" aria-label="诊断保留状态">
+          {diagnosticsMessage}
+        </p>
+      </section>
       <section className="settings-panel__sources" aria-label={copy.settings.sourcesTitle}>
         <div className="panel-heading">
           <h3>{copy.settings.sourcesTitle}</h3>

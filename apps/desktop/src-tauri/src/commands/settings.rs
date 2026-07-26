@@ -6,8 +6,8 @@ use uuid::Uuid;
 
 use crate::runtime_error::{CommandResponse, RuntimeError, RuntimeErrorCode};
 use crate::storage::{
-    AppSettings, AppSettingsPatch, ClearSnapshotCacheResult, SqliteStorage, StorageError,
-    StorageErrorCode,
+    AppSettings, AppSettingsPatch, ClearSnapshotCacheResult, DiagnosticRetentionStatus,
+    SqliteStorage, StorageError, StorageErrorCode,
 };
 
 pub struct LocalStorageState {
@@ -53,6 +53,13 @@ pub fn clear_snapshot_cache(
     state: tauri::State<'_, LocalStorageState>,
 ) -> CommandResponse<ClearSnapshotCacheResult> {
     clear_snapshot_cache_with_storage(state.storage())
+}
+
+#[tauri::command]
+pub fn get_diagnostic_retention_status(
+    state: tauri::State<'_, LocalStorageState>,
+) -> CommandResponse<DiagnosticRetentionStatus> {
+    get_diagnostic_retention_status_with_storage(state.storage())
 }
 
 pub fn get_settings_with_storage(storage: &SqliteStorage) -> CommandResponse<AppSettings> {
@@ -109,6 +116,23 @@ pub fn clear_snapshot_cache_with_storage(
 
     match storage.clear_runtime_snapshot_cache() {
         Ok(result) => CommandResponse::ok(result, request_id, completed_at),
+        Err(error) => CommandResponse::error(
+            None,
+            runtime_error_from_storage(error),
+            request_id,
+            completed_at,
+        ),
+    }
+}
+
+pub fn get_diagnostic_retention_status_with_storage(
+    storage: &SqliteStorage,
+) -> CommandResponse<DiagnosticRetentionStatus> {
+    let request_id = format!("diagnostic-retention-{}", Uuid::new_v4());
+    let completed_at = completed_at();
+
+    match storage.diagnostic_retention_status() {
+        Ok(status) => CommandResponse::ok(status, request_id, completed_at),
         Err(error) => CommandResponse::error(
             None,
             runtime_error_from_storage(error),

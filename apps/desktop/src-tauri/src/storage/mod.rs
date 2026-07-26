@@ -13,8 +13,8 @@ use rusqlite::Connection;
 pub use command_audits::{CommandAuditInsert, CommandAuditRecord};
 pub use settings::{AppSettings, AppSettingsPatch, RuntimeMode};
 pub use snapshots::{
-    AdapterRunInsert, AdapterRunRecord, ClearSnapshotCacheResult, RuntimeSnapshotInsert,
-    RuntimeSnapshotRecord, SourceHealthHistoryEntry,
+    AdapterRunInsert, AdapterRunRecord, ClearSnapshotCacheResult, DiagnosticRetentionStatus,
+    RuntimeSnapshotInsert, RuntimeSnapshotRecord, SourceHealthHistoryEntry,
 };
 pub use source_config::{
     CodexSourceConfig, LocalScannerSourceConfig, LogsSourceConfig, OpenClawSourceConfig,
@@ -156,6 +156,11 @@ impl SqliteStorage {
         snapshots::runtime_snapshot_ids(&connection)
     }
 
+    pub fn runtime_snapshot_count(&self) -> StorageResult<u64> {
+        let connection = self.connection()?;
+        snapshots::runtime_snapshot_count(&connection)
+    }
+
     pub fn enforce_snapshot_retention(&self, retention_count: u64) -> StorageResult<()> {
         let connection = self.connection()?;
         snapshots::enforce_snapshot_retention(&connection, retention_count)
@@ -169,6 +174,27 @@ impl SqliteStorage {
     pub fn persist_adapter_run(&self, run: AdapterRunInsert) -> StorageResult<()> {
         let connection = self.connection()?;
         snapshots::persist_adapter_run(&connection, run)
+    }
+
+    pub fn adapter_run_ids(&self) -> StorageResult<Vec<String>> {
+        let connection = self.connection()?;
+        snapshots::adapter_run_ids(&connection)
+    }
+
+    pub fn adapter_run_count(&self) -> StorageResult<u64> {
+        let connection = self.connection()?;
+        snapshots::adapter_run_count(&connection)
+    }
+
+    pub fn enforce_adapter_run_retention(&self, retention_count: u64) -> StorageResult<()> {
+        let connection = self.connection()?;
+        snapshots::enforce_adapter_run_retention(&connection, retention_count)
+    }
+
+    pub fn diagnostic_retention_status(&self) -> StorageResult<DiagnosticRetentionStatus> {
+        let settings = self.load_settings()?;
+        let connection = self.connection()?;
+        snapshots::diagnostic_retention_status(&connection, &settings)
     }
 
     pub fn latest_adapter_run(&self) -> StorageResult<Option<AdapterRunRecord>> {

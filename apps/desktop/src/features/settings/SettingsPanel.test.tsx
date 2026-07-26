@@ -9,6 +9,7 @@ import {
   DEFAULT_SOURCE_CONFIG,
   type SourceConfigService,
 } from "../../services/sourceConfigService";
+import type { DiagnosticsService } from "../../services/diagnosticsService";
 import { SettingsPanel } from "./SettingsPanel";
 
 function createSettingsService(initialSettings: AppSettings): SettingsService {
@@ -79,6 +80,23 @@ function createSourceConfigTestService(
       canonicalPath: rawPath.trim(),
       allowed: rawPath.trim().length > 0,
       completedAt: "2026-07-25T06:03:00Z",
+    })),
+  };
+}
+
+function createDiagnosticsTestService(): DiagnosticsService {
+  return {
+    loadRetentionStatus: vi.fn(async () => ({
+      ok: true as const,
+      status: {
+        debugRetentionEnabled: false,
+        snapshotRetentionCount: 25,
+        retainedSnapshots: 2,
+        retainedAdapterRuns: 3,
+        adapterRunRetentionCount: 25,
+        rawPayloadRetention: "blocked" as const,
+      },
+      completedAt: "2026-07-26T04:03:00Z",
     })),
   };
 }
@@ -214,5 +232,21 @@ describe("SettingsPanel", () => {
 
     expect(await screen.findByText("所有真实来源已关闭")).toBeInTheDocument();
     expect(screen.getByText("fixture")).toBeInTheDocument();
+  });
+
+  it("shows bounded diagnostic retention without raw payload access", async () => {
+    render(
+      <SettingsPanel
+        service={createSettingsService(DEFAULT_APP_SETTINGS)}
+        diagnosticsService={createDiagnosticsTestService()}
+      />,
+    );
+
+    expect(await screen.findByText("诊断保留")).toBeInTheDocument();
+    expect(screen.getByText("运行摘要 3 / 25")).toBeInTheDocument();
+    expect(screen.getByText("快照 2 / 25")).toBeInTheDocument();
+    expect(screen.getByText("原始 payload 阻止")).toBeInTheDocument();
+    expect(screen.getByText("仅保留 sanitized summaries")).toBeInTheDocument();
+    expect(screen.queryByText("/Users/zq/private/raw-workspace")).not.toBeInTheDocument();
   });
 });

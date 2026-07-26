@@ -16,6 +16,7 @@ pub fn build_app() -> tauri::Builder<tauri::Wry> {
             commands::command_broker::execute_command,
             commands::command_broker::preview_command,
             commands::settings::clear_snapshot_cache,
+            commands::settings::get_diagnostic_retention_status,
             commands::settings::get_settings,
             commands::settings::save_settings,
             commands::source_config::get_source_config,

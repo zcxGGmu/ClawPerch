@@ -61,6 +61,14 @@ pnpm verify:phase8-release-gate
 
 The Phase 8 gate consolidates provider guidance, adapter privacy probes, fixture determinism, source health history, Playwright fixture journeys, production build marker scanning, Command Broker dangerous-block regression, and raw log/path/prompt leak checks. It does not enable logs ingestion, local-guarded mutations, or dangerous command execution.
 
+### Phase 9 Diagnostic Retention Gate
+
+```bash
+pnpm verify:phase9-diagnostics-gate
+```
+
+The Phase 9 gate proves diagnostic retention is visible and bounded: Runtime Snapshot and adapter-run summary counts stay under the configured retention limit, raw payload retention remains blocked, Settings renders sanitized diagnostic status, sensitive-marker scanning stays green, and Command Broker dangerous commands remain blocked. It does not enable logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, or raw provider payload persistence.
+
 ### Frontend Fixture Verification
 
 ```bash

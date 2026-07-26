@@ -170,6 +170,15 @@ fn response_with_storage_persistence(
         );
     }
 
+    if let Err(error) = enforce_diagnostic_retention(storage) {
+        return CommandResponse::error(
+            response.data,
+            runtime_error_from_storage(error),
+            response.request_id,
+            response.completed_at,
+        );
+    }
+
     response
 }
 
@@ -241,6 +250,11 @@ fn persist_adapter_run_response(
     };
 
     storage.persist_adapter_run(run)
+}
+
+fn enforce_diagnostic_retention(storage: &SqliteStorage) -> crate::storage::StorageResult<()> {
+    let settings = storage.load_settings()?;
+    storage.enforce_adapter_run_retention(settings.snapshot_retention_count)
 }
 
 fn runtime_mode_from_str(value: &str) -> RuntimeMode {

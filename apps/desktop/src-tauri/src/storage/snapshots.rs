@@ -2,7 +2,7 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde::Serialize;
 use serde_json::Value;
 
-use super::settings::RuntimeMode;
+use super::settings::{AppSettings, RuntimeMode};
 use super::{
     unavailable, validate_no_forbidden_markers, StorageError, StorageErrorCode, StorageResult,
 };
@@ -81,6 +81,17 @@ pub struct SourceHealthHistoryEntry {
 #[serde(rename_all = "camelCase")]
 pub struct ClearSnapshotCacheResult {
     pub cleared_snapshots: u64,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DiagnosticRetentionStatus {
+    pub debug_retention_enabled: bool,
+    pub snapshot_retention_count: u64,
+    pub retained_snapshots: u64,
+    pub retained_adapter_runs: u64,
+    pub adapter_run_retention_count: u64,
+    pub raw_payload_retention: String,
 }
 
 impl RuntimeSnapshotInsert {
@@ -185,6 +196,16 @@ pub fn runtime_snapshot_ids(connection: &Connection) -> StorageResult<Vec<String
     rows.collect::<Result<Vec<_>, _>>().map_err(unavailable)
 }
 
+pub fn runtime_snapshot_count(connection: &Connection) -> StorageResult<u64> {
+    let count = connection
+        .query_row("SELECT COUNT(*) FROM runtime_snapshots", [], |row| {
+            row.get::<_, i64>(0)
+        })
+        .map_err(unavailable)?;
+
+    Ok(count as u64)
+}
+
 pub fn enforce_snapshot_retention(
     connection: &Connection,
     retention_count: u64,
@@ -256,6 +277,63 @@ pub fn persist_adapter_run(connection: &Connection, run: AdapterRunInsert) -> St
         .map_err(unavailable)?;
 
     Ok(())
+}
+
+pub fn adapter_run_ids(connection: &Connection) -> StorageResult<Vec<String>> {
+    let mut statement = connection
+        .prepare("SELECT id FROM adapter_runs ORDER BY started_at DESC, id DESC")
+        .map_err(unavailable)?;
+    let rows = statement
+        .query_map([], |row| row.get::<_, String>(0))
+        .map_err(unavailable)?;
+    rows.collect::<Result<Vec<_>, _>>().map_err(unavailable)
+}
+
+pub fn adapter_run_count(connection: &Connection) -> StorageResult<u64> {
+    let count = connection
+        .query_row("SELECT COUNT(*) FROM adapter_runs", [], |row| {
+            row.get::<_, i64>(0)
+        })
+        .map_err(unavailable)?;
+
+    Ok(count as u64)
+}
+
+pub fn enforce_adapter_run_retention(
+    connection: &Connection,
+    retention_count: u64,
+) -> StorageResult<()> {
+    if !(1..=100).contains(&retention_count) {
+        return Err(StorageError::new(
+            StorageErrorCode::ValidationFailed,
+            "adapterRunRetentionCount must be between 1 and 100",
+        ));
+    }
+
+    connection
+        .execute(
+            "DELETE FROM adapter_runs WHERE id NOT IN ( \
+             SELECT id FROM adapter_runs ORDER BY started_at DESC, id DESC LIMIT ?1 \
+             )",
+            [retention_count as i64],
+        )
+        .map_err(unavailable)?;
+
+    Ok(())
+}
+
+pub fn diagnostic_retention_status(
+    connection: &Connection,
+    settings: &AppSettings,
+) -> StorageResult<DiagnosticRetentionStatus> {
+    Ok(DiagnosticRetentionStatus {
+        debug_retention_enabled: settings.debug_retention_enabled,
+        snapshot_retention_count: settings.snapshot_retention_count,
+        retained_snapshots: runtime_snapshot_count(connection)?,
+        retained_adapter_runs: adapter_run_count(connection)?,
+        adapter_run_retention_count: settings.snapshot_retention_count,
+        raw_payload_retention: "blocked".to_string(),
+    })
 }
 
 pub fn source_health_history(
