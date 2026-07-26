@@ -665,6 +665,31 @@ Status: complete. Code/spec checkpoint: `ff51673 feat: 添加诊断保留发布�
 
 Review: Phase 9 hardens diagnostics by making retention state visible and bounded while keeping raw payload retention blocked. It does not enable logs ingestion, raw adapter output retention, local file content persistence, broad scanner access, guarded/dangerous commands, or new real-source provider kinds. The next post-MVP capability must start with a new spec/ADR, implementation plan, and Red tests before changing any source-ingestion, mutation, scanner, command, or payload-persistence boundary.
 
+## Phase 10 CI Release Gate Hardening Checkpoint
+
+Status: complete. Scope: add CI wiring for existing Phase 8/9 safety and release gates without enabling logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, age-based diagnostic retention, or raw provider payload persistence.
+
+- [x] Confirm startup git status, current branch, and latest Phase 9 handoff/status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git log -5 --oneline` showed latest `6a1089c docs: 记录 ClawPerch V5 Phase 9 诊断保留状态`.
+- [x] Run fresh Phase 9 and Phase 8 release-gate baselines before Phase 10 edits.
+  - Evidence: `pnpm verify:phase9-diagnostics-gate` passed with diagnostic Rust/frontend tests, Command Broker regression, sensitive-marker scan, and `git diff --check`; `pnpm verify:phase8-release-gate` passed with provider guidance, adapter pytest, runtime fixture validation, source health history, focused desktop tests, Playwright fixture journeys, desktop build, Command Broker regression, sensitive-marker scan, raw-leak scan, and `git diff --check`.
+- [x] Write Phase 10 ADR, design spec, and implementation plan before code edits.
+  - Evidence: `docs/architecture/adr-0007-ci-release-gate-hardening.md`, `docs/superpowers/specs/2026-07-26-clawperch-v5-ci-release-gate-hardening-design.md`, and `docs/superpowers/plans/2026-07-26-clawperch-v5-phase10-ci-release-gate-hardening.md`.
+- [x] Add Phase 10 verification script and root package command.
+  - Evidence: `scripts/verify_phase10_ci_release_gate.py` and root `pnpm verify:phase10-ci-gate`.
+- [x] Run the Red Phase 10 gate and confirm it fails because `.github/workflows/release-gates.yml` does not exist.
+  - Red evidence: `python3 scripts/verify_phase10_ci_release_gate.py` failed with `Missing required Phase 10 file: .github/workflows/release-gates.yml`.
+- [x] Add the GitHub Actions release-gates workflow with a fast Phase 9 PR/push gate and a heavier Phase 8 main/manual gate.
+  - Evidence: `.github/workflows/release-gates.yml` runs `pnpm verify:phase9-diagnostics-gate` on pull requests/pushes/manual dispatch and runs `pnpm verify:phase8-release-gate` on `main`/manual paths after Playwright Chromium install.
+- [x] Run Green Phase 10 verification plus Phase 9 and Phase 8 release gates.
+  - Evidence: `pnpm verify:phase10-ci-gate` passed; `pnpm verify:phase9-diagnostics-gate` passed with 2 diagnostic Rust tests, 18 frontend diagnostics/settings tests, 9 Command Broker tests, sensitive-marker scan over 22 files, and `git diff --check`; `pnpm verify:phase8-release-gate` passed with provider guidance, adapter pytest with 38 tests, runtime fixture validation with 10 tests, source-health Rust tests with 2 tests, focused desktop source/settings/command tests with 33 tests, Playwright fixture journeys with 6 tests, desktop build, Command Broker regression with 9 tests, sensitive-marker scan over 22 files, raw-leak scan over 23 files, and `git diff --check`.
+- [x] Update V5 checklist, this todo file, and next-startup prompt with completed/unfinished scope and verification evidence.
+  - Evidence: status docs now record Phase 10 CI release-gate hardening, completed scope, blocked scopes, and next startup instructions.
+- [x] Commit the Phase 10 CI release gate hardening checkpoint with a Chinese commit message.
+  - Evidence: this checkpoint commit; run `git log -1 --oneline` after commit to confirm the newest SHA.
+
+Review: Phase 10 adds CI release-gate hardening only. Pull requests and branch pushes now run the focused Phase 9 diagnostics/sensitive-marker/dangerous-block gate, while `main` and manual workflow runs also run the heavier Phase 8 read-only real-source release gate. The workflow does not run packaged release smoke on every PR and does not enable logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, age-based diagnostic retention, or raw provider payload persistence.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.

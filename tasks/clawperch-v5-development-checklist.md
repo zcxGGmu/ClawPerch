@@ -69,6 +69,7 @@ Current branch state:
 - Phase 8 release gate/status consolidation checkpoint is `493a086 test: 巩固 Phase 8 真实来源发布门禁`.
 - Phase 9 Diagnostic Retention & Release Gate code/spec checkpoint is `ff51673 feat: 添加诊断保留发布门禁`.
 - Phase 9 handoff/status checkpoint is this docs refresh commit; fresh handoff verification passed with `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`. Logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, age-based diagnostic retention, and raw provider payload persistence remain blocked/deferred.
+- Phase 10 CI Release Gate Hardening is in progress; ADR/spec/plan are written, Red gate failed first because `.github/workflows/release-gates.yml` did not exist, and Green `pnpm verify:phase10-ci-gate` passed after adding the workflow.
 
 Completed:
 
@@ -124,6 +125,8 @@ Completed:
   - Evidence: `python3 scripts/verify_phase8_real_source_release_gate.py` passed; it ran provider guidance verification, adapter pytest with 38 tests, runtime fixture validation with 10 tests, source-health Rust tests with 2 tests, focused desktop source/settings/command tests with 32 tests, Playwright fixture journeys with 6 tests, desktop production build, Command Broker dangerous-block regression with 9 tests, sensitive-marker scan over 22 files, raw-leak scan over 23 files, and `git diff --check`.
 - Phase 9 Diagnostic Retention & Release Gate checkpoint completed.
   - Evidence: code/spec checkpoint `ff51673 feat: 添加诊断保留发布门禁`; Red tests failed first for missing diagnostic retention Rust APIs, frontend diagnostics service/UI, and Phase 9 gate script. Green verification passed with focused diagnostic Rust tests, runtime snapshot/source health Rust regressions, focused diagnostics/settings frontend tests, desktop typecheck, Phase 9 gate, full Cargo tests, Cargo Clippy, Rust fmt check, root tests/typecheck/build, adapter pytest with 38 tests, runtime fixture validation, Phase 8 release gate, and `git diff --check`. Handoff verification re-ran `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, and `git diff --check`.
+- Phase 10 CI Release Gate Hardening in progress.
+  - Evidence: ADR 0007, Phase 10 spec/plan, `scripts/verify_phase10_ci_release_gate.py`, root `pnpm verify:phase10-ci-gate`, and `.github/workflows/release-gates.yml` add CI release-gate wiring without changing runtime source, scanner, command, retention, or payload boundaries.
 
 Not completed:
 
@@ -957,13 +960,55 @@ Phase 9 exit criteria:
 - [x] Phase 9 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, or age-based retention.
   - Evidence: ADR/spec non-goals and Phase 9 gate scope tokens explicitly preserve those exclusions.
 
+## Phase 10: CI Release Gate Hardening
+
+Goal: move existing Phase 8/9 release-gate protection into CI without changing runtime source, scanner, command, retention, or raw-payload boundaries.
+
+Dependencies:
+
+- Phase 8 read-only real-source release gate complete.
+- Phase 9 diagnostic retention release gate complete.
+- ADR 0007 and Phase 10 spec/plan written before workflow implementation.
+
+Checklist:
+
+- [x] Create ADR 0007 for CI release-gate hardening.
+  - Evidence: `docs/architecture/adr-0007-ci-release-gate-hardening.md` defines Phase 9 PR/push CI, Phase 8 main/manual CI, and blocked high-risk scopes.
+- [x] Create the Phase 10 CI release-gate hardening design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-26-clawperch-v5-ci-release-gate-hardening-design.md` defines fast safety gate, read-only real-source gate, Red test requirements, and non-goals.
+- [x] Create the Phase 10 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-26-clawperch-v5-phase10-ci-release-gate-hardening.md` defines docs, Red gate, workflow implementation, verification, and handoff tasks.
+- [x] Add focused Phase 10 CI verification gate.
+  - Evidence: `scripts/verify_phase10_ci_release_gate.py` and root `pnpm verify:phase10-ci-gate` verify package wiring, docs tokens, workflow triggers, Phase 8/9 commands, Playwright install, and whitespace.
+- [x] Add GitHub Actions release-gates workflow.
+  - Evidence: `.github/workflows/release-gates.yml` runs `pnpm verify:phase9-diagnostics-gate` on PR/push/manual paths and runs `pnpm verify:phase8-release-gate` on `main`/manual paths after Playwright Chromium installation.
+- [x] Keep packaged release smoke out of the PR gate.
+  - Evidence: Phase 10 verifier rejects `pnpm verify:v5-release` in the release-gates workflow; packaged release smoke remains a local/manual release candidate gate.
+
+Phase 10 verification:
+
+- [x] Red gate ran before workflow implementation.
+  - Evidence: `python3 scripts/verify_phase10_ci_release_gate.py` failed because `.github/workflows/release-gates.yml` did not exist.
+- [x] Focused Phase 10 gate passes.
+  - Evidence: `pnpm verify:phase10-ci-gate` passed after workflow implementation.
+
+Phase 10 exit criteria:
+
+- [x] Sensitive marker scan is enforced by CI through existing gates.
+  - Evidence: Phase 9 CI gate includes `python3 scripts/verify_sensitive_markers.py`; Phase 8 main/manual CI gate also includes sensitive-marker and raw-leak scans.
+- [x] Dangerous commands remain blocked in CI gates.
+  - Evidence: Phase 9 and Phase 8 gates both run Command Broker dangerous-block regressions.
+- [x] Phase 10 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, age-based retention, or raw provider payload persistence.
+  - Evidence: ADR/spec non-goals and Phase 10 verifier docs tokens preserve those exclusions.
+
 ## Cross-Cutting: Security and Privacy Tracker
 
 - [x] Maintain forbidden marker list for snapshots, DOM, logs, and SQLite.
   - Evidence: `scripts/verify_sensitive_markers.py` maintains the shared forbidden marker list used by local and release verification.
 - [x] Add marker scan to local verification script.
   - Evidence: `scripts/verify_v5_local.py` and `scripts/verify_v5_release_candidate.py` both run sensitive-marker scans.
-- [ ] Add marker scan to CI.
+- [x] Add marker scan to CI.
+  - Evidence: `.github/workflows/release-gates.yml` runs `pnpm verify:phase9-diagnostics-gate` on pull requests/pushes and `pnpm verify:phase8-release-gate` on `main`/manual paths; both include sensitive-marker scanning.
 - [x] Verify raw prompts never persist.
   - Evidence: adapter privacy tests, SQLite persistence tests, DOM/dist scans, and release marker scan passed.
 - [x] Verify API keys and tokens never persist.
@@ -1053,3 +1098,5 @@ Use this section for intentional deferrals. Include reason and re-entry conditio
   - Evidence: `python3 scripts/verify_phase8_real_source_release_gate.py` passed; logs ingestion beyond checked-in fixture summaries, local-guarded mutations, and dangerous command execution remain deferred.
 - [x] V5 Phase 9 Diagnostic Retention & Release Gate completed.
   - Evidence: code/spec checkpoint `ff51673 feat: 添加诊断保留发布门禁`; `pnpm verify:phase9-diagnostics-gate` passed; diagnostic retention is visible and bounded, raw payload retention remains blocked, and logs ingestion/local-guarded mutations/dangerous commands/broad scanner access remain deferred.
+- [x] V5 Phase 10 CI Release Gate Hardening completed.
+  - Evidence: `pnpm verify:phase10-ci-gate` passed after adding `.github/workflows/release-gates.yml`; CI now runs Phase 9 diagnostics/sensitive-marker/dangerous-block gate on PR/push paths and Phase 8 read-only real-source gate on `main`/manual paths.

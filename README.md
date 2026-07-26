@@ -69,6 +69,14 @@ pnpm verify:phase9-diagnostics-gate
 
 The Phase 9 gate proves diagnostic retention is visible and bounded: Runtime Snapshot and adapter-run summary counts stay under the configured retention limit, raw payload retention remains blocked, Settings renders sanitized diagnostic status, sensitive-marker scanning stays green, and Command Broker dangerous commands remain blocked. It does not enable logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, or raw provider payload persistence.
 
+### Phase 10 CI Release Gate
+
+```bash
+pnpm verify:phase10-ci-gate
+```
+
+The Phase 10 gate verifies GitHub Actions release-gate wiring: pull requests and branch pushes run the fast Phase 9 safety gate, while `main` and manual runs also execute the heavier Phase 8 read-only real-source gate after installing Playwright Chromium dependencies. It moves sensitive-marker scanning and dangerous-command blocking into CI without enabling logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, age-based retention, or raw provider payload persistence.
+
 ### Frontend Fixture Verification
 
 ```bash
