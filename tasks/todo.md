@@ -597,19 +597,27 @@ Review: Source health inspection/history now uses the existing sanitized adapter
 
 ## Phase 8 Provider-Specific Source Documentation/Error-State Guidance Checkpoint
 
-Status: in progress. Scope: document provider-specific real-source configuration and error-state guidance while keeping fixture mode deterministic, real providers disabled by default, local scanner allowlist-only, metadata/summaries-only, and Command Broker dangerous commands blocked.
+Status: complete. Code checkpoint: `37e0924 docs: 添加真实来源 provider 指南`. Scope: document provider-specific real-source configuration and error-state guidance while keeping fixture mode deterministic, real providers disabled by default, local scanner allowlist-only, metadata/summaries-only, and Command Broker dangerous commands blocked.
 
 - [x] Confirm startup git status, current branch, and latest handoff/status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `8792a20 docs: 记录 ClawPerch V5 Phase 8 来源健康状态`.
 - [x] Review user-provided AGENTS.md instructions, lessons, todo, V5 checklist, next-startup prompt, Phase 8 specs/plans, ADRs 0001-0005, and current provider/source-health/Command Broker boundaries.
   - Evidence: repo-local `AGENTS.md` is not present; user-provided AGENTS instructions are authoritative. Reviewed Phase 8 source integration spec, V5 desktop shell/runtime spec, ADRs 0001-0005, source-health history tests, adapter provider tests, Command Broker regressions, and current README/release docs.
-- [ ] Write Red documentation check for provider-specific configuration and error-state guidance.
-- [ ] Run the Red documentation check and record expected failure.
-- [ ] Add provider-specific source configuration/error-state guidance for OpenClaw, Codex, and Local Scanner.
-- [ ] Link the guidance from README and document the required regression commands.
-- [ ] Run focused Green verification: provider guidance check, adapter pytest, runtime fixture validation, source health UI tests, sensitive-marker scan, Command Broker dangerous-block regression, and `git diff --check`.
-- [ ] Update V5 checklist, this todo file, and next-startup prompt with completed/unfinished scope and verification evidence.
-- [ ] Commit the provider documentation/error-state guidance checkpoint with a Chinese commit message.
+- [x] Write Red documentation check for provider-specific configuration and error-state guidance.
+  - Evidence: added `scripts/verify_provider_source_guidance.py` and root `pnpm verify:source-guidance`.
+- [x] Run the Red documentation check and record expected failure.
+  - Red evidence: `python3 scripts/verify_provider_source_guidance.py` failed because `docs/operations/clawperch-v5-real-source-provider-guidance.md` was missing and README lacked a guidance link.
+- [x] Add provider-specific source configuration/error-state guidance for OpenClaw, Codex, and Local Scanner.
+  - Evidence: `docs/operations/clawperch-v5-real-source-provider-guidance.md` documents `openclaw-local-state`, `codex-session-index`, `local-scanner-readonly`, `rootPath`, `sessionRoots`, `allowlistedRoots`, scan budgets, `degraded`/`offline`/`unknown`, `PrivacyBlocked`, `SourceConfigInvalid`, and `SourceDegraded`.
+- [x] Link the guidance from README and document the required regression commands.
+  - Evidence: README links the provider guidance and the guidance records `pnpm verify:source-guidance`, adapter pytest, runtime fixture validation, source health UI tests, sensitive-marker scan, Command Broker regression, and `git diff --check`.
+- [x] Run focused Green verification: provider guidance check, adapter pytest, runtime fixture validation, source health UI tests, sensitive-marker scan, Command Broker dangerous-block regression, and `git diff --check`.
+  - Evidence: `pnpm verify:source-guidance` passed; `python3 -m pytest packages/runtime-adapter/py/tests -q` passed with 38 tests; `pnpm validate:runtime-fixtures` passed with 10 tests; `pnpm --filter @clawperch/desktop test -- --run sourceHealthService controlPlane SettingsPanel sourceConfigService commandService CommandPreviewDialog CommandDock` passed with 32 tests; `python3 scripts/verify_sensitive_markers.py` passed across 22 files; `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --test command_broker` passed with 9 tests; `git diff --check` passed.
+- [x] Update V5 checklist, this todo file, and next-startup prompt with completed/unfinished scope and verification evidence.
+- [x] Commit the provider documentation/error-state guidance checkpoint with a Chinese commit message.
+  - Evidence: `37e0924 docs: 添加真实来源 provider 指南`.
+
+Review: Provider-specific source documentation/error-state guidance is complete. The new guidance is documentation and verification only; it does not enable logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, or raw provider payload persistence. Next Phase 8 action is the release-gate/status consolidation pass for the read-only real-source integration line.
 
 ## Review
 
