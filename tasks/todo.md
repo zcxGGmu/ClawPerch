@@ -894,7 +894,7 @@ Review: Phase 16 is intentionally metadata/release-hardening only. It must keep 
 
 ## Phase 17 Settings Release Readiness Panel Checkpoint
 
-Status: implementation in progress. Planning/Red checkpoint: `f214391 docs: 规划 Phase 17 发布就绪面板`. Scope: add a read-only Settings release-readiness panel from static checked-in metadata aligned to the Phase 16 safety-gate index, without changing runtime/source/command/scanner/retention behavior.
+Status: complete. Planning/Red checkpoint: `f214391 docs: 规划 Phase 17 发布就绪面板`. Implementation checkpoint: `368fa65 feat: 添加 Phase 17 发布就绪面板`. Scope: add a read-only Settings release-readiness panel from static checked-in metadata aligned to the Phase 16 safety-gate index, without changing runtime/source/command/scanner/retention behavior.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `a088b49 docs: 记录 Phase 16 安全门禁索引状态`.
@@ -920,8 +920,10 @@ Status: implementation in progress. Planning/Red checkpoint: `f214391 docs: 规�
   - Evidence: added `releaseReadiness.ts`, rendered `发布就绪` in Settings, added `scripts/verify_phase17_release_readiness_panel.py`, root `pnpm verify:phase17-release-readiness-gate`, README Phase 17 docs, and status handoff updates.
 - [x] Run final Phase 17/16/15/14/13/12/11/10/9/8 gates.
   - Evidence: `pnpm --filter @clawperch/desktop test -- --run SettingsPanel`, `python3 -m pytest scripts/tests/test_phase17_release_readiness_panel.py -q`, `pnpm verify:phase17-release-readiness-gate`, `pnpm verify:phase16-safety-index-gate`, `pnpm verify:phase15-safety-handoff-gate`, `pnpm verify:phase14-safety-chain-gate`, `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 17 Python compile, and `git diff --check` passed.
-- [ ] Commit Phase 17 implementation checkpoint.
-- [ ] Commit final Phase 17 status handoff.
+- [x] Commit Phase 17 implementation checkpoint.
+  - Evidence: `368fa65 feat: 添加 Phase 17 发布就绪面板`.
+- [x] Commit final Phase 17 status handoff.
+  - Evidence: this status docs refresh records the Phase 17 handoff; fresh handoff verification passed with `pnpm verify:phase17-release-readiness-gate` and `git diff --check`. Run `git log -1 --oneline` after commit to confirm the newest status checkpoint.
 
 Review: Phase 17 must remain read-only Settings UI only. It must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
 

@@ -77,7 +77,7 @@ Current branch state:
 - Phase 14 Safety Gate Chain Evidence Alignment is complete at `a55581c test: 对齐 Phase 14 安全门禁证据链`; Red pytest failed first at planning checkpoint `bc41f24`, then final Phase 14/13/12/11/10/9/8 gates passed.
 - Phase 15 Safety Handoff Freshness Gate is complete at `e9f9895 test: 添加 Phase 15 安全交接新鲜度门禁`; Red pytest failed first at planning checkpoint `de77e00`, then final Phase 15/14/13/12/11/10/9/8 gates passed.
 - Phase 16 Safety Gate Index Consistency is complete at `32e40ae test: 添加 Phase 16 安全门禁索引一致性`; Red pytest failed first at planning checkpoint `4b35e1f`, then final Phase 16/15/14/13/12/11/10/9/8 gates passed.
-- Phase 17 Settings Release Readiness Panel planning/Red checkpoint is `f214391 docs: 规划 Phase 17 发布就绪面板`; implementation is in progress. Scope: read-only Settings UI backed by static checked-in safety metadata; no runtime/source/command/scanner/retention behavior changes.
+- Phase 17 Settings Release Readiness Panel is complete at `368fa65 feat: 添加 Phase 17 发布就绪面板`; planning/Red checkpoint is `f214391 docs: 规划 Phase 17 发布就绪面板`. Scope: read-only Settings UI backed by static checked-in safety metadata; no runtime/source/command/scanner/retention behavior changes.
 
 Completed:
 
@@ -141,8 +141,8 @@ Completed:
   - Evidence: code checkpoint `1a7f71d feat: 添加 Phase 12 安全门禁证据清单`; Red verifier failed first because `scripts/generate_phase12_safety_gate_manifest.py` was missing; Red pytest failed 2 tests for the missing generator. Green verification passed with the Phase 12 gate, focused Phase 12 pytest, Phase 11/10/9/8 gates, and `git diff --check`.
 - Phase 17 Settings Release Readiness Panel planning started.
   - Evidence: ADR 0014, Phase 17 design spec, Phase 17 implementation plan, SettingsPanel Red UI test, and Phase 17 Red pytest were added. Implementation is not complete until the `发布就绪` panel, static metadata, verifier, README docs, and handoff docs are implemented and verified.
-- Phase 17 Settings Release Readiness Panel implementation started.
-  - Evidence: planning/Red checkpoint `f214391`; static metadata, Settings rendering, Phase 17 verifier, package script, README docs, and handoff doc updates are present pending final gate verification and implementation commit.
+- Phase 17 Settings Release Readiness Panel completed.
+  - Evidence: planning/Red checkpoint `f214391`; implementation checkpoint `368fa65`; static metadata, Settings rendering, Phase 17 verifier, package script, README docs, and handoff docs are complete. Green verification passed with the Phase 17 gate, upstream Phase 16/15/14/13/12/11/10/9/8 gates, focused SettingsPanel tests, desktop typecheck, Phase 17 Python compile, and `git diff --check`.
 
 Not completed:
 
