@@ -81,6 +81,7 @@ Current branch state:
 - This 2026-07-27 docs refresh confirms Phase 0 through Phase 17 are complete, the same blocked scopes remain blocked, and the next development step must start with a fresh ADR/spec/implementation plan plus Red tests.
 - Phase 18 Release Readiness Metadata Sync is complete at `222c145 feat: 同步 Phase 18 发布就绪元数据`; planning/Red checkpoint is `7653b87 docs: 规划 Phase 18 发布就绪元数据同步`; status handoff checkpoint is `8ba5564 docs: 记录 Phase 18 发布就绪元数据同步状态`. Scope: offline generation and drift verification for static Settings release-readiness metadata only; no runtime/source/command/scanner/retention behavior changes.
 - Phase 19 Release Readiness History Snapshot is complete at `a282a4a feat: 添加 Phase 19 发布就绪历史快照`; review-fix checkpoint is `46513c4 fix: 修复 Phase 19 发布历史门禁边界`; planning/Red checkpoint is `c6b4cfd docs: 规划 Phase 19 发布就绪历史快照`. Scope: sanitized checked-in release-readiness history metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention behavior changes.
+- Phase 20 Release Readiness Review Checklist is complete at `4a9dada feat: 添加 Phase 20 发布就绪核对清单`; planning/Red checkpoint is `063fee8 docs: 规划 Phase 20 发布就绪核对清单`. Scope: sanitized checked-in release-readiness review metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention behavior changes.
 
 Completed:
 
@@ -1487,7 +1488,8 @@ Checklist:
   - Evidence: `docs/release/clawperch-v5-release-readiness-review.json`, `scripts/generate_phase18_release_readiness_metadata.py`, `releaseReadiness.ts`, Settings `发布核对清单`, `scripts/verify_phase20_release_readiness_review_checklist.py`, and `pnpm verify:phase20-release-readiness-review-gate`.
 - [x] Run final Phase 20/19/18/17/16/15/14/13/12/11/10/9/8 gates.
   - Evidence: `python3 -m pytest scripts/tests/test_phase20_release_readiness_review_checklist.py -q`, `pnpm verify:phase20-release-readiness-review-gate`, explicit Phase 13/12/11/10/9/8 gates, desktop typecheck, Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 20 gate also ran Phase 19/18/17/16/15/14 upstream gates.
-- [ ] Commit Phase 20 implementation checkpoint.
+- [x] Commit Phase 20 implementation checkpoint.
+  - Evidence: `4a9dada feat: 添加 Phase 20 发布就绪核对清单`.
 
 Phase 20 exit criteria:
 

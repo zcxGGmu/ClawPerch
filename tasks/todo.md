@@ -1031,7 +1031,7 @@ Review: this fix does not add runtime/source/command/scanner/retention capabilit
 
 ## Phase 20 Release Readiness Review Checklist Checkpoint
 
-Status: implementation complete; final status handoff pending. Planning/Red checkpoint: `063fee8 docs: 规划 Phase 20 发布就绪核对清单`. Scope: add a sanitized static release-readiness review checklist and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention behavior changes.
+Status: complete. Planning/Red checkpoint: `063fee8 docs: 规划 Phase 20 发布就绪核对清单`. Implementation checkpoint: `4a9dada feat: 添加 Phase 20 发布就绪核对清单`. Scope: add a sanitized static release-readiness review checklist and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention behavior changes.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `b91cf56 docs: 记录 Phase 19 发布历史门禁修复状态`.
@@ -1055,8 +1055,10 @@ Status: implementation complete; final status handoff pending. Planning/Red chec
   - Evidence: added `docs/release/clawperch-v5-release-readiness-review.json`, extended the offline generator with `--include-review`, regenerated `releaseReadiness.ts`, rendered `发布核对清单`, added `scripts/verify_phase20_release_readiness_review_checklist.py`, and added root `pnpm verify:phase20-release-readiness-review-gate`.
 - [x] Run final Phase 20/19/18/17/16/15/14/13/12/11/10/9/8 gates.
   - Evidence: `python3 -m pytest scripts/tests/test_phase20_release_readiness_review_checklist.py -q`, `pnpm verify:phase20-release-readiness-review-gate`, `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Python compile checks, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 20 gate also ran Phase 19/18/17/16/15/14 upstream gates.
-- [ ] Commit Phase 20 implementation checkpoint.
-- [ ] Commit final Phase 20 status handoff.
+- [x] Commit Phase 20 implementation checkpoint.
+  - Evidence: `4a9dada feat: 添加 Phase 20 发布就绪核对清单`.
+- [x] Commit final Phase 20 status handoff.
+  - Evidence: this docs refresh records Phase 20 completed scope, unchanged blocked scopes, verification evidence, and the next-startup prompt.
 
 Review: Phase 20 remains static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
 
