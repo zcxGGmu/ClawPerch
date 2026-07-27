@@ -977,7 +977,7 @@ Review: Phase 18 must remain offline generation and static Settings metadata onl
 
 ## Phase 19 Release Readiness History Snapshot Checkpoint
 
-Status: implementation in progress. Planning/Red checkpoint: `c6b4cfd docs: 规划 Phase 19 发布就绪历史快照`. Scope: add a sanitized static release-readiness history snapshot and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention behavior changes.
+Status: complete. Planning/Red checkpoint: `c6b4cfd docs: 规划 Phase 19 发布就绪历史快照`. Implementation checkpoint: `a282a4a feat: 添加 Phase 19 发布就绪历史快照`. Review-fix checkpoint: `46513c4 fix: 修复 Phase 19 发布历史门禁边界`. Scope: add a sanitized static release-readiness history snapshot and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention behavior changes.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `8ba5564 docs: 记录 Phase 18 发布就绪元数据同步状态`.
@@ -999,11 +999,35 @@ Status: implementation in progress. Planning/Red checkpoint: `c6b4cfd docs: 规�
   - Evidence: `c6b4cfd docs: 规划 Phase 19 发布就绪历史快照`.
 - [x] Implement Phase 19 history JSON, generator extension, generated metadata, Settings history UI, verifier, package script, README docs, and handoff docs.
   - Evidence: added `docs/release/clawperch-v5-release-readiness-history.json`, extended the offline generator, regenerated `releaseReadiness.ts`, rendered `发布历史`, added `scripts/verify_phase19_release_readiness_history_snapshot.py`, and added root `pnpm verify:phase19-release-readiness-history-gate`.
-- [ ] Run final Phase 19/18/17/16/15/14/13/12/11/10/9/8 gates.
-- [ ] Commit Phase 19 implementation checkpoint.
-- [ ] Commit final Phase 19 status handoff.
+- [x] Run final Phase 19/18/17/16/15/14/13/12/11/10/9/8 gates.
+  - Evidence: after review-fix checkpoint `46513c4`, `python3 -m pytest scripts/tests/test_phase19_release_readiness_history_snapshot.py -q`, Phase 18 pytest, `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel`, `python3 scripts/verify_phase19_release_readiness_history_snapshot.py`, `pnpm verify:phase19-release-readiness-history-gate`, explicit Phase 13/12/11/10/9/8 gates, desktop typecheck, Python compile, `pnpm verify:sensitive`, and `git diff --check` passed.
+- [x] Commit Phase 19 implementation checkpoint.
+  - Evidence: `a282a4a feat: 添加 Phase 19 发布就绪历史快照`.
+- [x] Commit final Phase 19 status handoff.
+  - Evidence: this docs refresh records Phase 19 completed scope, review-fix checkpoint `46513c4`, unchanged blocked scopes, verification evidence, and the next-startup prompt.
 
 Review: Phase 19 must remain static release metadata and read-only Settings UI only. It must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+
+## Phase 19 Code Review Fix Checkpoint
+
+Status: complete. Trigger: independent code review found Phase 18/19 gate-boundary and verifier-coverage gaps after implementation checkpoint `a282a4a feat: 添加 Phase 19 发布就绪历史快照`. Review-fix checkpoint: `46513c4 fix: 修复 Phase 19 发布历史门禁边界`.
+
+- [x] Add Red regression coverage proving Phase 18 metadata sync still passes when the optional Phase 19 history JSON is absent.
+  - Red evidence: before the fix, `python3 -m pytest scripts/tests/test_phase19_release_readiness_history_snapshot.py -q` failed because the generator unconditionally read `clawperch-v5-release-readiness-history.json`.
+- [x] Add Red coverage for exact Phase 19 history labels/categories/checkpoints/gate commands across all entries.
+  - Red evidence: the new verifier unit test failed before exact entry validation because corrupted intermediate history fields were not rejected.
+- [x] Add Red coverage that Phase 19-owned docs/tests are scanned for forbidden raw markers, not only JSON/generated metadata.
+  - Red evidence: the new verifier unit test failed before the doc/test forbidden-marker scan was added.
+- [x] Implement the minimal fix: keep base Phase 18 generation independent by default, gate Phase 19 history rendering behind an explicit generator mode, and broaden Phase 19 verifier scans.
+  - Evidence: `scripts/generate_phase18_release_readiness_metadata.py --check` no longer reads history; `--include-history --check` performs the full Phase 19 drift check; Phase 19 verifier scans exact entries and Phase 19-owned docs/tests.
+- [x] Regenerate static Settings release-readiness metadata with the explicit Phase 19 history mode.
+  - Evidence: `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history` regenerated `releaseReadiness.ts` with the explicit command marker.
+- [x] Run Phase 19/18 focused tests, Phase 19/18 gates, desktop Settings tests/typecheck, Python compile, `pnpm verify:sensitive`, and `git diff --check`.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase19_release_readiness_history_snapshot.py -q`, Phase 18 pytest, focused Settings tests, `python3 scripts/verify_phase19_release_readiness_history_snapshot.py`, `pnpm verify:phase19-release-readiness-history-gate`, desktop typecheck, Python compile, `pnpm verify:sensitive`, and `git diff --check` passed.
+- [x] Commit the review-fix checkpoint and final Phase 19 status handoff in Chinese.
+  - Evidence: review-fix checkpoint `46513c4 fix: 修复 Phase 19 发布历史门禁边界`; final handoff is this docs refresh commit.
+
+Review: this fix does not add runtime/source/command/scanner/retention capability; it only tightens offline generation and verification boundaries.
 
 ## Review
 
