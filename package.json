@@ -26,7 +26,8 @@
     "verify:v5-local": "python3 scripts/verify_v5_local.py",
     "verify:v5-release": "python3 scripts/verify_v5_release_candidate.py",
     "audit:deps": "pnpm audit --prod --audit-level high",
-    "verify:phase19-release-readiness-history-gate": "python3 scripts/verify_phase19_release_readiness_history_snapshot.py"
+    "verify:phase19-release-readiness-history-gate": "python3 scripts/verify_phase19_release_readiness_history_snapshot.py",
+    "verify:phase20-release-readiness-review-gate": "python3 scripts/verify_phase20_release_readiness_review_checklist.py"
   },
   "devDependencies": {}
 }

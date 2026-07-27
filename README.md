@@ -151,6 +151,16 @@ The Phase 19 gate proves Settings renders a sanitized release-readiness history 
 
 Phase 19 history rendering is explicit: run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history` or `--include-history --check` for the full Settings metadata. The Phase 18 `--check` path remains base-only so Phase 18 does not depend on the optional Phase 19 history snapshot.
 
+### Phase 20 Release Readiness Review Checklist
+
+```bash
+pnpm verify:phase20-release-readiness-review-gate
+```
+
+The Phase 20 gate proves Settings renders a static release-readiness review checklist generated from checked-in release metadata, the Phase 16 safety-gate index, and the Phase 19 history snapshot. It remains static and read-only: it does not enable logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or runtime capability.
+
+Phase 20 review rendering is explicit: run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review` or `--include-history --include-review --check` for the full Settings metadata. The Phase 18 base `--check` path and Phase 19 `--include-history --check` path remain independent from the optional Phase 20 review checklist.
+
 ### Frontend Fixture Verification
 
 ```bash

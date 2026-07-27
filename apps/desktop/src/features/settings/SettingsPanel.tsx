@@ -462,6 +462,20 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
               ))}
             </ul>
           </section>
+          <section aria-label="发布就绪核对清单">
+            <h4>发布核对清单</h4>
+            <p>{releaseReadiness.reviewCountLabel}</p>
+            <ul className="settings-panel__readiness-list">
+              {releaseReadiness.reviewItems.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.label}</strong>
+                  <span>{item.category}</span>
+                  <code>{item.evidenceCommand}</code>
+                  <span>{`要求状态 ${item.requiredStatus}`}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </section>
       <section className="settings-panel__sources" aria-label={copy.settings.sourcesTitle}>

@@ -9,11 +9,13 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "docs" / "release" / "clawperch-v5-safety-gate-index.json"
 HISTORY = ROOT / "docs" / "release" / "clawperch-v5-release-readiness-history.json"
+REVIEW = ROOT / "docs" / "release" / "clawperch-v5-release-readiness-review.json"
 OUTPUT = ROOT / "apps" / "desktop" / "src" / "features" / "settings" / "releaseReadiness.ts"
 
 GENERATED_BY = "scripts/generate_phase18_release_readiness_metadata.py"
 SYNC_MODE_LABEL = "静态同步版本 clawperch.release-readiness.generated.v1"
 HISTORY_SCHEMA_VERSION = "clawperch.release-readiness-history.v1"
+REVIEW_SCHEMA_VERSION = "clawperch.release-readiness-review.v1"
 
 GATE_LABELS = {
     "phase16-safety-index": "Phase 16 / Safety gate index",
@@ -61,6 +63,21 @@ EXPECTED_HISTORY_COMMANDS = [
     "pnpm verify:phase10-ci-gate",
     "pnpm verify:phase9-diagnostics-gate",
     "pnpm verify:phase8-release-gate",
+]
+
+EXPECTED_REVIEW_IDS = [
+    "current-gate-chain",
+    "metadata-sync",
+    "history-snapshot",
+    "blocked-scope-review",
+    "handoff-freshness",
+]
+EXPECTED_REVIEW_COMMANDS = [
+    "pnpm verify:phase19-release-readiness-history-gate",
+    "pnpm verify:phase18-release-readiness-sync-gate",
+    "pnpm verify:phase19-release-readiness-history-gate",
+    "pnpm verify:phase16-safety-index-gate",
+    "pnpm verify:phase15-safety-handoff-gate",
 ]
 
 
@@ -115,6 +132,51 @@ def read_history(index: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(gate_command, str) or not gate_command.startswith("pnpm verify:"):
             raise AssertionError("Release-readiness history gate commands must be pnpm verify labels")
     return history
+
+
+def read_review(index: dict[str, Any], history: dict[str, Any]) -> dict[str, Any]:
+    review = json.loads(REVIEW.read_text(encoding="utf-8"))
+    if not isinstance(review, dict):
+        raise AssertionError("Release-readiness review checklist must be a JSON object")
+    if review.get("schemaVersion") != REVIEW_SCHEMA_VERSION:
+        raise AssertionError("Release-readiness review schema version mismatch")
+    if review.get("generatedFrom") != [
+        "docs/release/clawperch-v5-safety-gate-index.json",
+        "docs/release/clawperch-v5-release-readiness-history.json",
+    ]:
+        raise AssertionError("Release-readiness review generatedFrom mismatch")
+    if not isinstance(review.get("updatedAt"), str):
+        raise AssertionError("Release-readiness review must include updatedAt")
+    if review.get("blockedScopes") != index.get("blockedScopes"):
+        raise AssertionError("Release-readiness review blocked scopes must match safety index")
+    if review.get("blockedScopes") != history.get("blockedScopes"):
+        raise AssertionError("Release-readiness review blocked scopes must match history")
+    if review.get("redaction") != index.get("redaction"):
+        raise AssertionError("Release-readiness review redaction flags must match safety index")
+    if review.get("redaction") != history.get("redaction"):
+        raise AssertionError("Release-readiness review redaction flags must match history")
+
+    items = review.get("items")
+    if not isinstance(items, list):
+        raise AssertionError("Release-readiness review items must be a list")
+    ids = [item.get("id") for item in items if isinstance(item, dict)]
+    commands = [item.get("evidenceCommand") for item in items if isinstance(item, dict)]
+    if ids != EXPECTED_REVIEW_IDS:
+        raise AssertionError(f"Release-readiness review item order mismatch: {ids}")
+    if commands != EXPECTED_REVIEW_COMMANDS:
+        raise AssertionError(f"Release-readiness review command mismatch: {commands}")
+    for item in items:
+        if not isinstance(item, dict):
+            raise AssertionError("Release-readiness review items must be objects")
+        for key in ["id", "label", "category", "evidenceCommand", "requiredStatus"]:
+            if key not in item:
+                raise AssertionError(f"Release-readiness review item missing {key}")
+        if item.get("requiredStatus") != "passed":
+            raise AssertionError("Release-readiness review items must require passed status")
+        command = item.get("evidenceCommand")
+        if not isinstance(command, str) or not command.startswith("pnpm verify:"):
+            raise AssertionError("Release-readiness review evidence commands must be pnpm verify labels")
+    return review
 
 
 def gate_rows(index: dict[str, Any]) -> list[dict[str, Any]]:
@@ -205,10 +267,36 @@ def render_history_array(entries: list[dict[str, Any]]) -> list[str]:
     return lines
 
 
-def render_metadata(index: dict[str, Any], history: dict[str, Any] | None = None) -> str:
+def render_review_array(items: list[dict[str, Any]]) -> list[str]:
+    lines = ["  reviewItems: ["]
+    for item in items:
+        lines.extend(
+            [
+                "    {",
+                f"      id: {js(str(item['id']))},",
+                f"      label: {js(str(item['label']))},",
+                f"      category: {js(str(item['category']))},",
+                f"      evidenceCommand: {js(str(item['evidenceCommand']))},",
+                f"      requiredStatus: {js(str(item['requiredStatus']))},",
+                "    },",
+            ]
+        )
+    lines.append("  ],")
+    return lines
+
+
+def render_metadata(
+    index: dict[str, Any],
+    history: dict[str, Any] | None = None,
+    review: dict[str, Any] | None = None,
+) -> str:
     gates = gate_rows(index)
     latest_phase = gates[0]["phase"]
     history_entries = history["entries"] if history is not None else []
+    review_items = review["items"] if review is not None else []
+    command_mode = " --include-history --include-review" if review is not None else ""
+    if history is not None and review is None:
+        command_mode = " --include-history"
     lines = [
         "// Generated by scripts/generate_phase18_release_readiness_metadata.py.",
         "// Source: docs/release/clawperch-v5-safety-gate-index.json.",
@@ -218,9 +306,14 @@ def render_metadata(index: dict[str, Any], history: dict[str, Any] | None = None
             else []
         ),
         *(
+            ["// Source: docs/release/clawperch-v5-release-readiness-review.json."]
+            if review is not None
+            else []
+        ),
+        *(
             [
                 "// Do not edit by hand; run "
-                "`python3 scripts/generate_phase18_release_readiness_metadata.py --include-history`.",
+                f"`python3 scripts/generate_phase18_release_readiness_metadata.py{command_mode}`.",
             ]
             if history is not None
             else [
@@ -250,6 +343,20 @@ def render_metadata(index: dict[str, Any], history: dict[str, Any] | None = None
             if history is not None
             else []
         ),
+        *(
+            [
+                "export interface ReleaseReadinessReviewItem {",
+                "  id: string;",
+                "  label: string;",
+                "  category: string;",
+                "  evidenceCommand: string;",
+                "  requiredStatus: string;",
+                "}",
+                "",
+            ]
+            if review is not None
+            else []
+        ),
         "export interface ReleaseReadinessStatus {",
         "  title: string;",
         "  body: string;",
@@ -269,8 +376,18 @@ def render_metadata(index: dict[str, Any], history: dict[str, Any] | None = None
             if history is not None
             else []
         ),
+        *(
+            [
+                "  reviewSchemaVersion: string;",
+                "  reviewUpdatedAt: string;",
+                "  reviewCountLabel: string;",
+            ]
+            if review is not None
+            else []
+        ),
         "  gates: ReleaseReadinessGate[];",
         *(["  historyEntries: ReleaseReadinessHistoryEntry[];"] if history is not None else []),
+        *(["  reviewItems: ReleaseReadinessReviewItem[];"] if review is not None else []),
         "  blockedScopes: string[];",
         "  redactionFlags: string[];",
         "}",
@@ -294,8 +411,18 @@ def render_metadata(index: dict[str, Any], history: dict[str, Any] | None = None
             if history is not None
             else []
         ),
+        *(
+            [
+                f"  reviewSchemaVersion: {js(str(review['schemaVersion']))},",
+                f"  reviewUpdatedAt: {js(str(review['updatedAt']))},",
+                f"  reviewCountLabel: {js(f'发布核对 {len(review_items)} 项')},",
+            ]
+            if review is not None
+            else []
+        ),
         *render_gate_array(gates),
         *(render_history_array(history_entries) if history is not None else []),
+        *(render_review_array(review_items) if review is not None else []),
         *render_array("blockedScopes", blocked_scope_labels(index)),
         *render_array("redactionFlags", redaction_labels(index)),
         "};",
@@ -329,6 +456,26 @@ def verify_base_metadata(index: dict[str, Any], text: str) -> None:
         raise AssertionError(f"Phase 18 generated metadata is missing token(s): {', '.join(missing)}")
 
 
+def verify_history_metadata(history: dict[str, Any], text: str) -> None:
+    history_count_label = f"发布历史 {len(history['entries'])} 项"
+    expected_tokens = [
+        "Source: docs/release/clawperch-v5-release-readiness-history.json",
+        "ReleaseReadinessHistoryEntry",
+        "historySchemaVersion",
+        "historyUpdatedAt",
+        "historyCountLabel",
+        f"historySchemaVersion: {js(str(history['schemaVersion']))}",
+        f"historyUpdatedAt: {js(str(history['updatedAt']))}",
+        f"historyCountLabel: {js(history_count_label)}",
+        *[f"phase: {entry['phase']}" for entry in history["entries"]],
+        *[f"label: {js(str(entry['label']))}" for entry in history["entries"]],
+        *[f"gateCommand: {js(str(entry['gateCommand']))}" for entry in history["entries"]],
+    ]
+    missing = [token for token in expected_tokens if token not in text]
+    if missing:
+        raise AssertionError(f"Phase 19 generated metadata is missing token(s): {', '.join(missing)}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate Settings release-readiness static metadata.")
     parser.add_argument("--check", action="store_true", help="Fail when generated metadata differs from the file.")
@@ -337,23 +484,36 @@ def main() -> int:
         action="store_true",
         help="Include the optional Phase 19 release-readiness history snapshot.",
     )
+    parser.add_argument(
+        "--include-review",
+        action="store_true",
+        help="Include the optional Phase 20 release-readiness review checklist.",
+    )
     args = parser.parse_args()
+    if args.include_review and not args.include_history:
+        raise SystemExit("--include-review requires --include-history")
 
     index = read_index()
     history = read_history(index) if args.include_history else None
-    rendered = render_metadata(index, history)
+    review = read_review(index, history) if args.include_review and history is not None else None
+    rendered = render_metadata(index, history, review)
     if args.check:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.is_file() else ""
         if not args.include_history:
             verify_base_metadata(index, current)
             print("Phase 18 release-readiness metadata base fields are synchronized.")
             return 0
+        if not args.include_review and history is not None:
+            verify_base_metadata(index, current)
+            verify_history_metadata(history, current)
+            print("Phase 18 release-readiness metadata with Phase 19 history is synchronized.")
+            return 0
         if current != rendered:
             raise SystemExit(
                 "releaseReadiness.ts is out of sync; run the Phase 18 metadata generator "
-                "with --include-history."
+                "with --include-history --include-review."
             )
-        print("Phase 18 release-readiness metadata with Phase 19 history is synchronized.")
+        print("Phase 18 release-readiness metadata with Phase 19 history and Phase 20 review is synchronized.")
         return 0
 
     OUTPUT.write_text(rendered, encoding="utf-8")
