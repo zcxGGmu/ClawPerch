@@ -448,6 +448,20 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
               ))}
             </ul>
           </section>
+          <section aria-label="发布就绪历史">
+            <h4>发布历史</h4>
+            <p>{releaseReadiness.historyCountLabel}</p>
+            <ul className="settings-panel__readiness-list">
+              {releaseReadiness.historyEntries.map((entry) => (
+                <li key={entry.gateCommand}>
+                  <strong>{entry.label}</strong>
+                  <span>{entry.category}</span>
+                  <code>{entry.gateCommand}</code>
+                  <span>{entry.checkpoint}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </section>
       <section className="settings-panel__sources" aria-label={copy.settings.sourcesTitle}>

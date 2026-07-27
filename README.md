@@ -141,6 +141,14 @@ pnpm verify:phase18-release-readiness-sync-gate
 
 The Phase 18 gate proves the Settings release-readiness static metadata is generated from the checked-in Phase 16 safety-gate index and remains synchronized through an offline `--check` verifier. It does not enable logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
 
+### Phase 19 Release Readiness History Snapshot
+
+```bash
+pnpm verify:phase19-release-readiness-history-gate
+```
+
+The Phase 19 gate proves Settings renders a sanitized release-readiness history generated from checked-in release metadata and the existing safety-gate index. It remains static and read-only: no logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or runtime capability is enabled.
+
 ### Frontend Fixture Verification
 
 ```bash

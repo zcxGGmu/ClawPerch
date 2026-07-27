@@ -977,7 +977,7 @@ Review: Phase 18 must remain offline generation and static Settings metadata onl
 
 ## Phase 19 Release Readiness History Snapshot Checkpoint
 
-Status: planning/Red in progress. Scope: add a sanitized static release-readiness history snapshot and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention behavior changes.
+Status: implementation in progress. Planning/Red checkpoint: `c6b4cfd docs: 规划 Phase 19 发布就绪历史快照`. Scope: add a sanitized static release-readiness history snapshot and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention behavior changes.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `8ba5564 docs: 记录 Phase 18 发布就绪元数据同步状态`.
@@ -995,8 +995,10 @@ Status: planning/Red in progress. Scope: add a sanitized static release-readines
   - Evidence: `releaseReadiness.test.ts` expects generated history fields; `SettingsPanel.test.tsx` expects the `发布历史` section; `scripts/tests/test_phase19_release_readiness_history_snapshot.py` runs the future Phase 19 verifier.
 - [x] Run the Phase 19 Red tests and confirm expected failure.
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.historySchemaVersion` was `undefined` and Settings did not render `发布历史`; `python3 -m pytest scripts/tests/test_phase19_release_readiness_history_snapshot.py -q` failed because `scripts/verify_phase19_release_readiness_history_snapshot.py` does not exist.
-- [ ] Commit Phase 19 planning/Red checkpoint.
-- [ ] Implement Phase 19 history JSON, generator extension, generated metadata, Settings history UI, verifier, package script, README docs, and handoff docs.
+- [x] Commit Phase 19 planning/Red checkpoint.
+  - Evidence: `c6b4cfd docs: 规划 Phase 19 发布就绪历史快照`.
+- [x] Implement Phase 19 history JSON, generator extension, generated metadata, Settings history UI, verifier, package script, README docs, and handoff docs.
+  - Evidence: added `docs/release/clawperch-v5-release-readiness-history.json`, extended the offline generator, regenerated `releaseReadiness.ts`, rendered `发布历史`, added `scripts/verify_phase19_release_readiness_history_snapshot.py`, and added root `pnpm verify:phase19-release-readiness-history-gate`.
 - [ ] Run final Phase 19/18/17/16/15/14/13/12/11/10/9/8 gates.
 - [ ] Commit Phase 19 implementation checkpoint.
 - [ ] Commit final Phase 19 status handoff.

@@ -41,7 +41,7 @@ describe("releaseReadiness generated metadata", () => {
         status: "complete",
       }),
     );
-    expect(releaseReadiness.historyEntries.at(-1)).toEqual(
+    expect(releaseReadiness.historyEntries[releaseReadiness.historyEntries.length - 1]).toEqual(
       expect.objectContaining({
         label: "Phase 8 / Read-only real-source release gate",
         gateCommand: "pnpm verify:phase8-release-gate",

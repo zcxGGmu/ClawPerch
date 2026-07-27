@@ -8,10 +8,12 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "docs" / "release" / "clawperch-v5-safety-gate-index.json"
+HISTORY = ROOT / "docs" / "release" / "clawperch-v5-release-readiness-history.json"
 OUTPUT = ROOT / "apps" / "desktop" / "src" / "features" / "settings" / "releaseReadiness.ts"
 
 GENERATED_BY = "scripts/generate_phase18_release_readiness_metadata.py"
 SYNC_MODE_LABEL = "静态同步版本 clawperch.release-readiness.generated.v1"
+HISTORY_SCHEMA_VERSION = "clawperch.release-readiness-history.v1"
 
 GATE_LABELS = {
     "phase16-safety-index": "Phase 16 / Safety gate index",
@@ -46,6 +48,21 @@ REDACTION_LABELS = {
     "scannerFileContentsRetained": "scanner file contents 未保留",
 }
 
+EXPECTED_HISTORY_PHASES = list(range(18, 7, -1))
+EXPECTED_HISTORY_COMMANDS = [
+    "pnpm verify:phase18-release-readiness-sync-gate",
+    "pnpm verify:phase17-release-readiness-gate",
+    "pnpm verify:phase16-safety-index-gate",
+    "pnpm verify:phase15-safety-handoff-gate",
+    "pnpm verify:phase14-safety-chain-gate",
+    "pnpm verify:phase13-ci-safety-refresh-gate",
+    "pnpm verify:phase12-safety-manifest-gate",
+    "pnpm verify:phase11-age-retention-gate",
+    "pnpm verify:phase10-ci-gate",
+    "pnpm verify:phase9-diagnostics-gate",
+    "pnpm verify:phase8-release-gate",
+]
+
 
 def js(value: str) -> str:
     return json.dumps(value, ensure_ascii=False)
@@ -60,6 +77,44 @@ def read_index() -> dict[str, Any]:
     if not isinstance(index.get("updatedAt"), str):
         raise AssertionError("Safety gate index must include updatedAt")
     return index
+
+
+def read_history(index: dict[str, Any]) -> dict[str, Any]:
+    history = json.loads(HISTORY.read_text(encoding="utf-8"))
+    if not isinstance(history, dict):
+        raise AssertionError("Release-readiness history must be a JSON object")
+    if history.get("schemaVersion") != HISTORY_SCHEMA_VERSION:
+        raise AssertionError("Release-readiness history schema version mismatch")
+    if history.get("generatedFrom") != "docs/release/clawperch-v5-safety-gate-index.json":
+        raise AssertionError("Release-readiness history generatedFrom mismatch")
+    if not isinstance(history.get("updatedAt"), str):
+        raise AssertionError("Release-readiness history must include updatedAt")
+    if history.get("blockedScopes") != index.get("blockedScopes"):
+        raise AssertionError("Release-readiness history blocked scopes must match safety index")
+    if history.get("redaction") != index.get("redaction"):
+        raise AssertionError("Release-readiness history redaction flags must match safety index")
+
+    entries = history.get("entries")
+    if not isinstance(entries, list):
+        raise AssertionError("Release-readiness history entries must be a list")
+    phases = [entry.get("phase") for entry in entries if isinstance(entry, dict)]
+    commands = [entry.get("gateCommand") for entry in entries if isinstance(entry, dict)]
+    if phases != EXPECTED_HISTORY_PHASES:
+        raise AssertionError(f"Release-readiness history phase order mismatch: {phases}")
+    if commands != EXPECTED_HISTORY_COMMANDS:
+        raise AssertionError(f"Release-readiness history gate command mismatch: {commands}")
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise AssertionError("Release-readiness history entries must be objects")
+        for key in ["phase", "label", "category", "checkpoint", "gateCommand", "status"]:
+            if key not in entry:
+                raise AssertionError(f"Release-readiness history entry missing {key}")
+        if entry.get("status") != "complete":
+            raise AssertionError("Release-readiness history entries must be complete")
+        gate_command = entry.get("gateCommand")
+        if not isinstance(gate_command, str) or not gate_command.startswith("pnpm verify:"):
+            raise AssertionError("Release-readiness history gate commands must be pnpm verify labels")
+    return history
 
 
 def gate_rows(index: dict[str, Any]) -> list[dict[str, Any]]:
@@ -131,18 +186,48 @@ def render_gate_array(gates: list[dict[str, Any]]) -> list[str]:
     return lines
 
 
-def render_metadata(index: dict[str, Any]) -> str:
+def render_history_array(entries: list[dict[str, Any]]) -> list[str]:
+    lines = ["  historyEntries: ["]
+    for entry in entries:
+        lines.extend(
+            [
+                "    {",
+                f"      phase: {entry['phase']},",
+                f"      label: {js(str(entry['label']))},",
+                f"      category: {js(str(entry['category']))},",
+                f"      checkpoint: {js(str(entry['checkpoint']))},",
+                f"      gateCommand: {js(str(entry['gateCommand']))},",
+                f"      status: {js(str(entry['status']))},",
+                "    },",
+            ]
+        )
+    lines.append("  ],")
+    return lines
+
+
+def render_metadata(index: dict[str, Any], history: dict[str, Any]) -> str:
     gates = gate_rows(index)
     latest_phase = gates[0]["phase"]
+    history_entries = history["entries"]
     lines = [
         "// Generated by scripts/generate_phase18_release_readiness_metadata.py.",
         "// Source: docs/release/clawperch-v5-safety-gate-index.json.",
+        "// Source: docs/release/clawperch-v5-release-readiness-history.json.",
         "// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py`.",
         "",
         "export interface ReleaseReadinessGate {",
         "  phase: number;",
         "  label: string;",
         "  command: string;",
+        "}",
+        "",
+        "export interface ReleaseReadinessHistoryEntry {",
+        "  phase: number;",
+        "  label: string;",
+        "  category: string;",
+        "  checkpoint: string;",
+        "  gateCommand: string;",
+        "  status: string;",
         "}",
         "",
         "export interface ReleaseReadinessStatus {",
@@ -155,7 +240,11 @@ def render_metadata(index: dict[str, Any]) -> str:
         "  syncModeLabel: string;",
         "  latestGateLabel: string;",
         "  gateCountLabel: string;",
+        "  historySchemaVersion: string;",
+        "  historyUpdatedAt: string;",
+        "  historyCountLabel: string;",
         "  gates: ReleaseReadinessGate[];",
+        "  historyEntries: ReleaseReadinessHistoryEntry[];",
         "  blockedScopes: string[];",
         "  redactionFlags: string[];",
         "}",
@@ -170,7 +259,11 @@ def render_metadata(index: dict[str, Any]) -> str:
         f"  syncModeLabel: {js(SYNC_MODE_LABEL)},",
         f"  latestGateLabel: {js(f'最新门禁 Phase {latest_phase}')},",
         f"  gateCountLabel: {js(f'安全门禁 {len(gates)} 项')},",
+        f"  historySchemaVersion: {js(str(history['schemaVersion']))},",
+        f"  historyUpdatedAt: {js(str(history['updatedAt']))},",
+        f"  historyCountLabel: {js(f'发布历史 {len(history_entries)} 项')},",
         *render_gate_array(gates),
+        *render_history_array(history_entries),
         *render_array("blockedScopes", blocked_scope_labels(index)),
         *render_array("redactionFlags", redaction_labels(index)),
         "};",
@@ -184,7 +277,8 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="Fail when generated metadata differs from the file.")
     args = parser.parse_args()
 
-    rendered = render_metadata(read_index())
+    index = read_index()
+    rendered = render_metadata(index, read_history(index))
     if args.check:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.is_file() else ""
         if current != rendered:
