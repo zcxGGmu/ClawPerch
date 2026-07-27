@@ -970,10 +970,38 @@ Status: complete. Planning/Red checkpoint: `7653b87 docs: 规划 Phase 18 发布
   - Evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel`, Phase 18 pytest, generator `--check`, `pnpm verify:phase18-release-readiness-sync-gate`, Phase 17/16/15/14 upstream gates through the Phase 18 gate, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, desktop typecheck, Phase 18 Python compile, and `git diff --check` passed. Phase 8 initially failed because the Playwright Chromium runtime was missing; after `pnpm --filter @clawperch/desktop exec playwright install chromium`, the same gate passed.
 - [x] Commit Phase 18 implementation checkpoint.
   - Evidence: `222c145 feat: 同步 Phase 18 发布就绪元数据`.
-- [ ] Commit final Phase 18 status handoff.
-  - Evidence: this docs refresh will record Phase 18 completed scope, unchanged blocked scopes, and the copyable next-startup prompt.
+- [x] Commit final Phase 18 status handoff.
+  - Evidence: `8ba5564 docs: 记录 Phase 18 发布就绪元数据同步状态`.
 
 Review: Phase 18 must remain offline generation and static Settings metadata only. It must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+
+## Phase 19 Release Readiness History Snapshot Checkpoint
+
+Status: planning/Red in progress. Scope: add a sanitized static release-readiness history snapshot and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention behavior changes.
+
+- [x] Confirm startup git status, current branch, and latest status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `8ba5564 docs: 记录 Phase 18 发布就绪元数据同步状态`.
+- [x] Review project lessons, todo, V5 checklist, next-startup prompt, requested Phase 8-18 specs/plans, ADR 0001-0015, safety-gate index, Phase 18 generated metadata, SettingsPanel, and README gate docs.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative.
+- [x] Choose the next low-risk post-MVP slice.
+  - Evidence: selected Phase 19 Release Readiness History Snapshot because it adds sanitized checked-in release metadata and a read-only Settings summary without expanding runtime/source/command/scanner/retention capability.
+- [x] Write ADR 0016.
+  - Evidence: `docs/architecture/adr-0016-release-readiness-history-snapshot.md`.
+- [x] Write Phase 19 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-27-clawperch-v5-release-readiness-history-snapshot-design.md`.
+- [x] Write Phase 19 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-27-clawperch-v5-phase19-release-readiness-history-snapshot.md`.
+- [x] Add Phase 19 Red tests before implementation.
+  - Evidence: `releaseReadiness.test.ts` expects generated history fields; `SettingsPanel.test.tsx` expects the `发布历史` section; `scripts/tests/test_phase19_release_readiness_history_snapshot.py` runs the future Phase 19 verifier.
+- [x] Run the Phase 19 Red tests and confirm expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.historySchemaVersion` was `undefined` and Settings did not render `发布历史`; `python3 -m pytest scripts/tests/test_phase19_release_readiness_history_snapshot.py -q` failed because `scripts/verify_phase19_release_readiness_history_snapshot.py` does not exist.
+- [ ] Commit Phase 19 planning/Red checkpoint.
+- [ ] Implement Phase 19 history JSON, generator extension, generated metadata, Settings history UI, verifier, package script, README docs, and handoff docs.
+- [ ] Run final Phase 19/18/17/16/15/14/13/12/11/10/9/8 gates.
+- [ ] Commit Phase 19 implementation checkpoint.
+- [ ] Commit final Phase 19 status handoff.
+
+Review: Phase 19 must remain static release metadata and read-only Settings UI only. It must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
 
 ## Review
 

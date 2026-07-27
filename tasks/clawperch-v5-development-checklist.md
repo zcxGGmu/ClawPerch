@@ -79,7 +79,8 @@ Current branch state:
 - Phase 16 Safety Gate Index Consistency is complete at `32e40ae test: 添加 Phase 16 安全门禁索引一致性`; Red pytest failed first at planning checkpoint `4b35e1f`, then final Phase 16/15/14/13/12/11/10/9/8 gates passed.
 - Phase 17 Settings Release Readiness Panel is complete at `368fa65 feat: 添加 Phase 17 发布就绪面板`; planning/Red checkpoint is `f214391 docs: 规划 Phase 17 发布就绪面板`; status handoff checkpoint is `c923874 docs: 记录 Phase 17 发布就绪面板状态`. Scope: read-only Settings UI backed by static checked-in safety metadata; no runtime/source/command/scanner/retention behavior changes.
 - This 2026-07-27 docs refresh confirms Phase 0 through Phase 17 are complete, the same blocked scopes remain blocked, and the next development step must start with a fresh ADR/spec/implementation plan plus Red tests.
-- Phase 18 Release Readiness Metadata Sync is complete at `222c145 feat: 同步 Phase 18 发布就绪元数据`; planning/Red checkpoint is `7653b87 docs: 规划 Phase 18 发布就绪元数据同步`. Scope: offline generation and drift verification for static Settings release-readiness metadata only; no runtime/source/command/scanner/retention behavior changes.
+- Phase 18 Release Readiness Metadata Sync is complete at `222c145 feat: 同步 Phase 18 发布就绪元数据`; planning/Red checkpoint is `7653b87 docs: 规划 Phase 18 发布就绪元数据同步`; status handoff checkpoint is `8ba5564 docs: 记录 Phase 18 发布就绪元数据同步状态`. Scope: offline generation and drift verification for static Settings release-readiness metadata only; no runtime/source/command/scanner/retention behavior changes.
+- Phase 19 Release Readiness History Snapshot is in planning/Red checkpoint work. Scope: sanitized checked-in release-readiness history metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention behavior changes.
 
 Completed:
 
@@ -148,7 +149,9 @@ Completed:
 - Phase 18 Release Readiness Metadata Sync planning/Red artifacts prepared.
   - Evidence: planning/Red checkpoint `7653b87`; ADR 0015, Phase 18 design spec, Phase 18 implementation plan, `releaseReadiness.test.ts`, the SettingsPanel sync-marker assertion, and Phase 18 Red pytest were added. Red evidence: frontend tests failed because generated sync fields and marker copy were missing; pytest failed because `scripts/verify_phase18_release_readiness_metadata_sync.py` does not exist.
 - Phase 18 Release Readiness Metadata Sync completed.
-  - Evidence: planning/Red checkpoint `7653b87`; implementation checkpoint `222c145`; offline generator, generated metadata, Settings sync marker, Phase 18 verifier, package script, README docs, and handoff docs are complete. Green verification passed with Phase 18 focused frontend tests, Phase 18 pytest, generator `--check`, the Phase 18 gate, upstream Phase 17/16/15/14 gates, explicit Phase 13/12/11/10/9/8 gates, desktop typecheck, Python compile, and `git diff --check`.
+  - Evidence: planning/Red checkpoint `7653b87`; implementation checkpoint `222c145`; status handoff checkpoint `8ba5564`; offline generator, generated metadata, Settings sync marker, Phase 18 verifier, package script, README docs, and handoff docs are complete. Green verification passed with Phase 18 focused frontend tests, Phase 18 pytest, generator `--check`, the Phase 18 gate, upstream Phase 17/16/15/14 gates, explicit Phase 13/12/11/10/9/8 gates, desktop typecheck, Python compile, and `git diff --check`.
+- Phase 19 Release Readiness History Snapshot planning/Red artifacts prepared.
+  - Evidence: ADR 0016, Phase 19 design spec, Phase 19 implementation plan, `releaseReadiness.test.ts` history assertions, SettingsPanel `发布历史` assertion, and Phase 19 Red pytest have been added. Red evidence: frontend tests fail because generated history fields and UI are missing; pytest fails because `scripts/verify_phase19_release_readiness_history_snapshot.py` does not exist.
 
 Not completed:
 
@@ -1416,3 +1419,37 @@ Phase 18 exit criteria:
 - [x] Settings renders `静态同步版本 clawperch.release-readiness.generated.v1` without runtime actions.
 - [x] `pnpm verify:phase18-release-readiness-sync-gate` passes and calls the upstream Phase 17 gate.
 - [x] Phase 18 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+
+## Phase 19: Release Readiness History Snapshot
+
+Goal: generate a sanitized checked-in release-readiness history snapshot and render it in Settings as static read-only metadata.
+
+Dependencies:
+
+- Phase 18 Release Readiness Metadata Sync complete.
+- Current latest status commit confirmed with `git status --short --branch`, `git branch --show-current`, and `git log -1 --oneline`.
+
+Checklist:
+
+- [x] Select Phase 19 scope after Phase 18 completion.
+  - Evidence: selected a static history metadata hardening slice because Phase 18 proves current metadata sync but not a compact phase-history contract.
+- [x] Create ADR 0016.
+  - Evidence: `docs/architecture/adr-0016-release-readiness-history-snapshot.md`.
+- [x] Create the Phase 19 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-27-clawperch-v5-release-readiness-history-snapshot-design.md`.
+- [x] Create the Phase 19 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-27-clawperch-v5-phase19-release-readiness-history-snapshot.md`.
+- [x] Start Phase 19 with Red frontend and pytest checks before implementation.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because generated history fields and `发布历史` UI are missing; `python3 -m pytest scripts/tests/test_phase19_release_readiness_history_snapshot.py -q` failed because `scripts/verify_phase19_release_readiness_history_snapshot.py` does not exist.
+- [ ] Commit the Phase 19 planning and Red-test checkpoint.
+- [ ] Implement history JSON, generator extension, generated metadata, Settings history UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [ ] Run final Phase 19/18/17/16/15/14/13/12/11/10/9/8 gates.
+- [ ] Commit Phase 19 implementation checkpoint.
+
+Phase 19 exit criteria:
+
+- [ ] `docs/release/clawperch-v5-release-readiness-history.json` contains sanitized Phase 18 through Phase 8 history entries.
+- [ ] `releaseReadiness.ts` is reproducibly generated from the safety-gate index plus history snapshot.
+- [ ] Settings renders `发布历史` without runtime actions.
+- [ ] `pnpm verify:phase19-release-readiness-history-gate` passes and calls the upstream Phase 18 gate.
+- [ ] Phase 19 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.

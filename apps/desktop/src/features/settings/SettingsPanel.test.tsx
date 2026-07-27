@@ -293,6 +293,12 @@ describe("SettingsPanel", () => {
     expect(screen.getByText("logs ingestion 阻止")).toBeInTheDocument();
     expect(screen.getByText("raw command output 未保留")).toBeInTheDocument();
     expect(screen.getByText("静态同步版本 clawperch.release-readiness.generated.v1")).toBeInTheDocument();
+    expect(screen.getByText("发布历史")).toBeInTheDocument();
+    expect(screen.getByText("发布历史 11 项")).toBeInTheDocument();
+    expect(screen.getByText("Phase 18 / Release readiness metadata sync")).toBeInTheDocument();
+    expect(screen.getByText("Phase 8 / Read-only real-source release gate")).toBeInTheDocument();
+    expect(screen.getByText("222c145 feat: 同步 Phase 18 发布就绪元数据")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行安全门禁" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "运行历史门禁" })).not.toBeInTheDocument();
   });
 });

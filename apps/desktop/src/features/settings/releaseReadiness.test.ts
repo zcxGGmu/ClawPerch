@@ -25,4 +25,28 @@ describe("releaseReadiness generated metadata", () => {
       "pnpm verify:phase8-release-gate",
     ]);
   });
+
+  it("records sanitized release-readiness history provenance", () => {
+    expect(releaseReadiness.historySchemaVersion).toBe(
+      "clawperch.release-readiness-history.v1",
+    );
+    expect(releaseReadiness.historyCountLabel).toBe("发布历史 11 项");
+    expect(releaseReadiness.historyEntries.map((entry) => entry.phase)).toEqual([
+      18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8,
+    ]);
+    expect(releaseReadiness.historyEntries[0]).toEqual(
+      expect.objectContaining({
+        label: "Phase 18 / Release readiness metadata sync",
+        gateCommand: "pnpm verify:phase18-release-readiness-sync-gate",
+        status: "complete",
+      }),
+    );
+    expect(releaseReadiness.historyEntries.at(-1)).toEqual(
+      expect.objectContaining({
+        label: "Phase 8 / Read-only real-source release gate",
+        gateCommand: "pnpm verify:phase8-release-gate",
+        status: "complete",
+      }),
+    );
+  });
 });
