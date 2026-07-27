@@ -942,6 +942,34 @@ Status: complete. Scope: documentation/status refresh only after the completed P
 
 Review: This refresh documents current progress for the next Codex startup. Completed work is Phase 0 through Phase 17. Not completed remains intentionally unchanged: logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior beyond Phase 11, raw command output retention, CI artifact upload, and raw provider payload persistence.
 
+## Phase 18 Release Readiness Metadata Sync Checkpoint
+
+Status: planning/Red checkpoint ready; implementation not started. Planning/Red checkpoint: pending commit. Scope: generate Settings release-readiness static metadata from the checked-in Phase 16 safety-gate index without changing runtime/source/command/scanner/retention behavior.
+
+- [x] Confirm startup git status, current branch, and latest status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `42b6c7f docs: 刷新 Phase 17 续跑状态与习惯`.
+- [x] Review project lessons, todo, V5 checklist, next-startup prompt, Phase 8-17 specs/plans, ADR 0001-0014, safety-gate index, Phase 17 Settings UI, and release-readiness verifier.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative. Reviewed the required task docs, ADR 0001-0014, requested Phase 8-17 specs/plans, `docs/release/clawperch-v5-safety-gate-index.json`, `releaseReadiness.ts`, `SettingsPanel`, Phase 16/17 verifiers, and README gate docs.
+- [x] Choose the next low-risk post-MVP slice.
+  - Evidence: selected Phase 18 Release Readiness Metadata Sync because it reduces static metadata drift between the Phase 16 safety-gate index and Phase 17 Settings panel without adding runtime/source/command/scanner/retention capability.
+- [x] Write ADR 0015.
+  - Evidence: `docs/architecture/adr-0015-release-readiness-metadata-sync.md`.
+- [x] Write Phase 18 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-27-clawperch-v5-release-readiness-metadata-sync-design.md`.
+- [x] Write Phase 18 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-27-clawperch-v5-phase18-release-readiness-metadata-sync.md`.
+- [x] Add Phase 18 Red tests before implementation.
+  - Evidence: `releaseReadiness.test.ts` expects generated provenance fields; `SettingsPanel.test.tsx` expects the generated static sync marker; `scripts/tests/test_phase18_release_readiness_metadata_sync.py` runs the future Phase 18 verifier.
+- [x] Run the Phase 18 Red tests and confirm expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.sourceSchemaVersion` was `undefined` and Settings did not render `静态同步版本 clawperch.release-readiness.generated.v1`; `python3 -m pytest scripts/tests/test_phase18_release_readiness_metadata_sync.py -q` failed because `scripts/verify_phase18_release_readiness_metadata_sync.py` does not exist.
+- [ ] Commit Phase 18 planning/Red checkpoint.
+- [ ] Implement Phase 18 offline generator, generated metadata, Settings marker, verifier, package script, README docs, and handoff docs.
+- [ ] Run final Phase 18/17/16/15/14/13/12/11/10/9/8 gates.
+- [ ] Commit Phase 18 implementation checkpoint.
+- [ ] Commit final Phase 18 status handoff.
+
+Review: Phase 18 must remain offline generation and static Settings metadata only. It must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.
