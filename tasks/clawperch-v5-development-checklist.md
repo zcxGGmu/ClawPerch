@@ -1459,3 +1459,37 @@ Phase 19 exit criteria:
 - [x] Settings renders `发布历史` without runtime actions.
 - [x] `pnpm verify:phase19-release-readiness-history-gate` passes and calls the upstream Phase 18 gate.
 - [x] Phase 19 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+
+## Phase 20: Release Readiness Review Checklist
+
+Goal: generate a sanitized checked-in release-readiness review checklist and render it in Settings as static read-only metadata.
+
+Dependencies:
+
+- Phase 19 Release Readiness History Snapshot complete.
+- Current latest status commit confirmed with `git status --short --branch`, `git branch --show-current`, and `git log -1 --oneline`.
+
+Checklist:
+
+- [x] Select Phase 20 scope after Phase 19 completion.
+  - Evidence: selected a static release review checklist because Phase 19 shows history but not the compact evidence checks a reviewer should confirm before handoff.
+- [x] Create ADR 0017.
+  - Evidence: `docs/architecture/adr-0017-release-readiness-review-checklist.md`.
+- [x] Create the Phase 20 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-27-clawperch-v5-release-readiness-review-checklist-design.md`.
+- [x] Create the Phase 20 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-27-clawperch-v5-phase20-release-readiness-review-checklist.md`.
+- [x] Start Phase 20 with Red frontend and pytest checks before implementation.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.reviewSchemaVersion` was `undefined` and Settings did not render `发布核对清单`; `python3 -m pytest scripts/tests/test_phase20_release_readiness_review_checklist.py -q` failed because `scripts/verify_phase20_release_readiness_review_checklist.py` does not exist.
+- [ ] Commit the Phase 20 planning and Red-test checkpoint.
+- [ ] Implement review JSON, generator extension, generated metadata, Settings review checklist UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [ ] Run final Phase 20/19/18/17/16/15/14/13/12/11/10/9/8 gates.
+- [ ] Commit Phase 20 implementation checkpoint.
+
+Phase 20 exit criteria:
+
+- [ ] `docs/release/clawperch-v5-release-readiness-review.json` contains sanitized review checklist entries.
+- [ ] `releaseReadiness.ts` is reproducibly generated from the safety-gate index, history snapshot, and review checklist.
+- [ ] Settings renders `发布核对清单` without runtime actions.
+- [ ] `pnpm verify:phase20-release-readiness-review-gate` passes and calls the upstream Phase 19 gate.
+- [ ] Phase 20 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.

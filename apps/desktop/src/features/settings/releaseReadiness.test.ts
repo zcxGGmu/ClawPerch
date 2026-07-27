@@ -139,4 +139,30 @@ describe("releaseReadiness generated metadata", () => {
       }),
     );
   });
+
+  it("records sanitized release-readiness review checklist provenance", () => {
+    expect(releaseReadiness.reviewSchemaVersion).toBe("clawperch.release-readiness-review.v1");
+    expect(releaseReadiness.reviewCountLabel).toBe("发布核对 5 项");
+    expect(releaseReadiness.reviewItems.map((item) => item.id)).toEqual([
+      "current-gate-chain",
+      "metadata-sync",
+      "history-snapshot",
+      "blocked-scope-review",
+      "handoff-freshness",
+    ]);
+    expect(releaseReadiness.reviewItems[0]).toEqual(
+      expect.objectContaining({
+        label: "确认当前安全门禁链仍然同步",
+        evidenceCommand: "pnpm verify:phase19-release-readiness-history-gate",
+        requiredStatus: "passed",
+      }),
+    );
+    expect(releaseReadiness.reviewItems[releaseReadiness.reviewItems.length - 1]).toEqual(
+      expect.objectContaining({
+        label: "确认状态交接和启动提示保持最新",
+        evidenceCommand: "pnpm verify:phase15-safety-handoff-gate",
+        requiredStatus: "passed",
+      }),
+    );
+  });
 });
