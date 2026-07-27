@@ -79,7 +79,7 @@ Current branch state:
 - Phase 16 Safety Gate Index Consistency is complete at `32e40ae test: 添加 Phase 16 安全门禁索引一致性`; Red pytest failed first at planning checkpoint `4b35e1f`, then final Phase 16/15/14/13/12/11/10/9/8 gates passed.
 - Phase 17 Settings Release Readiness Panel is complete at `368fa65 feat: 添加 Phase 17 发布就绪面板`; planning/Red checkpoint is `f214391 docs: 规划 Phase 17 发布就绪面板`; status handoff checkpoint is `c923874 docs: 记录 Phase 17 发布就绪面板状态`. Scope: read-only Settings UI backed by static checked-in safety metadata; no runtime/source/command/scanner/retention behavior changes.
 - This 2026-07-27 docs refresh confirms Phase 0 through Phase 17 are complete, the same blocked scopes remain blocked, and the next development step must start with a fresh ADR/spec/implementation plan plus Red tests.
-- Phase 18 Release Readiness Metadata Sync planning/Red checkpoint is in progress. Scope: offline generation and drift verification for static Settings release-readiness metadata only; implementation and Green gates are not completed yet.
+- Phase 18 Release Readiness Metadata Sync planning/Red checkpoint is `7653b87 docs: 规划 Phase 18 发布就绪元数据同步`. Scope: offline generation and drift verification for static Settings release-readiness metadata only; implementation is verified and checkpoint commit is pending.
 
 Completed:
 
@@ -146,17 +146,19 @@ Completed:
 - Phase 17 Settings Release Readiness Panel completed.
   - Evidence: planning/Red checkpoint `f214391`; implementation checkpoint `368fa65`; static metadata, Settings rendering, Phase 17 verifier, package script, README docs, and handoff docs are complete. Green verification passed with the Phase 17 gate, upstream Phase 16/15/14/13/12/11/10/9/8 gates, focused SettingsPanel tests, desktop typecheck, Phase 17 Python compile, and `git diff --check`.
 - Phase 18 Release Readiness Metadata Sync planning/Red artifacts prepared.
-  - Evidence: ADR 0015, Phase 18 design spec, Phase 18 implementation plan, `releaseReadiness.test.ts`, the SettingsPanel sync-marker assertion, and Phase 18 Red pytest were added. Red evidence: frontend tests failed because generated sync fields and marker copy were missing; pytest failed because `scripts/verify_phase18_release_readiness_metadata_sync.py` does not exist.
+  - Evidence: planning/Red checkpoint `7653b87`; ADR 0015, Phase 18 design spec, Phase 18 implementation plan, `releaseReadiness.test.ts`, the SettingsPanel sync-marker assertion, and Phase 18 Red pytest were added. Red evidence: frontend tests failed because generated sync fields and marker copy were missing; pytest failed because `scripts/verify_phase18_release_readiness_metadata_sync.py` does not exist.
+- Phase 18 Release Readiness Metadata Sync implementation verified.
+  - Evidence: offline generator, generated metadata, Settings sync marker, Phase 18 verifier, package script, README docs, and handoff docs are complete. Green verification passed with Phase 18 focused frontend tests, Phase 18 pytest, generator `--check`, the Phase 18 gate, upstream Phase 17/16/15/14 gates, explicit Phase 13/12/11/10/9/8 gates, desktop typecheck, Python compile, and `git diff --check`.
 
 Not completed:
 
-- Phase 18 implementation and Green verification are not completed.
+- Phase 18 implementation checkpoint commit and final status handoff are not completed.
 - Logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior beyond Phase 11, raw command output retention, CI artifact upload, and raw provider payload persistence are not completed.
 - Cross-cutting merge/release decision trackers remain open until the user chooses the next integration step.
 
 Recommended next action:
 
-- Continue Phase 18 by implementing the offline metadata generator and focused verifier, then run the Phase 18/17/16/15/14/13/12/11/10/9/8 gates. Do not expand runtime/source/command/scanner/retention capability from the static metadata sync slice.
+- Commit the Phase 18 implementation checkpoint, then update final handoff docs and commit the Chinese status handoff. Do not expand runtime/source/command/scanner/retention capability from the static metadata sync slice.
 - Do not enable logs ingestion, local-guarded mutation, dangerous commands, broad scanner access, new retention behavior, raw command output retention, CI artifact upload, or raw provider payload persistence without that new planning checkpoint.
 
 Restart prompt:
@@ -1399,14 +1401,18 @@ Checklist:
   - Evidence: `docs/superpowers/plans/2026-07-27-clawperch-v5-phase18-release-readiness-metadata-sync.md`.
 - [x] Start Phase 18 with Red frontend and pytest checks before implementation.
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because generated sync fields and marker copy are missing; `python3 -m pytest scripts/tests/test_phase18_release_readiness_metadata_sync.py -q` failed because `scripts/verify_phase18_release_readiness_metadata_sync.py` does not exist.
-- [ ] Commit the Phase 18 planning and Red-test checkpoint.
-- [ ] Implement offline generator, generated static metadata, Settings sync marker, focused verifier, root package script, README documentation, and handoff doc checks.
-- [ ] Run final Phase 18/17/16/15/14/13/12/11/10/9/8 gates and commit implementation checkpoint.
+- [x] Commit the Phase 18 planning and Red-test checkpoint.
+  - Evidence: `7653b87 docs: 规划 Phase 18 发布就绪元数据同步`.
+- [x] Implement offline generator, generated static metadata, Settings sync marker, focused verifier, root package script `pnpm verify:phase18-release-readiness-sync-gate`, README documentation, and handoff doc checks.
+  - Evidence: added `scripts/generate_phase18_release_readiness_metadata.py`, regenerated `releaseReadiness.ts`, rendered `静态同步版本 clawperch.release-readiness.generated.v1`, added the Phase 18 verifier and root script, and documented the gate in README.
+- [x] Run final Phase 18/17/16/15/14/13/12/11/10/9/8 gates.
+  - Evidence: Phase 18 focused tests, Phase 18 pytest, generator `--check`, `pnpm verify:phase18-release-readiness-sync-gate`, upstream Phase 17/16/15/14 gates, explicit Phase 13/12/11/10/9/8 gates, desktop typecheck, Python compile, and `git diff --check` passed. Phase 8 required installing the missing Playwright Chromium runtime first, then passed on rerun.
+- [ ] Commit Phase 18 implementation checkpoint.
 
 Phase 18 exit criteria:
 
-- [ ] `releaseReadiness.ts` is reproducibly generated from `docs/release/clawperch-v5-safety-gate-index.json`.
-- [ ] `python3 scripts/generate_phase18_release_readiness_metadata.py --check` rejects drift.
-- [ ] Settings renders `静态同步版本 clawperch.release-readiness.generated.v1` without runtime actions.
-- [ ] `pnpm verify:phase18-release-readiness-sync-gate` passes and calls the upstream Phase 17 gate.
-- [ ] Phase 18 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+- [x] `releaseReadiness.ts` is reproducibly generated from `docs/release/clawperch-v5-safety-gate-index.json`.
+- [x] `python3 scripts/generate_phase18_release_readiness_metadata.py --check` rejects drift.
+- [x] Settings renders `静态同步版本 clawperch.release-readiness.generated.v1` without runtime actions.
+- [x] `pnpm verify:phase18-release-readiness-sync-gate` passes and calls the upstream Phase 17 gate.
+- [x] Phase 18 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.

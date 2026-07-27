@@ -133,6 +133,14 @@ pnpm verify:phase17-release-readiness-gate
 
 The Phase 17 gate proves Settings renders a read-only release-readiness summary from static checked-in metadata aligned to the Phase 16 safety-gate index. It does not enable logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
 
+### Phase 18 Release Readiness Metadata Sync
+
+```bash
+pnpm verify:phase18-release-readiness-sync-gate
+```
+
+The Phase 18 gate proves the Settings release-readiness static metadata is generated from the checked-in Phase 16 safety-gate index and remains synchronized through an offline `--check` verifier. It does not enable logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+
 ### Frontend Fixture Verification
 
 ```bash

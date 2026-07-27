@@ -944,7 +944,7 @@ Review: This refresh documents current progress for the next Codex startup. Comp
 
 ## Phase 18 Release Readiness Metadata Sync Checkpoint
 
-Status: planning/Red checkpoint ready; implementation not started. Planning/Red checkpoint: pending commit. Scope: generate Settings release-readiness static metadata from the checked-in Phase 16 safety-gate index without changing runtime/source/command/scanner/retention behavior.
+Status: implementation verified; implementation checkpoint pending commit. Planning/Red checkpoint: `7653b87 docs: 规划 Phase 18 发布就绪元数据同步`. Scope: generate Settings release-readiness static metadata from the checked-in Phase 16 safety-gate index without changing runtime/source/command/scanner/retention behavior.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `42b6c7f docs: 刷新 Phase 17 续跑状态与习惯`.
@@ -962,9 +962,12 @@ Status: planning/Red checkpoint ready; implementation not started. Planning/Red 
   - Evidence: `releaseReadiness.test.ts` expects generated provenance fields; `SettingsPanel.test.tsx` expects the generated static sync marker; `scripts/tests/test_phase18_release_readiness_metadata_sync.py` runs the future Phase 18 verifier.
 - [x] Run the Phase 18 Red tests and confirm expected failure.
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.sourceSchemaVersion` was `undefined` and Settings did not render `静态同步版本 clawperch.release-readiness.generated.v1`; `python3 -m pytest scripts/tests/test_phase18_release_readiness_metadata_sync.py -q` failed because `scripts/verify_phase18_release_readiness_metadata_sync.py` does not exist.
-- [ ] Commit Phase 18 planning/Red checkpoint.
-- [ ] Implement Phase 18 offline generator, generated metadata, Settings marker, verifier, package script, README docs, and handoff docs.
-- [ ] Run final Phase 18/17/16/15/14/13/12/11/10/9/8 gates.
+- [x] Commit Phase 18 planning/Red checkpoint.
+  - Evidence: `7653b87 docs: 规划 Phase 18 发布就绪元数据同步`.
+- [x] Implement Phase 18 offline generator, generated metadata, Settings marker, verifier, package script, README docs, and handoff docs.
+  - Evidence: added `scripts/generate_phase18_release_readiness_metadata.py`, generated `releaseReadiness.ts` from `docs/release/clawperch-v5-safety-gate-index.json`, rendered `releaseReadiness.syncModeLabel` in Settings, added `scripts/verify_phase18_release_readiness_metadata_sync.py`, root `pnpm verify:phase18-release-readiness-sync-gate`, and README Phase 18 docs.
+- [x] Run final Phase 18/17/16/15/14/13/12/11/10/9/8 gates.
+  - Evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel`, Phase 18 pytest, generator `--check`, `pnpm verify:phase18-release-readiness-sync-gate`, Phase 17/16/15/14 upstream gates through the Phase 18 gate, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, desktop typecheck, Phase 18 Python compile, and `git diff --check` passed. Phase 8 initially failed because the Playwright Chromium runtime was missing; after `pnpm --filter @clawperch/desktop exec playwright install chromium`, the same gate passed.
 - [ ] Commit Phase 18 implementation checkpoint.
 - [ ] Commit final Phase 18 status handoff.
 

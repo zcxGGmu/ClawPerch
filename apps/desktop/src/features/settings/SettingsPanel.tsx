@@ -415,6 +415,10 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
             <dt>元数据来源</dt>
             <dd>{releaseReadiness.sourceLabel}</dd>
           </div>
+          <div>
+            <dt>同步状态</dt>
+            <dd>{releaseReadiness.syncModeLabel}</dd>
+          </div>
         </dl>
         <div className="settings-panel__readiness-grid">
           <section aria-label="发布就绪安全门禁">
