@@ -55,6 +55,96 @@ EXPECTED_COMMANDS = [
     "pnpm verify:phase8-release-gate",
 ]
 EXPECTED_HISTORY_COMMANDS = EXPECTED_COMMANDS[1:]
+EXPECTED_HISTORY_ENTRIES = [
+    {
+        "phase": 18,
+        "label": "Phase 18 / Release readiness metadata sync",
+        "category": "static-metadata-sync",
+        "checkpoint": "222c145 feat: 同步 Phase 18 发布就绪元数据",
+        "gateCommand": "pnpm verify:phase18-release-readiness-sync-gate",
+        "status": "complete",
+    },
+    {
+        "phase": 17,
+        "label": "Phase 17 / Settings release readiness panel",
+        "category": "read-only-settings-ui",
+        "checkpoint": "368fa65 feat: 添加 Phase 17 发布就绪面板",
+        "gateCommand": "pnpm verify:phase17-release-readiness-gate",
+        "status": "complete",
+    },
+    {
+        "phase": 16,
+        "label": "Phase 16 / Safety gate index",
+        "category": "release-hardening",
+        "checkpoint": "32e40ae test: 添加 Phase 16 安全门禁索引一致性",
+        "gateCommand": "pnpm verify:phase16-safety-index-gate",
+        "status": "complete",
+    },
+    {
+        "phase": 15,
+        "label": "Phase 15 / Safety handoff freshness",
+        "category": "handoff-freshness",
+        "checkpoint": "e9f9895 test: 添加 Phase 15 安全交接新鲜度门禁",
+        "gateCommand": "pnpm verify:phase15-safety-handoff-gate",
+        "status": "complete",
+    },
+    {
+        "phase": 14,
+        "label": "Phase 14 / Safety evidence chain",
+        "category": "evidence-chain",
+        "checkpoint": "a55581c test: 对齐 Phase 14 安全门禁证据链",
+        "gateCommand": "pnpm verify:phase14-safety-chain-gate",
+        "status": "complete",
+    },
+    {
+        "phase": 13,
+        "label": "Phase 13 / CI safety refresh",
+        "category": "ci-wiring",
+        "checkpoint": "c1ba964 ci: 刷新 Phase 13 安全门禁链路",
+        "gateCommand": "pnpm verify:phase13-ci-safety-refresh-gate",
+        "status": "complete",
+    },
+    {
+        "phase": 12,
+        "label": "Phase 12 / Safety manifest",
+        "category": "sanitized-evidence",
+        "checkpoint": "1a7f71d feat: 添加 Phase 12 安全门禁证据清单",
+        "gateCommand": "pnpm verify:phase12-safety-manifest-gate",
+        "status": "complete",
+    },
+    {
+        "phase": 11,
+        "label": "Phase 11 / Age retention",
+        "category": "diagnostic-retention",
+        "checkpoint": "533dcf9 feat: 添加 Phase 11 诊断年龄保留策略",
+        "gateCommand": "pnpm verify:phase11-age-retention-gate",
+        "status": "complete",
+    },
+    {
+        "phase": 10,
+        "label": "Phase 10 / CI gate",
+        "category": "ci-release-gate",
+        "checkpoint": "81ba141 ci: 添加 Phase 10 发布门禁自动化",
+        "gateCommand": "pnpm verify:phase10-ci-gate",
+        "status": "complete",
+    },
+    {
+        "phase": 9,
+        "label": "Phase 9 / Diagnostic retention",
+        "category": "diagnostic-status",
+        "checkpoint": "ff51673 feat: 添加诊断保留发布门禁",
+        "gateCommand": "pnpm verify:phase9-diagnostics-gate",
+        "status": "complete",
+    },
+    {
+        "phase": 8,
+        "label": "Phase 8 / Read-only real-source release gate",
+        "category": "read-only-real-source",
+        "checkpoint": "493a086 test: 巩固 Phase 8 真实来源发布门禁",
+        "gateCommand": "pnpm verify:phase8-release-gate",
+        "status": "complete",
+    },
+]
 BLOCKED_SCOPE_TOKENS = [
     "logs ingestion",
     "local-guarded",
@@ -90,6 +180,21 @@ FORBIDDEN_MARKERS = [
     "OPENAI_API_KEY",
     "ANTHROPIC_API_KEY",
 ]
+PHASE19_FORBIDDEN_SCAN_FILES = [
+    README,
+    TODO,
+    CHECKLIST,
+    NEXT_STARTUP,
+    ADR,
+    SPEC,
+    PLAN,
+    VERIFIER_TEST,
+    METADATA_TEST,
+    SETTINGS_PANEL_TEST,
+]
+FORBIDDEN_MARKER_ALLOWLIST = {
+    SETTINGS_PANEL_TEST: ["/Users/zq/private/raw-workspace"],
+}
 
 
 def read_text(path: Path) -> str:
@@ -107,6 +212,31 @@ def require_tokens(label: str, text: str, tokens: list[str]) -> None:
     missing = [token for token in tokens if token not in text]
     if missing:
         raise AssertionError(f"{label} is missing required token(s): {', '.join(missing)}")
+
+
+def forbidden_hits(path: Path, text: str) -> list[str]:
+    allowed = FORBIDDEN_MARKER_ALLOWLIST.get(path, [])
+    return [marker for marker in FORBIDDEN_MARKERS if marker in text and marker not in allowed]
+
+
+def scan_text(path: Path) -> str:
+    text = read_text(path)
+    if path == TODO:
+        start = text.index("## Phase 19 Release Readiness History Snapshot Checkpoint")
+        end = text.index("\n## Review", start)
+        return text[start:end]
+    if path == CHECKLIST:
+        start = text.index("## Phase 19: Release Readiness History Snapshot")
+        next_section = text.find("\n## ", start + 1)
+        return text[start:] if next_section == -1 else text[start:next_section]
+    return text
+
+
+def verify_no_forbidden_markers(path: Path) -> None:
+    text = scan_text(path)
+    hits = forbidden_hits(path, text)
+    if hits:
+        raise AssertionError(f"{path.relative_to(ROOT)} contains forbidden marker(s): {', '.join(hits)}")
 
 
 def verify_required_files() -> None:
@@ -161,6 +291,8 @@ def verify_history() -> None:
     entries = history.get("entries")
     if not isinstance(entries, list):
         raise AssertionError("Phase 19 history entries must be a list")
+    if entries != EXPECTED_HISTORY_ENTRIES:
+        raise AssertionError("Phase 19 history entries drifted from the expected release-readiness records")
     phases = [entry.get("phase") for entry in entries if isinstance(entry, dict)]
     commands = [entry.get("gateCommand") for entry in entries if isinstance(entry, dict)]
     if phases != EXPECTED_PHASES:
@@ -253,6 +385,9 @@ def verify_docs() -> None:
     require_tokens("Phase 19 handoff docs", handoff_combined, STARTUP_COMMANDS)
     require_tokens("Phase 19 handoff docs", handoff_combined, BLOCKED_SCOPE_TOKENS)
 
+    for path in PHASE19_FORBIDDEN_SCAN_FILES:
+        verify_no_forbidden_markers(path)
+
 
 def verify_no_phase18_circularity() -> None:
     phase18_text = read_text(PHASE18_VERIFIER)
@@ -260,6 +395,15 @@ def verify_no_phase18_circularity() -> None:
     hits = [token for token in forbidden if token in phase18_text]
     if hits:
         raise AssertionError(f"Phase 18 verifier must not depend on Phase 19: {', '.join(hits)}")
+
+
+def verify_phase18_generator_independence() -> None:
+    backup = HISTORY.with_suffix(".json.phase19-verifier-backup")
+    HISTORY.rename(backup)
+    try:
+        run(["python3", "scripts/generate_phase18_release_readiness_metadata.py", "--check"])
+    finally:
+        backup.rename(HISTORY)
 
 
 def main() -> int:
@@ -270,7 +414,8 @@ def main() -> int:
     verify_settings_panel()
     verify_docs()
     verify_no_phase18_circularity()
-    run(["python3", "scripts/generate_phase18_release_readiness_metadata.py", "--check"])
+    verify_phase18_generator_independence()
+    run(["python3", "scripts/generate_phase18_release_readiness_metadata.py", "--include-history", "--check"])
     run(["pnpm", "--filter", "@clawperch/desktop", "test", "--", "--run", "releaseReadiness", "SettingsPanel"])
     run(["pnpm", "verify:phase18-release-readiness-sync-gate"])
     run(["git", "diff", "--check"])

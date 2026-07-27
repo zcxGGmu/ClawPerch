@@ -23,9 +23,9 @@ Phase 19 does not:
 ## 3. Current State
 
 - `docs/release/clawperch-v5-safety-gate-index.json` is the current safety-chain source of truth.
-- `scripts/generate_phase18_release_readiness_metadata.py` generates `releaseReadiness.ts` from the safety-gate index.
+- `scripts/generate_phase18_release_readiness_metadata.py --include-history` generates `releaseReadiness.ts` from the safety-gate index plus the Phase 19 history snapshot.
 - `SettingsPanel` renders current gate commands, blocked scopes, and redaction flags as inert read-only UI.
-- Phase 18 verifier checks generated metadata sync but does not require a release-readiness history contract.
+- Phase 18 verifier checks base generated metadata sync and must not require the optional Phase 19 release-readiness history contract.
 
 ## 4. History Snapshot Contract
 

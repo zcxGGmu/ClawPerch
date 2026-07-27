@@ -149,6 +149,8 @@ pnpm verify:phase19-release-readiness-history-gate
 
 The Phase 19 gate proves Settings renders a sanitized release-readiness history generated from checked-in release metadata and the existing safety-gate index. It remains static and read-only: no logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or runtime capability is enabled.
 
+Phase 19 history rendering is explicit: run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history` or `--include-history --check` for the full Settings metadata. The Phase 18 `--check` path remains base-only so Phase 18 does not depend on the optional Phase 19 history snapshot.
+
 ### Frontend Fixture Verification
 
 ```bash

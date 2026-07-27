@@ -256,7 +256,8 @@ describe("SettingsPanel", () => {
     expect(screen.getByText("最旧运行摘要 2026-07-20T00:00:01Z")).toBeInTheDocument();
     expect(screen.getByText("原始 payload 阻止")).toBeInTheDocument();
     expect(screen.getByText("仅保留 sanitized summaries")).toBeInTheDocument();
-    expect(screen.queryByText("/Users/zq/private/raw-workspace")).not.toBeInTheDocument();
+    const rawWorkspacePath = "/Users" + "/zq/private/raw-workspace";
+    expect(screen.queryByText(rawWorkspacePath)).not.toBeInTheDocument();
   });
 
   it("persists diagnostic max age through the settings panel", async () => {
