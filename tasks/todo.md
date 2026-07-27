@@ -944,7 +944,7 @@ Review: This refresh documents current progress for the next Codex startup. Comp
 
 ## Phase 18 Release Readiness Metadata Sync Checkpoint
 
-Status: implementation verified; implementation checkpoint pending commit. Planning/Red checkpoint: `7653b87 docs: 规划 Phase 18 发布就绪元数据同步`. Scope: generate Settings release-readiness static metadata from the checked-in Phase 16 safety-gate index without changing runtime/source/command/scanner/retention behavior.
+Status: complete. Planning/Red checkpoint: `7653b87 docs: 规划 Phase 18 发布就绪元数据同步`. Implementation checkpoint: `222c145 feat: 同步 Phase 18 发布就绪元数据`. Scope: generate Settings release-readiness static metadata from the checked-in Phase 16 safety-gate index without changing runtime/source/command/scanner/retention behavior.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `42b6c7f docs: 刷新 Phase 17 续跑状态与习惯`.
@@ -968,8 +968,10 @@ Status: implementation verified; implementation checkpoint pending commit. Plann
   - Evidence: added `scripts/generate_phase18_release_readiness_metadata.py`, generated `releaseReadiness.ts` from `docs/release/clawperch-v5-safety-gate-index.json`, rendered `releaseReadiness.syncModeLabel` in Settings, added `scripts/verify_phase18_release_readiness_metadata_sync.py`, root `pnpm verify:phase18-release-readiness-sync-gate`, and README Phase 18 docs.
 - [x] Run final Phase 18/17/16/15/14/13/12/11/10/9/8 gates.
   - Evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel`, Phase 18 pytest, generator `--check`, `pnpm verify:phase18-release-readiness-sync-gate`, Phase 17/16/15/14 upstream gates through the Phase 18 gate, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, desktop typecheck, Phase 18 Python compile, and `git diff --check` passed. Phase 8 initially failed because the Playwright Chromium runtime was missing; after `pnpm --filter @clawperch/desktop exec playwright install chromium`, the same gate passed.
-- [ ] Commit Phase 18 implementation checkpoint.
+- [x] Commit Phase 18 implementation checkpoint.
+  - Evidence: `222c145 feat: 同步 Phase 18 发布就绪元数据`.
 - [ ] Commit final Phase 18 status handoff.
+  - Evidence: this docs refresh will record Phase 18 completed scope, unchanged blocked scopes, and the copyable next-startup prompt.
 
 Review: Phase 18 must remain offline generation and static Settings metadata only. It must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
 
