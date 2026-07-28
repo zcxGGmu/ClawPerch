@@ -307,9 +307,14 @@ describe("SettingsPanel", () => {
     expect(screen.getByText("边界矩阵 6 项")).toBeInTheDocument();
     expect(screen.getByText("Fixture mode deterministic")).toBeInTheDocument();
     expect(screen.getByText("Command Broker dangerous commands blocked")).toBeInTheDocument();
+    expect(screen.getByText("发布交接包")).toBeInTheDocument();
+    expect(screen.getByText("交接包 7 项")).toBeInTheDocument();
+    expect(screen.getByText("Release notes")).toBeInTheDocument();
+    expect(screen.getByText("Next startup prompt")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行安全门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行历史门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行核对门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行边界门禁" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "导出交接包" })).not.toBeInTheDocument();
   });
 });

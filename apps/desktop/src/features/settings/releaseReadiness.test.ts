@@ -193,4 +193,32 @@ describe("releaseReadiness generated metadata", () => {
       }),
     );
   });
+
+  it("records sanitized release handoff packet provenance", () => {
+    expect(releaseReadiness.handoffSchemaVersion).toBe("clawperch.release-handoff-packet.v1");
+    expect(releaseReadiness.handoffCountLabel).toBe("交接包 7 项");
+    expect(releaseReadiness.handoffItems.map((item) => item.id)).toEqual([
+      "release-notes",
+      "manual-qa-checklist",
+      "safety-gate-index",
+      "release-history",
+      "release-review-checklist",
+      "boundary-matrix",
+      "startup-handoff",
+    ]);
+    expect(releaseReadiness.handoffItems[0]).toEqual(
+      expect.objectContaining({
+        label: "Release notes",
+        artifactPath: "docs/release/clawperch-v5-mvp-release-notes.md",
+        evidenceCommand: "pnpm verify:v5-release",
+      }),
+    );
+    expect(releaseReadiness.handoffItems[releaseReadiness.handoffItems.length - 1]).toEqual(
+      expect.objectContaining({
+        label: "Next startup prompt",
+        artifactPath: "tasks/next-startup-prompt.md",
+        evidenceCommand: "pnpm verify:phase15-safety-handoff-gate",
+      }),
+    );
+  });
 });

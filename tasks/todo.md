@@ -1095,6 +1095,36 @@ Status: complete. Planning/Red checkpoint: `e87917d docs: 规划 Phase 21 发布
 
 Review: Phase 21 remains static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
 
+## Phase 22 Release Handoff Packet Checkpoint
+
+Status: planning/Red in progress. Scope: add a sanitized static release handoff packet and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export behavior changes.
+
+- [x] Confirm startup git status, current branch, and latest status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `4530322 docs: 记录 Phase 21 发布边界矩阵状态`.
+- [x] Review project lessons, todo, V5 checklist, next-startup prompt, requested Phase 8-21 specs/plans, ADR 0001-0018, Phase 21 generated metadata, SettingsPanel, generator, verifier, and README gate docs.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative.
+- [x] Choose the next low-risk post-MVP slice.
+  - Evidence: selected Phase 22 Release Handoff Packet because it adds sanitized checked-in handoff metadata and a read-only Settings summary without expanding runtime/source/command/scanner/retention/export capability.
+- [x] Write ADR 0019.
+  - Evidence: `docs/architecture/adr-0019-release-handoff-packet.md`.
+- [x] Write Phase 22 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-28-clawperch-v5-release-handoff-packet-design.md`.
+- [x] Write Phase 22 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-28-clawperch-v5-phase22-release-handoff-packet.md`.
+- [x] Add Phase 22 Red tests before implementation.
+  - Evidence: `releaseReadiness.test.ts` expects generated handoff fields; `SettingsPanel.test.tsx` expects the `发布交接包` section; `scripts/tests/test_phase22_release_handoff_packet.py` runs the future Phase 22 verifier.
+- [x] Run Phase 22 Red tests and record expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.handoffSchemaVersion` was `undefined` and Settings did not render `发布交接包`; `python3 -m pytest scripts/tests/test_phase22_release_handoff_packet.py -q` failed because `scripts/verify_phase22_release_handoff_packet.py` does not exist.
+- [x] Run planning-doc checks before checkpoint commit.
+  - Evidence: placeholder scan over ADR 0019, Phase 22 spec, and Phase 22 plan passed; `git diff --check` passed.
+- [ ] Commit the Phase 22 planning and Red-test checkpoint.
+- [ ] Implement handoff packet JSON, generator extension, generated metadata, Settings handoff packet UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [ ] Run final Phase 22/21/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+- [ ] Commit Phase 22 implementation checkpoint.
+- [ ] Commit final Phase 22 status handoff.
+
+Review: Phase 22 must remain static release metadata and read-only Settings UI only. It must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.

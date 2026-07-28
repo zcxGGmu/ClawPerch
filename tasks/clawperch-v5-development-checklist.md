@@ -1539,3 +1539,41 @@ Phase 21 exit criteria:
 - [x] Settings renders `发布边界矩阵` without runtime actions.
 - [x] `pnpm verify:phase21-release-boundary-matrix-gate` passes and calls the upstream Phase 20 gate.
 - [x] Phase 21 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+
+## Phase 22: Release Handoff Packet
+
+Goal: generate a sanitized checked-in release handoff packet and render it in Settings as static read-only metadata.
+
+Dependencies:
+
+- Phase 21 Release Readiness Boundary Matrix complete.
+- Current latest status commit confirmed with `git status --short --branch`, `git branch --show-current`, and `git log -1 --oneline`.
+
+Checklist:
+
+- [x] Select Phase 22 scope after Phase 21 completion.
+  - Evidence: selected a static release handoff packet because Phase 21 shows boundaries but not the compact list of checked-in artifacts an operator should review at handoff.
+- [x] Create ADR 0019.
+  - Evidence: `docs/architecture/adr-0019-release-handoff-packet.md`.
+- [x] Create the Phase 22 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-28-clawperch-v5-release-handoff-packet-design.md`.
+- [x] Create the Phase 22 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-28-clawperch-v5-phase22-release-handoff-packet.md`.
+- [x] Start Phase 22 with Red frontend and pytest checks before implementation.
+  - Evidence: `releaseReadiness.test.ts`, `SettingsPanel.test.tsx`, and `scripts/tests/test_phase22_release_handoff_packet.py` now expect the future handoff packet.
+- [x] Run Phase 22 Red tests and record expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.handoffSchemaVersion` was `undefined` and Settings did not render `发布交接包`; `python3 -m pytest scripts/tests/test_phase22_release_handoff_packet.py -q` failed because `scripts/verify_phase22_release_handoff_packet.py` does not exist.
+- [x] Run planning-doc checks before checkpoint commit.
+  - Evidence: placeholder scan over ADR 0019, Phase 22 spec, and Phase 22 plan passed; `git diff --check` passed.
+- [ ] Commit the Phase 22 planning and Red-test checkpoint.
+- [ ] Implement handoff packet JSON, generator extension, generated metadata, Settings handoff UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [ ] Run final Phase 22/21/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+- [ ] Commit Phase 22 implementation checkpoint.
+
+Phase 22 exit criteria:
+
+- [ ] `docs/release/clawperch-v5-release-handoff-packet.json` contains sanitized handoff artifact entries.
+- [ ] `releaseReadiness.ts` is reproducibly generated from the safety-gate index, history snapshot, review checklist, boundary matrix, and handoff packet.
+- [ ] Settings renders `发布交接包` without runtime, export, upload, or gate-running actions.
+- [ ] `pnpm verify:phase22-release-handoff-packet-gate` passes and calls the upstream Phase 21 gate.
+- [ ] Phase 22 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
