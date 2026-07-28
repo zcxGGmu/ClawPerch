@@ -1132,7 +1132,7 @@ Review: Phase 22 remains static release metadata and read-only Settings UI only.
 
 ## Phase 23 Release Risk Register Checkpoint
 
-Status: planning/Red in progress. Scope: add a sanitized static release risk register and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export behavior changes.
+Status: complete. Planning/Red checkpoint: `496cab8 docs: 规划 Phase 23 发布风险登记`. Implementation checkpoint: `579cfcb feat: 添加 Phase 23 发布风险登记`. Scope: add a sanitized static release risk register and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export behavior changes.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `63d76fb docs: 记录 Phase 22 发布交接包状态`.
@@ -1158,8 +1158,10 @@ Status: planning/Red in progress. Scope: add a sanitized static release risk reg
   - Evidence: added `docs/release/clawperch-v5-release-risk-register.json`, extended `scripts/generate_phase18_release_readiness_metadata.py` with `--include-risk`, regenerated `releaseReadiness.ts`, rendered `发布风险登记`, added `scripts/verify_phase23_release_risk_register.py`, added root `pnpm verify:phase23-release-risk-register-gate`, and documented Phase 23 in README.
 - [x] Run focused Phase 23 frontend tests.
   - Evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` passed with 18 tests.
-- [ ] Run final Phase 23/22/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
-- [ ] Commit Phase 23 implementation checkpoint.
+- [x] Run final Phase 23/22/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase23_release_risk_register.py -q`, `pnpm verify:phase23-release-risk-register-gate`, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 23 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 23 gate also ran Phase 22/21/20/19/18/17/16/15/14 upstream gates.
+- [x] Commit Phase 23 implementation checkpoint.
+  - Evidence: `579cfcb feat: 添加 Phase 23 发布风险登记`.
 
 Review: Phase 23 remains static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
 

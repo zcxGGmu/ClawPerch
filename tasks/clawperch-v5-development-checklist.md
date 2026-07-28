@@ -83,6 +83,8 @@ Current branch state:
 - Phase 19 Release Readiness History Snapshot is complete at `a282a4a feat: 添加 Phase 19 发布就绪历史快照`; review-fix checkpoint is `46513c4 fix: 修复 Phase 19 发布历史门禁边界`; planning/Red checkpoint is `c6b4cfd docs: 规划 Phase 19 发布就绪历史快照`. Scope: sanitized checked-in release-readiness history metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention behavior changes.
 - Phase 20 Release Readiness Review Checklist is complete at `4a9dada feat: 添加 Phase 20 发布就绪核对清单`; planning/Red checkpoint is `063fee8 docs: 规划 Phase 20 发布就绪核对清单`. Scope: sanitized checked-in release-readiness review metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention behavior changes.
 - Phase 21 Release Readiness Boundary Matrix is complete at `9a32f1a feat: 添加 Phase 21 发布边界矩阵`; planning/Red checkpoint is `e87917d docs: 规划 Phase 21 发布边界矩阵`. Scope: sanitized checked-in release-readiness boundary metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention behavior changes.
+- Phase 22 Release Handoff Packet is complete at `d8bc090 feat: 添加 Phase 22 发布交接包`; planning/Red checkpoint is `cbbc4d4 docs: 规划 Phase 22 发布交接包`; status handoff checkpoint is `63d76fb docs: 记录 Phase 22 发布交接包状态`. Scope: sanitized checked-in release handoff metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export behavior changes.
+- Phase 23 Release Risk Register is complete at `579cfcb feat: 添加 Phase 23 发布风险登记`; planning/Red checkpoint is `496cab8 docs: 规划 Phase 23 发布风险登记`. Scope: sanitized checked-in release risk metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export behavior changes.
 
 Completed:
 
@@ -1611,13 +1613,15 @@ Checklist:
   - Evidence: `496cab8 docs: 规划 Phase 23 发布风险登记`.
 - [x] Implement risk register JSON, generator extension, generated metadata, Settings risk UI, focused verifier, root package script, README documentation, and handoff doc checks.
   - Evidence: `docs/release/clawperch-v5-release-risk-register.json`, `scripts/generate_phase18_release_readiness_metadata.py --include-risk`, generated `releaseReadiness.ts`, Settings `发布风险登记`, `scripts/verify_phase23_release_risk_register.py`, root `pnpm verify:phase23-release-risk-register-gate`, and README Phase 23 docs.
-- [ ] Run final Phase 23/22/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
-- [ ] Commit Phase 23 implementation checkpoint.
+- [x] Run final Phase 23/22/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase23_release_risk_register.py -q`, `pnpm verify:phase23-release-risk-register-gate`, explicit Phase 13/12/11/10/9/8 gates, desktop typecheck, Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 23 gate also ran Phase 22/21/20/19/18/17/16/15/14 upstream gates.
+- [x] Commit Phase 23 implementation checkpoint.
+  - Evidence: `579cfcb feat: 添加 Phase 23 发布风险登记`.
 
 Phase 23 exit criteria:
 
-- [ ] `docs/release/clawperch-v5-release-risk-register.json` contains sanitized risk entries.
-- [ ] `releaseReadiness.ts` is reproducibly generated from the safety-gate index, history snapshot, review checklist, boundary matrix, handoff packet, and risk register.
-- [ ] Settings renders `发布风险登记` without runtime, export, upload, or gate-running actions.
-- [ ] `pnpm verify:phase23-release-risk-register-gate` passes and calls the upstream Phase 22 gate.
-- [ ] Phase 23 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
+- [x] `docs/release/clawperch-v5-release-risk-register.json` contains sanitized risk entries.
+- [x] `releaseReadiness.ts` is reproducibly generated from the safety-gate index, history snapshot, review checklist, boundary matrix, handoff packet, and risk register.
+- [x] Settings renders `发布风险登记` without runtime, export, upload, or gate-running actions.
+- [x] `pnpm verify:phase23-release-risk-register-gate` passes and calls the upstream Phase 22 gate.
+- [x] Phase 23 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
