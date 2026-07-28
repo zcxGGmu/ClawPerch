@@ -520,6 +520,20 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
               ))}
             </ul>
           </section>
+          <section aria-label="发布就绪决策摘要">
+            <h4>发布决策摘要</h4>
+            <p>{releaseReadiness.decisionCountLabel}</p>
+            <ul className="settings-panel__readiness-list">
+              {releaseReadiness.decisionItems.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.label}</strong>
+                  <span>{`决策状态 ${item.status}`}</span>
+                  <span>{item.rationale}</span>
+                  <code>{item.evidenceCommand}</code>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </section>
       <section className="settings-panel__sources" aria-label={copy.settings.sourcesTitle}>

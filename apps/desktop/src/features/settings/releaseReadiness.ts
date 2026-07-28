@@ -5,7 +5,8 @@
 // Source: docs/release/clawperch-v5-release-readiness-boundary-matrix.json.
 // Source: docs/release/clawperch-v5-release-handoff-packet.json.
 // Source: docs/release/clawperch-v5-release-risk-register.json.
-// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk`.
+// Source: docs/release/clawperch-v5-release-decision-summary.json.
+// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision`.
 
 export interface ReleaseReadinessGate {
   phase: number;
@@ -56,6 +57,14 @@ export interface ReleaseReadinessRiskItem {
   evidenceCommand: string;
 }
 
+export interface ReleaseReadinessDecisionItem {
+  id: string;
+  label: string;
+  status: string;
+  rationale: string;
+  evidenceCommand: string;
+}
+
 export interface ReleaseReadinessStatus {
   title: string;
   body: string;
@@ -81,12 +90,17 @@ export interface ReleaseReadinessStatus {
   riskSchemaVersion: string;
   riskUpdatedAt: string;
   riskCountLabel: string;
+  decisionSchemaVersion: string;
+  decisionUpdatedAt: string;
+  decisionLabel: string;
+  decisionCountLabel: string;
   gates: ReleaseReadinessGate[];
   historyEntries: ReleaseReadinessHistoryEntry[];
   reviewItems: ReleaseReadinessReviewItem[];
   boundaryItems: ReleaseReadinessBoundaryItem[];
   handoffItems: ReleaseReadinessHandoffItem[];
   riskItems: ReleaseReadinessRiskItem[];
+  decisionItems: ReleaseReadinessDecisionItem[];
   blockedScopes: string[];
   redactionFlags: string[];
 }
@@ -116,6 +130,10 @@ export const releaseReadiness: ReleaseReadinessStatus = {
   riskSchemaVersion: "clawperch.release-risk-register.v1",
   riskUpdatedAt: "2026-07-28",
   riskCountLabel: "风险登记 6 项",
+  decisionSchemaVersion: "clawperch.release-decision-summary.v1",
+  decisionUpdatedAt: "2026-07-28",
+  decisionLabel: "release-candidate-ready-for-review",
+  decisionCountLabel: "决策摘要 5 项",
   gates: [
     {
       phase: 16,
@@ -439,6 +457,43 @@ export const releaseReadiness: ReleaseReadinessStatus = {
       riskStatement: "A release handoff could accidentally become an export, archive, or upload workflow.",
       mitigation: "Keep handoff and risk metadata static, repository-relative, and read-only.",
       evidenceCommand: "pnpm verify:phase22-release-handoff-packet-gate",
+    },
+  ],
+  decisionItems: [
+    {
+      id: "gate-chain-green",
+      label: "Safety gate chain remains green",
+      status: "ready",
+      rationale: "The current Phase 23 gate covers Phase 22 through Phase 14 upstream gates and explicit Phase 13 through Phase 8 gates.",
+      evidenceCommand: "pnpm verify:phase23-release-risk-register-gate",
+    },
+    {
+      id: "risk-register-reviewed",
+      label: "Release risk register reviewed",
+      status: "ready",
+      rationale: "Known release risks remain visible as sanitized checked-in metadata and are mapped to safe evidence labels.",
+      evidenceCommand: "pnpm verify:phase23-release-risk-register-gate",
+    },
+    {
+      id: "handoff-artifacts-ready",
+      label: "Handoff artifacts remain ready",
+      status: "ready",
+      rationale: "Release notes, manual QA, gate index, history, review, boundary, and startup handoff paths remain checked in and repository-relative.",
+      evidenceCommand: "pnpm verify:phase22-release-handoff-packet-gate",
+    },
+    {
+      id: "blocked-scopes-unchanged",
+      label: "Blocked scopes remain unchanged",
+      status: "bounded",
+      rationale: "Runtime, source, command, scanner, retention, CI artifact, export, and archive boundaries remain blocked or read-only.",
+      evidenceCommand: "pnpm verify:phase21-release-boundary-matrix-gate",
+    },
+    {
+      id: "manual-qa-bounded",
+      label: "Manual QA remains bounded",
+      status: "bounded",
+      rationale: "MVP release verification remains bounded to checked-in QA, fixture behavior, packaging smoke, and sensitive-marker scans.",
+      evidenceCommand: "pnpm verify:v5-release",
     },
   ],
   blockedScopes: [

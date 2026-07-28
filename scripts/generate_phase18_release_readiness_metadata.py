@@ -13,6 +13,7 @@ REVIEW = ROOT / "docs" / "release" / "clawperch-v5-release-readiness-review.json
 BOUNDARY = ROOT / "docs" / "release" / "clawperch-v5-release-readiness-boundary-matrix.json"
 HANDOFF = ROOT / "docs" / "release" / "clawperch-v5-release-handoff-packet.json"
 RISK = ROOT / "docs" / "release" / "clawperch-v5-release-risk-register.json"
+DECISION = ROOT / "docs" / "release" / "clawperch-v5-release-decision-summary.json"
 OUTPUT = ROOT / "apps" / "desktop" / "src" / "features" / "settings" / "releaseReadiness.ts"
 
 GENERATED_BY = "scripts/generate_phase18_release_readiness_metadata.py"
@@ -22,6 +23,7 @@ REVIEW_SCHEMA_VERSION = "clawperch.release-readiness-review.v1"
 BOUNDARY_SCHEMA_VERSION = "clawperch.release-readiness-boundary-matrix.v1"
 HANDOFF_SCHEMA_VERSION = "clawperch.release-handoff-packet.v1"
 RISK_SCHEMA_VERSION = "clawperch.release-risk-register.v1"
+DECISION_SCHEMA_VERSION = "clawperch.release-decision-summary.v1"
 
 GATE_LABELS = {
     "phase16-safety-index": "Phase 16 / Safety gate index",
@@ -148,6 +150,22 @@ EXPECTED_RISK_COMMANDS = [
     "pnpm verify:phase22-release-handoff-packet-gate",
 ]
 EXPECTED_RISK_SEVERITIES = ["medium", "high", "high", "high", "medium", "medium"]
+
+EXPECTED_DECISION_IDS = [
+    "gate-chain-green",
+    "risk-register-reviewed",
+    "handoff-artifacts-ready",
+    "blocked-scopes-unchanged",
+    "manual-qa-bounded",
+]
+EXPECTED_DECISION_COMMANDS = [
+    "pnpm verify:phase23-release-risk-register-gate",
+    "pnpm verify:phase23-release-risk-register-gate",
+    "pnpm verify:phase22-release-handoff-packet-gate",
+    "pnpm verify:phase21-release-boundary-matrix-gate",
+    "pnpm verify:v5-release",
+]
+EXPECTED_DECISION_STATUSES = ["ready", "ready", "ready", "bounded", "bounded"]
 
 
 def js(value: str) -> str:
@@ -435,6 +453,71 @@ def read_risk(
     return risk
 
 
+def read_decision(
+    index: dict[str, Any],
+    history: dict[str, Any],
+    review: dict[str, Any],
+    boundary: dict[str, Any],
+    handoff: dict[str, Any],
+    risk: dict[str, Any],
+) -> dict[str, Any]:
+    decision = json.loads(DECISION.read_text(encoding="utf-8"))
+    if not isinstance(decision, dict):
+        raise AssertionError("Release decision summary must be a JSON object")
+    if decision.get("schemaVersion") != DECISION_SCHEMA_VERSION:
+        raise AssertionError("Release decision summary schema version mismatch")
+    if decision.get("generatedFrom") != [
+        "docs/release/clawperch-v5-safety-gate-index.json",
+        "docs/release/clawperch-v5-release-readiness-history.json",
+        "docs/release/clawperch-v5-release-readiness-review.json",
+        "docs/release/clawperch-v5-release-readiness-boundary-matrix.json",
+        "docs/release/clawperch-v5-release-handoff-packet.json",
+        "docs/release/clawperch-v5-release-risk-register.json",
+        "docs/release/clawperch-v5-mvp-release-notes.md",
+        "docs/release/clawperch-v5-mvp-qa.md",
+    ]:
+        raise AssertionError("Release decision summary generatedFrom mismatch")
+    if not isinstance(decision.get("updatedAt"), str):
+        raise AssertionError("Release decision summary must include updatedAt")
+    if decision.get("decision") != "release-candidate-ready-for-review":
+        raise AssertionError("Release decision summary decision mismatch")
+    for label, source in [
+        ("safety index", index),
+        ("history snapshot", history),
+        ("review checklist", review),
+        ("boundary matrix", boundary),
+        ("handoff packet", handoff),
+        ("risk register", risk),
+    ]:
+        if decision.get("blockedScopes") != source.get("blockedScopes"):
+            raise AssertionError(f"Release decision summary blocked scopes must match {label}")
+        if decision.get("redaction") != source.get("redaction"):
+            raise AssertionError(f"Release decision summary redaction flags must match {label}")
+
+    items = decision.get("items")
+    if not isinstance(items, list):
+        raise AssertionError("Release decision summary items must be a list")
+    ids = [item.get("id") for item in items if isinstance(item, dict)]
+    commands = [item.get("evidenceCommand") for item in items if isinstance(item, dict)]
+    statuses = [item.get("status") for item in items if isinstance(item, dict)]
+    if ids != EXPECTED_DECISION_IDS:
+        raise AssertionError(f"Release decision summary item order mismatch: {ids}")
+    if commands != EXPECTED_DECISION_COMMANDS:
+        raise AssertionError(f"Release decision summary command mismatch: {commands}")
+    if statuses != EXPECTED_DECISION_STATUSES:
+        raise AssertionError(f"Release decision summary status mismatch: {statuses}")
+    for item in items:
+        if not isinstance(item, dict):
+            raise AssertionError("Release decision summary items must be objects")
+        for key in ["id", "label", "status", "rationale", "evidenceCommand"]:
+            if key not in item:
+                raise AssertionError(f"Release decision summary item missing {key}")
+        command = item.get("evidenceCommand")
+        if not isinstance(command, str) or not command.startswith("pnpm verify:"):
+            raise AssertionError("Release decision summary evidence commands must be pnpm verify labels")
+    return decision
+
+
 def gate_rows(index: dict[str, Any]) -> list[dict[str, Any]]:
     gates = index.get("gates")
     if not isinstance(gates, list) or not gates:
@@ -597,6 +680,24 @@ def render_risk_array(items: list[dict[str, Any]]) -> list[str]:
     return lines
 
 
+def render_decision_array(items: list[dict[str, Any]]) -> list[str]:
+    lines = ["  decisionItems: ["]
+    for item in items:
+        lines.extend(
+            [
+                "    {",
+                f"      id: {js(str(item['id']))},",
+                f"      label: {js(str(item['label']))},",
+                f"      status: {js(str(item['status']))},",
+                f"      rationale: {js(str(item['rationale']))},",
+                f"      evidenceCommand: {js(str(item['evidenceCommand']))},",
+                "    },",
+            ]
+        )
+    lines.append("  ],")
+    return lines
+
+
 def render_metadata(
     index: dict[str, Any],
     history: dict[str, Any] | None = None,
@@ -604,6 +705,7 @@ def render_metadata(
     boundary: dict[str, Any] | None = None,
     handoff: dict[str, Any] | None = None,
     risk: dict[str, Any] | None = None,
+    decision: dict[str, Any] | None = None,
 ) -> str:
     gates = gate_rows(index)
     latest_phase = gates[0]["phase"]
@@ -612,6 +714,7 @@ def render_metadata(
     boundary_items = boundary["items"] if boundary is not None else []
     handoff_items = handoff["items"] if handoff is not None else []
     risk_items = risk["items"] if risk is not None else []
+    decision_items = decision["items"] if decision is not None else []
     command_mode = " --include-history --include-review" if review is not None else ""
     if boundary is not None:
         command_mode = " --include-history --include-review --include-boundary"
@@ -620,6 +723,11 @@ def render_metadata(
     if risk is not None:
         command_mode = (
             " --include-history --include-review --include-boundary --include-handoff --include-risk"
+        )
+    if decision is not None:
+        command_mode = (
+            " --include-history --include-review --include-boundary "
+            "--include-handoff --include-risk --include-decision"
         )
     if history is not None and review is None:
         command_mode = " --include-history"
@@ -649,6 +757,11 @@ def render_metadata(
         *(
             ["// Source: docs/release/clawperch-v5-release-risk-register.json."]
             if risk is not None
+            else []
+        ),
+        *(
+            ["// Source: docs/release/clawperch-v5-release-decision-summary.json."]
+            if decision is not None
             else []
         ),
         *(
@@ -742,6 +855,20 @@ def render_metadata(
             if risk is not None
             else []
         ),
+        *(
+            [
+                "export interface ReleaseReadinessDecisionItem {",
+                "  id: string;",
+                "  label: string;",
+                "  status: string;",
+                "  rationale: string;",
+                "  evidenceCommand: string;",
+                "}",
+                "",
+            ]
+            if decision is not None
+            else []
+        ),
         "export interface ReleaseReadinessStatus {",
         "  title: string;",
         "  body: string;",
@@ -797,12 +924,23 @@ def render_metadata(
             if risk is not None
             else []
         ),
+        *(
+            [
+                "  decisionSchemaVersion: string;",
+                "  decisionUpdatedAt: string;",
+                "  decisionLabel: string;",
+                "  decisionCountLabel: string;",
+            ]
+            if decision is not None
+            else []
+        ),
         "  gates: ReleaseReadinessGate[];",
         *(["  historyEntries: ReleaseReadinessHistoryEntry[];"] if history is not None else []),
         *(["  reviewItems: ReleaseReadinessReviewItem[];"] if review is not None else []),
         *(["  boundaryItems: ReleaseReadinessBoundaryItem[];"] if boundary is not None else []),
         *(["  handoffItems: ReleaseReadinessHandoffItem[];"] if handoff is not None else []),
         *(["  riskItems: ReleaseReadinessRiskItem[];"] if risk is not None else []),
+        *(["  decisionItems: ReleaseReadinessDecisionItem[];"] if decision is not None else []),
         "  blockedScopes: string[];",
         "  redactionFlags: string[];",
         "}",
@@ -862,12 +1000,23 @@ def render_metadata(
             if risk is not None
             else []
         ),
+        *(
+            [
+                f"  decisionSchemaVersion: {js(str(decision['schemaVersion']))},",
+                f"  decisionUpdatedAt: {js(str(decision['updatedAt']))},",
+                f"  decisionLabel: {js(str(decision['decision']))},",
+                f"  decisionCountLabel: {js(f'决策摘要 {len(decision_items)} 项')},",
+            ]
+            if decision is not None
+            else []
+        ),
         *render_gate_array(gates),
         *(render_history_array(history_entries) if history is not None else []),
         *(render_review_array(review_items) if review is not None else []),
         *(render_boundary_array(boundary_items) if boundary is not None else []),
         *(render_handoff_array(handoff_items) if handoff is not None else []),
         *(render_risk_array(risk_items) if risk is not None else []),
+        *(render_decision_array(decision_items) if decision is not None else []),
         *render_array("blockedScopes", blocked_scope_labels(index)),
         *render_array("redactionFlags", redaction_labels(index)),
         "};",
@@ -1001,6 +1150,28 @@ def verify_risk_metadata(risk: dict[str, Any], text: str) -> None:
         raise AssertionError(f"Phase 23 generated metadata is missing token(s): {', '.join(missing)}")
 
 
+def verify_decision_metadata(decision: dict[str, Any], text: str) -> None:
+    decision_count_label = f"决策摘要 {len(decision['items'])} 项"
+    expected_tokens = [
+        "Source: docs/release/clawperch-v5-release-decision-summary.json",
+        "ReleaseReadinessDecisionItem",
+        "decisionSchemaVersion",
+        "decisionUpdatedAt",
+        "decisionLabel",
+        "decisionCountLabel",
+        f"decisionSchemaVersion: {js(str(decision['schemaVersion']))}",
+        f"decisionUpdatedAt: {js(str(decision['updatedAt']))}",
+        f"decisionLabel: {js(str(decision['decision']))}",
+        f"decisionCountLabel: {js(decision_count_label)}",
+        *[f"id: {js(str(item['id']))}" for item in decision["items"]],
+        *[f"label: {js(str(item['label']))}" for item in decision["items"]],
+        *[f"evidenceCommand: {js(str(item['evidenceCommand']))}" for item in decision["items"]],
+    ]
+    missing = [token for token in expected_tokens if token not in text]
+    if missing:
+        raise AssertionError(f"Phase 24 generated metadata is missing token(s): {', '.join(missing)}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate Settings release-readiness static metadata.")
     parser.add_argument("--check", action="store_true", help="Fail when generated metadata differs from the file.")
@@ -1029,6 +1200,11 @@ def main() -> int:
         action="store_true",
         help="Include the optional Phase 23 release risk register.",
     )
+    parser.add_argument(
+        "--include-decision",
+        action="store_true",
+        help="Include the optional Phase 24 release decision summary.",
+    )
     args = parser.parse_args()
     if args.include_review and not args.include_history:
         raise SystemExit("--include-review requires --include-history")
@@ -1038,6 +1214,11 @@ def main() -> int:
         raise SystemExit("--include-handoff requires --include-history --include-review --include-boundary")
     if args.include_risk and not args.include_handoff:
         raise SystemExit("--include-risk requires --include-history --include-review --include-boundary --include-handoff")
+    if args.include_decision and not args.include_risk:
+        raise SystemExit(
+            "--include-decision requires --include-history --include-review "
+            "--include-boundary --include-handoff --include-risk"
+        )
 
     index = read_index()
     history = read_history(index) if args.include_history else None
@@ -1061,7 +1242,17 @@ def main() -> int:
         and handoff is not None
         else None
     )
-    rendered = render_metadata(index, history, review, boundary, handoff, risk)
+    decision = (
+        read_decision(index, history, review, boundary, handoff, risk)
+        if args.include_decision
+        and history is not None
+        and review is not None
+        and boundary is not None
+        and handoff is not None
+        and risk is not None
+        else None
+    )
+    rendered = render_metadata(index, history, review, boundary, handoff, risk, decision)
     if args.check:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.is_file() else ""
         if not args.include_history:
@@ -1100,15 +1291,30 @@ def main() -> int:
                 "Phase 20 review, Phase 21 boundary matrix, and Phase 22 handoff packet is synchronized."
             )
             return 0
+        if not args.include_decision and risk is not None:
+            verify_base_metadata(index, current)
+            verify_history_metadata(history, current)
+            verify_review_metadata(review, current)
+            verify_boundary_metadata(boundary, current)
+            verify_handoff_metadata(handoff, current)
+            verify_risk_metadata(risk, current)
+            print(
+                "Phase 18 release-readiness metadata with Phase 19 history, "
+                "Phase 20 review, Phase 21 boundary matrix, Phase 22 handoff packet, "
+                "and Phase 23 risk register is synchronized."
+            )
+            return 0
         if current != rendered:
             raise SystemExit(
                 "releaseReadiness.ts is out of sync; run the Phase 18 metadata generator "
-                "with --include-history --include-review --include-boundary --include-handoff --include-risk."
+                "with --include-history --include-review --include-boundary "
+                "--include-handoff --include-risk --include-decision."
             )
+        verify_decision_metadata(decision, current)
         print(
             "Phase 18 release-readiness metadata with Phase 19 history, "
             "Phase 20 review, Phase 21 boundary matrix, Phase 22 handoff packet, "
-            "and Phase 23 risk register is synchronized."
+            "Phase 23 risk register, and Phase 24 decision summary is synchronized."
         )
         return 0
 

@@ -191,6 +191,16 @@ The Phase 23 gate proves Settings renders a static release risk register generat
 
 Phase 23 risk rendering is explicit: run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk` or `--include-history --include-review --include-boundary --include-handoff --include-risk --check` for the full Settings metadata. The Phase 18 base `--check` path, Phase 19 `--include-history --check` path, Phase 20 `--include-history --include-review --check` path, Phase 21 `--include-history --include-review --include-boundary --check` path, and Phase 22 `--include-history --include-review --include-boundary --include-handoff --check` path remain independent from the optional Phase 23 risk register.
 
+### Phase 24 Release Decision Summary
+
+```bash
+pnpm verify:phase24-release-decision-summary-gate
+```
+
+The Phase 24 gate proves Settings renders a static release decision summary generated from checked-in release metadata, the Phase 16 safety-gate index, the Phase 19 history snapshot, the Phase 20 review checklist, the Phase 21 boundary matrix, the Phase 22 handoff packet, the Phase 23 risk register, release notes, and manual QA checklist. It remains static and read-only: it does not enable logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, file export, archive creation, or runtime capability.
+
+Phase 24 decision rendering is explicit: run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision` or `--include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --check` for the full Settings metadata. The Phase 18 base `--check` path, Phase 19 `--include-history --check` path, Phase 20 `--include-history --include-review --check` path, Phase 21 `--include-history --include-review --include-boundary --check` path, Phase 22 `--include-history --include-review --include-boundary --include-handoff --check` path, and Phase 23 `--include-history --include-review --include-boundary --include-handoff --include-risk --check` path remain independent from the optional Phase 24 decision summary.
+
 ### Frontend Fixture Verification
 
 ```bash

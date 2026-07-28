@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "clawperch.release-decision-summary.v1",
+  "generatedFrom": [
+    "docs/release/clawperch-v5-safety-gate-index.json",
+    "docs/release/clawperch-v5-release-readiness-history.json",
+    "docs/release/clawperch-v5-release-readiness-review.json",
+    "docs/release/clawperch-v5-release-readiness-boundary-matrix.json",
+    "docs/release/clawperch-v5-release-handoff-packet.json",
+    "docs/release/clawperch-v5-release-risk-register.json",
+    "docs/release/clawperch-v5-mvp-release-notes.md",
+    "docs/release/clawperch-v5-mvp-qa.md"
+  ],
+  "updatedAt": "2026-07-28",
+  "decision": "release-candidate-ready-for-review",
+  "items": [
+    {
+      "id": "gate-chain-green",
+      "label": "Safety gate chain remains green",
+      "status": "ready",
+      "rationale": "The current Phase 23 gate covers Phase 22 through Phase 14 upstream gates and explicit Phase 13 through Phase 8 gates.",
+      "evidenceCommand": "pnpm verify:phase23-release-risk-register-gate"
+    },
+    {
+      "id": "risk-register-reviewed",
+      "label": "Release risk register reviewed",
+      "status": "ready",
+      "rationale": "Known release risks remain visible as sanitized checked-in metadata and are mapped to safe evidence labels.",
+      "evidenceCommand": "pnpm verify:phase23-release-risk-register-gate"
+    },
+    {
+      "id": "handoff-artifacts-ready",
+      "label": "Handoff artifacts remain ready",
+      "status": "ready",
+      "rationale": "Release notes, manual QA, gate index, history, review, boundary, and startup handoff paths remain checked in and repository-relative.",
+      "evidenceCommand": "pnpm verify:phase22-release-handoff-packet-gate"
+    },
+    {
+      "id": "blocked-scopes-unchanged",
+      "label": "Blocked scopes remain unchanged",
+      "status": "bounded",
+      "rationale": "Runtime, source, command, scanner, retention, CI artifact, export, and archive boundaries remain blocked or read-only.",
+      "evidenceCommand": "pnpm verify:phase21-release-boundary-matrix-gate"
+    },
+    {
+      "id": "manual-qa-bounded",
+      "label": "Manual QA remains bounded",
+      "status": "bounded",
+      "rationale": "MVP release verification remains bounded to checked-in QA, fixture behavior, packaging smoke, and sensitive-marker scans.",
+      "evidenceCommand": "pnpm verify:v5-release"
+    }
+  ],
+  "blockedScopes": {
+    "logsIngestion": "blocked",
+    "localGuardedMutations": "blocked",
+    "dangerousCommands": "blocked",
+    "broadScannerAccess": "blocked",
+    "newRetentionBehavior": "blocked",
+    "rawProviderPayloadPersistence": "blocked",
+    "rawCommandOutputRetention": "blocked",
+    "ciArtifactUpload": "blocked"
+  },
+  "redaction": {
+    "rawCommandOutputRetained": false,
+    "rawProviderPayloadRetained": false,
+    "localPathsRetained": false,
+    "promptsRetained": false,
+    "logsRetained": false,
+    "adapterStdoutStderrRetained": false,
+    "scannerFileContentsRetained": false
+  }
+}

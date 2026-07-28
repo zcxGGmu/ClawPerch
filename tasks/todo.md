@@ -1188,10 +1188,13 @@ Status: planning and Red tests in progress. Scope: add a sanitized static releas
 - [x] Run planning-doc checks before checkpoint commit.
   - Evidence: placeholder scan over ADR 0021, Phase 24 spec, and Phase 24 plan passed; `git diff --check` passed.
 - [x] Commit the Phase 24 planning and Red-test checkpoint.
-  - Evidence: `2da4f77 docs: 规划 Phase 24 发布决策摘要`.
-- [ ] Implement decision summary JSON, generator extension, generated metadata, Settings decision summary UI, focused verifier, root package script, README documentation, and handoff doc checks.
-- [ ] Run focused Phase 24 frontend tests.
-- [ ] Run final Phase 24/23/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+  - Evidence: `9a1a661 docs: 规划 Phase 24 发布决策摘要`.
+- [x] Implement decision summary JSON, generator extension, generated metadata, Settings decision summary UI, focused verifier, root package script, README documentation, and handoff doc checks.
+  - Evidence: added `docs/release/clawperch-v5-release-decision-summary.json`, extended `scripts/generate_phase18_release_readiness_metadata.py` with `--include-decision`, regenerated `releaseReadiness.ts`, rendered `发布决策摘要`, added `scripts/verify_phase24_release_decision_summary.py`, added root `pnpm verify:phase24-release-decision-summary-gate`, and documented Phase 24 in README.
+- [x] Run focused Phase 24 frontend tests.
+  - Evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` passed with 19 tests.
+- [x] Run final Phase 24/23/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase24_release_decision_summary.py -q`, `pnpm verify:phase24-release-decision-summary-gate`, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 24 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 24 gate also ran Phase 23/22/21/20/19/18/17/16/15/14 upstream gates.
 - [ ] Commit Phase 24 implementation checkpoint.
 
 Review: Phase 24 must remain static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
