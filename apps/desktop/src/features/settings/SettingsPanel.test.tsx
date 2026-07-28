@@ -303,8 +303,13 @@ describe("SettingsPanel", () => {
     expect(screen.getByText("发布核对 5 项")).toBeInTheDocument();
     expect(screen.getByText("确认当前安全门禁链仍然同步")).toBeInTheDocument();
     expect(screen.getByText("确认状态交接和启动提示保持最新")).toBeInTheDocument();
+    expect(screen.getByText("发布边界矩阵")).toBeInTheDocument();
+    expect(screen.getByText("边界矩阵 6 项")).toBeInTheDocument();
+    expect(screen.getByText("Fixture mode deterministic")).toBeInTheDocument();
+    expect(screen.getByText("Command Broker dangerous commands blocked")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行安全门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行历史门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行核对门禁" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "运行边界门禁" })).not.toBeInTheDocument();
   });
 });

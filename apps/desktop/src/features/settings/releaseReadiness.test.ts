@@ -165,4 +165,32 @@ describe("releaseReadiness generated metadata", () => {
       }),
     );
   });
+
+  it("records sanitized release-readiness boundary matrix provenance", () => {
+    expect(releaseReadiness.boundarySchemaVersion).toBe(
+      "clawperch.release-readiness-boundary-matrix.v1",
+    );
+    expect(releaseReadiness.boundaryCountLabel).toBe("边界矩阵 6 项");
+    expect(releaseReadiness.boundaryItems.map((item) => item.id)).toEqual([
+      "fixture-determinism",
+      "local-scanner-boundary",
+      "command-broker-boundary",
+      "raw-payload-boundary",
+      "release-metadata-boundary",
+      "ci-artifact-boundary",
+    ]);
+    expect(releaseReadiness.boundaryItems[0]).toEqual(
+      expect.objectContaining({
+        label: "Fixture mode deterministic",
+        blockedState: "real providers disabled by default",
+        evidenceCommand: "pnpm verify:phase8-release-gate",
+      }),
+    );
+    expect(releaseReadiness.boundaryItems[2]).toEqual(
+      expect.objectContaining({
+        label: "Command Broker dangerous commands blocked",
+        evidenceCommand: "pnpm verify:phase16-safety-index-gate",
+      }),
+    );
+  });
 });

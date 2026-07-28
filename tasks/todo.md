@@ -1062,6 +1062,34 @@ Status: complete. Planning/Red checkpoint: `063fee8 docs: 规划 Phase 20 发布
 
 Review: Phase 20 remains static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
 
+## Phase 21 Release Readiness Boundary Matrix Checkpoint
+
+Status: planning/Red complete. Planning/Red checkpoint: not committed yet. Implementation checkpoint: not started. Scope: add a sanitized static release-readiness boundary matrix and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention behavior changes.
+
+- [x] Confirm startup git status, current branch, and latest status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `fd2ebed docs: 记录 Phase 20 发布就绪核对清单状态`.
+- [x] Review project lessons, todo, V5 checklist, next-startup prompt, requested Phase 8-20 specs/plans, ADR 0001-0017, Phase 20 generated metadata, SettingsPanel, and README gate docs.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative.
+- [x] Choose the next low-risk post-MVP slice.
+  - Evidence: selected Phase 21 Release Readiness Boundary Matrix because it adds sanitized checked-in boundary metadata and a read-only Settings summary without expanding runtime/source/command/scanner/retention capability.
+- [x] Write ADR 0018.
+  - Evidence: `docs/architecture/adr-0018-release-readiness-boundary-matrix.md`.
+- [x] Write Phase 21 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-28-clawperch-v5-release-readiness-boundary-matrix-design.md`.
+- [x] Write Phase 21 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-28-clawperch-v5-phase21-release-readiness-boundary-matrix.md`.
+- [x] Add Phase 21 Red tests before implementation.
+  - Evidence: `releaseReadiness.test.ts` expects generated boundary fields; `SettingsPanel.test.tsx` expects the `发布边界矩阵` section; `scripts/tests/test_phase21_release_readiness_boundary_matrix.py` runs the future Phase 21 verifier.
+- [x] Run the Phase 21 Red tests and confirm expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.boundarySchemaVersion` was `undefined` and Settings did not render `发布边界矩阵`; `python3 -m pytest scripts/tests/test_phase21_release_readiness_boundary_matrix.py -q` failed because `scripts/verify_phase21_release_readiness_boundary_matrix.py` does not exist.
+- [ ] Commit Phase 21 planning/Red checkpoint.
+- [ ] Implement Phase 21 boundary matrix JSON, generator extension, generated metadata, Settings boundary matrix UI, verifier, package script, README docs, and handoff docs.
+- [ ] Run final Phase 21/20/19/18/17/16/15/14/13/12/11/10/9/8 gates.
+- [ ] Commit Phase 21 implementation checkpoint.
+- [ ] Commit final Phase 21 status handoff.
+
+Review: pending implementation and verification.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.

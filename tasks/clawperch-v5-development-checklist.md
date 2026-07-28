@@ -1498,3 +1498,39 @@ Phase 20 exit criteria:
 - [x] Settings renders `发布核对清单` without runtime actions.
 - [x] `pnpm verify:phase20-release-readiness-review-gate` passes and calls the upstream Phase 19 gate.
 - [x] Phase 20 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+
+## Phase 21: Release Readiness Boundary Matrix
+
+Goal: generate a sanitized checked-in release-readiness boundary matrix and render it in Settings as static read-only metadata.
+
+Dependencies:
+
+- Phase 20 Release Readiness Review Checklist complete.
+- Current latest status commit confirmed with `git status --short --branch`, `git branch --show-current`, and `git log -1 --oneline`.
+
+Checklist:
+
+- [x] Select Phase 21 scope after Phase 20 completion.
+  - Evidence: selected a static release boundary matrix because Phase 20 says what to review but does not show allowed/blocked operating boundaries as a compact matrix.
+- [x] Create ADR 0018.
+  - Evidence: `docs/architecture/adr-0018-release-readiness-boundary-matrix.md`.
+- [x] Create the Phase 21 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-28-clawperch-v5-release-readiness-boundary-matrix-design.md`.
+- [x] Create the Phase 21 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-28-clawperch-v5-phase21-release-readiness-boundary-matrix.md`.
+- [x] Start Phase 21 with Red frontend and pytest checks before implementation.
+  - Evidence: `releaseReadiness.test.ts`, `SettingsPanel.test.tsx`, and `scripts/tests/test_phase21_release_readiness_boundary_matrix.py` now expect the future boundary matrix.
+- [x] Run Phase 21 Red tests and record expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.boundarySchemaVersion` was `undefined` and Settings did not render `发布边界矩阵`; `python3 -m pytest scripts/tests/test_phase21_release_readiness_boundary_matrix.py -q` failed because `scripts/verify_phase21_release_readiness_boundary_matrix.py` does not exist.
+- [ ] Commit the Phase 21 planning and Red-test checkpoint.
+- [ ] Implement boundary matrix JSON, generator extension, generated metadata, Settings boundary matrix UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [ ] Run final Phase 21/20/19/18/17/16/15/14/13/12/11/10/9/8 gates.
+- [ ] Commit Phase 21 implementation checkpoint.
+
+Phase 21 exit criteria:
+
+- [ ] `docs/release/clawperch-v5-release-readiness-boundary-matrix.json` contains sanitized boundary matrix entries.
+- [ ] `releaseReadiness.ts` is reproducibly generated from the safety-gate index, history snapshot, review checklist, and boundary matrix.
+- [ ] Settings renders `发布边界矩阵` without runtime actions.
+- [ ] `pnpm verify:phase21-release-boundary-matrix-gate` passes and calls the upstream Phase 20 gate.
+- [ ] Phase 21 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
