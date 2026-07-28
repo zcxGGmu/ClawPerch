@@ -85,6 +85,7 @@ Current branch state:
 - Phase 21 Release Readiness Boundary Matrix is complete at `9a32f1a feat: 添加 Phase 21 发布边界矩阵`; planning/Red checkpoint is `e87917d docs: 规划 Phase 21 发布边界矩阵`. Scope: sanitized checked-in release-readiness boundary metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention behavior changes.
 - Phase 22 Release Handoff Packet is complete at `d8bc090 feat: 添加 Phase 22 发布交接包`; planning/Red checkpoint is `cbbc4d4 docs: 规划 Phase 22 发布交接包`; status handoff checkpoint is `63d76fb docs: 记录 Phase 22 发布交接包状态`. Scope: sanitized checked-in release handoff metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export behavior changes.
 - Phase 23 Release Risk Register is complete at `579cfcb feat: 添加 Phase 23 发布风险登记`; planning/Red checkpoint is `496cab8 docs: 规划 Phase 23 发布风险登记`. Scope: sanitized checked-in release risk metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export behavior changes.
+- Phase 24 Release Decision Summary is complete at `d3ca45f feat: 添加 Phase 24 发布决策摘要`; planning/Red checkpoint is `9a1a661 docs: 规划 Phase 24 发布决策摘要`. Scope: sanitized checked-in release decision metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export behavior changes.
 
 Completed:
 
@@ -1657,7 +1658,8 @@ Checklist:
   - Evidence: added `docs/release/clawperch-v5-release-decision-summary.json`, extended `scripts/generate_phase18_release_readiness_metadata.py` with `--include-decision`, regenerated `releaseReadiness.ts`, rendered `发布决策摘要`, added `scripts/verify_phase24_release_decision_summary.py`, added root `pnpm verify:phase24-release-decision-summary-gate`, and documented Phase 24 in README.
 - [x] Run final Phase 24/23/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
   - Evidence: `python3 -m pytest scripts/tests/test_phase24_release_decision_summary.py -q`, `pnpm verify:phase24-release-decision-summary-gate`, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 24 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 24 gate also ran Phase 23/22/21/20/19/18/17/16/15/14 upstream gates.
-- [ ] Commit Phase 24 implementation checkpoint.
+- [x] Commit Phase 24 implementation checkpoint.
+  - Evidence: `d3ca45f feat: 添加 Phase 24 发布决策摘要`.
 
 Phase 24 exit criteria:
 
