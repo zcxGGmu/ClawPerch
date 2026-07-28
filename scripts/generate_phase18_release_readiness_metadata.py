@@ -11,6 +11,7 @@ INDEX = ROOT / "docs" / "release" / "clawperch-v5-safety-gate-index.json"
 HISTORY = ROOT / "docs" / "release" / "clawperch-v5-release-readiness-history.json"
 REVIEW = ROOT / "docs" / "release" / "clawperch-v5-release-readiness-review.json"
 BOUNDARY = ROOT / "docs" / "release" / "clawperch-v5-release-readiness-boundary-matrix.json"
+HANDOFF = ROOT / "docs" / "release" / "clawperch-v5-release-handoff-packet.json"
 OUTPUT = ROOT / "apps" / "desktop" / "src" / "features" / "settings" / "releaseReadiness.ts"
 
 GENERATED_BY = "scripts/generate_phase18_release_readiness_metadata.py"
@@ -18,6 +19,7 @@ SYNC_MODE_LABEL = "静态同步版本 clawperch.release-readiness.generated.v1"
 HISTORY_SCHEMA_VERSION = "clawperch.release-readiness-history.v1"
 REVIEW_SCHEMA_VERSION = "clawperch.release-readiness-review.v1"
 BOUNDARY_SCHEMA_VERSION = "clawperch.release-readiness-boundary-matrix.v1"
+HANDOFF_SCHEMA_VERSION = "clawperch.release-handoff-packet.v1"
 
 GATE_LABELS = {
     "phase16-safety-index": "Phase 16 / Safety gate index",
@@ -97,6 +99,34 @@ EXPECTED_BOUNDARY_COMMANDS = [
     "pnpm verify:sensitive",
     "pnpm verify:phase20-release-readiness-review-gate",
     "pnpm verify:phase13-ci-safety-refresh-gate",
+]
+
+EXPECTED_HANDOFF_IDS = [
+    "release-notes",
+    "manual-qa-checklist",
+    "safety-gate-index",
+    "release-history",
+    "release-review-checklist",
+    "boundary-matrix",
+    "startup-handoff",
+]
+EXPECTED_HANDOFF_PATHS = [
+    "docs/release/clawperch-v5-mvp-release-notes.md",
+    "docs/release/clawperch-v5-mvp-qa.md",
+    "docs/release/clawperch-v5-safety-gate-index.json",
+    "docs/release/clawperch-v5-release-readiness-history.json",
+    "docs/release/clawperch-v5-release-readiness-review.json",
+    "docs/release/clawperch-v5-release-readiness-boundary-matrix.json",
+    "tasks/next-startup-prompt.md",
+]
+EXPECTED_HANDOFF_COMMANDS = [
+    "pnpm verify:v5-release",
+    "pnpm verify:v5-release",
+    "pnpm verify:phase16-safety-index-gate",
+    "pnpm verify:phase19-release-readiness-history-gate",
+    "pnpm verify:phase20-release-readiness-review-gate",
+    "pnpm verify:phase21-release-boundary-matrix-gate",
+    "pnpm verify:phase15-safety-handoff-gate",
 ]
 
 
@@ -250,6 +280,73 @@ def read_boundary(
     return boundary
 
 
+def read_handoff(
+    index: dict[str, Any],
+    history: dict[str, Any],
+    review: dict[str, Any],
+    boundary: dict[str, Any],
+) -> dict[str, Any]:
+    handoff = json.loads(HANDOFF.read_text(encoding="utf-8"))
+    if not isinstance(handoff, dict):
+        raise AssertionError("Release handoff packet must be a JSON object")
+    if handoff.get("schemaVersion") != HANDOFF_SCHEMA_VERSION:
+        raise AssertionError("Release handoff packet schema version mismatch")
+    if handoff.get("generatedFrom") != [
+        "docs/release/clawperch-v5-safety-gate-index.json",
+        "docs/release/clawperch-v5-release-readiness-history.json",
+        "docs/release/clawperch-v5-release-readiness-review.json",
+        "docs/release/clawperch-v5-release-readiness-boundary-matrix.json",
+        "docs/release/clawperch-v5-mvp-release-notes.md",
+        "docs/release/clawperch-v5-mvp-qa.md",
+        "tasks/next-startup-prompt.md",
+    ]:
+        raise AssertionError("Release handoff packet generatedFrom mismatch")
+    if not isinstance(handoff.get("updatedAt"), str):
+        raise AssertionError("Release handoff packet must include updatedAt")
+    if handoff.get("blockedScopes") != index.get("blockedScopes"):
+        raise AssertionError("Release handoff packet blocked scopes must match safety index")
+    if handoff.get("blockedScopes") != history.get("blockedScopes"):
+        raise AssertionError("Release handoff packet blocked scopes must match history")
+    if handoff.get("blockedScopes") != review.get("blockedScopes"):
+        raise AssertionError("Release handoff packet blocked scopes must match review")
+    if handoff.get("blockedScopes") != boundary.get("blockedScopes"):
+        raise AssertionError("Release handoff packet blocked scopes must match boundary matrix")
+    if handoff.get("redaction") != index.get("redaction"):
+        raise AssertionError("Release handoff packet redaction flags must match safety index")
+    if handoff.get("redaction") != history.get("redaction"):
+        raise AssertionError("Release handoff packet redaction flags must match history")
+    if handoff.get("redaction") != review.get("redaction"):
+        raise AssertionError("Release handoff packet redaction flags must match review")
+    if handoff.get("redaction") != boundary.get("redaction"):
+        raise AssertionError("Release handoff packet redaction flags must match boundary matrix")
+
+    items = handoff.get("items")
+    if not isinstance(items, list):
+        raise AssertionError("Release handoff packet items must be a list")
+    ids = [item.get("id") for item in items if isinstance(item, dict)]
+    paths = [item.get("artifactPath") for item in items if isinstance(item, dict)]
+    commands = [item.get("evidenceCommand") for item in items if isinstance(item, dict)]
+    if ids != EXPECTED_HANDOFF_IDS:
+        raise AssertionError(f"Release handoff packet item order mismatch: {ids}")
+    if paths != EXPECTED_HANDOFF_PATHS:
+        raise AssertionError(f"Release handoff packet artifact path mismatch: {paths}")
+    if commands != EXPECTED_HANDOFF_COMMANDS:
+        raise AssertionError(f"Release handoff packet command mismatch: {commands}")
+    for item in items:
+        if not isinstance(item, dict):
+            raise AssertionError("Release handoff packet items must be objects")
+        for key in ["id", "label", "artifactPath", "evidenceCommand", "reviewFocus"]:
+            if key not in item:
+                raise AssertionError(f"Release handoff packet item missing {key}")
+        artifact_path = item.get("artifactPath")
+        if not isinstance(artifact_path, str) or artifact_path.startswith("/"):
+            raise AssertionError("Release handoff packet artifact paths must be repository-relative")
+        command = item.get("evidenceCommand")
+        if not isinstance(command, str) or not command.startswith("pnpm verify:"):
+            raise AssertionError("Release handoff packet evidence commands must be pnpm verify labels")
+    return handoff
+
+
 def gate_rows(index: dict[str, Any]) -> list[dict[str, Any]]:
     gates = index.get("gates")
     if not isinstance(gates, list) or not gates:
@@ -374,20 +471,42 @@ def render_boundary_array(items: list[dict[str, Any]]) -> list[str]:
     return lines
 
 
+def render_handoff_array(items: list[dict[str, Any]]) -> list[str]:
+    lines = ["  handoffItems: ["]
+    for item in items:
+        lines.extend(
+            [
+                "    {",
+                f"      id: {js(str(item['id']))},",
+                f"      label: {js(str(item['label']))},",
+                f"      artifactPath: {js(str(item['artifactPath']))},",
+                f"      evidenceCommand: {js(str(item['evidenceCommand']))},",
+                f"      reviewFocus: {js(str(item['reviewFocus']))},",
+                "    },",
+            ]
+        )
+    lines.append("  ],")
+    return lines
+
+
 def render_metadata(
     index: dict[str, Any],
     history: dict[str, Any] | None = None,
     review: dict[str, Any] | None = None,
     boundary: dict[str, Any] | None = None,
+    handoff: dict[str, Any] | None = None,
 ) -> str:
     gates = gate_rows(index)
     latest_phase = gates[0]["phase"]
     history_entries = history["entries"] if history is not None else []
     review_items = review["items"] if review is not None else []
     boundary_items = boundary["items"] if boundary is not None else []
+    handoff_items = handoff["items"] if handoff is not None else []
     command_mode = " --include-history --include-review" if review is not None else ""
     if boundary is not None:
         command_mode = " --include-history --include-review --include-boundary"
+    if handoff is not None:
+        command_mode = " --include-history --include-review --include-boundary --include-handoff"
     if history is not None and review is None:
         command_mode = " --include-history"
     lines = [
@@ -406,6 +525,11 @@ def render_metadata(
         *(
             ["// Source: docs/release/clawperch-v5-release-readiness-boundary-matrix.json."]
             if boundary is not None
+            else []
+        ),
+        *(
+            ["// Source: docs/release/clawperch-v5-release-handoff-packet.json."]
+            if handoff is not None
             else []
         ),
         *(
@@ -469,6 +593,20 @@ def render_metadata(
             if boundary is not None
             else []
         ),
+        *(
+            [
+                "export interface ReleaseReadinessHandoffItem {",
+                "  id: string;",
+                "  label: string;",
+                "  artifactPath: string;",
+                "  evidenceCommand: string;",
+                "  reviewFocus: string;",
+                "}",
+                "",
+            ]
+            if handoff is not None
+            else []
+        ),
         "export interface ReleaseReadinessStatus {",
         "  title: string;",
         "  body: string;",
@@ -506,10 +644,20 @@ def render_metadata(
             if boundary is not None
             else []
         ),
+        *(
+            [
+                "  handoffSchemaVersion: string;",
+                "  handoffUpdatedAt: string;",
+                "  handoffCountLabel: string;",
+            ]
+            if handoff is not None
+            else []
+        ),
         "  gates: ReleaseReadinessGate[];",
         *(["  historyEntries: ReleaseReadinessHistoryEntry[];"] if history is not None else []),
         *(["  reviewItems: ReleaseReadinessReviewItem[];"] if review is not None else []),
         *(["  boundaryItems: ReleaseReadinessBoundaryItem[];"] if boundary is not None else []),
+        *(["  handoffItems: ReleaseReadinessHandoffItem[];"] if handoff is not None else []),
         "  blockedScopes: string[];",
         "  redactionFlags: string[];",
         "}",
@@ -551,10 +699,20 @@ def render_metadata(
             if boundary is not None
             else []
         ),
+        *(
+            [
+                f"  handoffSchemaVersion: {js(str(handoff['schemaVersion']))},",
+                f"  handoffUpdatedAt: {js(str(handoff['updatedAt']))},",
+                f"  handoffCountLabel: {js(f'交接包 {len(handoff_items)} 项')},",
+            ]
+            if handoff is not None
+            else []
+        ),
         *render_gate_array(gates),
         *(render_history_array(history_entries) if history is not None else []),
         *(render_review_array(review_items) if review is not None else []),
         *(render_boundary_array(boundary_items) if boundary is not None else []),
+        *(render_handoff_array(handoff_items) if handoff is not None else []),
         *render_array("blockedScopes", blocked_scope_labels(index)),
         *render_array("redactionFlags", redaction_labels(index)),
         "};",
@@ -628,6 +786,26 @@ def verify_review_metadata(review: dict[str, Any], text: str) -> None:
         raise AssertionError(f"Phase 20 generated metadata is missing token(s): {', '.join(missing)}")
 
 
+def verify_boundary_metadata(boundary: dict[str, Any], text: str) -> None:
+    boundary_count_label = f"边界矩阵 {len(boundary['items'])} 项"
+    expected_tokens = [
+        "Source: docs/release/clawperch-v5-release-readiness-boundary-matrix.json",
+        "ReleaseReadinessBoundaryItem",
+        "boundarySchemaVersion",
+        "boundaryUpdatedAt",
+        "boundaryCountLabel",
+        f"boundarySchemaVersion: {js(str(boundary['schemaVersion']))}",
+        f"boundaryUpdatedAt: {js(str(boundary['updatedAt']))}",
+        f"boundaryCountLabel: {js(boundary_count_label)}",
+        *[f"id: {js(str(item['id']))}" for item in boundary["items"]],
+        *[f"label: {js(str(item['label']))}" for item in boundary["items"]],
+        *[f"evidenceCommand: {js(str(item['evidenceCommand']))}" for item in boundary["items"]],
+    ]
+    missing = [token for token in expected_tokens if token not in text]
+    if missing:
+        raise AssertionError(f"Phase 21 generated metadata is missing token(s): {', '.join(missing)}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate Settings release-readiness static metadata.")
     parser.add_argument("--check", action="store_true", help="Fail when generated metadata differs from the file.")
@@ -646,11 +824,18 @@ def main() -> int:
         action="store_true",
         help="Include the optional Phase 21 release-readiness boundary matrix.",
     )
+    parser.add_argument(
+        "--include-handoff",
+        action="store_true",
+        help="Include the optional Phase 22 release handoff packet.",
+    )
     args = parser.parse_args()
     if args.include_review and not args.include_history:
         raise SystemExit("--include-review requires --include-history")
     if args.include_boundary and not args.include_review:
         raise SystemExit("--include-boundary requires --include-history --include-review")
+    if args.include_handoff and not args.include_boundary:
+        raise SystemExit("--include-handoff requires --include-history --include-review --include-boundary")
 
     index = read_index()
     history = read_history(index) if args.include_history else None
@@ -660,7 +845,12 @@ def main() -> int:
         if args.include_boundary and history is not None and review is not None
         else None
     )
-    rendered = render_metadata(index, history, review, boundary)
+    handoff = (
+        read_handoff(index, history, review, boundary)
+        if args.include_handoff and history is not None and review is not None and boundary is not None
+        else None
+    )
+    rendered = render_metadata(index, history, review, boundary, handoff)
     if args.check:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.is_file() else ""
         if not args.include_history:
@@ -678,14 +868,24 @@ def main() -> int:
             verify_review_metadata(review, current)
             print("Phase 18 release-readiness metadata with Phase 19 history and Phase 20 review is synchronized.")
             return 0
+        if not args.include_handoff and boundary is not None:
+            verify_base_metadata(index, current)
+            verify_history_metadata(history, current)
+            verify_review_metadata(review, current)
+            verify_boundary_metadata(boundary, current)
+            print(
+                "Phase 18 release-readiness metadata with Phase 19 history, "
+                "Phase 20 review, and Phase 21 boundary matrix is synchronized."
+            )
+            return 0
         if current != rendered:
             raise SystemExit(
                 "releaseReadiness.ts is out of sync; run the Phase 18 metadata generator "
-                "with --include-history --include-review --include-boundary."
+                "with --include-history --include-review --include-boundary --include-handoff."
             )
         print(
             "Phase 18 release-readiness metadata with Phase 19 history, "
-            "Phase 20 review, and Phase 21 boundary matrix is synchronized."
+            "Phase 20 review, Phase 21 boundary matrix, and Phase 22 handoff packet is synchronized."
         )
         return 0
 

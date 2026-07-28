@@ -3,7 +3,8 @@
 // Source: docs/release/clawperch-v5-release-readiness-history.json.
 // Source: docs/release/clawperch-v5-release-readiness-review.json.
 // Source: docs/release/clawperch-v5-release-readiness-boundary-matrix.json.
-// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary`.
+// Source: docs/release/clawperch-v5-release-handoff-packet.json.
+// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff`.
 
 export interface ReleaseReadinessGate {
   phase: number;
@@ -36,6 +37,14 @@ export interface ReleaseReadinessBoundaryItem {
   evidenceCommand: string;
 }
 
+export interface ReleaseReadinessHandoffItem {
+  id: string;
+  label: string;
+  artifactPath: string;
+  evidenceCommand: string;
+  reviewFocus: string;
+}
+
 export interface ReleaseReadinessStatus {
   title: string;
   body: string;
@@ -55,10 +64,14 @@ export interface ReleaseReadinessStatus {
   boundarySchemaVersion: string;
   boundaryUpdatedAt: string;
   boundaryCountLabel: string;
+  handoffSchemaVersion: string;
+  handoffUpdatedAt: string;
+  handoffCountLabel: string;
   gates: ReleaseReadinessGate[];
   historyEntries: ReleaseReadinessHistoryEntry[];
   reviewItems: ReleaseReadinessReviewItem[];
   boundaryItems: ReleaseReadinessBoundaryItem[];
+  handoffItems: ReleaseReadinessHandoffItem[];
   blockedScopes: string[];
   redactionFlags: string[];
 }
@@ -82,6 +95,9 @@ export const releaseReadiness: ReleaseReadinessStatus = {
   boundarySchemaVersion: "clawperch.release-readiness-boundary-matrix.v1",
   boundaryUpdatedAt: "2026-07-28",
   boundaryCountLabel: "边界矩阵 6 项",
+  handoffSchemaVersion: "clawperch.release-handoff-packet.v1",
+  handoffUpdatedAt: "2026-07-28",
+  handoffCountLabel: "交接包 7 项",
   gates: [
     {
       phase: 16,
@@ -298,6 +314,57 @@ export const releaseReadiness: ReleaseReadinessStatus = {
       allowedState: "local gate labels only",
       blockedState: "CI artifact upload blocked",
       evidenceCommand: "pnpm verify:phase13-ci-safety-refresh-gate",
+    },
+  ],
+  handoffItems: [
+    {
+      id: "release-notes",
+      label: "Release notes",
+      artifactPath: "docs/release/clawperch-v5-mvp-release-notes.md",
+      evidenceCommand: "pnpm verify:v5-release",
+      reviewFocus: "release scope and known limitations",
+    },
+    {
+      id: "manual-qa-checklist",
+      label: "Manual QA checklist",
+      artifactPath: "docs/release/clawperch-v5-mvp-qa.md",
+      evidenceCommand: "pnpm verify:v5-release",
+      reviewFocus: "manual smoke coverage and release decision",
+    },
+    {
+      id: "safety-gate-index",
+      label: "Safety gate index",
+      artifactPath: "docs/release/clawperch-v5-safety-gate-index.json",
+      evidenceCommand: "pnpm verify:phase16-safety-index-gate",
+      reviewFocus: "current safety gate order and blocked scopes",
+    },
+    {
+      id: "release-history",
+      label: "Release readiness history",
+      artifactPath: "docs/release/clawperch-v5-release-readiness-history.json",
+      evidenceCommand: "pnpm verify:phase19-release-readiness-history-gate",
+      reviewFocus: "sanitized phase history and gate evidence",
+    },
+    {
+      id: "release-review-checklist",
+      label: "Release readiness review checklist",
+      artifactPath: "docs/release/clawperch-v5-release-readiness-review.json",
+      evidenceCommand: "pnpm verify:phase20-release-readiness-review-gate",
+      reviewFocus: "reviewer checklist before handoff",
+    },
+    {
+      id: "boundary-matrix",
+      label: "Release readiness boundary matrix",
+      artifactPath: "docs/release/clawperch-v5-release-readiness-boundary-matrix.json",
+      evidenceCommand: "pnpm verify:phase21-release-boundary-matrix-gate",
+      reviewFocus: "allowed and blocked operating boundaries",
+    },
+    {
+      id: "startup-handoff",
+      label: "Next startup prompt",
+      artifactPath: "tasks/next-startup-prompt.md",
+      evidenceCommand: "pnpm verify:phase15-safety-handoff-gate",
+      reviewFocus: "restart instructions and unfinished scope",
     },
   ],
   blockedScopes: [

@@ -1565,15 +1565,18 @@ Checklist:
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.handoffSchemaVersion` was `undefined` and Settings did not render `发布交接包`; `python3 -m pytest scripts/tests/test_phase22_release_handoff_packet.py -q` failed because `scripts/verify_phase22_release_handoff_packet.py` does not exist.
 - [x] Run planning-doc checks before checkpoint commit.
   - Evidence: placeholder scan over ADR 0019, Phase 22 spec, and Phase 22 plan passed; `git diff --check` passed.
-- [ ] Commit the Phase 22 planning and Red-test checkpoint.
-- [ ] Implement handoff packet JSON, generator extension, generated metadata, Settings handoff UI, focused verifier, root package script, README documentation, and handoff doc checks.
-- [ ] Run final Phase 22/21/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+- [x] Commit the Phase 22 planning and Red-test checkpoint.
+  - Evidence: `cbbc4d4 docs: 规划 Phase 22 发布交接包`.
+- [x] Implement handoff packet JSON, generator extension, generated metadata, Settings handoff UI, focused verifier, root package script, README documentation, and handoff doc checks.
+  - Evidence: `docs/release/clawperch-v5-release-handoff-packet.json`, `scripts/generate_phase18_release_readiness_metadata.py --include-handoff`, generated `releaseReadiness.ts`, Settings `发布交接包`, `scripts/verify_phase22_release_handoff_packet.py`, root `pnpm verify:phase22-release-handoff-packet-gate`, and README Phase 22 docs.
+- [x] Run final Phase 22/21/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase22_release_handoff_packet.py -q`, `pnpm verify:phase22-release-handoff-packet-gate`, explicit Phase 13/12/11/10/9/8 gates, desktop typecheck, Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 22 gate also ran Phase 21/20/19/18/17/16/15/14 upstream gates.
 - [ ] Commit Phase 22 implementation checkpoint.
 
 Phase 22 exit criteria:
 
-- [ ] `docs/release/clawperch-v5-release-handoff-packet.json` contains sanitized handoff artifact entries.
-- [ ] `releaseReadiness.ts` is reproducibly generated from the safety-gate index, history snapshot, review checklist, boundary matrix, and handoff packet.
-- [ ] Settings renders `发布交接包` without runtime, export, upload, or gate-running actions.
-- [ ] `pnpm verify:phase22-release-handoff-packet-gate` passes and calls the upstream Phase 21 gate.
-- [ ] Phase 22 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
+- [x] `docs/release/clawperch-v5-release-handoff-packet.json` contains sanitized handoff artifact entries.
+- [x] `releaseReadiness.ts` is reproducibly generated from the safety-gate index, history snapshot, review checklist, boundary matrix, and handoff packet.
+- [x] Settings renders `发布交接包` without runtime, export, upload, or gate-running actions.
+- [x] `pnpm verify:phase22-release-handoff-packet-gate` passes and calls the upstream Phase 21 gate.
+- [x] Phase 22 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.

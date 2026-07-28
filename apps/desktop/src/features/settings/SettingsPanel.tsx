@@ -490,6 +490,20 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
               ))}
             </ul>
           </section>
+          <section aria-label="发布就绪交接包">
+            <h4>发布交接包</h4>
+            <p>{releaseReadiness.handoffCountLabel}</p>
+            <ul className="settings-panel__readiness-list">
+              {releaseReadiness.handoffItems.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.label}</strong>
+                  <span>{item.artifactPath}</span>
+                  <span>{item.reviewFocus}</span>
+                  <code>{item.evidenceCommand}</code>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </section>
       <section className="settings-panel__sources" aria-label={copy.settings.sourcesTitle}>

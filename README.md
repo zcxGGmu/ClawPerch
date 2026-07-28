@@ -171,6 +171,16 @@ The Phase 21 gate proves Settings renders a static release-readiness boundary ma
 
 Phase 21 boundary rendering is explicit: run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary` or `--include-history --include-review --include-boundary --check` for the full Settings metadata. The Phase 18 base `--check` path, Phase 19 `--include-history --check` path, and Phase 20 `--include-history --include-review --check` path remain independent from the optional Phase 21 boundary matrix.
 
+### Phase 22 Release Handoff Packet
+
+```bash
+pnpm verify:phase22-release-handoff-packet-gate
+```
+
+The Phase 22 gate proves Settings renders a static release handoff packet generated from checked-in release metadata, the Phase 16 safety-gate index, the Phase 19 history snapshot, the Phase 20 review checklist, the Phase 21 boundary matrix, release notes, manual QA checklist, and the next-startup prompt. It remains static and read-only: it does not enable logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, file export, archive creation, or runtime capability.
+
+Phase 22 handoff rendering is explicit: run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff` or `--include-history --include-review --include-boundary --include-handoff --check` for the full Settings metadata. The Phase 18 base `--check` path, Phase 19 `--include-history --check` path, Phase 20 `--include-history --include-review --check` path, and Phase 21 `--include-history --include-review --include-boundary --check` path remain independent from the optional Phase 22 handoff packet.
+
 ### Frontend Fixture Verification
 
 ```bash
