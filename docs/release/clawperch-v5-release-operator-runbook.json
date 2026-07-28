@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "clawperch.release-operator-runbook.v1",
+  "generatedFrom": [
+    "docs/release/clawperch-v5-safety-gate-index.json",
+    "docs/release/clawperch-v5-release-readiness-history.json",
+    "docs/release/clawperch-v5-release-readiness-review.json",
+    "docs/release/clawperch-v5-release-readiness-boundary-matrix.json",
+    "docs/release/clawperch-v5-release-handoff-packet.json",
+    "docs/release/clawperch-v5-release-risk-register.json",
+    "docs/release/clawperch-v5-release-decision-summary.json",
+    "docs/release/clawperch-v5-mvp-release-notes.md",
+    "docs/release/clawperch-v5-mvp-qa.md"
+  ],
+  "updatedAt": "2026-07-28",
+  "items": [
+    {
+      "id": "confirm-startup-state",
+      "label": "Confirm startup state",
+      "operatorAction": "Confirm branch, status, and latest handoff before reviewing the release candidate.",
+      "expectedResult": "Reviewer starts from the newest Phase 24 handoff and a clean working tree.",
+      "evidenceCommand": "pnpm verify:phase15-safety-handoff-gate"
+    },
+    {
+      "id": "review-decision-summary",
+      "label": "Review decision summary",
+      "operatorAction": "Read the static release decision summary and confirm each decision condition maps to safe evidence.",
+      "expectedResult": "Decision remains release-candidate-ready-for-review with bounded evidence labels only.",
+      "evidenceCommand": "pnpm verify:phase24-release-decision-summary-gate"
+    },
+    {
+      "id": "review-risk-register",
+      "label": "Review risk register",
+      "operatorAction": "Review known release risks and confirm mitigations remain tied to checked-in gate evidence.",
+      "expectedResult": "Known risks stay visible without enabling runtime, source, command, retention, export, or archive behavior.",
+      "evidenceCommand": "pnpm verify:phase23-release-risk-register-gate"
+    },
+    {
+      "id": "review-handoff-packet",
+      "label": "Review handoff packet",
+      "operatorAction": "Review release notes, manual QA, safety metadata, and startup handoff paths as repository-relative artifacts.",
+      "expectedResult": "Handoff artifacts remain checked in, sanitized, and ready for operator review.",
+      "evidenceCommand": "pnpm verify:phase22-release-handoff-packet-gate"
+    },
+    {
+      "id": "run-release-candidate-gate",
+      "label": "Run release candidate gate",
+      "operatorAction": "Run the release candidate gate from the terminal after reviewing static readiness metadata.",
+      "expectedResult": "Release verification stays bounded to checked-in QA, fixture behavior, packaging smoke, and sensitive-marker scans.",
+      "evidenceCommand": "pnpm verify:v5-release"
+    },
+    {
+      "id": "confirm-sensitive-boundary",
+      "label": "Confirm sensitive boundary",
+      "operatorAction": "Confirm sensitive-marker scanning still blocks raw payload, prompt, log, and local path leakage.",
+      "expectedResult": "No raw provider payload, raw command output, logs, prompts, scanner contents, or adapter stdout/stderr are retained.",
+      "evidenceCommand": "pnpm verify:sensitive"
+    }
+  ],
+  "blockedScopes": {
+    "logsIngestion": "blocked",
+    "localGuardedMutations": "blocked",
+    "dangerousCommands": "blocked",
+    "broadScannerAccess": "blocked",
+    "newRetentionBehavior": "blocked",
+    "rawProviderPayloadPersistence": "blocked",
+    "rawCommandOutputRetention": "blocked",
+    "ciArtifactUpload": "blocked"
+  },
+  "redaction": {
+    "rawCommandOutputRetained": false,
+    "rawProviderPayloadRetained": false,
+    "localPathsRetained": false,
+    "promptsRetained": false,
+    "logsRetained": false,
+    "adapterStdoutStderrRetained": false,
+    "scannerFileContentsRetained": false
+  }
+}

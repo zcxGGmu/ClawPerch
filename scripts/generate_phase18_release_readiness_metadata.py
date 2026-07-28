@@ -14,6 +14,7 @@ BOUNDARY = ROOT / "docs" / "release" / "clawperch-v5-release-readiness-boundary-
 HANDOFF = ROOT / "docs" / "release" / "clawperch-v5-release-handoff-packet.json"
 RISK = ROOT / "docs" / "release" / "clawperch-v5-release-risk-register.json"
 DECISION = ROOT / "docs" / "release" / "clawperch-v5-release-decision-summary.json"
+RUNBOOK = ROOT / "docs" / "release" / "clawperch-v5-release-operator-runbook.json"
 OUTPUT = ROOT / "apps" / "desktop" / "src" / "features" / "settings" / "releaseReadiness.ts"
 
 GENERATED_BY = "scripts/generate_phase18_release_readiness_metadata.py"
@@ -24,6 +25,7 @@ BOUNDARY_SCHEMA_VERSION = "clawperch.release-readiness-boundary-matrix.v1"
 HANDOFF_SCHEMA_VERSION = "clawperch.release-handoff-packet.v1"
 RISK_SCHEMA_VERSION = "clawperch.release-risk-register.v1"
 DECISION_SCHEMA_VERSION = "clawperch.release-decision-summary.v1"
+RUNBOOK_SCHEMA_VERSION = "clawperch.release-operator-runbook.v1"
 
 GATE_LABELS = {
     "phase16-safety-index": "Phase 16 / Safety gate index",
@@ -166,6 +168,22 @@ EXPECTED_DECISION_COMMANDS = [
     "pnpm verify:v5-release",
 ]
 EXPECTED_DECISION_STATUSES = ["ready", "ready", "ready", "bounded", "bounded"]
+EXPECTED_RUNBOOK_IDS = [
+    "confirm-startup-state",
+    "review-decision-summary",
+    "review-risk-register",
+    "review-handoff-packet",
+    "run-release-candidate-gate",
+    "confirm-sensitive-boundary",
+]
+EXPECTED_RUNBOOK_COMMANDS = [
+    "pnpm verify:phase15-safety-handoff-gate",
+    "pnpm verify:phase24-release-decision-summary-gate",
+    "pnpm verify:phase23-release-risk-register-gate",
+    "pnpm verify:phase22-release-handoff-packet-gate",
+    "pnpm verify:v5-release",
+    "pnpm verify:sensitive",
+]
 
 
 def js(value: str) -> str:
@@ -518,6 +536,69 @@ def read_decision(
     return decision
 
 
+def read_runbook(
+    index: dict[str, Any],
+    history: dict[str, Any],
+    review: dict[str, Any],
+    boundary: dict[str, Any],
+    handoff: dict[str, Any],
+    risk: dict[str, Any],
+    decision: dict[str, Any],
+) -> dict[str, Any]:
+    runbook = json.loads(RUNBOOK.read_text(encoding="utf-8"))
+    if not isinstance(runbook, dict):
+        raise AssertionError("Release operator runbook must be a JSON object")
+    if runbook.get("schemaVersion") != RUNBOOK_SCHEMA_VERSION:
+        raise AssertionError("Release operator runbook schema version mismatch")
+    if runbook.get("generatedFrom") != [
+        "docs/release/clawperch-v5-safety-gate-index.json",
+        "docs/release/clawperch-v5-release-readiness-history.json",
+        "docs/release/clawperch-v5-release-readiness-review.json",
+        "docs/release/clawperch-v5-release-readiness-boundary-matrix.json",
+        "docs/release/clawperch-v5-release-handoff-packet.json",
+        "docs/release/clawperch-v5-release-risk-register.json",
+        "docs/release/clawperch-v5-release-decision-summary.json",
+        "docs/release/clawperch-v5-mvp-release-notes.md",
+        "docs/release/clawperch-v5-mvp-qa.md",
+    ]:
+        raise AssertionError("Release operator runbook generatedFrom mismatch")
+    if not isinstance(runbook.get("updatedAt"), str):
+        raise AssertionError("Release operator runbook must include updatedAt")
+    for label, source in [
+        ("safety index", index),
+        ("history snapshot", history),
+        ("review checklist", review),
+        ("boundary matrix", boundary),
+        ("handoff packet", handoff),
+        ("risk register", risk),
+        ("decision summary", decision),
+    ]:
+        if runbook.get("blockedScopes") != source.get("blockedScopes"):
+            raise AssertionError(f"Release operator runbook blocked scopes must match {label}")
+        if runbook.get("redaction") != source.get("redaction"):
+            raise AssertionError(f"Release operator runbook redaction flags must match {label}")
+
+    items = runbook.get("items")
+    if not isinstance(items, list):
+        raise AssertionError("Release operator runbook items must be a list")
+    ids = [item.get("id") for item in items if isinstance(item, dict)]
+    commands = [item.get("evidenceCommand") for item in items if isinstance(item, dict)]
+    if ids != EXPECTED_RUNBOOK_IDS:
+        raise AssertionError(f"Release operator runbook item order mismatch: {ids}")
+    if commands != EXPECTED_RUNBOOK_COMMANDS:
+        raise AssertionError(f"Release operator runbook command mismatch: {commands}")
+    for item in items:
+        if not isinstance(item, dict):
+            raise AssertionError("Release operator runbook items must be objects")
+        for key in ["id", "label", "operatorAction", "expectedResult", "evidenceCommand"]:
+            if key not in item:
+                raise AssertionError(f"Release operator runbook item missing {key}")
+        command = item.get("evidenceCommand")
+        if not isinstance(command, str) or not command.startswith("pnpm verify:"):
+            raise AssertionError("Release operator runbook evidence commands must be pnpm verify labels")
+    return runbook
+
+
 def gate_rows(index: dict[str, Any]) -> list[dict[str, Any]]:
     gates = index.get("gates")
     if not isinstance(gates, list) or not gates:
@@ -698,6 +779,24 @@ def render_decision_array(items: list[dict[str, Any]]) -> list[str]:
     return lines
 
 
+def render_runbook_array(items: list[dict[str, Any]]) -> list[str]:
+    lines = ["  runbookItems: ["]
+    for item in items:
+        lines.extend(
+            [
+                "    {",
+                f"      id: {js(str(item['id']))},",
+                f"      label: {js(str(item['label']))},",
+                f"      operatorAction: {js(str(item['operatorAction']))},",
+                f"      expectedResult: {js(str(item['expectedResult']))},",
+                f"      evidenceCommand: {js(str(item['evidenceCommand']))},",
+                "    },",
+            ]
+        )
+    lines.append("  ],")
+    return lines
+
+
 def render_metadata(
     index: dict[str, Any],
     history: dict[str, Any] | None = None,
@@ -706,6 +805,7 @@ def render_metadata(
     handoff: dict[str, Any] | None = None,
     risk: dict[str, Any] | None = None,
     decision: dict[str, Any] | None = None,
+    runbook: dict[str, Any] | None = None,
 ) -> str:
     gates = gate_rows(index)
     latest_phase = gates[0]["phase"]
@@ -715,6 +815,7 @@ def render_metadata(
     handoff_items = handoff["items"] if handoff is not None else []
     risk_items = risk["items"] if risk is not None else []
     decision_items = decision["items"] if decision is not None else []
+    runbook_items = runbook["items"] if runbook is not None else []
     command_mode = " --include-history --include-review" if review is not None else ""
     if boundary is not None:
         command_mode = " --include-history --include-review --include-boundary"
@@ -728,6 +829,11 @@ def render_metadata(
         command_mode = (
             " --include-history --include-review --include-boundary "
             "--include-handoff --include-risk --include-decision"
+        )
+    if runbook is not None:
+        command_mode = (
+            " --include-history --include-review --include-boundary "
+            "--include-handoff --include-risk --include-decision --include-runbook"
         )
     if history is not None and review is None:
         command_mode = " --include-history"
@@ -762,6 +868,11 @@ def render_metadata(
         *(
             ["// Source: docs/release/clawperch-v5-release-decision-summary.json."]
             if decision is not None
+            else []
+        ),
+        *(
+            ["// Source: docs/release/clawperch-v5-release-operator-runbook.json."]
+            if runbook is not None
             else []
         ),
         *(
@@ -869,6 +980,20 @@ def render_metadata(
             if decision is not None
             else []
         ),
+        *(
+            [
+                "export interface ReleaseReadinessRunbookItem {",
+                "  id: string;",
+                "  label: string;",
+                "  operatorAction: string;",
+                "  expectedResult: string;",
+                "  evidenceCommand: string;",
+                "}",
+                "",
+            ]
+            if runbook is not None
+            else []
+        ),
         "export interface ReleaseReadinessStatus {",
         "  title: string;",
         "  body: string;",
@@ -934,6 +1059,15 @@ def render_metadata(
             if decision is not None
             else []
         ),
+        *(
+            [
+                "  runbookSchemaVersion: string;",
+                "  runbookUpdatedAt: string;",
+                "  runbookCountLabel: string;",
+            ]
+            if runbook is not None
+            else []
+        ),
         "  gates: ReleaseReadinessGate[];",
         *(["  historyEntries: ReleaseReadinessHistoryEntry[];"] if history is not None else []),
         *(["  reviewItems: ReleaseReadinessReviewItem[];"] if review is not None else []),
@@ -941,6 +1075,7 @@ def render_metadata(
         *(["  handoffItems: ReleaseReadinessHandoffItem[];"] if handoff is not None else []),
         *(["  riskItems: ReleaseReadinessRiskItem[];"] if risk is not None else []),
         *(["  decisionItems: ReleaseReadinessDecisionItem[];"] if decision is not None else []),
+        *(["  runbookItems: ReleaseReadinessRunbookItem[];"] if runbook is not None else []),
         "  blockedScopes: string[];",
         "  redactionFlags: string[];",
         "}",
@@ -1010,6 +1145,15 @@ def render_metadata(
             if decision is not None
             else []
         ),
+        *(
+            [
+                f"  runbookSchemaVersion: {js(str(runbook['schemaVersion']))},",
+                f"  runbookUpdatedAt: {js(str(runbook['updatedAt']))},",
+                f"  runbookCountLabel: {js(f'操作手册 {len(runbook_items)} 项')},",
+            ]
+            if runbook is not None
+            else []
+        ),
         *render_gate_array(gates),
         *(render_history_array(history_entries) if history is not None else []),
         *(render_review_array(review_items) if review is not None else []),
@@ -1017,6 +1161,7 @@ def render_metadata(
         *(render_handoff_array(handoff_items) if handoff is not None else []),
         *(render_risk_array(risk_items) if risk is not None else []),
         *(render_decision_array(decision_items) if decision is not None else []),
+        *(render_runbook_array(runbook_items) if runbook is not None else []),
         *render_array("blockedScopes", blocked_scope_labels(index)),
         *render_array("redactionFlags", redaction_labels(index)),
         "};",
@@ -1172,6 +1317,26 @@ def verify_decision_metadata(decision: dict[str, Any], text: str) -> None:
         raise AssertionError(f"Phase 24 generated metadata is missing token(s): {', '.join(missing)}")
 
 
+def verify_runbook_metadata(runbook: dict[str, Any], text: str) -> None:
+    runbook_count_label = f"操作手册 {len(runbook['items'])} 项"
+    expected_tokens = [
+        "Source: docs/release/clawperch-v5-release-operator-runbook.json",
+        "ReleaseReadinessRunbookItem",
+        "runbookSchemaVersion",
+        "runbookUpdatedAt",
+        "runbookCountLabel",
+        f"runbookSchemaVersion: {js(str(runbook['schemaVersion']))}",
+        f"runbookUpdatedAt: {js(str(runbook['updatedAt']))}",
+        f"runbookCountLabel: {js(runbook_count_label)}",
+        *[f"id: {js(str(item['id']))}" for item in runbook["items"]],
+        *[f"label: {js(str(item['label']))}" for item in runbook["items"]],
+        *[f"evidenceCommand: {js(str(item['evidenceCommand']))}" for item in runbook["items"]],
+    ]
+    missing = [token for token in expected_tokens if token not in text]
+    if missing:
+        raise AssertionError(f"Phase 25 generated metadata is missing token(s): {', '.join(missing)}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate Settings release-readiness static metadata.")
     parser.add_argument("--check", action="store_true", help="Fail when generated metadata differs from the file.")
@@ -1205,6 +1370,11 @@ def main() -> int:
         action="store_true",
         help="Include the optional Phase 24 release decision summary.",
     )
+    parser.add_argument(
+        "--include-runbook",
+        action="store_true",
+        help="Include the optional Phase 25 release operator runbook.",
+    )
     args = parser.parse_args()
     if args.include_review and not args.include_history:
         raise SystemExit("--include-review requires --include-history")
@@ -1218,6 +1388,11 @@ def main() -> int:
         raise SystemExit(
             "--include-decision requires --include-history --include-review "
             "--include-boundary --include-handoff --include-risk"
+        )
+    if args.include_runbook and not args.include_decision:
+        raise SystemExit(
+            "--include-runbook requires --include-history --include-review "
+            "--include-boundary --include-handoff --include-risk --include-decision"
         )
 
     index = read_index()
@@ -1252,7 +1427,18 @@ def main() -> int:
         and risk is not None
         else None
     )
-    rendered = render_metadata(index, history, review, boundary, handoff, risk, decision)
+    runbook = (
+        read_runbook(index, history, review, boundary, handoff, risk, decision)
+        if args.include_runbook
+        and history is not None
+        and review is not None
+        and boundary is not None
+        and handoff is not None
+        and risk is not None
+        and decision is not None
+        else None
+    )
+    rendered = render_metadata(index, history, review, boundary, handoff, risk, decision, runbook)
     if args.check:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.is_file() else ""
         if not args.include_history:
@@ -1304,17 +1490,33 @@ def main() -> int:
                 "and Phase 23 risk register is synchronized."
             )
             return 0
+        if not args.include_runbook and decision is not None:
+            verify_base_metadata(index, current)
+            verify_history_metadata(history, current)
+            verify_review_metadata(review, current)
+            verify_boundary_metadata(boundary, current)
+            verify_handoff_metadata(handoff, current)
+            verify_risk_metadata(risk, current)
+            verify_decision_metadata(decision, current)
+            print(
+                "Phase 18 release-readiness metadata with Phase 19 history, "
+                "Phase 20 review, Phase 21 boundary matrix, Phase 22 handoff packet, "
+                "Phase 23 risk register, and Phase 24 decision summary is synchronized."
+            )
+            return 0
         if current != rendered:
             raise SystemExit(
                 "releaseReadiness.ts is out of sync; run the Phase 18 metadata generator "
                 "with --include-history --include-review --include-boundary "
-                "--include-handoff --include-risk --include-decision."
+                "--include-handoff --include-risk --include-decision --include-runbook."
             )
         verify_decision_metadata(decision, current)
+        verify_runbook_metadata(runbook, current)
         print(
             "Phase 18 release-readiness metadata with Phase 19 history, "
             "Phase 20 review, Phase 21 boundary matrix, Phase 22 handoff packet, "
-            "Phase 23 risk register, and Phase 24 decision summary is synchronized."
+            "Phase 23 risk register, Phase 24 decision summary, and "
+            "Phase 25 operator runbook is synchronized."
         )
         return 0
 

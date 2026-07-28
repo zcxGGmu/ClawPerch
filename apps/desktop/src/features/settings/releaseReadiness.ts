@@ -6,7 +6,8 @@
 // Source: docs/release/clawperch-v5-release-handoff-packet.json.
 // Source: docs/release/clawperch-v5-release-risk-register.json.
 // Source: docs/release/clawperch-v5-release-decision-summary.json.
-// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision`.
+// Source: docs/release/clawperch-v5-release-operator-runbook.json.
+// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook`.
 
 export interface ReleaseReadinessGate {
   phase: number;
@@ -65,6 +66,14 @@ export interface ReleaseReadinessDecisionItem {
   evidenceCommand: string;
 }
 
+export interface ReleaseReadinessRunbookItem {
+  id: string;
+  label: string;
+  operatorAction: string;
+  expectedResult: string;
+  evidenceCommand: string;
+}
+
 export interface ReleaseReadinessStatus {
   title: string;
   body: string;
@@ -94,6 +103,9 @@ export interface ReleaseReadinessStatus {
   decisionUpdatedAt: string;
   decisionLabel: string;
   decisionCountLabel: string;
+  runbookSchemaVersion: string;
+  runbookUpdatedAt: string;
+  runbookCountLabel: string;
   gates: ReleaseReadinessGate[];
   historyEntries: ReleaseReadinessHistoryEntry[];
   reviewItems: ReleaseReadinessReviewItem[];
@@ -101,6 +113,7 @@ export interface ReleaseReadinessStatus {
   handoffItems: ReleaseReadinessHandoffItem[];
   riskItems: ReleaseReadinessRiskItem[];
   decisionItems: ReleaseReadinessDecisionItem[];
+  runbookItems: ReleaseReadinessRunbookItem[];
   blockedScopes: string[];
   redactionFlags: string[];
 }
@@ -134,6 +147,9 @@ export const releaseReadiness: ReleaseReadinessStatus = {
   decisionUpdatedAt: "2026-07-28",
   decisionLabel: "release-candidate-ready-for-review",
   decisionCountLabel: "决策摘要 5 项",
+  runbookSchemaVersion: "clawperch.release-operator-runbook.v1",
+  runbookUpdatedAt: "2026-07-28",
+  runbookCountLabel: "操作手册 6 项",
   gates: [
     {
       phase: 16,
@@ -494,6 +510,50 @@ export const releaseReadiness: ReleaseReadinessStatus = {
       status: "bounded",
       rationale: "MVP release verification remains bounded to checked-in QA, fixture behavior, packaging smoke, and sensitive-marker scans.",
       evidenceCommand: "pnpm verify:v5-release",
+    },
+  ],
+  runbookItems: [
+    {
+      id: "confirm-startup-state",
+      label: "Confirm startup state",
+      operatorAction: "Confirm branch, status, and latest handoff before reviewing the release candidate.",
+      expectedResult: "Reviewer starts from the newest Phase 24 handoff and a clean working tree.",
+      evidenceCommand: "pnpm verify:phase15-safety-handoff-gate",
+    },
+    {
+      id: "review-decision-summary",
+      label: "Review decision summary",
+      operatorAction: "Read the static release decision summary and confirm each decision condition maps to safe evidence.",
+      expectedResult: "Decision remains release-candidate-ready-for-review with bounded evidence labels only.",
+      evidenceCommand: "pnpm verify:phase24-release-decision-summary-gate",
+    },
+    {
+      id: "review-risk-register",
+      label: "Review risk register",
+      operatorAction: "Review known release risks and confirm mitigations remain tied to checked-in gate evidence.",
+      expectedResult: "Known risks stay visible without enabling runtime, source, command, retention, export, or archive behavior.",
+      evidenceCommand: "pnpm verify:phase23-release-risk-register-gate",
+    },
+    {
+      id: "review-handoff-packet",
+      label: "Review handoff packet",
+      operatorAction: "Review release notes, manual QA, safety metadata, and startup handoff paths as repository-relative artifacts.",
+      expectedResult: "Handoff artifacts remain checked in, sanitized, and ready for operator review.",
+      evidenceCommand: "pnpm verify:phase22-release-handoff-packet-gate",
+    },
+    {
+      id: "run-release-candidate-gate",
+      label: "Run release candidate gate",
+      operatorAction: "Run the release candidate gate from the terminal after reviewing static readiness metadata.",
+      expectedResult: "Release verification stays bounded to checked-in QA, fixture behavior, packaging smoke, and sensitive-marker scans.",
+      evidenceCommand: "pnpm verify:v5-release",
+    },
+    {
+      id: "confirm-sensitive-boundary",
+      label: "Confirm sensitive boundary",
+      operatorAction: "Confirm sensitive-marker scanning still blocks raw payload, prompt, log, and local path leakage.",
+      expectedResult: "No raw provider payload, raw command output, logs, prompts, scanner contents, or adapter stdout/stderr are retained.",
+      evidenceCommand: "pnpm verify:sensitive",
     },
   ],
   blockedScopes: [

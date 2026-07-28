@@ -31,7 +31,8 @@
     "verify:phase21-release-boundary-matrix-gate": "python3 scripts/verify_phase21_release_readiness_boundary_matrix.py",
     "verify:phase22-release-handoff-packet-gate": "python3 scripts/verify_phase22_release_handoff_packet.py",
     "verify:phase23-release-risk-register-gate": "python3 scripts/verify_phase23_release_risk_register.py",
-    "verify:phase24-release-decision-summary-gate": "python3 scripts/verify_phase24_release_decision_summary.py"
+    "verify:phase24-release-decision-summary-gate": "python3 scripts/verify_phase24_release_decision_summary.py",
+    "verify:phase25-release-operator-runbook-gate": "python3 scripts/verify_phase25_release_operator_runbook.py"
   },
   "devDependencies": {}
 }
