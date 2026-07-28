@@ -1064,7 +1064,7 @@ Review: Phase 20 remains static release metadata and read-only Settings UI only.
 
 ## Phase 21 Release Readiness Boundary Matrix Checkpoint
 
-Status: implementation in progress. Planning/Red checkpoint: `e87917d docs: 规划 Phase 21 发布边界矩阵`. Implementation checkpoint: not committed yet. Scope: add a sanitized static release-readiness boundary matrix and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention behavior changes.
+Status: complete. Planning/Red checkpoint: `e87917d docs: 规划 Phase 21 发布边界矩阵`. Implementation checkpoint: `9a32f1a feat: 添加 Phase 21 发布边界矩阵`. Scope: add a sanitized static release-readiness boundary matrix and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention behavior changes.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `fd2ebed docs: 记录 Phase 20 发布就绪核对清单状态`.
@@ -1086,12 +1086,14 @@ Status: implementation in progress. Planning/Red checkpoint: `e87917d docs: 规�
   - Evidence: `e87917d docs: 规划 Phase 21 发布边界矩阵`.
 - [x] Implement Phase 21 boundary matrix JSON, generator extension, generated metadata, Settings boundary matrix UI, verifier, package script, README docs, and handoff docs.
   - Evidence: added `docs/release/clawperch-v5-release-readiness-boundary-matrix.json`, extended the offline generator with `--include-boundary`, regenerated `releaseReadiness.ts`, rendered `发布边界矩阵`, added `scripts/verify_phase21_release_readiness_boundary_matrix.py`, and added root `pnpm verify:phase21-release-boundary-matrix-gate`.
-- [ ] Run final Phase 21/20/19/18/17/16/15/14/13/12/11/10/9/8 gates.
-  - Planned gate list: `pnpm verify:phase21-release-boundary-matrix-gate`, `pnpm verify:phase20-release-readiness-review-gate`, `pnpm verify:phase19-release-readiness-history-gate`, `pnpm verify:phase18-release-readiness-sync-gate`, `pnpm verify:phase17-release-readiness-gate`, `pnpm verify:phase16-safety-index-gate`, `pnpm verify:phase15-safety-handoff-gate`, `pnpm verify:phase14-safety-chain-gate`, `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, and `pnpm verify:phase8-release-gate`.
-- [ ] Commit Phase 21 implementation checkpoint.
-- [ ] Commit final Phase 21 status handoff.
+- [x] Run final Phase 21/20/19/18/17/16/15/14/13/12/11/10/9/8 gates.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase21_release_readiness_boundary_matrix.py -q`, `pnpm verify:phase21-release-boundary-matrix-gate`, `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Python compile checks, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 21 gate also ran Phase 20/19/18/17/16/15/14 upstream gates.
+- [x] Commit Phase 21 implementation checkpoint.
+  - Evidence: `9a32f1a feat: 添加 Phase 21 发布边界矩阵`.
+- [x] Commit final Phase 21 status handoff.
+  - Evidence: this docs refresh records Phase 21 completed scope, unchanged blocked scopes, verification evidence, and the next-startup prompt.
 
-Review: pending implementation and verification.
+Review: Phase 21 remains static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
 
 ## Review
 

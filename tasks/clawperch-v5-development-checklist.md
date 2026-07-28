@@ -34,7 +34,7 @@ Evidence: <command, output summary, commit SHA, screenshot path, or review note>
 
 ## Current Handoff
 
-Last updated: 2026-07-27.
+Last updated: 2026-07-28.
 
 Current branch state:
 
@@ -82,6 +82,7 @@ Current branch state:
 - Phase 18 Release Readiness Metadata Sync is complete at `222c145 feat: 同步 Phase 18 发布就绪元数据`; planning/Red checkpoint is `7653b87 docs: 规划 Phase 18 发布就绪元数据同步`; status handoff checkpoint is `8ba5564 docs: 记录 Phase 18 发布就绪元数据同步状态`. Scope: offline generation and drift verification for static Settings release-readiness metadata only; no runtime/source/command/scanner/retention behavior changes.
 - Phase 19 Release Readiness History Snapshot is complete at `a282a4a feat: 添加 Phase 19 发布就绪历史快照`; review-fix checkpoint is `46513c4 fix: 修复 Phase 19 发布历史门禁边界`; planning/Red checkpoint is `c6b4cfd docs: 规划 Phase 19 发布就绪历史快照`. Scope: sanitized checked-in release-readiness history metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention behavior changes.
 - Phase 20 Release Readiness Review Checklist is complete at `4a9dada feat: 添加 Phase 20 发布就绪核对清单`; planning/Red checkpoint is `063fee8 docs: 规划 Phase 20 发布就绪核对清单`. Scope: sanitized checked-in release-readiness review metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention behavior changes.
+- Phase 21 Release Readiness Boundary Matrix is complete at `9a32f1a feat: 添加 Phase 21 发布边界矩阵`; planning/Red checkpoint is `e87917d docs: 规划 Phase 21 发布边界矩阵`. Scope: sanitized checked-in release-readiness boundary metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention behavior changes.
 
 Completed:
 
@@ -1526,14 +1527,15 @@ Checklist:
   - Evidence: `e87917d docs: 规划 Phase 21 发布边界矩阵`.
 - [x] Implement boundary matrix JSON, generator extension, generated metadata, Settings boundary matrix UI, focused verifier, root package script, README documentation, and handoff doc checks.
   - Evidence: `docs/release/clawperch-v5-release-readiness-boundary-matrix.json`, `scripts/generate_phase18_release_readiness_metadata.py`, `releaseReadiness.ts`, Settings `发布边界矩阵`, `scripts/verify_phase21_release_readiness_boundary_matrix.py`, and `pnpm verify:phase21-release-boundary-matrix-gate`.
-- [ ] Run final Phase 21/20/19/18/17/16/15/14/13/12/11/10/9/8 gates.
-  - Planned gate list: `pnpm verify:phase21-release-boundary-matrix-gate`, `pnpm verify:phase20-release-readiness-review-gate`, `pnpm verify:phase19-release-readiness-history-gate`, `pnpm verify:phase18-release-readiness-sync-gate`, `pnpm verify:phase17-release-readiness-gate`, `pnpm verify:phase16-safety-index-gate`, `pnpm verify:phase15-safety-handoff-gate`, `pnpm verify:phase14-safety-chain-gate`, `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, and `pnpm verify:phase8-release-gate`.
-- [ ] Commit Phase 21 implementation checkpoint.
+- [x] Run final Phase 21/20/19/18/17/16/15/14/13/12/11/10/9/8 gates.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase21_release_readiness_boundary_matrix.py -q`, `pnpm verify:phase21-release-boundary-matrix-gate`, explicit Phase 13/12/11/10/9/8 gates, desktop typecheck, Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 21 gate also ran Phase 20/19/18/17/16/15/14 upstream gates.
+- [x] Commit Phase 21 implementation checkpoint.
+  - Evidence: `9a32f1a feat: 添加 Phase 21 发布边界矩阵`.
 
 Phase 21 exit criteria:
 
-- [ ] `docs/release/clawperch-v5-release-readiness-boundary-matrix.json` contains sanitized boundary matrix entries.
-- [ ] `releaseReadiness.ts` is reproducibly generated from the safety-gate index, history snapshot, review checklist, and boundary matrix.
-- [ ] Settings renders `发布边界矩阵` without runtime actions.
-- [ ] `pnpm verify:phase21-release-boundary-matrix-gate` passes and calls the upstream Phase 20 gate.
-- [ ] Phase 21 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
+- [x] `docs/release/clawperch-v5-release-readiness-boundary-matrix.json` contains sanitized boundary matrix entries.
+- [x] `releaseReadiness.ts` is reproducibly generated from the safety-gate index, history snapshot, review checklist, and boundary matrix.
+- [x] Settings renders `发布边界矩阵` without runtime actions.
+- [x] `pnpm verify:phase21-release-boundary-matrix-gate` passes and calls the upstream Phase 20 gate.
+- [x] Phase 21 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or any runtime capability.
