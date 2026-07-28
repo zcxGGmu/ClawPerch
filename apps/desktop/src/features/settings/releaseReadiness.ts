@@ -4,7 +4,8 @@
 // Source: docs/release/clawperch-v5-release-readiness-review.json.
 // Source: docs/release/clawperch-v5-release-readiness-boundary-matrix.json.
 // Source: docs/release/clawperch-v5-release-handoff-packet.json.
-// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff`.
+// Source: docs/release/clawperch-v5-release-risk-register.json.
+// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk`.
 
 export interface ReleaseReadinessGate {
   phase: number;
@@ -45,6 +46,16 @@ export interface ReleaseReadinessHandoffItem {
   reviewFocus: string;
 }
 
+export interface ReleaseReadinessRiskItem {
+  id: string;
+  label: string;
+  category: string;
+  severity: string;
+  riskStatement: string;
+  mitigation: string;
+  evidenceCommand: string;
+}
+
 export interface ReleaseReadinessStatus {
   title: string;
   body: string;
@@ -67,11 +78,15 @@ export interface ReleaseReadinessStatus {
   handoffSchemaVersion: string;
   handoffUpdatedAt: string;
   handoffCountLabel: string;
+  riskSchemaVersion: string;
+  riskUpdatedAt: string;
+  riskCountLabel: string;
   gates: ReleaseReadinessGate[];
   historyEntries: ReleaseReadinessHistoryEntry[];
   reviewItems: ReleaseReadinessReviewItem[];
   boundaryItems: ReleaseReadinessBoundaryItem[];
   handoffItems: ReleaseReadinessHandoffItem[];
+  riskItems: ReleaseReadinessRiskItem[];
   blockedScopes: string[];
   redactionFlags: string[];
 }
@@ -98,6 +113,9 @@ export const releaseReadiness: ReleaseReadinessStatus = {
   handoffSchemaVersion: "clawperch.release-handoff-packet.v1",
   handoffUpdatedAt: "2026-07-28",
   handoffCountLabel: "交接包 7 项",
+  riskSchemaVersion: "clawperch.release-risk-register.v1",
+  riskUpdatedAt: "2026-07-28",
+  riskCountLabel: "风险登记 6 项",
   gates: [
     {
       phase: 16,
@@ -365,6 +383,62 @@ export const releaseReadiness: ReleaseReadinessStatus = {
       artifactPath: "tasks/next-startup-prompt.md",
       evidenceCommand: "pnpm verify:phase15-safety-handoff-gate",
       reviewFocus: "restart instructions and unfinished scope",
+    },
+  ],
+  riskItems: [
+    {
+      id: "fixture-mode-release-default",
+      label: "Fixture mode remains release default",
+      category: "runtime-boundary",
+      severity: "medium",
+      riskStatement: "Operators may mistake fixture-safe release behavior for enabled real-source operation.",
+      mitigation: "Keep real providers disabled by default and verify fixture determinism before handoff.",
+      evidenceCommand: "pnpm verify:phase8-release-gate",
+    },
+    {
+      id: "local-scanner-scope",
+      label: "Local Scanner scope remains narrow",
+      category: "scanner-boundary",
+      severity: "high",
+      riskStatement: "Scanner scope drift could expose local file content or broad workspace metadata.",
+      mitigation: "Keep Local Scanner allowlist-only and metadata/summaries-only.",
+      evidenceCommand: "pnpm verify:phase8-release-gate",
+    },
+    {
+      id: "command-boundary",
+      label: "Dangerous command execution remains blocked",
+      category: "command-boundary",
+      severity: "high",
+      riskStatement: "Command Broker drift could make unsafe command paths look operationally available.",
+      mitigation: "Keep dangerous commands blocked and expose only safe labels in release metadata.",
+      evidenceCommand: "pnpm verify:phase16-safety-index-gate",
+    },
+    {
+      id: "raw-payload-boundary",
+      label: "Raw payload retention remains blocked",
+      category: "privacy-boundary",
+      severity: "high",
+      riskStatement: "Raw provider payloads, prompts, logs, scanner contents, or command output could leak into checked-in artifacts.",
+      mitigation: "Keep all release metadata sanitized and run the sensitive marker gate.",
+      evidenceCommand: "pnpm verify:sensitive",
+    },
+    {
+      id: "release-metadata-drift",
+      label: "Release readiness metadata can drift",
+      category: "metadata-sync",
+      severity: "medium",
+      riskStatement: "Settings release-readiness copy can become stale if generated metadata is not refreshed.",
+      mitigation: "Use the offline generator check and Phase 22 handoff gate before release review.",
+      evidenceCommand: "pnpm verify:phase22-release-handoff-packet-gate",
+    },
+    {
+      id: "export-artifact-boundary",
+      label: "Export/archive behavior remains blocked",
+      category: "artifact-boundary",
+      severity: "medium",
+      riskStatement: "A release handoff could accidentally become an export, archive, or upload workflow.",
+      mitigation: "Keep handoff and risk metadata static, repository-relative, and read-only.",
+      evidenceCommand: "pnpm verify:phase22-release-handoff-packet-gate",
     },
   ],
   blockedScopes: [

@@ -1152,7 +1152,14 @@ Status: planning/Red in progress. Scope: add a sanitized static release risk reg
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.riskSchemaVersion` was `undefined` and Settings did not render `发布风险登记`; `python3 -m pytest scripts/tests/test_phase23_release_risk_register.py -q` failed because `scripts/verify_phase23_release_risk_register.py` does not exist.
 - [x] Run planning-doc checks before checkpoint commit.
   - Evidence: placeholder scan over ADR 0020, Phase 23 spec, and Phase 23 plan passed; `git diff --check` passed.
-- [ ] Commit the Phase 23 planning and Red-test checkpoint.
+- [x] Commit the Phase 23 planning and Red-test checkpoint.
+  - Evidence: `496cab8 docs: 规划 Phase 23 发布风险登记`.
+- [x] Implement risk register JSON, generator extension, generated metadata, Settings risk register UI, focused verifier, root package script, README documentation, and handoff doc checks.
+  - Evidence: added `docs/release/clawperch-v5-release-risk-register.json`, extended `scripts/generate_phase18_release_readiness_metadata.py` with `--include-risk`, regenerated `releaseReadiness.ts`, rendered `发布风险登记`, added `scripts/verify_phase23_release_risk_register.py`, added root `pnpm verify:phase23-release-risk-register-gate`, and documented Phase 23 in README.
+- [x] Run focused Phase 23 frontend tests.
+  - Evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` passed with 18 tests.
+- [ ] Run final Phase 23/22/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+- [ ] Commit Phase 23 implementation checkpoint.
 
 Review: Phase 23 remains static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
 

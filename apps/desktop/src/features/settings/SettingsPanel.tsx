@@ -504,6 +504,22 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
               ))}
             </ul>
           </section>
+          <section aria-label="发布就绪风险登记">
+            <h4>发布风险登记</h4>
+            <p>{releaseReadiness.riskCountLabel}</p>
+            <ul className="settings-panel__readiness-list">
+              {releaseReadiness.riskItems.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.label}</strong>
+                  <span>{item.category}</span>
+                  <span>{`风险等级 ${item.severity}`}</span>
+                  <span>{item.riskStatement}</span>
+                  <span>{item.mitigation}</span>
+                  <code>{item.evidenceCommand}</code>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </section>
       <section className="settings-panel__sources" aria-label={copy.settings.sourcesTitle}>

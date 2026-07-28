@@ -1607,8 +1607,10 @@ Checklist:
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.riskSchemaVersion` was `undefined` and Settings did not render `发布风险登记`; `python3 -m pytest scripts/tests/test_phase23_release_risk_register.py -q` failed because `scripts/verify_phase23_release_risk_register.py` does not exist.
 - [x] Run planning-doc checks before checkpoint commit.
   - Evidence: placeholder scan over ADR 0020, Phase 23 spec, and Phase 23 plan passed; `git diff --check` passed.
-- [ ] Commit the Phase 23 planning and Red-test checkpoint.
-- [ ] Implement risk register JSON, generator extension, generated metadata, Settings risk UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [x] Commit the Phase 23 planning and Red-test checkpoint.
+  - Evidence: `496cab8 docs: 规划 Phase 23 发布风险登记`.
+- [x] Implement risk register JSON, generator extension, generated metadata, Settings risk UI, focused verifier, root package script, README documentation, and handoff doc checks.
+  - Evidence: `docs/release/clawperch-v5-release-risk-register.json`, `scripts/generate_phase18_release_readiness_metadata.py --include-risk`, generated `releaseReadiness.ts`, Settings `发布风险登记`, `scripts/verify_phase23_release_risk_register.py`, root `pnpm verify:phase23-release-risk-register-gate`, and README Phase 23 docs.
 - [ ] Run final Phase 23/22/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
 - [ ] Commit Phase 23 implementation checkpoint.
 
