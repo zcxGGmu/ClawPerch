@@ -221,4 +221,30 @@ describe("releaseReadiness generated metadata", () => {
       }),
     );
   });
+
+  it("records sanitized release risk register provenance", () => {
+    expect(releaseReadiness.riskSchemaVersion).toBe("clawperch.release-risk-register.v1");
+    expect(releaseReadiness.riskCountLabel).toBe("风险登记 6 项");
+    expect(releaseReadiness.riskItems.map((item) => item.id)).toEqual([
+      "fixture-mode-release-default",
+      "local-scanner-scope",
+      "command-boundary",
+      "raw-payload-boundary",
+      "release-metadata-drift",
+      "export-artifact-boundary",
+    ]);
+    expect(releaseReadiness.riskItems[0]).toEqual(
+      expect.objectContaining({
+        label: "Fixture mode remains release default",
+        severity: "medium",
+        evidenceCommand: "pnpm verify:phase8-release-gate",
+      }),
+    );
+    expect(releaseReadiness.riskItems[releaseReadiness.riskItems.length - 1]).toEqual(
+      expect.objectContaining({
+        label: "Export/archive behavior remains blocked",
+        evidenceCommand: "pnpm verify:phase22-release-handoff-packet-gate",
+      }),
+    );
+  });
 });

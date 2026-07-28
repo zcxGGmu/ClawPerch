@@ -311,10 +311,16 @@ describe("SettingsPanel", () => {
     expect(screen.getByText("交接包 7 项")).toBeInTheDocument();
     expect(screen.getByText("Release notes")).toBeInTheDocument();
     expect(screen.getByText("Next startup prompt")).toBeInTheDocument();
+    expect(screen.getByText("发布风险登记")).toBeInTheDocument();
+    expect(screen.getByText("风险登记 6 项")).toBeInTheDocument();
+    expect(screen.getByText("Fixture mode remains release default")).toBeInTheDocument();
+    expect(screen.getByText("Export/archive behavior remains blocked")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行安全门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行历史门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行核对门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行边界门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "导出交接包" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "导出风险登记" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "运行风险门禁" })).not.toBeInTheDocument();
   });
 });

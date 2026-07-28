@@ -1125,9 +1125,36 @@ Status: complete. Planning/Red checkpoint: `cbbc4d4 docs: 规划 Phase 22 发布
   - Evidence: `python3 -m pytest scripts/tests/test_phase22_release_handoff_packet.py -q`, `pnpm verify:phase22-release-handoff-packet-gate`, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 22 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 22 gate also ran Phase 21/20/19/18/17/16/15/14 upstream gates.
 - [x] Commit Phase 22 implementation checkpoint.
   - Evidence: `d8bc090 feat: 添加 Phase 22 发布交接包`.
-- [ ] Commit final Phase 22 status handoff.
+- [x] Commit final Phase 22 status handoff.
+  - Evidence: `63d76fb docs: 记录 Phase 22 发布交接包状态`.
 
 Review: Phase 22 remains static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
+
+## Phase 23 Release Risk Register Checkpoint
+
+Status: planning/Red in progress. Scope: add a sanitized static release risk register and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export behavior changes.
+
+- [x] Confirm startup git status, current branch, and latest status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `63d76fb docs: 记录 Phase 22 发布交接包状态`.
+- [x] Review project lessons, todo, V5 checklist, next-startup prompt, requested Phase 8-22 specs/plans, ADR 0001-0019, Phase 22 generated metadata, SettingsPanel, generator, verifier, README gate docs, and workflow boundaries.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative.
+- [x] Choose the next low-risk post-MVP slice.
+  - Evidence: selected Phase 23 Release Risk Register because it adds sanitized checked-in risk metadata and a read-only Settings summary without expanding runtime/source/command/scanner/retention/export capability.
+- [x] Write ADR 0020.
+  - Evidence: `docs/architecture/adr-0020-release-risk-register.md`.
+- [x] Write Phase 23 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-28-clawperch-v5-release-risk-register-design.md`.
+- [x] Write Phase 23 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-28-clawperch-v5-phase23-release-risk-register.md`.
+- [x] Add Phase 23 Red tests before implementation.
+  - Evidence: `releaseReadiness.test.ts` expects generated risk fields; `SettingsPanel.test.tsx` expects the `发布风险登记` section; `scripts/tests/test_phase23_release_risk_register.py` runs the future Phase 23 verifier.
+- [x] Run Phase 23 Red tests and record expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.riskSchemaVersion` was `undefined` and Settings did not render `发布风险登记`; `python3 -m pytest scripts/tests/test_phase23_release_risk_register.py -q` failed because `scripts/verify_phase23_release_risk_register.py` does not exist.
+- [x] Run planning-doc checks before checkpoint commit.
+  - Evidence: placeholder scan over ADR 0020, Phase 23 spec, and Phase 23 plan passed; `git diff --check` passed.
+- [ ] Commit the Phase 23 planning and Red-test checkpoint.
+
+Review: Phase 23 remains static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
 
 ## Review
 
