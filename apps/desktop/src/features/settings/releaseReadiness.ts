@@ -7,7 +7,8 @@
 // Source: docs/release/clawperch-v5-release-risk-register.json.
 // Source: docs/release/clawperch-v5-release-decision-summary.json.
 // Source: docs/release/clawperch-v5-release-operator-runbook.json.
-// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook`.
+// Source: docs/release/clawperch-v5-release-troubleshooting-index.json.
+// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting`.
 
 export interface ReleaseReadinessGate {
   phase: number;
@@ -74,6 +75,15 @@ export interface ReleaseReadinessRunbookItem {
   evidenceCommand: string;
 }
 
+export interface ReleaseReadinessTroubleshootingItem {
+  id: string;
+  label: string;
+  symptom: string;
+  safeCheck: string;
+  recoveryHint: string;
+  evidenceCommand: string;
+}
+
 export interface ReleaseReadinessStatus {
   title: string;
   body: string;
@@ -106,6 +116,9 @@ export interface ReleaseReadinessStatus {
   runbookSchemaVersion: string;
   runbookUpdatedAt: string;
   runbookCountLabel: string;
+  troubleshootingSchemaVersion: string;
+  troubleshootingUpdatedAt: string;
+  troubleshootingCountLabel: string;
   gates: ReleaseReadinessGate[];
   historyEntries: ReleaseReadinessHistoryEntry[];
   reviewItems: ReleaseReadinessReviewItem[];
@@ -114,6 +127,7 @@ export interface ReleaseReadinessStatus {
   riskItems: ReleaseReadinessRiskItem[];
   decisionItems: ReleaseReadinessDecisionItem[];
   runbookItems: ReleaseReadinessRunbookItem[];
+  troubleshootingItems: ReleaseReadinessTroubleshootingItem[];
   blockedScopes: string[];
   redactionFlags: string[];
 }
@@ -150,6 +164,9 @@ export const releaseReadiness: ReleaseReadinessStatus = {
   runbookSchemaVersion: "clawperch.release-operator-runbook.v1",
   runbookUpdatedAt: "2026-07-28",
   runbookCountLabel: "操作手册 6 项",
+  troubleshootingSchemaVersion: "clawperch.release-troubleshooting-index.v1",
+  troubleshootingUpdatedAt: "2026-07-28",
+  troubleshootingCountLabel: "排障索引 6 项",
   gates: [
     {
       phase: 16,
@@ -554,6 +571,56 @@ export const releaseReadiness: ReleaseReadinessStatus = {
       operatorAction: "Confirm sensitive-marker scanning still blocks raw payload, prompt, log, and local path leakage.",
       expectedResult: "No raw provider payload, raw command output, logs, prompts, scanner contents, or adapter stdout/stderr are retained.",
       evidenceCommand: "pnpm verify:sensitive",
+    },
+  ],
+  troubleshootingItems: [
+    {
+      id: "gate-chain-failure",
+      label: "Gate chain failure",
+      symptom: "A release-readiness gate reports a failed upstream gate label.",
+      safeCheck: "Start from the highest Phase 25 gate and identify the existing pnpm verify label that failed.",
+      recoveryHint: "Rerun only existing documented gates from the terminal and keep raw output out of checked-in metadata.",
+      evidenceCommand: "pnpm verify:phase25-release-operator-runbook-gate",
+    },
+    {
+      id: "metadata-drift-failure",
+      label: "Metadata drift failure",
+      symptom: "Settings release metadata differs from the checked-in release JSON sources.",
+      safeCheck: "Use the full static metadata generator check through the Phase 25 gate before editing generated files.",
+      recoveryHint: "Regenerate deterministic Settings metadata from checked-in JSON only; do not paste command output into metadata.",
+      evidenceCommand: "pnpm verify:phase25-release-operator-runbook-gate",
+    },
+    {
+      id: "sensitive-boundary-failure",
+      label: "Sensitive boundary failure",
+      symptom: "Sensitive-marker scanning reports raw payload, prompt, log, local path, or scanner-content leakage.",
+      safeCheck: "Inspect only the sanitized marker category and the existing sensitive gate label.",
+      recoveryHint: "Remove leaked raw content from checked-in artifacts and keep future evidence to sanitized labels.",
+      evidenceCommand: "pnpm verify:sensitive",
+    },
+    {
+      id: "handoff-freshness-failure",
+      label: "Handoff freshness failure",
+      symptom: "Startup status, latest handoff, or checkpoint instructions are stale.",
+      safeCheck: "Compare status docs against the current branch and latest handoff commit label.",
+      recoveryHint: "Refresh status docs and next-startup prompt without adding runtime, source, export, or archive behavior.",
+      evidenceCommand: "pnpm verify:phase15-safety-handoff-gate",
+    },
+    {
+      id: "release-candidate-smoke-failure",
+      label: "Release candidate smoke failure",
+      symptom: "The release candidate gate reports a bounded package, fixture, QA, or smoke verification failure.",
+      safeCheck: "Use the checked-in V5 release gate label and release QA checklist to identify the failing bounded surface.",
+      recoveryHint: "Fix the bounded release artifact or fixture regression; do not add raw logs, uploads, exports, or archives.",
+      evidenceCommand: "pnpm verify:v5-release",
+    },
+    {
+      id: "operator-sequence-gap",
+      label: "Operator sequence gap",
+      symptom: "The operator runbook omits a safe release review step or evidence label.",
+      safeCheck: "Review the Phase 25 operator runbook before changing the troubleshooting taxonomy.",
+      recoveryHint: "Update only checked-in static metadata and keep earlier generator include modes independent.",
+      evidenceCommand: "pnpm verify:phase25-release-operator-runbook-gate",
     },
   ],
   blockedScopes: [
