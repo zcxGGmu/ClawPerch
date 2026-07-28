@@ -1522,9 +1522,12 @@ Checklist:
   - Evidence: `releaseReadiness.test.ts`, `SettingsPanel.test.tsx`, and `scripts/tests/test_phase21_release_readiness_boundary_matrix.py` now expect the future boundary matrix.
 - [x] Run Phase 21 Red tests and record expected failure.
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.boundarySchemaVersion` was `undefined` and Settings did not render `发布边界矩阵`; `python3 -m pytest scripts/tests/test_phase21_release_readiness_boundary_matrix.py -q` failed because `scripts/verify_phase21_release_readiness_boundary_matrix.py` does not exist.
-- [ ] Commit the Phase 21 planning and Red-test checkpoint.
-- [ ] Implement boundary matrix JSON, generator extension, generated metadata, Settings boundary matrix UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [x] Commit the Phase 21 planning and Red-test checkpoint.
+  - Evidence: `e87917d docs: 规划 Phase 21 发布边界矩阵`.
+- [x] Implement boundary matrix JSON, generator extension, generated metadata, Settings boundary matrix UI, focused verifier, root package script, README documentation, and handoff doc checks.
+  - Evidence: `docs/release/clawperch-v5-release-readiness-boundary-matrix.json`, `scripts/generate_phase18_release_readiness_metadata.py`, `releaseReadiness.ts`, Settings `发布边界矩阵`, `scripts/verify_phase21_release_readiness_boundary_matrix.py`, and `pnpm verify:phase21-release-boundary-matrix-gate`.
 - [ ] Run final Phase 21/20/19/18/17/16/15/14/13/12/11/10/9/8 gates.
+  - Planned gate list: `pnpm verify:phase21-release-boundary-matrix-gate`, `pnpm verify:phase20-release-readiness-review-gate`, `pnpm verify:phase19-release-readiness-history-gate`, `pnpm verify:phase18-release-readiness-sync-gate`, `pnpm verify:phase17-release-readiness-gate`, `pnpm verify:phase16-safety-index-gate`, `pnpm verify:phase15-safety-handoff-gate`, `pnpm verify:phase14-safety-chain-gate`, `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, and `pnpm verify:phase8-release-gate`.
 - [ ] Commit Phase 21 implementation checkpoint.
 
 Phase 21 exit criteria:

@@ -161,6 +161,16 @@ The Phase 20 gate proves Settings renders a static release-readiness review chec
 
 Phase 20 review rendering is explicit: run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review` or `--include-history --include-review --check` for the full Settings metadata. The Phase 18 base `--check` path and Phase 19 `--include-history --check` path remain independent from the optional Phase 20 review checklist.
 
+### Phase 21 Release Readiness Boundary Matrix
+
+```bash
+pnpm verify:phase21-release-boundary-matrix-gate
+```
+
+The Phase 21 gate proves Settings renders a static release-readiness boundary matrix generated from checked-in release metadata, the Phase 16 safety-gate index, the Phase 19 history snapshot, and the Phase 20 review checklist. It remains static and read-only: it does not enable logs ingestion, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, or runtime capability.
+
+Phase 21 boundary rendering is explicit: run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary` or `--include-history --include-review --include-boundary --check` for the full Settings metadata. The Phase 18 base `--check` path, Phase 19 `--include-history --check` path, and Phase 20 `--include-history --include-review --check` path remain independent from the optional Phase 21 boundary matrix.
+
 ### Frontend Fixture Verification
 
 ```bash

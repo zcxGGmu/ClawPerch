@@ -2,7 +2,8 @@
 // Source: docs/release/clawperch-v5-safety-gate-index.json.
 // Source: docs/release/clawperch-v5-release-readiness-history.json.
 // Source: docs/release/clawperch-v5-release-readiness-review.json.
-// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review`.
+// Source: docs/release/clawperch-v5-release-readiness-boundary-matrix.json.
+// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary`.
 
 export interface ReleaseReadinessGate {
   phase: number;
@@ -27,6 +28,14 @@ export interface ReleaseReadinessReviewItem {
   requiredStatus: string;
 }
 
+export interface ReleaseReadinessBoundaryItem {
+  id: string;
+  label: string;
+  allowedState: string;
+  blockedState: string;
+  evidenceCommand: string;
+}
+
 export interface ReleaseReadinessStatus {
   title: string;
   body: string;
@@ -43,9 +52,13 @@ export interface ReleaseReadinessStatus {
   reviewSchemaVersion: string;
   reviewUpdatedAt: string;
   reviewCountLabel: string;
+  boundarySchemaVersion: string;
+  boundaryUpdatedAt: string;
+  boundaryCountLabel: string;
   gates: ReleaseReadinessGate[];
   historyEntries: ReleaseReadinessHistoryEntry[];
   reviewItems: ReleaseReadinessReviewItem[];
+  boundaryItems: ReleaseReadinessBoundaryItem[];
   blockedScopes: string[];
   redactionFlags: string[];
 }
@@ -66,6 +79,9 @@ export const releaseReadiness: ReleaseReadinessStatus = {
   reviewSchemaVersion: "clawperch.release-readiness-review.v1",
   reviewUpdatedAt: "2026-07-27",
   reviewCountLabel: "发布核对 5 项",
+  boundarySchemaVersion: "clawperch.release-readiness-boundary-matrix.v1",
+  boundaryUpdatedAt: "2026-07-28",
+  boundaryCountLabel: "边界矩阵 6 项",
   gates: [
     {
       phase: 16,
@@ -238,6 +254,50 @@ export const releaseReadiness: ReleaseReadinessStatus = {
       category: "handoff-freshness",
       evidenceCommand: "pnpm verify:phase15-safety-handoff-gate",
       requiredStatus: "passed",
+    },
+  ],
+  boundaryItems: [
+    {
+      id: "fixture-determinism",
+      label: "Fixture mode deterministic",
+      allowedState: "checked-in fixture metadata only",
+      blockedState: "real providers disabled by default",
+      evidenceCommand: "pnpm verify:phase8-release-gate",
+    },
+    {
+      id: "local-scanner-boundary",
+      label: "Local Scanner allowlist-only",
+      allowedState: "metadata/summaries-only",
+      blockedState: "broad scanner access blocked",
+      evidenceCommand: "pnpm verify:phase8-release-gate",
+    },
+    {
+      id: "command-broker-boundary",
+      label: "Command Broker dangerous commands blocked",
+      allowedState: "typed safe/guarded previews only",
+      blockedState: "dangerous commands blocked",
+      evidenceCommand: "pnpm verify:phase16-safety-index-gate",
+    },
+    {
+      id: "raw-payload-boundary",
+      label: "Raw payload retention blocked",
+      allowedState: "sanitized metadata only",
+      blockedState: "raw provider payload and raw command output blocked",
+      evidenceCommand: "pnpm verify:sensitive",
+    },
+    {
+      id: "release-metadata-boundary",
+      label: "Release readiness remains static",
+      allowedState: "checked-in JSON and generated TypeScript only",
+      blockedState: "runtime gate execution blocked",
+      evidenceCommand: "pnpm verify:phase20-release-readiness-review-gate",
+    },
+    {
+      id: "ci-artifact-boundary",
+      label: "CI artifact upload blocked",
+      allowedState: "local gate labels only",
+      blockedState: "CI artifact upload blocked",
+      evidenceCommand: "pnpm verify:phase13-ci-safety-refresh-gate",
     },
   ],
   blockedScopes: [

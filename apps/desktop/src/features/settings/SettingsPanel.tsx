@@ -476,6 +476,20 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
               ))}
             </ul>
           </section>
+          <section aria-label="发布就绪边界矩阵">
+            <h4>发布边界矩阵</h4>
+            <p>{releaseReadiness.boundaryCountLabel}</p>
+            <ul className="settings-panel__readiness-list">
+              {releaseReadiness.boundaryItems.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.label}</strong>
+                  <span>{item.allowedState}</span>
+                  <span>{item.blockedState}</span>
+                  <code>{item.evidenceCommand}</code>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </section>
       <section className="settings-panel__sources" aria-label={copy.settings.sourcesTitle}>

@@ -10,12 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "docs" / "release" / "clawperch-v5-safety-gate-index.json"
 HISTORY = ROOT / "docs" / "release" / "clawperch-v5-release-readiness-history.json"
 REVIEW = ROOT / "docs" / "release" / "clawperch-v5-release-readiness-review.json"
+BOUNDARY = ROOT / "docs" / "release" / "clawperch-v5-release-readiness-boundary-matrix.json"
 OUTPUT = ROOT / "apps" / "desktop" / "src" / "features" / "settings" / "releaseReadiness.ts"
 
 GENERATED_BY = "scripts/generate_phase18_release_readiness_metadata.py"
 SYNC_MODE_LABEL = "静态同步版本 clawperch.release-readiness.generated.v1"
 HISTORY_SCHEMA_VERSION = "clawperch.release-readiness-history.v1"
 REVIEW_SCHEMA_VERSION = "clawperch.release-readiness-review.v1"
+BOUNDARY_SCHEMA_VERSION = "clawperch.release-readiness-boundary-matrix.v1"
 
 GATE_LABELS = {
     "phase16-safety-index": "Phase 16 / Safety gate index",
@@ -78,6 +80,23 @@ EXPECTED_REVIEW_COMMANDS = [
     "pnpm verify:phase19-release-readiness-history-gate",
     "pnpm verify:phase16-safety-index-gate",
     "pnpm verify:phase15-safety-handoff-gate",
+]
+
+EXPECTED_BOUNDARY_IDS = [
+    "fixture-determinism",
+    "local-scanner-boundary",
+    "command-broker-boundary",
+    "raw-payload-boundary",
+    "release-metadata-boundary",
+    "ci-artifact-boundary",
+]
+EXPECTED_BOUNDARY_COMMANDS = [
+    "pnpm verify:phase8-release-gate",
+    "pnpm verify:phase8-release-gate",
+    "pnpm verify:phase16-safety-index-gate",
+    "pnpm verify:sensitive",
+    "pnpm verify:phase20-release-readiness-review-gate",
+    "pnpm verify:phase13-ci-safety-refresh-gate",
 ]
 
 
@@ -177,6 +196,58 @@ def read_review(index: dict[str, Any], history: dict[str, Any]) -> dict[str, Any
         if not isinstance(command, str) or not command.startswith("pnpm verify:"):
             raise AssertionError("Release-readiness review evidence commands must be pnpm verify labels")
     return review
+
+
+def read_boundary(
+    index: dict[str, Any],
+    history: dict[str, Any],
+    review: dict[str, Any],
+) -> dict[str, Any]:
+    boundary = json.loads(BOUNDARY.read_text(encoding="utf-8"))
+    if not isinstance(boundary, dict):
+        raise AssertionError("Release-readiness boundary matrix must be a JSON object")
+    if boundary.get("schemaVersion") != BOUNDARY_SCHEMA_VERSION:
+        raise AssertionError("Release-readiness boundary matrix schema version mismatch")
+    if boundary.get("generatedFrom") != [
+        "docs/release/clawperch-v5-safety-gate-index.json",
+        "docs/release/clawperch-v5-release-readiness-history.json",
+        "docs/release/clawperch-v5-release-readiness-review.json",
+    ]:
+        raise AssertionError("Release-readiness boundary matrix generatedFrom mismatch")
+    if not isinstance(boundary.get("updatedAt"), str):
+        raise AssertionError("Release-readiness boundary matrix must include updatedAt")
+    if boundary.get("blockedScopes") != index.get("blockedScopes"):
+        raise AssertionError("Release-readiness boundary matrix blocked scopes must match safety index")
+    if boundary.get("blockedScopes") != history.get("blockedScopes"):
+        raise AssertionError("Release-readiness boundary matrix blocked scopes must match history")
+    if boundary.get("blockedScopes") != review.get("blockedScopes"):
+        raise AssertionError("Release-readiness boundary matrix blocked scopes must match review")
+    if boundary.get("redaction") != index.get("redaction"):
+        raise AssertionError("Release-readiness boundary matrix redaction flags must match safety index")
+    if boundary.get("redaction") != history.get("redaction"):
+        raise AssertionError("Release-readiness boundary matrix redaction flags must match history")
+    if boundary.get("redaction") != review.get("redaction"):
+        raise AssertionError("Release-readiness boundary matrix redaction flags must match review")
+
+    items = boundary.get("items")
+    if not isinstance(items, list):
+        raise AssertionError("Release-readiness boundary matrix items must be a list")
+    ids = [item.get("id") for item in items if isinstance(item, dict)]
+    commands = [item.get("evidenceCommand") for item in items if isinstance(item, dict)]
+    if ids != EXPECTED_BOUNDARY_IDS:
+        raise AssertionError(f"Release-readiness boundary matrix item order mismatch: {ids}")
+    if commands != EXPECTED_BOUNDARY_COMMANDS:
+        raise AssertionError(f"Release-readiness boundary matrix command mismatch: {commands}")
+    for item in items:
+        if not isinstance(item, dict):
+            raise AssertionError("Release-readiness boundary matrix items must be objects")
+        for key in ["id", "label", "allowedState", "blockedState", "evidenceCommand"]:
+            if key not in item:
+                raise AssertionError(f"Release-readiness boundary matrix item missing {key}")
+        command = item.get("evidenceCommand")
+        if not isinstance(command, str) or not command.startswith("pnpm verify:"):
+            raise AssertionError("Release-readiness boundary matrix evidence commands must be pnpm verify labels")
+    return boundary
 
 
 def gate_rows(index: dict[str, Any]) -> list[dict[str, Any]]:
@@ -285,16 +356,38 @@ def render_review_array(items: list[dict[str, Any]]) -> list[str]:
     return lines
 
 
+def render_boundary_array(items: list[dict[str, Any]]) -> list[str]:
+    lines = ["  boundaryItems: ["]
+    for item in items:
+        lines.extend(
+            [
+                "    {",
+                f"      id: {js(str(item['id']))},",
+                f"      label: {js(str(item['label']))},",
+                f"      allowedState: {js(str(item['allowedState']))},",
+                f"      blockedState: {js(str(item['blockedState']))},",
+                f"      evidenceCommand: {js(str(item['evidenceCommand']))},",
+                "    },",
+            ]
+        )
+    lines.append("  ],")
+    return lines
+
+
 def render_metadata(
     index: dict[str, Any],
     history: dict[str, Any] | None = None,
     review: dict[str, Any] | None = None,
+    boundary: dict[str, Any] | None = None,
 ) -> str:
     gates = gate_rows(index)
     latest_phase = gates[0]["phase"]
     history_entries = history["entries"] if history is not None else []
     review_items = review["items"] if review is not None else []
+    boundary_items = boundary["items"] if boundary is not None else []
     command_mode = " --include-history --include-review" if review is not None else ""
+    if boundary is not None:
+        command_mode = " --include-history --include-review --include-boundary"
     if history is not None and review is None:
         command_mode = " --include-history"
     lines = [
@@ -308,6 +401,11 @@ def render_metadata(
         *(
             ["// Source: docs/release/clawperch-v5-release-readiness-review.json."]
             if review is not None
+            else []
+        ),
+        *(
+            ["// Source: docs/release/clawperch-v5-release-readiness-boundary-matrix.json."]
+            if boundary is not None
             else []
         ),
         *(
@@ -357,6 +455,20 @@ def render_metadata(
             if review is not None
             else []
         ),
+        *(
+            [
+                "export interface ReleaseReadinessBoundaryItem {",
+                "  id: string;",
+                "  label: string;",
+                "  allowedState: string;",
+                "  blockedState: string;",
+                "  evidenceCommand: string;",
+                "}",
+                "",
+            ]
+            if boundary is not None
+            else []
+        ),
         "export interface ReleaseReadinessStatus {",
         "  title: string;",
         "  body: string;",
@@ -385,9 +497,19 @@ def render_metadata(
             if review is not None
             else []
         ),
+        *(
+            [
+                "  boundarySchemaVersion: string;",
+                "  boundaryUpdatedAt: string;",
+                "  boundaryCountLabel: string;",
+            ]
+            if boundary is not None
+            else []
+        ),
         "  gates: ReleaseReadinessGate[];",
         *(["  historyEntries: ReleaseReadinessHistoryEntry[];"] if history is not None else []),
         *(["  reviewItems: ReleaseReadinessReviewItem[];"] if review is not None else []),
+        *(["  boundaryItems: ReleaseReadinessBoundaryItem[];"] if boundary is not None else []),
         "  blockedScopes: string[];",
         "  redactionFlags: string[];",
         "}",
@@ -420,9 +542,19 @@ def render_metadata(
             if review is not None
             else []
         ),
+        *(
+            [
+                f"  boundarySchemaVersion: {js(str(boundary['schemaVersion']))},",
+                f"  boundaryUpdatedAt: {js(str(boundary['updatedAt']))},",
+                f"  boundaryCountLabel: {js(f'边界矩阵 {len(boundary_items)} 项')},",
+            ]
+            if boundary is not None
+            else []
+        ),
         *render_gate_array(gates),
         *(render_history_array(history_entries) if history is not None else []),
         *(render_review_array(review_items) if review is not None else []),
+        *(render_boundary_array(boundary_items) if boundary is not None else []),
         *render_array("blockedScopes", blocked_scope_labels(index)),
         *render_array("redactionFlags", redaction_labels(index)),
         "};",
@@ -476,6 +608,26 @@ def verify_history_metadata(history: dict[str, Any], text: str) -> None:
         raise AssertionError(f"Phase 19 generated metadata is missing token(s): {', '.join(missing)}")
 
 
+def verify_review_metadata(review: dict[str, Any], text: str) -> None:
+    review_count_label = f"发布核对 {len(review['items'])} 项"
+    expected_tokens = [
+        "Source: docs/release/clawperch-v5-release-readiness-review.json",
+        "ReleaseReadinessReviewItem",
+        "reviewSchemaVersion",
+        "reviewUpdatedAt",
+        "reviewCountLabel",
+        f"reviewSchemaVersion: {js(str(review['schemaVersion']))}",
+        f"reviewUpdatedAt: {js(str(review['updatedAt']))}",
+        f"reviewCountLabel: {js(review_count_label)}",
+        *[f"id: {js(str(item['id']))}" for item in review["items"]],
+        *[f"label: {js(str(item['label']))}" for item in review["items"]],
+        *[f"evidenceCommand: {js(str(item['evidenceCommand']))}" for item in review["items"]],
+    ]
+    missing = [token for token in expected_tokens if token not in text]
+    if missing:
+        raise AssertionError(f"Phase 20 generated metadata is missing token(s): {', '.join(missing)}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate Settings release-readiness static metadata.")
     parser.add_argument("--check", action="store_true", help="Fail when generated metadata differs from the file.")
@@ -489,14 +641,26 @@ def main() -> int:
         action="store_true",
         help="Include the optional Phase 20 release-readiness review checklist.",
     )
+    parser.add_argument(
+        "--include-boundary",
+        action="store_true",
+        help="Include the optional Phase 21 release-readiness boundary matrix.",
+    )
     args = parser.parse_args()
     if args.include_review and not args.include_history:
         raise SystemExit("--include-review requires --include-history")
+    if args.include_boundary and not args.include_review:
+        raise SystemExit("--include-boundary requires --include-history --include-review")
 
     index = read_index()
     history = read_history(index) if args.include_history else None
     review = read_review(index, history) if args.include_review and history is not None else None
-    rendered = render_metadata(index, history, review)
+    boundary = (
+        read_boundary(index, history, review)
+        if args.include_boundary and history is not None and review is not None
+        else None
+    )
+    rendered = render_metadata(index, history, review, boundary)
     if args.check:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.is_file() else ""
         if not args.include_history:
@@ -508,12 +672,21 @@ def main() -> int:
             verify_history_metadata(history, current)
             print("Phase 18 release-readiness metadata with Phase 19 history is synchronized.")
             return 0
+        if not args.include_boundary and review is not None:
+            verify_base_metadata(index, current)
+            verify_history_metadata(history, current)
+            verify_review_metadata(review, current)
+            print("Phase 18 release-readiness metadata with Phase 19 history and Phase 20 review is synchronized.")
+            return 0
         if current != rendered:
             raise SystemExit(
                 "releaseReadiness.ts is out of sync; run the Phase 18 metadata generator "
-                "with --include-history --include-review."
+                "with --include-history --include-review --include-boundary."
             )
-        print("Phase 18 release-readiness metadata with Phase 19 history and Phase 20 review is synchronized.")
+        print(
+            "Phase 18 release-readiness metadata with Phase 19 history, "
+            "Phase 20 review, and Phase 21 boundary matrix is synchronized."
+        )
         return 0
 
     OUTPUT.write_text(rendered, encoding="utf-8")

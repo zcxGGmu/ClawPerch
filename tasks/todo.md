@@ -1064,7 +1064,7 @@ Review: Phase 20 remains static release metadata and read-only Settings UI only.
 
 ## Phase 21 Release Readiness Boundary Matrix Checkpoint
 
-Status: planning/Red complete. Planning/Red checkpoint: not committed yet. Implementation checkpoint: not started. Scope: add a sanitized static release-readiness boundary matrix and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention behavior changes.
+Status: implementation in progress. Planning/Red checkpoint: `e87917d docs: 规划 Phase 21 发布边界矩阵`. Implementation checkpoint: not committed yet. Scope: add a sanitized static release-readiness boundary matrix and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention behavior changes.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `fd2ebed docs: 记录 Phase 20 发布就绪核对清单状态`.
@@ -1082,9 +1082,12 @@ Status: planning/Red complete. Planning/Red checkpoint: not committed yet. Imple
   - Evidence: `releaseReadiness.test.ts` expects generated boundary fields; `SettingsPanel.test.tsx` expects the `发布边界矩阵` section; `scripts/tests/test_phase21_release_readiness_boundary_matrix.py` runs the future Phase 21 verifier.
 - [x] Run the Phase 21 Red tests and confirm expected failure.
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.boundarySchemaVersion` was `undefined` and Settings did not render `发布边界矩阵`; `python3 -m pytest scripts/tests/test_phase21_release_readiness_boundary_matrix.py -q` failed because `scripts/verify_phase21_release_readiness_boundary_matrix.py` does not exist.
-- [ ] Commit Phase 21 planning/Red checkpoint.
-- [ ] Implement Phase 21 boundary matrix JSON, generator extension, generated metadata, Settings boundary matrix UI, verifier, package script, README docs, and handoff docs.
+- [x] Commit Phase 21 planning/Red checkpoint.
+  - Evidence: `e87917d docs: 规划 Phase 21 发布边界矩阵`.
+- [x] Implement Phase 21 boundary matrix JSON, generator extension, generated metadata, Settings boundary matrix UI, verifier, package script, README docs, and handoff docs.
+  - Evidence: added `docs/release/clawperch-v5-release-readiness-boundary-matrix.json`, extended the offline generator with `--include-boundary`, regenerated `releaseReadiness.ts`, rendered `发布边界矩阵`, added `scripts/verify_phase21_release_readiness_boundary_matrix.py`, and added root `pnpm verify:phase21-release-boundary-matrix-gate`.
 - [ ] Run final Phase 21/20/19/18/17/16/15/14/13/12/11/10/9/8 gates.
+  - Planned gate list: `pnpm verify:phase21-release-boundary-matrix-gate`, `pnpm verify:phase20-release-readiness-review-gate`, `pnpm verify:phase19-release-readiness-history-gate`, `pnpm verify:phase18-release-readiness-sync-gate`, `pnpm verify:phase17-release-readiness-gate`, `pnpm verify:phase16-safety-index-gate`, `pnpm verify:phase15-safety-handoff-gate`, `pnpm verify:phase14-safety-chain-gate`, `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, and `pnpm verify:phase8-release-gate`.
 - [ ] Commit Phase 21 implementation checkpoint.
 - [ ] Commit final Phase 21 status handoff.
 
