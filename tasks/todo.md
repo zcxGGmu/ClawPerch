@@ -1202,7 +1202,7 @@ Review: Phase 24 remains static release metadata and read-only Settings UI only.
 
 ## Phase 25 Release Operator Runbook Checkpoint
 
-Status: planning/Red in progress. Scope: add a sanitized static release operator runbook and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive behavior changes.
+Status: complete. Planning/Red checkpoint: `fa025dc docs: 规划 Phase 25 发布操作手册`. Implementation checkpoint: `2e3a4d7 feat: 添加 Phase 25 发布操作手册`. Scope: add a sanitized static release operator runbook and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive behavior changes.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `3fa6302 docs: 记录 Phase 24 发布决策摘要状态`.
@@ -1222,12 +1222,18 @@ Status: planning/Red in progress. Scope: add a sanitized static release operator
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.runbookSchemaVersion` was `undefined` and Settings did not render `发布操作手册`; `python3 -m pytest scripts/tests/test_phase25_release_operator_runbook.py -q` failed because `scripts/verify_phase25_release_operator_runbook.py` does not exist.
 - [x] Run planning-doc checks before checkpoint commit.
   - Evidence: placeholder scan over ADR 0022, Phase 25 spec, and Phase 25 plan passed; `git diff --check` passed.
-- [ ] Commit the Phase 25 planning and Red-test checkpoint.
-- [ ] Implement operator runbook JSON, generator extension, generated metadata, Settings runbook UI, focused verifier, root package script, README documentation, and handoff doc checks.
-- [ ] Run final Phase 25/24/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
-- [ ] Commit Phase 25 implementation checkpoint.
+- [x] Commit the Phase 25 planning and Red-test checkpoint.
+  - Evidence: `fa025dc docs: 规划 Phase 25 发布操作手册`.
+- [x] Implement operator runbook JSON, generator extension, generated metadata, Settings runbook UI, focused verifier, root package script, README documentation, and handoff doc checks.
+  - Evidence: added `docs/release/clawperch-v5-release-operator-runbook.json`, extended `scripts/generate_phase18_release_readiness_metadata.py` with `--include-runbook`, regenerated `releaseReadiness.ts`, rendered `发布操作手册`, added `scripts/verify_phase25_release_operator_runbook.py`, added root `pnpm verify:phase25-release-operator-runbook-gate`, and documented Phase 25 in README.
+- [x] Run focused Phase 25 frontend tests.
+  - Evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` passed with 20 tests.
+- [x] Run final Phase 25/24/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase25_release_operator_runbook.py -q`, `pnpm verify:phase25-release-operator-runbook-gate`, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 25 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 25 gate also ran Phase 24/23/22/21/20/19/18/17/16/15/14 upstream gates.
+- [x] Commit Phase 25 implementation checkpoint.
+  - Evidence: `2e3a4d7 feat: 添加 Phase 25 发布操作手册`.
 
-Review: pending after Phase 25 implementation and verification.
+Review: Phase 25 remains static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
 
 ## Review
 
