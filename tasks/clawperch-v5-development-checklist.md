@@ -87,6 +87,7 @@ Current branch state:
 - Phase 23 Release Risk Register is complete at `579cfcb feat: 添加 Phase 23 发布风险登记`; planning/Red checkpoint is `496cab8 docs: 规划 Phase 23 发布风险登记`. Scope: sanitized checked-in release risk metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export behavior changes.
 - Phase 24 Release Decision Summary is complete at `d3ca45f feat: 添加 Phase 24 发布决策摘要`; planning/Red checkpoint is `9a1a661 docs: 规划 Phase 24 发布决策摘要`. Scope: sanitized checked-in release decision metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export behavior changes.
 - Phase 25 Release Operator Runbook is complete at `2e3a4d7 feat: 添加 Phase 25 发布操作手册`; planning/Red checkpoint is `fa025dc docs: 规划 Phase 25 发布操作手册`. Scope: sanitized checked-in release operator runbook metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive behavior changes.
+- Phase 26 Release Troubleshooting Index is complete at `3ba90c4 feat: 添加 Phase 26 发布排障索引`; planning/Red checkpoint is `93e60d4 docs: 规划 Phase 26 发布排障索引`. Scope: sanitized checked-in release troubleshooting metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive behavior changes.
 
 Completed:
 
@@ -166,13 +167,13 @@ Not completed:
 
 Recommended next action:
 
-- Choose the next post-MVP capability only after a new ADR/spec/implementation plan and Red tests; do not expand runtime/source/command/scanner/retention capability from the Phase 18 static metadata sync slice.
-- Do not enable logs ingestion, local-guarded mutation, dangerous commands, broad scanner access, new retention behavior, raw command output retention, CI artifact upload, or raw provider payload persistence without that new planning checkpoint.
+- Choose the next post-MVP capability only after a new ADR/spec/implementation plan and Red tests; do not expand runtime/source/command/scanner/retention/export/archive capability from the Phase 26 static troubleshooting metadata slice.
+- Do not enable logs ingestion, local-guarded mutation, dangerous commands, broad scanner access, new retention behavior, raw command output retention, CI artifact upload, export/archive behavior, or raw provider payload persistence without that new planning checkpoint.
 
 Restart prompt:
 
 ```text
-Use the current prompt in `tasks/next-startup-prompt.md`. It now resumes after the completed Phase 18 Release Readiness Metadata Sync checkpoint; the next session should confirm the newest docs/status commit with `git log -1 --oneline` before choosing a new low-risk post-MVP slice.
+Use the current prompt in `tasks/next-startup-prompt.md`. It now resumes after the completed Phase 26 Release Troubleshooting Index checkpoint; the next session should confirm the newest docs/status commit with `git log -1 --oneline` before choosing a new low-risk post-MVP slice.
 ```
 
 ## Global Gates
@@ -1737,15 +1738,24 @@ Checklist:
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.troubleshootingSchemaVersion` was `undefined` and Settings did not render `发布排障索引`; `python3 -m pytest scripts/tests/test_phase26_release_troubleshooting_index.py -q` failed because `scripts/verify_phase26_release_troubleshooting_index.py` does not exist.
 - [x] Run planning-doc checks before checkpoint commit.
   - Evidence: placeholder scan over ADR 0023, Phase 26 spec, and Phase 26 plan passed; `git diff --check` passed.
-- [ ] Commit the Phase 26 planning and Red-test checkpoint.
-- [ ] Implement troubleshooting JSON, generator extension, generated metadata, Settings troubleshooting UI, focused verifier, root package script, README documentation, and handoff doc checks.
-- [ ] Run final Phase 26/25/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
-- [ ] Commit Phase 26 implementation checkpoint.
+- [x] Commit the Phase 26 planning and Red-test checkpoint.
+  - Evidence: `93e60d4 docs: 规划 Phase 26 发布排障索引`.
+- [x] Implement troubleshooting JSON, generator extension, generated metadata, Settings troubleshooting UI, focused verifier, root package script, README documentation, and handoff doc checks.
+  - Evidence: added `docs/release/clawperch-v5-release-troubleshooting-index.json`, extended `scripts/generate_phase18_release_readiness_metadata.py` with `--include-troubleshooting`, regenerated `releaseReadiness.ts`, rendered `发布排障索引`, added `scripts/verify_phase26_release_troubleshooting_index.py`, added root `pnpm verify:phase26-release-troubleshooting-index-gate`, and documented Phase 26 in README.
+- [x] Run final Phase 26/25/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase26_release_troubleshooting_index.py -q`, `pnpm verify:phase26-release-troubleshooting-index-gate`, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 26 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 26 gate also ran Phase 25/24/23/22/21/20/19/18/17/16/15/14 upstream gates.
+- [x] Commit Phase 26 implementation checkpoint.
+  - Evidence: `3ba90c4 feat: 添加 Phase 26 发布排障索引`.
 
 Phase 26 exit criteria:
 
-- [ ] `docs/release/clawperch-v5-release-troubleshooting-index.json` contains sanitized troubleshooting entries.
-- [ ] `releaseReadiness.ts` is reproducibly generated from the safety-gate index, history snapshot, review checklist, boundary matrix, handoff packet, risk register, decision summary, operator runbook, and troubleshooting index.
-- [ ] Settings renders `发布排障索引` without runtime, export, upload, archive, retention, or gate-running actions.
-- [ ] `pnpm verify:phase26-release-troubleshooting-index-gate` passes and calls the upstream Phase 25 gate.
-- [ ] Phase 26 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
+- [x] `docs/release/clawperch-v5-release-troubleshooting-index.json` contains sanitized troubleshooting entries.
+  - Evidence: Phase 26 verifier validates schema, generatedFrom, item ordering, blocked scopes, redaction flags, and forbidden markers.
+- [x] `releaseReadiness.ts` is reproducibly generated from the safety-gate index, history snapshot, review checklist, boundary matrix, handoff packet, risk register, decision summary, operator runbook, and troubleshooting index.
+  - Evidence: `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --check` passed.
+- [x] Settings renders `发布排障索引` without runtime, export, upload, archive, retention, or gate-running actions.
+  - Evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` passed and Phase 26 verifier scans Settings rendering for forbidden action markers.
+- [x] `pnpm verify:phase26-release-troubleshooting-index-gate` passes and calls the upstream Phase 25 gate.
+  - Evidence: Phase 26 package gate passed and invoked `pnpm verify:phase25-release-operator-runbook-gate`.
+- [x] Phase 26 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
+  - Evidence: Phase 26 artifacts are static metadata, generated Settings metadata, inert UI rendering, docs, and verifier/package-gate code only.
