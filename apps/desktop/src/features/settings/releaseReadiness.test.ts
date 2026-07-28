@@ -275,4 +275,31 @@ describe("releaseReadiness generated metadata", () => {
       }),
     );
   });
+
+  it("records sanitized release operator runbook provenance", () => {
+    expect(releaseReadiness.runbookSchemaVersion).toBe(
+      "clawperch.release-operator-runbook.v1",
+    );
+    expect(releaseReadiness.runbookCountLabel).toBe("操作手册 6 项");
+    expect(releaseReadiness.runbookItems.map((item) => item.id)).toEqual([
+      "confirm-startup-state",
+      "review-decision-summary",
+      "review-risk-register",
+      "review-handoff-packet",
+      "run-release-candidate-gate",
+      "confirm-sensitive-boundary",
+    ]);
+    expect(releaseReadiness.runbookItems[0]).toEqual(
+      expect.objectContaining({
+        label: "Confirm startup state",
+        evidenceCommand: "pnpm verify:phase15-safety-handoff-gate",
+      }),
+    );
+    expect(releaseReadiness.runbookItems[releaseReadiness.runbookItems.length - 1]).toEqual(
+      expect.objectContaining({
+        label: "Confirm sensitive boundary",
+        evidenceCommand: "pnpm verify:sensitive",
+      }),
+    );
+  });
 });

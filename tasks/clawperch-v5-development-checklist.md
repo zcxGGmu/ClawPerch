@@ -1668,3 +1668,41 @@ Phase 24 exit criteria:
 - [x] Settings renders `发布决策摘要` without runtime, export, upload, or gate-running actions.
 - [x] `pnpm verify:phase24-release-decision-summary-gate` passes and calls the upstream Phase 23 gate.
 - [x] Phase 24 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
+
+## Phase 25: Release Operator Runbook
+
+Goal: generate a sanitized checked-in release operator runbook and render it in Settings as static read-only metadata.
+
+Dependencies:
+
+- Phase 24 Release Decision Summary complete.
+- Current latest status commit confirmed with `git status --short --branch`, `git branch --show-current`, and `git log -1 --oneline`.
+
+Checklist:
+
+- [x] Select Phase 25 scope after Phase 24 completion.
+  - Evidence: selected a static release operator runbook because Phase 24 shows the decision but not the compact ordered operator review sequence.
+- [x] Create ADR 0022.
+  - Evidence: `docs/architecture/adr-0022-release-operator-runbook.md`.
+- [x] Create the Phase 25 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-28-clawperch-v5-release-operator-runbook-design.md`.
+- [x] Create the Phase 25 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-28-clawperch-v5-phase25-release-operator-runbook.md`.
+- [x] Start Phase 25 with Red frontend and pytest checks before implementation.
+  - Evidence: `releaseReadiness.test.ts`, `SettingsPanel.test.tsx`, and `scripts/tests/test_phase25_release_operator_runbook.py` now expect the future operator runbook.
+- [x] Run Phase 25 Red tests and record expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.runbookSchemaVersion` was `undefined` and Settings did not render `发布操作手册`; `python3 -m pytest scripts/tests/test_phase25_release_operator_runbook.py -q` failed because `scripts/verify_phase25_release_operator_runbook.py` does not exist.
+- [x] Run planning-doc checks before checkpoint commit.
+  - Evidence: placeholder scan over ADR 0022, Phase 25 spec, and Phase 25 plan passed; `git diff --check` passed.
+- [ ] Commit the Phase 25 planning and Red-test checkpoint.
+- [ ] Implement operator runbook JSON, generator extension, generated metadata, Settings runbook UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [ ] Run final Phase 25/24/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+- [ ] Commit Phase 25 implementation checkpoint.
+
+Phase 25 exit criteria:
+
+- [ ] `docs/release/clawperch-v5-release-operator-runbook.json` contains sanitized runbook entries.
+- [ ] `releaseReadiness.ts` is reproducibly generated from the safety-gate index, history snapshot, review checklist, boundary matrix, handoff packet, risk register, decision summary, and operator runbook.
+- [ ] Settings renders `发布操作手册` without runtime, export, upload, archive, or gate-running actions.
+- [ ] `pnpm verify:phase25-release-operator-runbook-gate` passes and calls the upstream Phase 24 gate.
+- [ ] Phase 25 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.

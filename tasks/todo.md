@@ -1200,6 +1200,35 @@ Status: complete. Planning/Red checkpoint: `9a1a661 docs: 规划 Phase 24 发布
 
 Review: Phase 24 remains static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
 
+## Phase 25 Release Operator Runbook Checkpoint
+
+Status: planning/Red in progress. Scope: add a sanitized static release operator runbook and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive behavior changes.
+
+- [x] Confirm startup git status, current branch, and latest status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `3fa6302 docs: 记录 Phase 24 发布决策摘要状态`.
+- [x] Review project lessons, todo, V5 checklist, next-startup prompt, requested Phase 8-24 specs/plans, ADR 0001-0021, Phase 24 generated metadata, SettingsPanel, generator, verifier, README gate docs, and workflow boundaries.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative.
+- [x] Choose the next low-risk post-MVP slice.
+  - Evidence: selected Phase 25 Release Operator Runbook because it adds sanitized checked-in operator sequence metadata and a read-only Settings summary without expanding runtime/source/command/scanner/retention/export/archive capability.
+- [x] Write ADR 0022.
+  - Evidence: `docs/architecture/adr-0022-release-operator-runbook.md`.
+- [x] Write Phase 25 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-28-clawperch-v5-release-operator-runbook-design.md`.
+- [x] Write Phase 25 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-28-clawperch-v5-phase25-release-operator-runbook.md`.
+- [x] Add Phase 25 Red tests before implementation.
+  - Evidence: `releaseReadiness.test.ts` expects generated runbook fields; `SettingsPanel.test.tsx` expects the `发布操作手册` section; `scripts/tests/test_phase25_release_operator_runbook.py` runs the future Phase 25 verifier.
+- [x] Run Phase 25 Red tests and record expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.runbookSchemaVersion` was `undefined` and Settings did not render `发布操作手册`; `python3 -m pytest scripts/tests/test_phase25_release_operator_runbook.py -q` failed because `scripts/verify_phase25_release_operator_runbook.py` does not exist.
+- [x] Run planning-doc checks before checkpoint commit.
+  - Evidence: placeholder scan over ADR 0022, Phase 25 spec, and Phase 25 plan passed; `git diff --check` passed.
+- [ ] Commit the Phase 25 planning and Red-test checkpoint.
+- [ ] Implement operator runbook JSON, generator extension, generated metadata, Settings runbook UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [ ] Run final Phase 25/24/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+- [ ] Commit Phase 25 implementation checkpoint.
+
+Review: pending after Phase 25 implementation and verification.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.

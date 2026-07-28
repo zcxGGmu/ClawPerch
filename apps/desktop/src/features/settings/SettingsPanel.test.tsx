@@ -319,6 +319,10 @@ describe("SettingsPanel", () => {
     expect(screen.getByText("决策摘要 5 项")).toBeInTheDocument();
     expect(screen.getByText("Safety gate chain remains green")).toBeInTheDocument();
     expect(screen.getByText("Manual QA remains bounded")).toBeInTheDocument();
+    expect(screen.getByText("发布操作手册")).toBeInTheDocument();
+    expect(screen.getByText("操作手册 6 项")).toBeInTheDocument();
+    expect(screen.getByText("Confirm startup state")).toBeInTheDocument();
+    expect(screen.getByText("Confirm sensitive boundary")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行安全门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行历史门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行核对门禁" })).not.toBeInTheDocument();
@@ -328,5 +332,7 @@ describe("SettingsPanel", () => {
     expect(screen.queryByRole("button", { name: "运行风险门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "导出决策摘要" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行决策门禁" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "导出操作手册" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "运行操作手册门禁" })).not.toBeInTheDocument();
   });
 });
