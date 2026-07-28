@@ -247,4 +247,32 @@ describe("releaseReadiness generated metadata", () => {
       }),
     );
   });
+
+  it("records sanitized release decision summary provenance", () => {
+    expect(releaseReadiness.decisionSchemaVersion).toBe(
+      "clawperch.release-decision-summary.v1",
+    );
+    expect(releaseReadiness.decisionLabel).toBe("release-candidate-ready-for-review");
+    expect(releaseReadiness.decisionCountLabel).toBe("决策摘要 5 项");
+    expect(releaseReadiness.decisionItems.map((item) => item.id)).toEqual([
+      "gate-chain-green",
+      "risk-register-reviewed",
+      "handoff-artifacts-ready",
+      "blocked-scopes-unchanged",
+      "manual-qa-bounded",
+    ]);
+    expect(releaseReadiness.decisionItems[0]).toEqual(
+      expect.objectContaining({
+        label: "Safety gate chain remains green",
+        status: "ready",
+        evidenceCommand: "pnpm verify:phase23-release-risk-register-gate",
+      }),
+    );
+    expect(releaseReadiness.decisionItems[releaseReadiness.decisionItems.length - 1]).toEqual(
+      expect.objectContaining({
+        label: "Manual QA remains bounded",
+        evidenceCommand: "pnpm verify:v5-release",
+      }),
+    );
+  });
 });

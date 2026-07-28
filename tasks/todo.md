@@ -1165,6 +1165,37 @@ Status: complete. Planning/Red checkpoint: `496cab8 docs: 规划 Phase 23 发布
 
 Review: Phase 23 remains static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
 
+## Phase 24 Release Decision Summary Checkpoint
+
+Status: planning and Red tests in progress. Scope: add a sanitized static release decision summary and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export behavior changes.
+
+- [x] Confirm startup git status, current branch, and latest status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `3fe5215 docs: 记录 Phase 23 发布风险登记状态`.
+- [x] Review project lessons, todo, V5 checklist, next-startup prompt, requested Phase 8-23 specs/plans, ADR 0001-0020, Phase 23 generated metadata, SettingsPanel, generator, verifier, README gate docs, and workflow boundaries.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative.
+- [x] Choose the next low-risk post-MVP slice.
+  - Evidence: selected Phase 24 Release Decision Summary because it adds sanitized checked-in decision metadata and a read-only Settings summary without expanding runtime/source/command/scanner/retention/export capability.
+- [x] Write ADR 0021.
+  - Evidence: `docs/architecture/adr-0021-release-decision-summary.md`.
+- [x] Write Phase 24 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-28-clawperch-v5-release-decision-summary-design.md`.
+- [x] Write Phase 24 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-28-clawperch-v5-phase24-release-decision-summary.md`.
+- [x] Add Phase 24 Red tests before implementation.
+  - Evidence: `releaseReadiness.test.ts` expects generated decision fields; `SettingsPanel.test.tsx` expects the `发布决策摘要` section; `scripts/tests/test_phase24_release_decision_summary.py` runs the future Phase 24 verifier.
+- [x] Run Phase 24 Red tests and record expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.decisionSchemaVersion` was `undefined` and Settings did not render `发布决策摘要`; `python3 -m pytest scripts/tests/test_phase24_release_decision_summary.py -q` failed because `scripts/verify_phase24_release_decision_summary.py` does not exist.
+- [x] Run planning-doc checks before checkpoint commit.
+  - Evidence: placeholder scan over ADR 0021, Phase 24 spec, and Phase 24 plan passed; `git diff --check` passed.
+- [x] Commit the Phase 24 planning and Red-test checkpoint.
+  - Evidence: `2da4f77 docs: 规划 Phase 24 发布决策摘要`.
+- [ ] Implement decision summary JSON, generator extension, generated metadata, Settings decision summary UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [ ] Run focused Phase 24 frontend tests.
+- [ ] Run final Phase 24/23/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+- [ ] Commit Phase 24 implementation checkpoint.
+
+Review: Phase 24 must remain static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.

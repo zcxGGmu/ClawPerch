@@ -1625,3 +1625,42 @@ Phase 23 exit criteria:
 - [x] Settings renders `发布风险登记` without runtime, export, upload, or gate-running actions.
 - [x] `pnpm verify:phase23-release-risk-register-gate` passes and calls the upstream Phase 22 gate.
 - [x] Phase 23 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
+
+## Phase 24: Release Decision Summary
+
+Goal: generate a sanitized checked-in release decision summary and render it in Settings as static read-only metadata.
+
+Dependencies:
+
+- Phase 23 Release Risk Register complete.
+- Current latest status commit confirmed with `git status --short --branch`, `git branch --show-current`, and `git log -1 --oneline`.
+
+Checklist:
+
+- [x] Select Phase 24 scope after Phase 23 completion.
+  - Evidence: selected a static release decision summary because Phase 23 shows risks but not the compact current release decision and its evidence conditions.
+- [x] Create ADR 0021.
+  - Evidence: `docs/architecture/adr-0021-release-decision-summary.md`.
+- [x] Create the Phase 24 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-28-clawperch-v5-release-decision-summary-design.md`.
+- [x] Create the Phase 24 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-28-clawperch-v5-phase24-release-decision-summary.md`.
+- [x] Start Phase 24 with Red frontend and pytest checks before implementation.
+  - Evidence: `releaseReadiness.test.ts`, `SettingsPanel.test.tsx`, and `scripts/tests/test_phase24_release_decision_summary.py` now expect the future decision summary.
+- [x] Run Phase 24 Red tests and record expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.decisionSchemaVersion` was `undefined` and Settings did not render `发布决策摘要`; `python3 -m pytest scripts/tests/test_phase24_release_decision_summary.py -q` failed because `scripts/verify_phase24_release_decision_summary.py` does not exist.
+- [x] Run planning-doc checks before checkpoint commit.
+  - Evidence: placeholder scan over ADR 0021, Phase 24 spec, and Phase 24 plan passed; `git diff --check` passed.
+- [x] Commit the Phase 24 planning and Red-test checkpoint.
+  - Evidence: `2da4f77 docs: 规划 Phase 24 发布决策摘要`.
+- [ ] Implement decision summary JSON, generator extension, generated metadata, Settings decision UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [ ] Run final Phase 24/23/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+- [ ] Commit Phase 24 implementation checkpoint.
+
+Phase 24 exit criteria:
+
+- [ ] `docs/release/clawperch-v5-release-decision-summary.json` contains sanitized decision entries.
+- [ ] `releaseReadiness.ts` is reproducibly generated from the safety-gate index, history snapshot, review checklist, boundary matrix, handoff packet, risk register, and decision summary.
+- [ ] Settings renders `发布决策摘要` without runtime, export, upload, or gate-running actions.
+- [ ] `pnpm verify:phase24-release-decision-summary-gate` passes and calls the upstream Phase 23 gate.
+- [ ] Phase 24 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
