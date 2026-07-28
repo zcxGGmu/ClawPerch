@@ -1097,7 +1097,7 @@ Review: Phase 21 remains static release metadata and read-only Settings UI only.
 
 ## Phase 22 Release Handoff Packet Checkpoint
 
-Status: implementation verified; implementation checkpoint pending. Planning/Red checkpoint: `cbbc4d4 docs: 规划 Phase 22 发布交接包`. Scope: add a sanitized static release handoff packet and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export behavior changes.
+Status: complete. Planning/Red checkpoint: `cbbc4d4 docs: 规划 Phase 22 发布交接包`. Implementation checkpoint: `d8bc090 feat: 添加 Phase 22 发布交接包`. Scope: add a sanitized static release handoff packet and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export behavior changes.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `4530322 docs: 记录 Phase 21 发布边界矩阵状态`.
@@ -1123,7 +1123,8 @@ Status: implementation verified; implementation checkpoint pending. Planning/Red
   - Evidence: added `docs/release/clawperch-v5-release-handoff-packet.json`, extended `scripts/generate_phase18_release_readiness_metadata.py` with `--include-handoff`, regenerated `releaseReadiness.ts`, rendered `发布交接包`, added `scripts/verify_phase22_release_handoff_packet.py`, added root `pnpm verify:phase22-release-handoff-packet-gate`, and documented Phase 22 in README.
 - [x] Run final Phase 22/21/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
   - Evidence: `python3 -m pytest scripts/tests/test_phase22_release_handoff_packet.py -q`, `pnpm verify:phase22-release-handoff-packet-gate`, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 22 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 22 gate also ran Phase 21/20/19/18/17/16/15/14 upstream gates.
-- [ ] Commit Phase 22 implementation checkpoint.
+- [x] Commit Phase 22 implementation checkpoint.
+  - Evidence: `d8bc090 feat: 添加 Phase 22 发布交接包`.
 - [ ] Commit final Phase 22 status handoff.
 
 Review: Phase 22 remains static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.

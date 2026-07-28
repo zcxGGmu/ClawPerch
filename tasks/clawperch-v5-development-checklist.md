@@ -1571,7 +1571,8 @@ Checklist:
   - Evidence: `docs/release/clawperch-v5-release-handoff-packet.json`, `scripts/generate_phase18_release_readiness_metadata.py --include-handoff`, generated `releaseReadiness.ts`, Settings `发布交接包`, `scripts/verify_phase22_release_handoff_packet.py`, root `pnpm verify:phase22-release-handoff-packet-gate`, and README Phase 22 docs.
 - [x] Run final Phase 22/21/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
   - Evidence: `python3 -m pytest scripts/tests/test_phase22_release_handoff_packet.py -q`, `pnpm verify:phase22-release-handoff-packet-gate`, explicit Phase 13/12/11/10/9/8 gates, desktop typecheck, Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 22 gate also ran Phase 21/20/19/18/17/16/15/14 upstream gates.
-- [ ] Commit Phase 22 implementation checkpoint.
+- [x] Commit Phase 22 implementation checkpoint.
+  - Evidence: `d8bc090 feat: 添加 Phase 22 发布交接包`.
 
 Phase 22 exit criteria:
 
