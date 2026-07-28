@@ -1235,6 +1235,36 @@ Status: complete. Planning/Red checkpoint: `fa025dc docs: 规划 Phase 25 发布
 
 Review: Phase 25 remains static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
 
+## Phase 26 Release Troubleshooting Index Checkpoint
+
+Status: planning/Red in progress. Scope: add a sanitized static release troubleshooting index and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive behavior changes.
+
+- [x] Confirm startup git status, current branch, and latest status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `c53f51e docs: 记录 Phase 25 发布操作手册状态`.
+- [x] Review project lessons, todo, V5 checklist, next-startup prompt, requested Phase 8-25 specs/plans, ADR 0001-0022, Phase 25 generated metadata, SettingsPanel, generator, verifier, README gate docs, and workflow boundaries.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative.
+- [x] Choose the next low-risk post-MVP slice.
+  - Evidence: selected Phase 26 Release Troubleshooting Index because it adds sanitized checked-in troubleshooting metadata and a read-only Settings summary without expanding runtime/source/command/scanner/retention/export/archive capability.
+- [x] Write ADR 0023.
+  - Evidence: `docs/architecture/adr-0023-release-troubleshooting-index.md`.
+- [x] Write Phase 26 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-28-clawperch-v5-release-troubleshooting-index-design.md`.
+- [x] Write Phase 26 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-28-clawperch-v5-phase26-release-troubleshooting-index.md`.
+- [x] Add Phase 26 Red tests before implementation.
+  - Evidence: `releaseReadiness.test.ts` expects generated troubleshooting fields; `SettingsPanel.test.tsx` expects the `发布排障索引` section; `scripts/tests/test_phase26_release_troubleshooting_index.py` runs the future Phase 26 verifier.
+- [x] Run Phase 26 Red tests and record expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.troubleshootingSchemaVersion` was `undefined` and Settings did not render `发布排障索引`; `python3 -m pytest scripts/tests/test_phase26_release_troubleshooting_index.py -q` failed because `scripts/verify_phase26_release_troubleshooting_index.py` does not exist.
+- [x] Run planning-doc checks before checkpoint commit.
+  - Evidence: placeholder scan over ADR 0023, Phase 26 spec, and Phase 26 plan passed; `git diff --check` passed.
+- [ ] Commit the Phase 26 planning and Red-test checkpoint.
+- [ ] Implement troubleshooting JSON, generator extension, generated metadata, Settings troubleshooting UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [ ] Run focused Phase 26 frontend tests.
+- [ ] Run final Phase 26/25/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+- [ ] Commit Phase 26 implementation checkpoint.
+
+Review: Phase 26 must remain static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.

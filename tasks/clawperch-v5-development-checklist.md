@@ -1711,3 +1711,41 @@ Phase 25 exit criteria:
 - [x] Settings renders `发布操作手册` without runtime, export, upload, archive, or gate-running actions.
 - [x] `pnpm verify:phase25-release-operator-runbook-gate` passes and calls the upstream Phase 24 gate.
 - [x] Phase 25 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
+
+## Phase 26: Release Troubleshooting Index
+
+Goal: generate a sanitized checked-in release troubleshooting index and render it in Settings as static read-only metadata.
+
+Dependencies:
+
+- Phase 25 Release Operator Runbook complete.
+- Current latest status commit confirmed with `git status --short --branch`, `git branch --show-current`, and `git log -1 --oneline`.
+
+Checklist:
+
+- [x] Select Phase 26 scope after Phase 25 completion.
+  - Evidence: selected a static release troubleshooting index because Phase 25 shows the operator sequence but not the safe first-response map for common release gate failures.
+- [x] Create ADR 0023.
+  - Evidence: `docs/architecture/adr-0023-release-troubleshooting-index.md`.
+- [x] Create the Phase 26 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-28-clawperch-v5-release-troubleshooting-index-design.md`.
+- [x] Create the Phase 26 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-28-clawperch-v5-phase26-release-troubleshooting-index.md`.
+- [x] Start Phase 26 with Red frontend and pytest checks before implementation.
+  - Evidence: `releaseReadiness.test.ts`, `SettingsPanel.test.tsx`, and `scripts/tests/test_phase26_release_troubleshooting_index.py` now expect the future troubleshooting index.
+- [x] Run Phase 26 Red tests and record expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.troubleshootingSchemaVersion` was `undefined` and Settings did not render `发布排障索引`; `python3 -m pytest scripts/tests/test_phase26_release_troubleshooting_index.py -q` failed because `scripts/verify_phase26_release_troubleshooting_index.py` does not exist.
+- [x] Run planning-doc checks before checkpoint commit.
+  - Evidence: placeholder scan over ADR 0023, Phase 26 spec, and Phase 26 plan passed; `git diff --check` passed.
+- [ ] Commit the Phase 26 planning and Red-test checkpoint.
+- [ ] Implement troubleshooting JSON, generator extension, generated metadata, Settings troubleshooting UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [ ] Run final Phase 26/25/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+- [ ] Commit Phase 26 implementation checkpoint.
+
+Phase 26 exit criteria:
+
+- [ ] `docs/release/clawperch-v5-release-troubleshooting-index.json` contains sanitized troubleshooting entries.
+- [ ] `releaseReadiness.ts` is reproducibly generated from the safety-gate index, history snapshot, review checklist, boundary matrix, handoff packet, risk register, decision summary, operator runbook, and troubleshooting index.
+- [ ] Settings renders `发布排障索引` without runtime, export, upload, archive, retention, or gate-running actions.
+- [ ] `pnpm verify:phase26-release-troubleshooting-index-gate` passes and calls the upstream Phase 25 gate.
+- [ ] Phase 26 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.

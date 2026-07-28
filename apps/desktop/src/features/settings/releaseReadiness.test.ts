@@ -302,4 +302,33 @@ describe("releaseReadiness generated metadata", () => {
       }),
     );
   });
+
+  it("records sanitized release troubleshooting index provenance", () => {
+    expect(releaseReadiness.troubleshootingSchemaVersion).toBe(
+      "clawperch.release-troubleshooting-index.v1",
+    );
+    expect(releaseReadiness.troubleshootingCountLabel).toBe("排障索引 6 项");
+    expect(releaseReadiness.troubleshootingItems.map((item) => item.id)).toEqual([
+      "gate-chain-failure",
+      "metadata-drift-failure",
+      "sensitive-boundary-failure",
+      "handoff-freshness-failure",
+      "release-candidate-smoke-failure",
+      "operator-sequence-gap",
+    ]);
+    expect(releaseReadiness.troubleshootingItems[0]).toEqual(
+      expect.objectContaining({
+        label: "Gate chain failure",
+        evidenceCommand: "pnpm verify:phase25-release-operator-runbook-gate",
+      }),
+    );
+    expect(
+      releaseReadiness.troubleshootingItems[releaseReadiness.troubleshootingItems.length - 1],
+    ).toEqual(
+      expect.objectContaining({
+        label: "Operator sequence gap",
+        evidenceCommand: "pnpm verify:phase25-release-operator-runbook-gate",
+      }),
+    );
+  });
 });
