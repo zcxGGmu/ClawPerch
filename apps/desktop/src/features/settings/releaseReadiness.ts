@@ -8,7 +8,8 @@
 // Source: docs/release/clawperch-v5-release-decision-summary.json.
 // Source: docs/release/clawperch-v5-release-operator-runbook.json.
 // Source: docs/release/clawperch-v5-release-troubleshooting-index.json.
-// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting`.
+// Source: docs/release/clawperch-v5-release-readiness-glossary.json.
+// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary`.
 
 export interface ReleaseReadinessGate {
   phase: number;
@@ -84,6 +85,14 @@ export interface ReleaseReadinessTroubleshootingItem {
   evidenceCommand: string;
 }
 
+export interface ReleaseReadinessGlossaryItem {
+  id: string;
+  term: string;
+  meaning: string;
+  safeUse: string;
+  evidenceCommand: string;
+}
+
 export interface ReleaseReadinessStatus {
   title: string;
   body: string;
@@ -119,6 +128,9 @@ export interface ReleaseReadinessStatus {
   troubleshootingSchemaVersion: string;
   troubleshootingUpdatedAt: string;
   troubleshootingCountLabel: string;
+  glossarySchemaVersion: string;
+  glossaryUpdatedAt: string;
+  glossaryCountLabel: string;
   gates: ReleaseReadinessGate[];
   historyEntries: ReleaseReadinessHistoryEntry[];
   reviewItems: ReleaseReadinessReviewItem[];
@@ -128,6 +140,7 @@ export interface ReleaseReadinessStatus {
   decisionItems: ReleaseReadinessDecisionItem[];
   runbookItems: ReleaseReadinessRunbookItem[];
   troubleshootingItems: ReleaseReadinessTroubleshootingItem[];
+  glossaryItems: ReleaseReadinessGlossaryItem[];
   blockedScopes: string[];
   redactionFlags: string[];
 }
@@ -167,6 +180,9 @@ export const releaseReadiness: ReleaseReadinessStatus = {
   troubleshootingSchemaVersion: "clawperch.release-troubleshooting-index.v1",
   troubleshootingUpdatedAt: "2026-07-28",
   troubleshootingCountLabel: "排障索引 6 项",
+  glossarySchemaVersion: "clawperch.release-readiness-glossary.v1",
+  glossaryUpdatedAt: "2026-07-29",
+  glossaryCountLabel: "术语表 7 项",
   gates: [
     {
       phase: 16,
@@ -621,6 +637,57 @@ export const releaseReadiness: ReleaseReadinessStatus = {
       safeCheck: "Review the Phase 25 operator runbook before changing the troubleshooting taxonomy.",
       recoveryHint: "Update only checked-in static metadata and keep earlier generator include modes independent.",
       evidenceCommand: "pnpm verify:phase25-release-operator-runbook-gate",
+    },
+  ],
+  glossaryItems: [
+    {
+      id: "fixture-mode",
+      term: "Fixture mode",
+      meaning: "The deterministic default runtime path that uses checked-in fixture snapshots instead of live provider reads.",
+      safeUse: "Use it as the baseline review mode unless a future ADR explicitly approves broader runtime access.",
+      evidenceCommand: "pnpm verify:phase8-release-gate",
+    },
+    {
+      id: "local-readonly-provider",
+      term: "Local-readonly provider",
+      meaning: "A real-source provider mode that remains disabled by default and maps only sanitized provider summaries into release checks.",
+      safeUse: "Review provider evidence through existing gates; do not treat it as approval for live ingestion or mutation.",
+      evidenceCommand: "pnpm verify:phase8-release-gate",
+    },
+    {
+      id: "local-scanner-allowlist",
+      term: "Local Scanner allowlist",
+      meaning: "The scanner boundary that limits local inspection to explicitly allowed roots and metadata or summaries only.",
+      safeUse: "Keep scanner review tied to allowlist evidence and never add broad filesystem access in release metadata.",
+      evidenceCommand: "pnpm verify:phase8-release-gate",
+    },
+    {
+      id: "command-broker-dangerous-block",
+      term: "Command Broker dangerous block",
+      meaning: "The safety boundary that prevents dangerous command execution and keeps UI command labels behind the broker model.",
+      safeUse: "Use existing broker evidence labels to confirm dangerous commands remain blocked before release review.",
+      evidenceCommand: "pnpm verify:phase16-safety-index-gate",
+    },
+    {
+      id: "raw-payload-redaction",
+      term: "Raw payload redaction",
+      meaning: "The rule that raw provider payloads, command output, prompts, logs, local paths, scanner contents, and adapter stdout or stderr are not retained.",
+      safeUse: "Use sanitized labels and counts only; remove raw evidence text from checked-in metadata.",
+      evidenceCommand: "pnpm verify:sensitive",
+    },
+    {
+      id: "static-release-metadata",
+      term: "Static release metadata",
+      meaning: "Checked-in JSON and generated TypeScript release-readiness metadata that Settings renders without runtime reads.",
+      safeUse: "Regenerate from checked-in release JSON only and keep earlier generator include modes independent.",
+      evidenceCommand: "pnpm verify:phase26-release-troubleshooting-index-gate",
+    },
+    {
+      id: "handoff-freshness",
+      term: "Handoff freshness",
+      meaning: "The requirement that task status, checklist progress, and next-startup instructions match the latest checkpoint.",
+      safeUse: "Confirm startup state with the documented git commands before choosing or reviewing a new phase.",
+      evidenceCommand: "pnpm verify:phase15-safety-handoff-gate",
     },
   ],
   blockedScopes: [

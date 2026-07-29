@@ -563,6 +563,20 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
               ))}
             </ul>
           </section>
+          <section aria-label="发布就绪术语表">
+            <h4>发布术语表</h4>
+            <p>{releaseReadiness.glossaryCountLabel}</p>
+            <ul className="settings-panel__readiness-list">
+              {releaseReadiness.glossaryItems.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.term}</strong>
+                  <span>{item.meaning}</span>
+                  <span>{item.safeUse}</span>
+                  <code>{item.evidenceCommand}</code>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </section>
       <section className="settings-panel__sources" aria-label={copy.settings.sourcesTitle}>
