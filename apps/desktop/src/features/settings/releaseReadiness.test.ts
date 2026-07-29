@@ -390,4 +390,36 @@ describe("releaseReadiness generated metadata", () => {
       }),
     );
   });
+
+  it("records sanitized release evidence coverage matrix provenance", () => {
+    expect(releaseReadiness.coverageMatrixSchemaVersion).toBe(
+      "clawperch.release-evidence-coverage-matrix.v1",
+    );
+    expect(releaseReadiness.coverageMatrixCountLabel).toBe("覆盖矩阵 6 项");
+    expect(releaseReadiness.coverageMatrixItems.map((item) => item.id)).toEqual([
+      "runtime-boundary-coverage",
+      "scanner-boundary-coverage",
+      "command-boundary-coverage",
+      "privacy-redaction-coverage",
+      "artifact-boundary-coverage",
+      "handoff-coverage",
+    ]);
+    expect(releaseReadiness.coverageMatrixItems[0]).toEqual(
+      expect.objectContaining({
+        label: "Runtime boundary coverage",
+        coveredBoundary: "fixture default and disabled real providers",
+      }),
+    );
+    expect(
+      releaseReadiness.coverageMatrixItems[releaseReadiness.coverageMatrixItems.length - 1],
+    ).toEqual(
+      expect.objectContaining({
+        label: "Handoff coverage",
+        gateCommands: [
+          "pnpm verify:phase15-safety-handoff-gate",
+          "pnpm verify:phase26-release-troubleshooting-index-gate",
+        ],
+      }),
+    );
+  });
 });

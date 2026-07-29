@@ -90,6 +90,7 @@ Current branch state:
 - Phase 26 Release Troubleshooting Index is complete at `3ba90c4 feat: 添加 Phase 26 发布排障索引`; planning/Red checkpoint is `93e60d4 docs: 规划 Phase 26 发布排障索引`. Scope: sanitized checked-in release troubleshooting metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive behavior changes.
 - Phase 27 Release Readiness Glossary is complete at `671b5d1 feat: 添加 Phase 27 发布术语表`; planning/Red checkpoint is `c3037f6 docs: 规划 Phase 27 发布术语表`. Scope: sanitized checked-in release glossary metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link behavior changes.
 - Phase 28 Release Evidence Catalog is complete at `ac4878d feat: 添加 Phase 28 发布证据目录`; planning/Red checkpoint is `6652ab7 docs: 规划 Phase 28 发布证据目录`. Scope: sanitized checked-in release evidence catalog metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open behavior changes.
+- Phase 29 Release Evidence Coverage Matrix planning/Red is in progress. Scope: sanitized checked-in release evidence coverage metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open behavior changes.
 
 Completed:
 
@@ -1855,3 +1856,41 @@ Phase 28 exit criteria:
   - Evidence: Phase 28 package gate passed and invoked `pnpm verify:phase27-release-readiness-glossary-gate`.
 - [x] Phase 28 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, or any runtime capability.
   - Evidence: Phase 28 artifacts are static metadata, generated Settings metadata, inert UI rendering, docs, and verifier/package-gate code only.
+
+## Phase 29: Release Evidence Coverage Matrix
+
+Goal: generate a sanitized checked-in release evidence coverage matrix and render it in Settings as static read-only metadata.
+
+Dependencies:
+
+- Phase 28 Release Evidence Catalog complete.
+- Current latest status commit confirmed with `git status --short --branch`, `git branch --show-current`, and `git log -1 --oneline`.
+
+Checklist:
+
+- [x] Select Phase 29 scope after Phase 28 completion.
+  - Evidence: selected a static release evidence coverage matrix because Phase 28 lists safe evidence entries, but operators still need a compact map from blocked release boundaries to evidence and gate labels.
+- [x] Create ADR 0026.
+  - Evidence: `docs/architecture/adr-0026-release-evidence-coverage-matrix.md`.
+- [x] Create the Phase 29 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-29-clawperch-v5-release-evidence-coverage-matrix-design.md`.
+- [x] Create the Phase 29 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-29-clawperch-v5-phase29-release-evidence-coverage-matrix.md`.
+- [x] Start Phase 29 with Red frontend and pytest checks before implementation.
+  - Evidence: `releaseReadiness.test.ts`, `SettingsPanel.test.tsx`, and `scripts/tests/test_phase29_release_evidence_coverage_matrix.py` now expect the future coverage matrix.
+- [x] Run Phase 29 Red tests and record expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.coverageMatrixSchemaVersion` was `undefined` and Settings did not render `发布证据覆盖矩阵`; `python3 -m pytest scripts/tests/test_phase29_release_evidence_coverage_matrix.py -q` failed because `scripts/verify_phase29_release_evidence_coverage_matrix.py` does not exist.
+- [x] Run planning-doc checks before checkpoint commit.
+  - Evidence: placeholder scan over ADR 0026, Phase 29 spec, and Phase 29 plan passed; `git diff --check` passed.
+- [ ] Commit the Phase 29 planning and Red-test checkpoint.
+- [ ] Implement coverage matrix JSON, generator extension, generated metadata, Settings coverage matrix UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [ ] Run final Phase 29/28/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+- [ ] Commit Phase 29 implementation checkpoint.
+
+Phase 29 exit criteria:
+
+- [ ] `docs/release/clawperch-v5-release-evidence-coverage-matrix.json` contains sanitized coverage matrix entries.
+- [ ] `releaseReadiness.ts` is reproducibly generated from the safety-gate index, history snapshot, review checklist, boundary matrix, handoff packet, risk register, decision summary, operator runbook, troubleshooting index, glossary, evidence catalog, and coverage matrix.
+- [ ] Settings renders `发布证据覆盖矩阵` without runtime, export, upload, archive, retention, external-link, local-file-open, or gate-running actions.
+- [ ] `pnpm verify:phase29-release-evidence-coverage-matrix-gate` passes and calls the upstream Phase 28 gate.
+- [ ] Phase 29 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, or any runtime capability.

@@ -335,6 +335,10 @@ describe("SettingsPanel", () => {
     expect(screen.getByText("证据目录 6 项")).toBeInTheDocument();
     expect(screen.getByText("Gate chain evidence")).toBeInTheDocument();
     expect(screen.getByText("Sensitive boundary evidence")).toBeInTheDocument();
+    expect(screen.getByText("发布证据覆盖矩阵")).toBeInTheDocument();
+    expect(screen.getByText("覆盖矩阵 6 项")).toBeInTheDocument();
+    expect(screen.getByText("Runtime boundary coverage")).toBeInTheDocument();
+    expect(screen.getByText("Privacy redaction coverage")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行安全门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行历史门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行核对门禁" })).not.toBeInTheDocument();
@@ -352,5 +356,7 @@ describe("SettingsPanel", () => {
     expect(screen.queryByRole("button", { name: "运行术语门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "导出证据目录" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行证据目录门禁" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "导出覆盖矩阵" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "运行覆盖矩阵门禁" })).not.toBeInTheDocument();
   });
 });

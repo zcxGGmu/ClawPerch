@@ -16,6 +16,36 @@
 - [x] Create the V4 prototype polish implementation plan.
 - [x] Execute V4 prototype polish plan in isolated worktree.
 
+## Phase 29 Release Evidence Coverage Matrix Checkpoint
+
+Status: planning/Red complete; implementation not started. Scope: add a sanitized static release evidence coverage matrix and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open behavior changes.
+
+- [x] Confirm startup git status, current branch, and latest status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `9a6872e docs: 记录 Phase 28 发布证据目录状态`.
+- [x] Review project lessons, todo, V5 checklist, next-startup prompt, requested Phase 8-28 specs/plans, ADR 0001-0025, Phase 28 generated metadata, SettingsPanel, generator, verifier, README gate docs, and workflow boundaries.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative.
+- [x] Choose the next low-risk post-MVP slice.
+  - Evidence: selected Phase 29 Release Evidence Coverage Matrix because it maps existing safe evidence catalog entries to blocked release boundaries without expanding runtime/source/command/scanner/retention/export/archive/external-link/local-file-open capability.
+- [x] Write ADR 0026.
+  - Evidence: `docs/architecture/adr-0026-release-evidence-coverage-matrix.md`.
+- [x] Write Phase 29 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-29-clawperch-v5-release-evidence-coverage-matrix-design.md`.
+- [x] Write Phase 29 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-29-clawperch-v5-phase29-release-evidence-coverage-matrix.md`.
+- [x] Add Phase 29 Red tests before implementation.
+  - Evidence: `releaseReadiness.test.ts` expects generated coverage matrix fields; `SettingsPanel.test.tsx` expects the `发布证据覆盖矩阵` section; `scripts/tests/test_phase29_release_evidence_coverage_matrix.py` runs the future Phase 29 verifier.
+- [x] Run Phase 29 Red tests and record expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.coverageMatrixSchemaVersion` was `undefined` and Settings did not render `发布证据覆盖矩阵`; `python3 -m pytest scripts/tests/test_phase29_release_evidence_coverage_matrix.py -q` failed because `scripts/verify_phase29_release_evidence_coverage_matrix.py` does not exist.
+- [x] Run planning-doc checks before checkpoint commit.
+  - Evidence: placeholder scan over ADR 0026, Phase 29 spec, and Phase 29 plan passed; `git diff --check` passed.
+- [ ] Commit the Phase 29 planning and Red-test checkpoint.
+- [ ] Implement coverage matrix JSON, generator extension, generated metadata, Settings coverage matrix UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [ ] Run focused Phase 29 frontend tests.
+- [ ] Run final Phase 29/28/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+- [ ] Commit Phase 29 implementation checkpoint.
+
+Review: Phase 29 is planned as static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, or any runtime capability.
+
 ## Phase 28 Release Evidence Catalog Checkpoint
 
 Status: complete. Planning/Red checkpoint: `6652ab7 docs: 规划 Phase 28 发布证据目录`. Implementation checkpoint: `ac4878d feat: 添加 Phase 28 发布证据目录`. Scope: add a sanitized static release evidence catalog and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open behavior changes.
