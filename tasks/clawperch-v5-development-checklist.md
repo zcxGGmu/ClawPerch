@@ -1759,3 +1759,41 @@ Phase 26 exit criteria:
   - Evidence: Phase 26 package gate passed and invoked `pnpm verify:phase25-release-operator-runbook-gate`.
 - [x] Phase 26 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
   - Evidence: Phase 26 artifacts are static metadata, generated Settings metadata, inert UI rendering, docs, and verifier/package-gate code only.
+
+## Phase 27: Release Readiness Glossary
+
+Goal: generate a sanitized checked-in release readiness glossary and render it in Settings as static read-only metadata.
+
+Dependencies:
+
+- Phase 26 Release Troubleshooting Index complete.
+- Current latest status commit confirmed with `git status --short --branch`, `git branch --show-current`, and `git log -1 --oneline`.
+
+Checklist:
+
+- [x] Select Phase 27 scope after Phase 26 completion.
+  - Evidence: selected a static release readiness glossary because Phase 26 shows safe first response, but repeated release boundary terms still need a compact Settings explanation.
+- [x] Create ADR 0024.
+  - Evidence: `docs/architecture/adr-0024-release-readiness-glossary.md`.
+- [x] Create the Phase 27 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-29-clawperch-v5-release-readiness-glossary-design.md`.
+- [x] Create the Phase 27 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-29-clawperch-v5-phase27-release-readiness-glossary.md`.
+- [x] Start Phase 27 with Red frontend and pytest checks before implementation.
+  - Evidence: `releaseReadiness.test.ts`, `SettingsPanel.test.tsx`, and `scripts/tests/test_phase27_release_readiness_glossary.py` now expect the future glossary.
+- [x] Run Phase 27 Red tests and record expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.glossarySchemaVersion` was `undefined` and Settings did not render `发布术语表`; `python3 -m pytest scripts/tests/test_phase27_release_readiness_glossary.py -q` failed because `scripts/verify_phase27_release_readiness_glossary.py` does not exist.
+- [x] Run planning-doc checks before checkpoint commit.
+  - Evidence: placeholder scan over ADR 0024, Phase 27 spec, and Phase 27 plan passed; `git diff --check` passed.
+- [ ] Commit the Phase 27 planning and Red-test checkpoint.
+- [ ] Implement glossary JSON, generator extension, generated metadata, Settings glossary UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [ ] Run final Phase 27/26/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+- [ ] Commit Phase 27 implementation checkpoint.
+
+Phase 27 exit criteria:
+
+- [ ] `docs/release/clawperch-v5-release-readiness-glossary.json` contains sanitized glossary entries.
+- [ ] `releaseReadiness.ts` is reproducibly generated from the safety-gate index, history snapshot, review checklist, boundary matrix, handoff packet, risk register, decision summary, operator runbook, troubleshooting index, and glossary.
+- [ ] Settings renders `发布术语表` without runtime, export, upload, archive, retention, external-link, or gate-running actions.
+- [ ] `pnpm verify:phase27-release-readiness-glossary-gate` passes and calls the upstream Phase 26 gate.
+- [ ] Phase 27 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, or any runtime capability.

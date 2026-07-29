@@ -331,4 +331,32 @@ describe("releaseReadiness generated metadata", () => {
       }),
     );
   });
+
+  it("records sanitized release readiness glossary provenance", () => {
+    expect(releaseReadiness.glossarySchemaVersion).toBe(
+      "clawperch.release-readiness-glossary.v1",
+    );
+    expect(releaseReadiness.glossaryCountLabel).toBe("术语表 7 项");
+    expect(releaseReadiness.glossaryItems.map((item) => item.id)).toEqual([
+      "fixture-mode",
+      "local-readonly-provider",
+      "local-scanner-allowlist",
+      "command-broker-dangerous-block",
+      "raw-payload-redaction",
+      "static-release-metadata",
+      "handoff-freshness",
+    ]);
+    expect(releaseReadiness.glossaryItems[0]).toEqual(
+      expect.objectContaining({
+        term: "Fixture mode",
+        evidenceCommand: "pnpm verify:phase8-release-gate",
+      }),
+    );
+    expect(releaseReadiness.glossaryItems[releaseReadiness.glossaryItems.length - 1]).toEqual(
+      expect.objectContaining({
+        term: "Handoff freshness",
+        evidenceCommand: "pnpm verify:phase15-safety-handoff-gate",
+      }),
+    );
+  });
 });

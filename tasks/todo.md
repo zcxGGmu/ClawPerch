@@ -1270,6 +1270,35 @@ Status: complete. Planning/Red checkpoint: `93e60d4 docs: 规划 Phase 26 发布
 
 Review: Phase 26 remains static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, or any runtime capability.
 
+## Phase 27 Release Readiness Glossary Checkpoint
+
+Status: planning/Red in progress. Scope: add a sanitized static release readiness glossary and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive behavior changes.
+
+- [x] Confirm startup git status, current branch, and latest status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `5a4e8b6 docs: 记录 Phase 26 发布排障索引状态`.
+- [x] Review project lessons, todo, V5 checklist, next-startup prompt, requested Phase 8-26 specs/plans, ADR 0001-0023, Phase 26 generated metadata, SettingsPanel, generator, verifier, README gate docs, and workflow boundaries.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative.
+- [x] Choose the next low-risk post-MVP slice.
+  - Evidence: selected Phase 27 Release Readiness Glossary because it adds sanitized checked-in terminology metadata and a read-only Settings summary without expanding runtime/source/command/scanner/retention/export/archive capability.
+- [x] Write ADR 0024.
+  - Evidence: `docs/architecture/adr-0024-release-readiness-glossary.md`.
+- [x] Write Phase 27 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-29-clawperch-v5-release-readiness-glossary-design.md`.
+- [x] Write Phase 27 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-29-clawperch-v5-phase27-release-readiness-glossary.md`.
+- [x] Add Phase 27 Red tests before implementation.
+  - Evidence: `releaseReadiness.test.ts` expects generated glossary fields; `SettingsPanel.test.tsx` expects the `发布术语表` section; `scripts/tests/test_phase27_release_readiness_glossary.py` runs the future Phase 27 verifier.
+- [x] Run Phase 27 Red tests and record expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.glossarySchemaVersion` was `undefined` and Settings did not render `发布术语表`; `python3 -m pytest scripts/tests/test_phase27_release_readiness_glossary.py -q` failed because `scripts/verify_phase27_release_readiness_glossary.py` does not exist.
+- [x] Run planning-doc checks before checkpoint commit.
+  - Evidence: placeholder scan over ADR 0024, Phase 27 spec, and Phase 27 plan passed; `git diff --check` passed.
+- [ ] Commit the Phase 27 planning and Red-test checkpoint.
+- [ ] Implement glossary JSON, generator extension, generated metadata, Settings glossary UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [ ] Run final Phase 27/26/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+- [ ] Commit Phase 27 implementation checkpoint.
+
+Review: pending.
+
 ## Review
 
 - Tracking checklist saved at `tasks/clawperch-v5-development-checklist.md`.

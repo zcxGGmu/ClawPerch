@@ -327,6 +327,10 @@ describe("SettingsPanel", () => {
     expect(screen.getByText("排障索引 6 项")).toBeInTheDocument();
     expect(screen.getByText("Gate chain failure")).toBeInTheDocument();
     expect(screen.getByText("Operator sequence gap")).toBeInTheDocument();
+    expect(screen.getByText("发布术语表")).toBeInTheDocument();
+    expect(screen.getByText("术语表 7 项")).toBeInTheDocument();
+    expect(screen.getByText("Fixture mode")).toBeInTheDocument();
+    expect(screen.getByText("Raw payload redaction")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行安全门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行历史门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行核对门禁" })).not.toBeInTheDocument();
@@ -340,5 +344,7 @@ describe("SettingsPanel", () => {
     expect(screen.queryByRole("button", { name: "运行操作手册门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "导出排障索引" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行排障门禁" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "导出术语表" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "运行术语门禁" })).not.toBeInTheDocument();
   });
 });
