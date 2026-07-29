@@ -18,7 +18,7 @@
 
 ## Phase 28 Release Evidence Catalog Checkpoint
 
-Status: planning/Red complete; implementation not started. Planning/Red checkpoint commit is pending. Scope: add a sanitized static release evidence catalog and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open behavior changes.
+Status: complete. Planning/Red checkpoint: `6652ab7 docs: 规划 Phase 28 发布证据目录`. Implementation checkpoint: `ac4878d feat: 添加 Phase 28 发布证据目录`. Scope: add a sanitized static release evidence catalog and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open behavior changes.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `e5ff128 docs: 记录 Phase 27 发布术语表状态`.
@@ -38,13 +38,18 @@ Status: planning/Red complete; implementation not started. Planning/Red checkpoi
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.evidenceCatalogSchemaVersion` was `undefined` and Settings did not render `发布证据目录`; `python3 -m pytest scripts/tests/test_phase28_release_evidence_catalog.py -q` failed because `scripts/verify_phase28_release_evidence_catalog.py` does not exist.
 - [x] Run planning-doc checks before checkpoint commit.
   - Evidence: placeholder scan over ADR 0025, Phase 28 spec, and Phase 28 plan passed; `git diff --check` passed.
-- [ ] Commit the Phase 28 planning and Red-test checkpoint.
-- [ ] Implement evidence catalog JSON, generator extension, generated metadata, Settings evidence catalog UI, focused verifier, root package script, README documentation, and handoff doc checks.
-- [ ] Run focused Phase 28 frontend tests.
-- [ ] Run final Phase 28/27/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
-- [ ] Commit Phase 28 implementation checkpoint.
+- [x] Commit the Phase 28 planning and Red-test checkpoint.
+  - Evidence: `6652ab7 docs: 规划 Phase 28 发布证据目录`.
+- [x] Implement evidence catalog JSON, generator extension, generated metadata, Settings evidence catalog UI, focused verifier, root package script, README documentation, and handoff doc checks.
+  - Evidence: added `docs/release/clawperch-v5-release-evidence-catalog.json`, extended `scripts/generate_phase18_release_readiness_metadata.py` with `--include-evidence-catalog`, regenerated `releaseReadiness.ts`, rendered `发布证据目录`, added `scripts/verify_phase28_release_evidence_catalog.py`, added root `pnpm verify:phase28-release-evidence-catalog-gate`, and documented Phase 28 in README.
+- [x] Run focused Phase 28 frontend tests.
+  - Evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` passed with 2 files and 23 tests.
+- [x] Run final Phase 28/27/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase28_release_evidence_catalog.py -q`, `pnpm verify:phase28-release-evidence-catalog-gate`, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 28 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 28 gate also ran Phase 27/26/25/24/23/22/21/20/19/18/17/16/15/14 upstream gates.
+- [x] Commit Phase 28 implementation checkpoint.
+  - Evidence: `ac4878d feat: 添加 Phase 28 发布证据目录`.
 
-Review: Phase 28 planning keeps the same blocked scopes as Phase 27 and adds only static docs/tests plus future inert release metadata. Implementation must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local file-open behavior, or any runtime capability.
+Review: Phase 28 remains static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, or any runtime capability.
 
 ## Review
 
