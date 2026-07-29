@@ -10,7 +10,8 @@
 // Source: docs/release/clawperch-v5-release-troubleshooting-index.json.
 // Source: docs/release/clawperch-v5-release-readiness-glossary.json.
 // Source: docs/release/clawperch-v5-release-evidence-catalog.json.
-// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog`.
+// Source: docs/release/clawperch-v5-release-evidence-coverage-matrix.json.
+// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix`.
 
 export interface ReleaseReadinessGate {
   phase: number;
@@ -102,6 +103,15 @@ export interface ReleaseReadinessEvidenceCatalogItem {
   evidenceCommand: string;
 }
 
+export interface ReleaseReadinessCoverageMatrixItem {
+  id: string;
+  label: string;
+  coveredBoundary: string;
+  evidenceItemIds: string[];
+  gateCommands: string[];
+  reviewerCheck: string;
+}
+
 export interface ReleaseReadinessStatus {
   title: string;
   body: string;
@@ -143,6 +153,9 @@ export interface ReleaseReadinessStatus {
   evidenceCatalogSchemaVersion: string;
   evidenceCatalogUpdatedAt: string;
   evidenceCatalogCountLabel: string;
+  coverageMatrixSchemaVersion: string;
+  coverageMatrixUpdatedAt: string;
+  coverageMatrixCountLabel: string;
   gates: ReleaseReadinessGate[];
   historyEntries: ReleaseReadinessHistoryEntry[];
   reviewItems: ReleaseReadinessReviewItem[];
@@ -154,6 +167,7 @@ export interface ReleaseReadinessStatus {
   troubleshootingItems: ReleaseReadinessTroubleshootingItem[];
   glossaryItems: ReleaseReadinessGlossaryItem[];
   evidenceCatalogItems: ReleaseReadinessEvidenceCatalogItem[];
+  coverageMatrixItems: ReleaseReadinessCoverageMatrixItem[];
   blockedScopes: string[];
   redactionFlags: string[];
 }
@@ -199,6 +213,9 @@ export const releaseReadiness: ReleaseReadinessStatus = {
   evidenceCatalogSchemaVersion: "clawperch.release-evidence-catalog.v1",
   evidenceCatalogUpdatedAt: "2026-07-29",
   evidenceCatalogCountLabel: "证据目录 6 项",
+  coverageMatrixSchemaVersion: "clawperch.release-evidence-coverage-matrix.v1",
+  coverageMatrixUpdatedAt: "2026-07-29",
+  coverageMatrixCountLabel: "覆盖矩阵 6 项",
   gates: [
     {
       phase: 16,
@@ -748,6 +765,92 @@ export const releaseReadiness: ReleaseReadinessStatus = {
       artifactPath: "docs/release/clawperch-v5-release-troubleshooting-index.json",
       reviewPurpose: "Confirm safe failure handling remains mapped to existing gate labels.",
       evidenceCommand: "pnpm verify:phase26-release-troubleshooting-index-gate",
+    },
+  ],
+  coverageMatrixItems: [
+    {
+      id: "runtime-boundary-coverage",
+      label: "Runtime boundary coverage",
+      coveredBoundary: "fixture default and disabled real providers",
+      evidenceItemIds: [
+        "gate-chain-evidence",
+        "static-metadata-evidence",
+      ],
+      gateCommands: [
+        "pnpm verify:phase8-release-gate",
+        "pnpm verify:phase16-safety-index-gate",
+      ],
+      reviewerCheck: "Confirm fixture mode remains deterministic and real providers stay disabled by default.",
+    },
+    {
+      id: "scanner-boundary-coverage",
+      label: "Scanner boundary coverage",
+      coveredBoundary: "Local Scanner allowlist-only and metadata summaries only",
+      evidenceItemIds: [
+        "gate-chain-evidence",
+        "sensitive-boundary-evidence",
+      ],
+      gateCommands: [
+        "pnpm verify:phase8-release-gate",
+        "pnpm verify:sensitive",
+      ],
+      reviewerCheck: "Confirm scanner coverage stays tied to allowlisted roots and never records file contents.",
+    },
+    {
+      id: "command-boundary-coverage",
+      label: "Command boundary coverage",
+      coveredBoundary: "Command Broker dangerous command block",
+      evidenceItemIds: [
+        "gate-chain-evidence",
+        "troubleshooting-evidence",
+      ],
+      gateCommands: [
+        "pnpm verify:phase16-safety-index-gate",
+        "pnpm verify:phase26-release-troubleshooting-index-gate",
+      ],
+      reviewerCheck: "Confirm command evidence stays as labels only and dangerous execution remains blocked.",
+    },
+    {
+      id: "privacy-redaction-coverage",
+      label: "Privacy redaction coverage",
+      coveredBoundary: "raw payload and raw command output redaction",
+      evidenceItemIds: [
+        "sensitive-boundary-evidence",
+        "static-metadata-evidence",
+      ],
+      gateCommands: [
+        "pnpm verify:sensitive",
+        "pnpm verify:phase28-release-evidence-catalog-gate",
+      ],
+      reviewerCheck: "Confirm checked-in metadata contains only sanitized labels, counts, and repository-relative artifact names.",
+    },
+    {
+      id: "artifact-boundary-coverage",
+      label: "Artifact boundary coverage",
+      coveredBoundary: "export archive upload external link and local file-open blocked",
+      evidenceItemIds: [
+        "handoff-evidence",
+        "release-candidate-evidence",
+      ],
+      gateCommands: [
+        "pnpm verify:phase22-release-handoff-packet-gate",
+        "pnpm verify:v5-release",
+      ],
+      reviewerCheck: "Confirm release evidence remains checked-in and does not create downloads, archives, uploads, or link actions.",
+    },
+    {
+      id: "handoff-coverage",
+      label: "Handoff coverage",
+      coveredBoundary: "restart handoff and operator troubleshooting continuity",
+      evidenceItemIds: [
+        "handoff-evidence",
+        "troubleshooting-evidence",
+      ],
+      gateCommands: [
+        "pnpm verify:phase15-safety-handoff-gate",
+        "pnpm verify:phase26-release-troubleshooting-index-gate",
+      ],
+      reviewerCheck: "Confirm restart instructions and safe failure response stay synchronized with the latest checkpoint.",
     },
   ],
   blockedScopes: [

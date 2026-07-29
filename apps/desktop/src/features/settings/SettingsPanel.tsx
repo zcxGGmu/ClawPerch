@@ -591,6 +591,23 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
               ))}
             </ul>
           </section>
+          <section aria-label="发布就绪证据覆盖矩阵">
+            <h4>发布证据覆盖矩阵</h4>
+            <p>{releaseReadiness.coverageMatrixCountLabel}</p>
+            <ul className="settings-panel__readiness-list">
+              {releaseReadiness.coverageMatrixItems.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.label}</strong>
+                  <span>{item.coveredBoundary}</span>
+                  <span>{`证据 ${item.evidenceItemIds.join(" / ")}`}</span>
+                  <span>{item.reviewerCheck}</span>
+                  {item.gateCommands.map((command) => (
+                    <code key={command}>{command}</code>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </section>
       <section className="settings-panel__sources" aria-label={copy.settings.sourcesTitle}>
