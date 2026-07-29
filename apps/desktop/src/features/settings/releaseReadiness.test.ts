@@ -422,4 +422,38 @@ describe("releaseReadiness generated metadata", () => {
       }),
     );
   });
+
+  it("records sanitized release evidence acceptance checklist provenance", () => {
+    expect(releaseReadiness.acceptanceChecklistSchemaVersion).toBe(
+      "clawperch.release-evidence-acceptance-checklist.v1",
+    );
+    expect(releaseReadiness.acceptanceChecklistCountLabel).toBe("验收清单 6 项");
+    expect(releaseReadiness.acceptanceChecklistItems.map((item) => item.id)).toEqual([
+      "runtime-evidence-acceptance",
+      "scanner-evidence-acceptance",
+      "command-evidence-acceptance",
+      "privacy-evidence-acceptance",
+      "artifact-evidence-acceptance",
+      "handoff-evidence-acceptance",
+    ]);
+    expect(releaseReadiness.acceptanceChecklistItems[0]).toEqual(
+      expect.objectContaining({
+        label: "Runtime evidence acceptance",
+        coverageMatrixItemId: "runtime-boundary-coverage",
+      }),
+    );
+    expect(
+      releaseReadiness.acceptanceChecklistItems[
+        releaseReadiness.acceptanceChecklistItems.length - 1
+      ],
+    ).toEqual(
+      expect.objectContaining({
+        label: "Handoff evidence acceptance",
+        evidenceCommands: [
+          "pnpm verify:phase30-release-evidence-acceptance-checklist-gate",
+          "pnpm verify:phase15-safety-handoff-gate",
+        ],
+      }),
+    );
+  });
 });

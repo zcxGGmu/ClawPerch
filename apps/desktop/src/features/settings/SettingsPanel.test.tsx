@@ -339,6 +339,10 @@ describe("SettingsPanel", () => {
     expect(screen.getByText("覆盖矩阵 6 项")).toBeInTheDocument();
     expect(screen.getByText("Runtime boundary coverage")).toBeInTheDocument();
     expect(screen.getByText("Privacy redaction coverage")).toBeInTheDocument();
+    expect(screen.getByText("发布证据验收清单")).toBeInTheDocument();
+    expect(screen.getByText("验收清单 6 项")).toBeInTheDocument();
+    expect(screen.getByText("Runtime evidence acceptance")).toBeInTheDocument();
+    expect(screen.getByText("Privacy evidence acceptance")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行安全门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行历史门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行核对门禁" })).not.toBeInTheDocument();
@@ -358,5 +362,8 @@ describe("SettingsPanel", () => {
     expect(screen.queryByRole("button", { name: "运行证据目录门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "导出覆盖矩阵" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行覆盖矩阵门禁" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "导出验收清单" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "运行验收门禁" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "记录验收结果" })).not.toBeInTheDocument();
   });
 });
