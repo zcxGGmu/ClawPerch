@@ -9,7 +9,8 @@
 // Source: docs/release/clawperch-v5-release-operator-runbook.json.
 // Source: docs/release/clawperch-v5-release-troubleshooting-index.json.
 // Source: docs/release/clawperch-v5-release-readiness-glossary.json.
-// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary`.
+// Source: docs/release/clawperch-v5-release-evidence-catalog.json.
+// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog`.
 
 export interface ReleaseReadinessGate {
   phase: number;
@@ -93,6 +94,14 @@ export interface ReleaseReadinessGlossaryItem {
   evidenceCommand: string;
 }
 
+export interface ReleaseReadinessEvidenceCatalogItem {
+  id: string;
+  label: string;
+  artifactPath: string;
+  reviewPurpose: string;
+  evidenceCommand: string;
+}
+
 export interface ReleaseReadinessStatus {
   title: string;
   body: string;
@@ -131,6 +140,9 @@ export interface ReleaseReadinessStatus {
   glossarySchemaVersion: string;
   glossaryUpdatedAt: string;
   glossaryCountLabel: string;
+  evidenceCatalogSchemaVersion: string;
+  evidenceCatalogUpdatedAt: string;
+  evidenceCatalogCountLabel: string;
   gates: ReleaseReadinessGate[];
   historyEntries: ReleaseReadinessHistoryEntry[];
   reviewItems: ReleaseReadinessReviewItem[];
@@ -141,6 +153,7 @@ export interface ReleaseReadinessStatus {
   runbookItems: ReleaseReadinessRunbookItem[];
   troubleshootingItems: ReleaseReadinessTroubleshootingItem[];
   glossaryItems: ReleaseReadinessGlossaryItem[];
+  evidenceCatalogItems: ReleaseReadinessEvidenceCatalogItem[];
   blockedScopes: string[];
   redactionFlags: string[];
 }
@@ -183,6 +196,9 @@ export const releaseReadiness: ReleaseReadinessStatus = {
   glossarySchemaVersion: "clawperch.release-readiness-glossary.v1",
   glossaryUpdatedAt: "2026-07-29",
   glossaryCountLabel: "术语表 7 项",
+  evidenceCatalogSchemaVersion: "clawperch.release-evidence-catalog.v1",
+  evidenceCatalogUpdatedAt: "2026-07-29",
+  evidenceCatalogCountLabel: "证据目录 6 项",
   gates: [
     {
       phase: 16,
@@ -688,6 +704,50 @@ export const releaseReadiness: ReleaseReadinessStatus = {
       meaning: "The requirement that task status, checklist progress, and next-startup instructions match the latest checkpoint.",
       safeUse: "Confirm startup state with the documented git commands before choosing or reviewing a new phase.",
       evidenceCommand: "pnpm verify:phase15-safety-handoff-gate",
+    },
+  ],
+  evidenceCatalogItems: [
+    {
+      id: "gate-chain-evidence",
+      label: "Gate chain evidence",
+      artifactPath: "docs/release/clawperch-v5-safety-gate-index.json",
+      reviewPurpose: "Confirm release gate order and blocked high-risk scopes.",
+      evidenceCommand: "pnpm verify:phase16-safety-index-gate",
+    },
+    {
+      id: "static-metadata-evidence",
+      label: "Static metadata evidence",
+      artifactPath: "apps/desktop/src/features/settings/releaseReadiness.ts",
+      reviewPurpose: "Confirm Settings release metadata is generated from checked-in release JSON only.",
+      evidenceCommand: "pnpm verify:phase27-release-readiness-glossary-gate",
+    },
+    {
+      id: "handoff-evidence",
+      label: "Handoff evidence",
+      artifactPath: "tasks/next-startup-prompt.md",
+      reviewPurpose: "Confirm startup instructions match the newest checkpoint and blocked scope list.",
+      evidenceCommand: "pnpm verify:phase15-safety-handoff-gate",
+    },
+    {
+      id: "release-candidate-evidence",
+      label: "Release candidate evidence",
+      artifactPath: "docs/release/clawperch-v5-mvp-qa.md",
+      reviewPurpose: "Confirm bounded manual QA and release candidate checks remain repository-local.",
+      evidenceCommand: "pnpm verify:v5-release",
+    },
+    {
+      id: "sensitive-boundary-evidence",
+      label: "Sensitive boundary evidence",
+      artifactPath: "scripts/verify_sensitive_markers.py",
+      reviewPurpose: "Confirm raw payloads, prompts, logs, local paths, command output, and scanner contents remain absent from checked-in artifacts.",
+      evidenceCommand: "pnpm verify:sensitive",
+    },
+    {
+      id: "troubleshooting-evidence",
+      label: "Troubleshooting evidence",
+      artifactPath: "docs/release/clawperch-v5-release-troubleshooting-index.json",
+      reviewPurpose: "Confirm safe failure handling remains mapped to existing gate labels.",
+      evidenceCommand: "pnpm verify:phase26-release-troubleshooting-index-gate",
     },
   ],
   blockedScopes: [

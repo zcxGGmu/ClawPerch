@@ -34,7 +34,8 @@
     "verify:phase24-release-decision-summary-gate": "python3 scripts/verify_phase24_release_decision_summary.py",
     "verify:phase25-release-operator-runbook-gate": "python3 scripts/verify_phase25_release_operator_runbook.py",
     "verify:phase26-release-troubleshooting-index-gate": "python3 scripts/verify_phase26_release_troubleshooting_index.py",
-    "verify:phase27-release-readiness-glossary-gate": "python3 scripts/verify_phase27_release_readiness_glossary.py"
+    "verify:phase27-release-readiness-glossary-gate": "python3 scripts/verify_phase27_release_readiness_glossary.py",
+    "verify:phase28-release-evidence-catalog-gate": "python3 scripts/verify_phase28_release_evidence_catalog.py"
   },
   "devDependencies": {}
 }

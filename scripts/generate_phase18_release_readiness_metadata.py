@@ -17,6 +17,7 @@ DECISION = ROOT / "docs" / "release" / "clawperch-v5-release-decision-summary.js
 RUNBOOK = ROOT / "docs" / "release" / "clawperch-v5-release-operator-runbook.json"
 TROUBLESHOOTING = ROOT / "docs" / "release" / "clawperch-v5-release-troubleshooting-index.json"
 GLOSSARY = ROOT / "docs" / "release" / "clawperch-v5-release-readiness-glossary.json"
+EVIDENCE_CATALOG = ROOT / "docs" / "release" / "clawperch-v5-release-evidence-catalog.json"
 OUTPUT = ROOT / "apps" / "desktop" / "src" / "features" / "settings" / "releaseReadiness.ts"
 
 GENERATED_BY = "scripts/generate_phase18_release_readiness_metadata.py"
@@ -30,6 +31,7 @@ DECISION_SCHEMA_VERSION = "clawperch.release-decision-summary.v1"
 RUNBOOK_SCHEMA_VERSION = "clawperch.release-operator-runbook.v1"
 TROUBLESHOOTING_SCHEMA_VERSION = "clawperch.release-troubleshooting-index.v1"
 GLOSSARY_SCHEMA_VERSION = "clawperch.release-readiness-glossary.v1"
+EVIDENCE_CATALOG_SCHEMA_VERSION = "clawperch.release-evidence-catalog.v1"
 
 GATE_LABELS = {
     "phase16-safety-index": "Phase 16 / Safety gate index",
@@ -221,6 +223,30 @@ EXPECTED_GLOSSARY_COMMANDS = [
     "pnpm verify:sensitive",
     "pnpm verify:phase26-release-troubleshooting-index-gate",
     "pnpm verify:phase15-safety-handoff-gate",
+]
+EXPECTED_EVIDENCE_CATALOG_IDS = [
+    "gate-chain-evidence",
+    "static-metadata-evidence",
+    "handoff-evidence",
+    "release-candidate-evidence",
+    "sensitive-boundary-evidence",
+    "troubleshooting-evidence",
+]
+EXPECTED_EVIDENCE_CATALOG_COMMANDS = [
+    "pnpm verify:phase16-safety-index-gate",
+    "pnpm verify:phase27-release-readiness-glossary-gate",
+    "pnpm verify:phase15-safety-handoff-gate",
+    "pnpm verify:v5-release",
+    "pnpm verify:sensitive",
+    "pnpm verify:phase26-release-troubleshooting-index-gate",
+]
+EXPECTED_EVIDENCE_CATALOG_PATHS = [
+    "docs/release/clawperch-v5-safety-gate-index.json",
+    "apps/desktop/src/features/settings/releaseReadiness.ts",
+    "tasks/next-startup-prompt.md",
+    "docs/release/clawperch-v5-mvp-qa.md",
+    "scripts/verify_sensitive_markers.py",
+    "docs/release/clawperch-v5-release-troubleshooting-index.json",
 ]
 
 
@@ -770,6 +796,82 @@ def read_glossary(
     return glossary
 
 
+def read_evidence_catalog(
+    index: dict[str, Any],
+    history: dict[str, Any],
+    review: dict[str, Any],
+    boundary: dict[str, Any],
+    handoff: dict[str, Any],
+    risk: dict[str, Any],
+    decision: dict[str, Any],
+    runbook: dict[str, Any],
+    troubleshooting: dict[str, Any],
+    glossary: dict[str, Any],
+) -> dict[str, Any]:
+    evidence_catalog = json.loads(EVIDENCE_CATALOG.read_text(encoding="utf-8"))
+    if not isinstance(evidence_catalog, dict):
+        raise AssertionError("Release evidence catalog must be a JSON object")
+    if evidence_catalog.get("schemaVersion") != EVIDENCE_CATALOG_SCHEMA_VERSION:
+        raise AssertionError("Release evidence catalog schema version mismatch")
+    if evidence_catalog.get("generatedFrom") != [
+        "docs/release/clawperch-v5-safety-gate-index.json",
+        "docs/release/clawperch-v5-release-readiness-history.json",
+        "docs/release/clawperch-v5-release-readiness-review.json",
+        "docs/release/clawperch-v5-release-readiness-boundary-matrix.json",
+        "docs/release/clawperch-v5-release-handoff-packet.json",
+        "docs/release/clawperch-v5-release-risk-register.json",
+        "docs/release/clawperch-v5-release-decision-summary.json",
+        "docs/release/clawperch-v5-release-operator-runbook.json",
+        "docs/release/clawperch-v5-release-troubleshooting-index.json",
+        "docs/release/clawperch-v5-release-readiness-glossary.json",
+    ]:
+        raise AssertionError("Release evidence catalog generatedFrom mismatch")
+    if not isinstance(evidence_catalog.get("updatedAt"), str):
+        raise AssertionError("Release evidence catalog must include updatedAt")
+    for label, source in [
+        ("safety index", index),
+        ("history snapshot", history),
+        ("review checklist", review),
+        ("boundary matrix", boundary),
+        ("handoff packet", handoff),
+        ("risk register", risk),
+        ("decision summary", decision),
+        ("operator runbook", runbook),
+        ("troubleshooting index", troubleshooting),
+        ("glossary", glossary),
+    ]:
+        if evidence_catalog.get("blockedScopes") != source.get("blockedScopes"):
+            raise AssertionError(f"Release evidence catalog blocked scopes must match {label}")
+        if evidence_catalog.get("redaction") != source.get("redaction"):
+            raise AssertionError(f"Release evidence catalog redaction flags must match {label}")
+
+    items = evidence_catalog.get("items")
+    if not isinstance(items, list):
+        raise AssertionError("Release evidence catalog items must be a list")
+    ids = [item.get("id") for item in items if isinstance(item, dict)]
+    commands = [item.get("evidenceCommand") for item in items if isinstance(item, dict)]
+    paths = [item.get("artifactPath") for item in items if isinstance(item, dict)]
+    if ids != EXPECTED_EVIDENCE_CATALOG_IDS:
+        raise AssertionError(f"Release evidence catalog item order mismatch: {ids}")
+    if commands != EXPECTED_EVIDENCE_CATALOG_COMMANDS:
+        raise AssertionError(f"Release evidence catalog command mismatch: {commands}")
+    if paths != EXPECTED_EVIDENCE_CATALOG_PATHS:
+        raise AssertionError(f"Release evidence catalog artifact path mismatch: {paths}")
+    for item in items:
+        if not isinstance(item, dict):
+            raise AssertionError("Release evidence catalog items must be objects")
+        for key in ["id", "label", "artifactPath", "reviewPurpose", "evidenceCommand"]:
+            if key not in item:
+                raise AssertionError(f"Release evidence catalog item missing {key}")
+        artifact_path = item.get("artifactPath")
+        if not isinstance(artifact_path, str) or artifact_path.startswith("/"):
+            raise AssertionError("Release evidence catalog artifact paths must be repository-relative")
+        command = item.get("evidenceCommand")
+        if not isinstance(command, str) or not command.startswith("pnpm verify:"):
+            raise AssertionError("Release evidence catalog evidence commands must be pnpm verify labels")
+    return evidence_catalog
+
+
 def gate_rows(index: dict[str, Any]) -> list[dict[str, Any]]:
     gates = index.get("gates")
     if not isinstance(gates, list) or not gates:
@@ -1005,6 +1107,24 @@ def render_glossary_array(items: list[dict[str, Any]]) -> list[str]:
     return lines
 
 
+def render_evidence_catalog_array(items: list[dict[str, Any]]) -> list[str]:
+    lines = ["  evidenceCatalogItems: ["]
+    for item in items:
+        lines.extend(
+            [
+                "    {",
+                f"      id: {js(str(item['id']))},",
+                f"      label: {js(str(item['label']))},",
+                f"      artifactPath: {js(str(item['artifactPath']))},",
+                f"      reviewPurpose: {js(str(item['reviewPurpose']))},",
+                f"      evidenceCommand: {js(str(item['evidenceCommand']))},",
+                "    },",
+            ]
+        )
+    lines.append("  ],")
+    return lines
+
+
 def render_metadata(
     index: dict[str, Any],
     history: dict[str, Any] | None = None,
@@ -1016,6 +1136,7 @@ def render_metadata(
     runbook: dict[str, Any] | None = None,
     troubleshooting: dict[str, Any] | None = None,
     glossary: dict[str, Any] | None = None,
+    evidence_catalog: dict[str, Any] | None = None,
 ) -> str:
     gates = gate_rows(index)
     latest_phase = gates[0]["phase"]
@@ -1028,6 +1149,7 @@ def render_metadata(
     runbook_items = runbook["items"] if runbook is not None else []
     troubleshooting_items = troubleshooting["items"] if troubleshooting is not None else []
     glossary_items = glossary["items"] if glossary is not None else []
+    evidence_catalog_items = evidence_catalog["items"] if evidence_catalog is not None else []
     command_mode = " --include-history --include-review" if review is not None else ""
     if boundary is not None:
         command_mode = " --include-history --include-review --include-boundary"
@@ -1058,6 +1180,13 @@ def render_metadata(
             " --include-history --include-review --include-boundary "
             "--include-handoff --include-risk --include-decision "
             "--include-runbook --include-troubleshooting --include-glossary"
+        )
+    if evidence_catalog is not None:
+        command_mode = (
+            " --include-history --include-review --include-boundary "
+            "--include-handoff --include-risk --include-decision "
+            "--include-runbook --include-troubleshooting --include-glossary "
+            "--include-evidence-catalog"
         )
     if history is not None and review is None:
         command_mode = " --include-history"
@@ -1107,6 +1236,11 @@ def render_metadata(
         *(
             ["// Source: docs/release/clawperch-v5-release-readiness-glossary.json."]
             if glossary is not None
+            else []
+        ),
+        *(
+            ["// Source: docs/release/clawperch-v5-release-evidence-catalog.json."]
+            if evidence_catalog is not None
             else []
         ),
         *(
@@ -1257,6 +1391,20 @@ def render_metadata(
             if glossary is not None
             else []
         ),
+        *(
+            [
+                "export interface ReleaseReadinessEvidenceCatalogItem {",
+                "  id: string;",
+                "  label: string;",
+                "  artifactPath: string;",
+                "  reviewPurpose: string;",
+                "  evidenceCommand: string;",
+                "}",
+                "",
+            ]
+            if evidence_catalog is not None
+            else []
+        ),
         "export interface ReleaseReadinessStatus {",
         "  title: string;",
         "  body: string;",
@@ -1349,6 +1497,15 @@ def render_metadata(
             if glossary is not None
             else []
         ),
+        *(
+            [
+                "  evidenceCatalogSchemaVersion: string;",
+                "  evidenceCatalogUpdatedAt: string;",
+                "  evidenceCatalogCountLabel: string;",
+            ]
+            if evidence_catalog is not None
+            else []
+        ),
         "  gates: ReleaseReadinessGate[];",
         *(["  historyEntries: ReleaseReadinessHistoryEntry[];"] if history is not None else []),
         *(["  reviewItems: ReleaseReadinessReviewItem[];"] if review is not None else []),
@@ -1363,6 +1520,11 @@ def render_metadata(
             else []
         ),
         *(["  glossaryItems: ReleaseReadinessGlossaryItem[];"] if glossary is not None else []),
+        *(
+            ["  evidenceCatalogItems: ReleaseReadinessEvidenceCatalogItem[];"]
+            if evidence_catalog is not None
+            else []
+        ),
         "  blockedScopes: string[];",
         "  redactionFlags: string[];",
         "}",
@@ -1459,6 +1621,15 @@ def render_metadata(
             if glossary is not None
             else []
         ),
+        *(
+            [
+                f"  evidenceCatalogSchemaVersion: {js(str(evidence_catalog['schemaVersion']))},",
+                f"  evidenceCatalogUpdatedAt: {js(str(evidence_catalog['updatedAt']))},",
+                f"  evidenceCatalogCountLabel: {js(f'证据目录 {len(evidence_catalog_items)} 项')},",
+            ]
+            if evidence_catalog is not None
+            else []
+        ),
         *render_gate_array(gates),
         *(render_history_array(history_entries) if history is not None else []),
         *(render_review_array(review_items) if review is not None else []),
@@ -1469,6 +1640,11 @@ def render_metadata(
         *(render_runbook_array(runbook_items) if runbook is not None else []),
         *(render_troubleshooting_array(troubleshooting_items) if troubleshooting is not None else []),
         *(render_glossary_array(glossary_items) if glossary is not None else []),
+        *(
+            render_evidence_catalog_array(evidence_catalog_items)
+            if evidence_catalog is not None
+            else []
+        ),
         *render_array("blockedScopes", blocked_scope_labels(index)),
         *render_array("redactionFlags", redaction_labels(index)),
         "};",
@@ -1684,6 +1860,27 @@ def verify_glossary_metadata(glossary: dict[str, Any], text: str) -> None:
         raise AssertionError(f"Phase 27 generated metadata is missing token(s): {', '.join(missing)}")
 
 
+def verify_evidence_catalog_metadata(evidence_catalog: dict[str, Any], text: str) -> None:
+    evidence_catalog_count_label = f"证据目录 {len(evidence_catalog['items'])} 项"
+    expected_tokens = [
+        "Source: docs/release/clawperch-v5-release-evidence-catalog.json",
+        "ReleaseReadinessEvidenceCatalogItem",
+        "evidenceCatalogSchemaVersion",
+        "evidenceCatalogUpdatedAt",
+        "evidenceCatalogCountLabel",
+        f"evidenceCatalogSchemaVersion: {js(str(evidence_catalog['schemaVersion']))}",
+        f"evidenceCatalogUpdatedAt: {js(str(evidence_catalog['updatedAt']))}",
+        f"evidenceCatalogCountLabel: {js(evidence_catalog_count_label)}",
+        *[f"id: {js(str(item['id']))}" for item in evidence_catalog["items"]],
+        *[f"label: {js(str(item['label']))}" for item in evidence_catalog["items"]],
+        *[f"artifactPath: {js(str(item['artifactPath']))}" for item in evidence_catalog["items"]],
+        *[f"evidenceCommand: {js(str(item['evidenceCommand']))}" for item in evidence_catalog["items"]],
+    ]
+    missing = [token for token in expected_tokens if token not in text]
+    if missing:
+        raise AssertionError(f"Phase 28 generated metadata is missing token(s): {', '.join(missing)}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate Settings release-readiness static metadata.")
     parser.add_argument("--check", action="store_true", help="Fail when generated metadata differs from the file.")
@@ -1732,6 +1929,11 @@ def main() -> int:
         action="store_true",
         help="Include the optional Phase 27 release readiness glossary.",
     )
+    parser.add_argument(
+        "--include-evidence-catalog",
+        action="store_true",
+        help="Include the optional Phase 28 release evidence catalog.",
+    )
     args = parser.parse_args()
     if args.include_review and not args.include_history:
         raise SystemExit("--include-review requires --include-history")
@@ -1761,6 +1963,12 @@ def main() -> int:
             "--include-glossary requires --include-history --include-review "
             "--include-boundary --include-handoff --include-risk --include-decision "
             "--include-runbook --include-troubleshooting"
+        )
+    if args.include_evidence_catalog and not args.include_glossary:
+        raise SystemExit(
+            "--include-evidence-catalog requires --include-history --include-review "
+            "--include-boundary --include-handoff --include-risk --include-decision "
+            "--include-runbook --include-troubleshooting --include-glossary"
         )
 
     index = read_index()
@@ -1831,6 +2039,31 @@ def main() -> int:
         and troubleshooting is not None
         else None
     )
+    evidence_catalog = (
+        read_evidence_catalog(
+            index,
+            history,
+            review,
+            boundary,
+            handoff,
+            risk,
+            decision,
+            runbook,
+            troubleshooting,
+            glossary,
+        )
+        if args.include_evidence_catalog
+        and history is not None
+        and review is not None
+        and boundary is not None
+        and handoff is not None
+        and risk is not None
+        and decision is not None
+        and runbook is not None
+        and troubleshooting is not None
+        and glossary is not None
+        else None
+    )
     rendered = render_metadata(
         index,
         history,
@@ -1842,6 +2075,7 @@ def main() -> int:
         runbook,
         troubleshooting,
         glossary,
+        evidence_catalog,
     )
     if args.check:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.is_file() else ""
@@ -1941,23 +2175,44 @@ def main() -> int:
                 "runbook, and Phase 26 troubleshooting index is synchronized."
             )
             return 0
+        if evidence_catalog is None and glossary is not None:
+            verify_base_metadata(index, current)
+            verify_history_metadata(history, current)
+            verify_review_metadata(review, current)
+            verify_boundary_metadata(boundary, current)
+            verify_handoff_metadata(handoff, current)
+            verify_risk_metadata(risk, current)
+            verify_decision_metadata(decision, current)
+            verify_runbook_metadata(runbook, current)
+            verify_troubleshooting_metadata(troubleshooting, current)
+            verify_glossary_metadata(glossary, current)
+            print(
+                "Phase 18 release-readiness metadata with Phase 19 history, "
+                "Phase 20 review, Phase 21 boundary matrix, Phase 22 handoff packet, "
+                "Phase 23 risk register, Phase 24 decision summary, and "
+                "Phase 25 operator runbook, Phase 26 troubleshooting index, and "
+                "Phase 27 glossary is synchronized."
+            )
+            return 0
         if current != rendered:
             raise SystemExit(
                 "releaseReadiness.ts is out of sync; run the Phase 18 metadata generator "
                 "with --include-history --include-review --include-boundary "
                 "--include-handoff --include-risk --include-decision "
-                "--include-runbook --include-troubleshooting --include-glossary."
+                "--include-runbook --include-troubleshooting --include-glossary "
+                "--include-evidence-catalog."
             )
         verify_decision_metadata(decision, current)
         verify_runbook_metadata(runbook, current)
         verify_troubleshooting_metadata(troubleshooting, current)
         verify_glossary_metadata(glossary, current)
+        verify_evidence_catalog_metadata(evidence_catalog, current)
         print(
             "Phase 18 release-readiness metadata with Phase 19 history, "
             "Phase 20 review, Phase 21 boundary matrix, Phase 22 handoff packet, "
             "Phase 23 risk register, Phase 24 decision summary, and "
             "Phase 25 operator runbook, Phase 26 troubleshooting index, and "
-            "Phase 27 glossary is synchronized."
+            "Phase 27 glossary, and Phase 28 evidence catalog is synchronized."
         )
         return 0
 
