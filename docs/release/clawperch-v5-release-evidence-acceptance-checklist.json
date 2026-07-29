@@ -1,0 +1,128 @@
+{
+  "schemaVersion": "clawperch.release-evidence-acceptance-checklist.v1",
+  "generatedFrom": [
+    "docs/release/clawperch-v5-safety-gate-index.json",
+    "docs/release/clawperch-v5-release-evidence-catalog.json",
+    "docs/release/clawperch-v5-release-evidence-coverage-matrix.json"
+  ],
+  "updatedAt": "2026-07-29",
+  "items": [
+    {
+      "id": "runtime-evidence-acceptance",
+      "label": "Runtime evidence acceptance",
+      "coverageMatrixItemId": "runtime-boundary-coverage",
+      "acceptanceCriteria": [
+        "Fixture mode evidence is current and deterministic.",
+        "Real provider evidence confirms disabled-by-default behavior."
+      ],
+      "rejectionTriggers": [
+        "Any checked-in evidence implies a runtime source read from Settings."
+      ],
+      "evidenceCommands": [
+        "pnpm verify:phase30-release-evidence-acceptance-checklist-gate",
+        "pnpm verify:phase8-release-gate"
+      ]
+    },
+    {
+      "id": "scanner-evidence-acceptance",
+      "label": "Scanner evidence acceptance",
+      "coverageMatrixItemId": "scanner-boundary-coverage",
+      "acceptanceCriteria": [
+        "Local Scanner evidence names allowlist enforcement only.",
+        "Evidence stays metadata/summaries-only and excludes file contents."
+      ],
+      "rejectionTriggers": [
+        "Any evidence stores scanner file contents or non-allowlisted local paths."
+      ],
+      "evidenceCommands": [
+        "pnpm verify:phase30-release-evidence-acceptance-checklist-gate",
+        "pnpm verify:phase8-release-gate",
+        "pnpm verify:sensitive"
+      ]
+    },
+    {
+      "id": "command-evidence-acceptance",
+      "label": "Command evidence acceptance",
+      "coverageMatrixItemId": "command-boundary-coverage",
+      "acceptanceCriteria": [
+        "Command Broker evidence confirms dangerous commands remain blocked.",
+        "Settings evidence stores command labels only."
+      ],
+      "rejectionTriggers": [
+        "Any acceptance item suggests shell execution or raw command output retention."
+      ],
+      "evidenceCommands": [
+        "pnpm verify:phase30-release-evidence-acceptance-checklist-gate",
+        "pnpm verify:phase16-safety-index-gate"
+      ]
+    },
+    {
+      "id": "privacy-evidence-acceptance",
+      "label": "Privacy evidence acceptance",
+      "coverageMatrixItemId": "privacy-redaction-coverage",
+      "acceptanceCriteria": [
+        "Sensitive marker scan stays green.",
+        "Generated metadata contains sanitized labels and repository-relative artifact names only."
+      ],
+      "rejectionTriggers": [
+        "Any raw provider payload, prompt, full log body, or command output appears in checked-in metadata."
+      ],
+      "evidenceCommands": [
+        "pnpm verify:phase30-release-evidence-acceptance-checklist-gate",
+        "pnpm verify:sensitive",
+        "pnpm verify:phase29-release-evidence-coverage-matrix-gate"
+      ]
+    },
+    {
+      "id": "artifact-evidence-acceptance",
+      "label": "Artifact evidence acceptance",
+      "coverageMatrixItemId": "artifact-boundary-coverage",
+      "acceptanceCriteria": [
+        "Release evidence remains checked-in and repository-local.",
+        "UI renders text only without export archive upload link or file-open actions."
+      ],
+      "rejectionTriggers": [
+        "Any UI action exports, archives, uploads, opens links, or opens local files."
+      ],
+      "evidenceCommands": [
+        "pnpm verify:phase30-release-evidence-acceptance-checklist-gate",
+        "pnpm verify:phase22-release-handoff-packet-gate"
+      ]
+    },
+    {
+      "id": "handoff-evidence-acceptance",
+      "label": "Handoff evidence acceptance",
+      "coverageMatrixItemId": "handoff-coverage",
+      "acceptanceCriteria": [
+        "Next-startup prompt names latest checkpoint and blocked scopes.",
+        "Operator troubleshooting evidence stays aligned with handoff instructions."
+      ],
+      "rejectionTriggers": [
+        "Any handoff evidence omits latest git status and git log startup checks."
+      ],
+      "evidenceCommands": [
+        "pnpm verify:phase30-release-evidence-acceptance-checklist-gate",
+        "pnpm verify:phase15-safety-handoff-gate"
+      ]
+    }
+  ],
+  "blockedScopes": {
+    "logsIngestion": "blocked",
+    "localGuardedMutations": "blocked",
+    "dangerousCommands": "blocked",
+    "broadScannerAccess": "blocked",
+    "newRetentionBehavior": "blocked",
+    "rawProviderPayloadPersistence": "blocked",
+    "rawCommandOutputRetention": "blocked",
+    "ciArtifactUpload": "blocked"
+  },
+  "redaction": {
+    "rawCommandOutputRetained": false,
+    "rawProviderPayloadRetained": false,
+    "localPathsRetained": false,
+    "promptsRetained": false,
+    "logsRetained": false,
+    "adapterStdoutStderrRetained": false,
+    "scannerFileContentsRetained": false
+  }
+}

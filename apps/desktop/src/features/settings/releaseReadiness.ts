@@ -11,7 +11,8 @@
 // Source: docs/release/clawperch-v5-release-readiness-glossary.json.
 // Source: docs/release/clawperch-v5-release-evidence-catalog.json.
 // Source: docs/release/clawperch-v5-release-evidence-coverage-matrix.json.
-// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix`.
+// Source: docs/release/clawperch-v5-release-evidence-acceptance-checklist.json.
+// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist`.
 
 export interface ReleaseReadinessGate {
   phase: number;
@@ -112,6 +113,15 @@ export interface ReleaseReadinessCoverageMatrixItem {
   reviewerCheck: string;
 }
 
+export interface ReleaseReadinessAcceptanceChecklistItem {
+  id: string;
+  label: string;
+  coverageMatrixItemId: string;
+  acceptanceCriteria: string[];
+  rejectionTriggers: string[];
+  evidenceCommands: string[];
+}
+
 export interface ReleaseReadinessStatus {
   title: string;
   body: string;
@@ -156,6 +166,9 @@ export interface ReleaseReadinessStatus {
   coverageMatrixSchemaVersion: string;
   coverageMatrixUpdatedAt: string;
   coverageMatrixCountLabel: string;
+  acceptanceChecklistSchemaVersion: string;
+  acceptanceChecklistUpdatedAt: string;
+  acceptanceChecklistCountLabel: string;
   gates: ReleaseReadinessGate[];
   historyEntries: ReleaseReadinessHistoryEntry[];
   reviewItems: ReleaseReadinessReviewItem[];
@@ -168,6 +181,7 @@ export interface ReleaseReadinessStatus {
   glossaryItems: ReleaseReadinessGlossaryItem[];
   evidenceCatalogItems: ReleaseReadinessEvidenceCatalogItem[];
   coverageMatrixItems: ReleaseReadinessCoverageMatrixItem[];
+  acceptanceChecklistItems: ReleaseReadinessAcceptanceChecklistItem[];
   blockedScopes: string[];
   redactionFlags: string[];
 }
@@ -216,6 +230,9 @@ export const releaseReadiness: ReleaseReadinessStatus = {
   coverageMatrixSchemaVersion: "clawperch.release-evidence-coverage-matrix.v1",
   coverageMatrixUpdatedAt: "2026-07-29",
   coverageMatrixCountLabel: "覆盖矩阵 6 项",
+  acceptanceChecklistSchemaVersion: "clawperch.release-evidence-acceptance-checklist.v1",
+  acceptanceChecklistUpdatedAt: "2026-07-29",
+  acceptanceChecklistCountLabel: "验收清单 6 项",
   gates: [
     {
       phase: 16,
@@ -851,6 +868,106 @@ export const releaseReadiness: ReleaseReadinessStatus = {
         "pnpm verify:phase26-release-troubleshooting-index-gate",
       ],
       reviewerCheck: "Confirm restart instructions and safe failure response stay synchronized with the latest checkpoint.",
+    },
+  ],
+  acceptanceChecklistItems: [
+    {
+      id: "runtime-evidence-acceptance",
+      label: "Runtime evidence acceptance",
+      coverageMatrixItemId: "runtime-boundary-coverage",
+      acceptanceCriteria: [
+        "Fixture mode evidence is current and deterministic.",
+        "Real provider evidence confirms disabled-by-default behavior.",
+      ],
+      rejectionTriggers: [
+        "Any checked-in evidence implies a runtime source read from Settings.",
+      ],
+      evidenceCommands: [
+        "pnpm verify:phase30-release-evidence-acceptance-checklist-gate",
+        "pnpm verify:phase8-release-gate",
+      ],
+    },
+    {
+      id: "scanner-evidence-acceptance",
+      label: "Scanner evidence acceptance",
+      coverageMatrixItemId: "scanner-boundary-coverage",
+      acceptanceCriteria: [
+        "Local Scanner evidence names allowlist enforcement only.",
+        "Evidence stays metadata/summaries-only and excludes file contents.",
+      ],
+      rejectionTriggers: [
+        "Any evidence stores scanner file contents or non-allowlisted local paths.",
+      ],
+      evidenceCommands: [
+        "pnpm verify:phase30-release-evidence-acceptance-checklist-gate",
+        "pnpm verify:phase8-release-gate",
+        "pnpm verify:sensitive",
+      ],
+    },
+    {
+      id: "command-evidence-acceptance",
+      label: "Command evidence acceptance",
+      coverageMatrixItemId: "command-boundary-coverage",
+      acceptanceCriteria: [
+        "Command Broker evidence confirms dangerous commands remain blocked.",
+        "Settings evidence stores command labels only.",
+      ],
+      rejectionTriggers: [
+        "Any acceptance item suggests shell execution or raw command output retention.",
+      ],
+      evidenceCommands: [
+        "pnpm verify:phase30-release-evidence-acceptance-checklist-gate",
+        "pnpm verify:phase16-safety-index-gate",
+      ],
+    },
+    {
+      id: "privacy-evidence-acceptance",
+      label: "Privacy evidence acceptance",
+      coverageMatrixItemId: "privacy-redaction-coverage",
+      acceptanceCriteria: [
+        "Sensitive marker scan stays green.",
+        "Generated metadata contains sanitized labels and repository-relative artifact names only.",
+      ],
+      rejectionTriggers: [
+        "Any raw provider payload, prompt, full log body, or command output appears in checked-in metadata.",
+      ],
+      evidenceCommands: [
+        "pnpm verify:phase30-release-evidence-acceptance-checklist-gate",
+        "pnpm verify:sensitive",
+        "pnpm verify:phase29-release-evidence-coverage-matrix-gate",
+      ],
+    },
+    {
+      id: "artifact-evidence-acceptance",
+      label: "Artifact evidence acceptance",
+      coverageMatrixItemId: "artifact-boundary-coverage",
+      acceptanceCriteria: [
+        "Release evidence remains checked-in and repository-local.",
+        "UI renders text only without export archive upload link or file-open actions.",
+      ],
+      rejectionTriggers: [
+        "Any UI action exports, archives, uploads, opens links, or opens local files.",
+      ],
+      evidenceCommands: [
+        "pnpm verify:phase30-release-evidence-acceptance-checklist-gate",
+        "pnpm verify:phase22-release-handoff-packet-gate",
+      ],
+    },
+    {
+      id: "handoff-evidence-acceptance",
+      label: "Handoff evidence acceptance",
+      coverageMatrixItemId: "handoff-coverage",
+      acceptanceCriteria: [
+        "Next-startup prompt names latest checkpoint and blocked scopes.",
+        "Operator troubleshooting evidence stays aligned with handoff instructions.",
+      ],
+      rejectionTriggers: [
+        "Any handoff evidence omits latest git status and git log startup checks.",
+      ],
+      evidenceCommands: [
+        "pnpm verify:phase30-release-evidence-acceptance-checklist-gate",
+        "pnpm verify:phase15-safety-handoff-gate",
+      ],
     },
   ],
   blockedScopes: [

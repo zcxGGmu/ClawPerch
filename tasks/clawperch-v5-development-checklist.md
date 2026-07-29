@@ -91,7 +91,7 @@ Current branch state:
 - Phase 27 Release Readiness Glossary is complete at `671b5d1 feat: 添加 Phase 27 发布术语表`; planning/Red checkpoint is `c3037f6 docs: 规划 Phase 27 发布术语表`. Scope: sanitized checked-in release glossary metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link behavior changes.
 - Phase 28 Release Evidence Catalog is complete at `ac4878d feat: 添加 Phase 28 发布证据目录`; planning/Red checkpoint is `6652ab7 docs: 规划 Phase 28 发布证据目录`. Scope: sanitized checked-in release evidence catalog metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open behavior changes.
 - Phase 29 Release Evidence Coverage Matrix is complete at `89b0a4d feat: 添加 Phase 29 发布证据覆盖矩阵`; planning/Red checkpoint is `5af621e docs: 规划 Phase 29 发布证据覆盖矩阵`. Scope: sanitized checked-in release evidence coverage metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open behavior changes.
-- Phase 30 Release Evidence Acceptance Checklist planning/Red is in progress. Scope: sanitized checked-in release evidence acceptance metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
+- Phase 30 Release Evidence Acceptance Checklist is complete at this implementation checkpoint; planning/Red checkpoint is `5553632 docs: 规划 Phase 30 发布证据验收清单`. Scope: sanitized checked-in release evidence acceptance metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
 
 Completed:
 
@@ -1929,7 +1929,10 @@ Checklist:
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.acceptanceChecklistSchemaVersion` was `undefined` and Settings did not render `发布证据验收清单`; `python3 -m pytest scripts/tests/test_phase30_release_evidence_acceptance_checklist.py -q` failed because `scripts/verify_phase30_release_evidence_acceptance_checklist.py` does not exist.
 - [x] Commit the Phase 30 planning and Red-test checkpoint.
   - Evidence: this planning/Red checkpoint commit records ADR 0027, Phase 30 spec/plan, Red tests, Red failure output, and unchanged blocked scopes.
-- [ ] Implement acceptance checklist JSON, generator extension, generated metadata, Settings acceptance checklist UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [x] Implement acceptance checklist JSON, generator extension, generated metadata, Settings acceptance checklist UI, focused verifier, root package script, README documentation, and handoff doc checks.
+  - Evidence: added `docs/release/clawperch-v5-release-evidence-acceptance-checklist.json`, extended `scripts/generate_phase18_release_readiness_metadata.py` with `--include-acceptance-checklist`, regenerated `releaseReadiness.ts`, rendered `发布证据验收清单`, added `scripts/verify_phase30_release_evidence_acceptance_checklist.py`, added root `pnpm verify:phase30-release-evidence-acceptance-checklist-gate`, and documented Phase 30 in README.
+- [x] Run Phase 30 Green verification.
+  - Evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel`, generator `--include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist --check`, `python3 -m pytest scripts/tests/test_phase30_release_evidence_acceptance_checklist.py -q`, and `pnpm verify:phase30-release-evidence-acceptance-checklist-gate` passed. Phase 30 gate also ran Phase 29/28/27/26/25/24/23/22/21/20/19/18/17/16/15/14 upstream gates.
 - [ ] Run final Phase 30/29/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
 - [ ] Commit Phase 30 implementation checkpoint.
 
@@ -1937,7 +1940,11 @@ Phase 30 exit criteria:
 
 - [ ] ADR 0027, Phase 30 spec, and Phase 30 plan exist and contain no placeholders.
 - [ ] Red tests fail for the expected missing acceptance checklist metadata/UI/verifier reasons before implementation.
-- [ ] `docs/release/clawperch-v5-release-evidence-acceptance-checklist.json` contains sanitized acceptance rows only.
-- [ ] Generated Settings metadata and Settings UI render `发布证据验收清单` as read-only text.
-- [ ] `pnpm verify:phase30-release-evidence-acceptance-checklist-gate` passes and calls the upstream Phase 29 gate.
-- [ ] Phase 30 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, or any runtime capability.
+- [x] `docs/release/clawperch-v5-release-evidence-acceptance-checklist.json` contains sanitized acceptance rows only.
+  - Evidence: Phase 30 verifier validates schema, generatedFrom, item ordering, coverage matrix references, gate labels, blocked scopes, redaction flags, and forbidden markers.
+- [x] Generated Settings metadata and Settings UI render `发布证据验收清单` as read-only text.
+  - Evidence: focused Settings tests passed and Phase 30 verifier scans Settings rendering for forbidden action markers.
+- [x] `pnpm verify:phase30-release-evidence-acceptance-checklist-gate` passes and calls the upstream Phase 29 gate.
+  - Evidence: Phase 30 package gate passed and invoked `pnpm verify:phase29-release-evidence-coverage-matrix-gate`.
+- [x] Phase 30 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, or any runtime capability.
+  - Evidence: Phase 30 artifacts are static metadata, generated Settings metadata, inert UI rendering, docs, tests, and verifier/package-gate code only.
