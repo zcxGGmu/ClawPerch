@@ -34,7 +34,7 @@ Evidence: <command, output summary, commit SHA, screenshot path, or review note>
 
 ## Current Handoff
 
-Last updated: 2026-07-28.
+Last updated: 2026-07-29.
 
 Current branch state:
 
@@ -88,6 +88,7 @@ Current branch state:
 - Phase 24 Release Decision Summary is complete at `d3ca45f feat: 添加 Phase 24 发布决策摘要`; planning/Red checkpoint is `9a1a661 docs: 规划 Phase 24 发布决策摘要`. Scope: sanitized checked-in release decision metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export behavior changes.
 - Phase 25 Release Operator Runbook is complete at `2e3a4d7 feat: 添加 Phase 25 发布操作手册`; planning/Red checkpoint is `fa025dc docs: 规划 Phase 25 发布操作手册`. Scope: sanitized checked-in release operator runbook metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive behavior changes.
 - Phase 26 Release Troubleshooting Index is complete at `3ba90c4 feat: 添加 Phase 26 发布排障索引`; planning/Red checkpoint is `93e60d4 docs: 规划 Phase 26 发布排障索引`. Scope: sanitized checked-in release troubleshooting metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive behavior changes.
+- Phase 27 Release Readiness Glossary is complete at `671b5d1 feat: 添加 Phase 27 发布术语表`; planning/Red checkpoint is `c3037f6 docs: 规划 Phase 27 发布术语表`. Scope: sanitized checked-in release glossary metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link behavior changes.
 
 Completed:
 
@@ -173,7 +174,7 @@ Recommended next action:
 Restart prompt:
 
 ```text
-Use the current prompt in `tasks/next-startup-prompt.md`. It now resumes after the completed Phase 26 Release Troubleshooting Index checkpoint; the next session should confirm the newest docs/status commit with `git log -1 --oneline` before choosing a new low-risk post-MVP slice.
+Use the current prompt in `tasks/next-startup-prompt.md`. It now resumes after the completed Phase 27 Release Readiness Glossary checkpoint; the next session should confirm the newest docs/status commit with `git log -1 --oneline` before choosing a new low-risk post-MVP slice.
 ```
 
 ## Global Gates
@@ -1785,15 +1786,24 @@ Checklist:
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.glossarySchemaVersion` was `undefined` and Settings did not render `发布术语表`; `python3 -m pytest scripts/tests/test_phase27_release_readiness_glossary.py -q` failed because `scripts/verify_phase27_release_readiness_glossary.py` does not exist.
 - [x] Run planning-doc checks before checkpoint commit.
   - Evidence: placeholder scan over ADR 0024, Phase 27 spec, and Phase 27 plan passed; `git diff --check` passed.
-- [ ] Commit the Phase 27 planning and Red-test checkpoint.
-- [ ] Implement glossary JSON, generator extension, generated metadata, Settings glossary UI, focused verifier, root package script, README documentation, and handoff doc checks.
-- [ ] Run final Phase 27/26/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
-- [ ] Commit Phase 27 implementation checkpoint.
+- [x] Commit the Phase 27 planning and Red-test checkpoint.
+  - Evidence: `c3037f6 docs: 规划 Phase 27 发布术语表`.
+- [x] Implement glossary JSON, generator extension, generated metadata, Settings glossary UI, focused verifier, root package script, README documentation, and handoff doc checks.
+  - Evidence: added `docs/release/clawperch-v5-release-readiness-glossary.json`, extended `scripts/generate_phase18_release_readiness_metadata.py` with `--include-glossary`, regenerated `releaseReadiness.ts`, rendered `发布术语表`, added `scripts/verify_phase27_release_readiness_glossary.py`, added root `pnpm verify:phase27-release-readiness-glossary-gate`, and documented Phase 27 in README.
+- [x] Run final Phase 27/26/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase27_release_readiness_glossary.py -q`, `pnpm verify:phase27-release-readiness-glossary-gate`, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 27 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 27 gate also ran Phase 26/25/24/23/22/21/20/19/18/17/16/15/14 upstream gates.
+- [x] Commit Phase 27 implementation checkpoint.
+  - Evidence: `671b5d1 feat: 添加 Phase 27 发布术语表`.
 
 Phase 27 exit criteria:
 
-- [ ] `docs/release/clawperch-v5-release-readiness-glossary.json` contains sanitized glossary entries.
-- [ ] `releaseReadiness.ts` is reproducibly generated from the safety-gate index, history snapshot, review checklist, boundary matrix, handoff packet, risk register, decision summary, operator runbook, troubleshooting index, and glossary.
-- [ ] Settings renders `发布术语表` without runtime, export, upload, archive, retention, external-link, or gate-running actions.
-- [ ] `pnpm verify:phase27-release-readiness-glossary-gate` passes and calls the upstream Phase 26 gate.
-- [ ] Phase 27 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, or any runtime capability.
+- [x] `docs/release/clawperch-v5-release-readiness-glossary.json` contains sanitized glossary entries.
+  - Evidence: Phase 27 verifier validates schema, generatedFrom, item ordering, blocked scopes, redaction flags, and forbidden markers.
+- [x] `releaseReadiness.ts` is reproducibly generated from the safety-gate index, history snapshot, review checklist, boundary matrix, handoff packet, risk register, decision summary, operator runbook, troubleshooting index, and glossary.
+  - Evidence: `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --check` passed.
+- [x] Settings renders `发布术语表` without runtime, export, upload, archive, retention, external-link, or gate-running actions.
+  - Evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` passed and Phase 27 verifier scans Settings rendering for forbidden action markers.
+- [x] `pnpm verify:phase27-release-readiness-glossary-gate` passes and calls the upstream Phase 26 gate.
+  - Evidence: Phase 27 package gate passed and invoked `pnpm verify:phase26-release-troubleshooting-index-gate`.
+- [x] Phase 27 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, or any runtime capability.
+  - Evidence: Phase 27 artifacts are static metadata, generated Settings metadata, inert UI rendering, docs, and verifier/package-gate code only.

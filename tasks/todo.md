@@ -1272,7 +1272,7 @@ Review: Phase 26 remains static release metadata and read-only Settings UI only.
 
 ## Phase 27 Release Readiness Glossary Checkpoint
 
-Status: planning/Red in progress. Scope: add a sanitized static release readiness glossary and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive behavior changes.
+Status: complete. Planning/Red checkpoint: `c3037f6 docs: 规划 Phase 27 发布术语表`. Implementation checkpoint: `671b5d1 feat: 添加 Phase 27 发布术语表`. Scope: add a sanitized static release readiness glossary and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive behavior changes.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `5a4e8b6 docs: 记录 Phase 26 发布排障索引状态`.
@@ -1292,12 +1292,18 @@ Status: planning/Red in progress. Scope: add a sanitized static release readines
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.glossarySchemaVersion` was `undefined` and Settings did not render `发布术语表`; `python3 -m pytest scripts/tests/test_phase27_release_readiness_glossary.py -q` failed because `scripts/verify_phase27_release_readiness_glossary.py` does not exist.
 - [x] Run planning-doc checks before checkpoint commit.
   - Evidence: placeholder scan over ADR 0024, Phase 27 spec, and Phase 27 plan passed; `git diff --check` passed.
-- [ ] Commit the Phase 27 planning and Red-test checkpoint.
-- [ ] Implement glossary JSON, generator extension, generated metadata, Settings glossary UI, focused verifier, root package script, README documentation, and handoff doc checks.
-- [ ] Run final Phase 27/26/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
-- [ ] Commit Phase 27 implementation checkpoint.
+- [x] Commit the Phase 27 planning and Red-test checkpoint.
+  - Evidence: `c3037f6 docs: 规划 Phase 27 发布术语表`.
+- [x] Implement glossary JSON, generator extension, generated metadata, Settings glossary UI, focused verifier, root package script, README documentation, and handoff doc checks.
+  - Evidence: added `docs/release/clawperch-v5-release-readiness-glossary.json`, extended `scripts/generate_phase18_release_readiness_metadata.py` with `--include-glossary`, regenerated `releaseReadiness.ts`, rendered `发布术语表`, added `scripts/verify_phase27_release_readiness_glossary.py`, added root `pnpm verify:phase27-release-readiness-glossary-gate`, and documented Phase 27 in README.
+- [x] Run focused Phase 27 frontend tests.
+  - Evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` passed with 2 files and 22 tests.
+- [x] Run final Phase 27/26/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase27_release_readiness_glossary.py -q`, `pnpm verify:phase27-release-readiness-glossary-gate`, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 27 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 27 gate also ran Phase 26/25/24/23/22/21/20/19/18/17/16/15/14 upstream gates.
+- [x] Commit Phase 27 implementation checkpoint.
+  - Evidence: `671b5d1 feat: 添加 Phase 27 发布术语表`.
 
-Review: pending.
+Review: Phase 27 remains static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, or any runtime capability.
 
 ## Review
 
