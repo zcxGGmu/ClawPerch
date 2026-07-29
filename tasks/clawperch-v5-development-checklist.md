@@ -91,7 +91,7 @@ Current branch state:
 - Phase 27 Release Readiness Glossary is complete at `671b5d1 feat: 添加 Phase 27 发布术语表`; planning/Red checkpoint is `c3037f6 docs: 规划 Phase 27 发布术语表`. Scope: sanitized checked-in release glossary metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link behavior changes.
 - Phase 28 Release Evidence Catalog is complete at `ac4878d feat: 添加 Phase 28 发布证据目录`; planning/Red checkpoint is `6652ab7 docs: 规划 Phase 28 发布证据目录`. Scope: sanitized checked-in release evidence catalog metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open behavior changes.
 - Phase 29 Release Evidence Coverage Matrix is complete at `89b0a4d feat: 添加 Phase 29 发布证据覆盖矩阵`; planning/Red checkpoint is `5af621e docs: 规划 Phase 29 发布证据覆盖矩阵`. Scope: sanitized checked-in release evidence coverage metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open behavior changes.
-- Phase 30 Release Evidence Acceptance Checklist is complete at this implementation checkpoint; planning/Red checkpoint is `5553632 docs: 规划 Phase 30 发布证据验收清单`. Scope: sanitized checked-in release evidence acceptance metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
+- Phase 30 Release Evidence Acceptance Checklist is complete at `3222e03 feat: 添加 Phase 30 发布证据验收清单`; planning/Red checkpoint is `5553632 docs: 规划 Phase 30 发布证据验收清单`. Scope: sanitized checked-in release evidence acceptance metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
 
 Completed:
 
@@ -1933,13 +1933,17 @@ Checklist:
   - Evidence: added `docs/release/clawperch-v5-release-evidence-acceptance-checklist.json`, extended `scripts/generate_phase18_release_readiness_metadata.py` with `--include-acceptance-checklist`, regenerated `releaseReadiness.ts`, rendered `发布证据验收清单`, added `scripts/verify_phase30_release_evidence_acceptance_checklist.py`, added root `pnpm verify:phase30-release-evidence-acceptance-checklist-gate`, and documented Phase 30 in README.
 - [x] Run Phase 30 Green verification.
   - Evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel`, generator `--include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist --check`, `python3 -m pytest scripts/tests/test_phase30_release_evidence_acceptance_checklist.py -q`, and `pnpm verify:phase30-release-evidence-acceptance-checklist-gate` passed. Phase 30 gate also ran Phase 29/28/27/26/25/24/23/22/21/20/19/18/17/16/15/14 upstream gates.
-- [ ] Run final Phase 30/29/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
-- [ ] Commit Phase 30 implementation checkpoint.
+- [x] Run final Phase 30/29/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase30_release_evidence_acceptance_checklist.py -q`, `pnpm verify:phase30-release-evidence-acceptance-checklist-gate`, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 30 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed.
+- [x] Commit Phase 30 implementation checkpoint.
+  - Evidence: `3222e03 feat: 添加 Phase 30 发布证据验收清单`.
 
 Phase 30 exit criteria:
 
-- [ ] ADR 0027, Phase 30 spec, and Phase 30 plan exist and contain no placeholders.
-- [ ] Red tests fail for the expected missing acceptance checklist metadata/UI/verifier reasons before implementation.
+- [x] ADR 0027, Phase 30 spec, and Phase 30 plan exist and contain no placeholders.
+  - Evidence: placeholder scan over ADR 0027, Phase 30 spec, and Phase 30 plan passed; `git diff --check` passed before the planning checkpoint.
+- [x] Red tests fail for the expected missing acceptance checklist metadata/UI/verifier reasons before implementation.
+  - Evidence: focused frontend Red tests failed for missing `acceptanceChecklistSchemaVersion` / `发布证据验收清单`; pytest failed because the Phase 30 verifier did not exist.
 - [x] `docs/release/clawperch-v5-release-evidence-acceptance-checklist.json` contains sanitized acceptance rows only.
   - Evidence: Phase 30 verifier validates schema, generatedFrom, item ordering, coverage matrix references, gate labels, blocked scopes, redaction flags, and forbidden markers.
 - [x] Generated Settings metadata and Settings UI render `发布证据验收清单` as read-only text.

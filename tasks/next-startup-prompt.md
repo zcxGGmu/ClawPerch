@@ -5,7 +5,7 @@ Last updated: 2026-07-29.
 ## Current Status
 
 - Phase 0 through Phase 29 are complete.
-- Phase 30 Release Evidence Acceptance Checklist is complete. Planning/Red checkpoint: `5553632 docs: 规划 Phase 30 发布证据验收清单`; implementation checkpoint: this implementation commit; confirm exact SHA with `git log -1 --oneline` before the next handoff refresh.
+- Phase 30 Release Evidence Acceptance Checklist is complete. Planning/Red checkpoint: `5553632 docs: 规划 Phase 30 发布证据验收清单`; implementation checkpoint: `3222e03 feat: 添加 Phase 30 发布证据验收清单`; status handoff: this docs refresh commit, confirm with `git log -1 --oneline`.
 - Latest Phase 29 checkpoints:
   - Planning/Red: `5af621e docs: 规划 Phase 29 发布证据覆盖矩阵`.
   - Implementation: `89b0a4d feat: 添加 Phase 29 发布证据覆盖矩阵`.
@@ -36,9 +36,9 @@ Last updated: 2026-07-29.
 
 当前状态：Phase 0 through Phase 30 均已完成。最新 Phase 30 checkpoints：
 - Planning/Red: `5553632 docs: 规划 Phase 30 发布证据验收清单`
-- Implementation: this implementation commit; confirm exact SHA with `git log -1 --oneline` before the next handoff refresh.
+- Implementation: `3222e03 feat: 添加 Phase 30 发布证据验收清单`.
 - Red evidence: frontend tests failed because generated acceptance checklist fields / `发布证据验收清单` UI were missing; pytest failed because `scripts/verify_phase30_release_evidence_acceptance_checklist.py` did not exist.
-- Green evidence: focused Phase 30 frontend tests, Phase 30 pytest, generator `--include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist --check`, and `pnpm verify:phase30-release-evidence-acceptance-checklist-gate` passed. Final explicit upstream gates, desktop typecheck, Python compile, `pnpm verify:sensitive`, and `git diff --check` are run before committing this implementation checkpoint.
+- Green evidence: Phase 30 focused frontend tests, Phase 30 pytest, generator `--include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist --check`, `pnpm verify:phase30-release-evidence-acceptance-checklist-gate`, Phase 29/28/27/26/25/24/23/22/21/20/19/18/17/16/15/14 upstream gates through Phase 30, explicit Phase 13/12/11/10/9/8 gates, desktop typecheck, Python compile, `pnpm verify:sensitive`, and `git diff --check` passed.
 - Scope: sanitized checked-in release evidence acceptance checklist metadata, generated static Settings metadata, and inert `发布证据验收清单` rendering only.
 
 最新 Phase 29 checkpoints：

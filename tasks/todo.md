@@ -6,7 +6,7 @@
 
 ## Phase 30 Release Evidence Acceptance Checklist Checkpoint
 
-Status: complete. Planning/Red checkpoint: `5553632 docs: 规划 Phase 30 发布证据验收清单`. Implementation checkpoint: this implementation commit; confirm exact SHA with `git log -1 --oneline` before the next handoff refresh. Scope: add a sanitized static release evidence acceptance checklist and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
+Status: complete. Planning/Red checkpoint: `5553632 docs: 规划 Phase 30 发布证据验收清单`. Implementation checkpoint: `3222e03 feat: 添加 Phase 30 发布证据验收清单`. Status handoff: this docs refresh commit; confirm with `git log -1 --oneline`. Scope: add a sanitized static release evidence acceptance checklist and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `f5707f5 docs: 记录 Phase 29 发布证据覆盖矩阵状态`.
@@ -30,8 +30,10 @@ Status: complete. Planning/Red checkpoint: `5553632 docs: 规划 Phase 30 发布
   - Evidence: added `docs/release/clawperch-v5-release-evidence-acceptance-checklist.json`, extended `scripts/generate_phase18_release_readiness_metadata.py` with `--include-acceptance-checklist`, regenerated `releaseReadiness.ts`, rendered `发布证据验收清单`, added `scripts/verify_phase30_release_evidence_acceptance_checklist.py`, added root `pnpm verify:phase30-release-evidence-acceptance-checklist-gate`, and documented Phase 30 in README.
 - [x] Run Phase 30 Green verification.
   - Evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel`, generator `--include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist --check`, `python3 -m pytest scripts/tests/test_phase30_release_evidence_acceptance_checklist.py -q`, and `pnpm verify:phase30-release-evidence-acceptance-checklist-gate` passed. Phase 30 gate also ran Phase 29/28/27/26/25/24/23/22/21/20/19/18/17/16/15/14 upstream gates.
-- [ ] Run final Phase 30 verification chain.
-- [ ] Commit Phase 30 implementation checkpoint and status handoff.
+- [x] Run final Phase 30 verification chain.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase30_release_evidence_acceptance_checklist.py -q`, `pnpm verify:phase30-release-evidence-acceptance-checklist-gate`, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 30 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed.
+- [x] Commit Phase 30 implementation checkpoint and status handoff.
+  - Evidence: implementation checkpoint `3222e03 feat: 添加 Phase 30 发布证据验收清单`; this status handoff docs refresh commit records the final checkpoint and next-startup prompt.
 
 Review: Phase 30 is selected as static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, or any runtime capability.
 
