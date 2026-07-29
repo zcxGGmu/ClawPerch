@@ -16,6 +16,36 @@
 - [x] Create the V4 prototype polish implementation plan.
 - [x] Execute V4 prototype polish plan in isolated worktree.
 
+## Phase 28 Release Evidence Catalog Checkpoint
+
+Status: planning/Red complete; implementation not started. Planning/Red checkpoint commit is pending. Scope: add a sanitized static release evidence catalog and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open behavior changes.
+
+- [x] Confirm startup git status, current branch, and latest status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `e5ff128 docs: 记录 Phase 27 发布术语表状态`.
+- [x] Review project lessons, todo, V5 checklist, next-startup prompt, requested Phase 8-27 specs/plans, ADR 0001-0024, Phase 27 generated metadata, SettingsPanel, generator, verifier, README gate docs, and workflow boundaries.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative.
+- [x] Choose the next low-risk post-MVP slice.
+  - Evidence: selected Phase 28 Release Evidence Catalog because it adds sanitized checked-in evidence-surface metadata and a read-only Settings summary without expanding runtime/source/command/scanner/retention/export/archive/external-link/local-file-open capability.
+- [x] Write ADR 0025.
+  - Evidence: `docs/architecture/adr-0025-release-evidence-catalog.md`.
+- [x] Write Phase 28 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-29-clawperch-v5-release-evidence-catalog-design.md`.
+- [x] Write Phase 28 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-29-clawperch-v5-phase28-release-evidence-catalog.md`.
+- [x] Add Phase 28 Red tests before implementation.
+  - Evidence: `releaseReadiness.test.ts` expects generated evidence catalog fields; `SettingsPanel.test.tsx` expects the `发布证据目录` section; `scripts/tests/test_phase28_release_evidence_catalog.py` runs the future Phase 28 verifier.
+- [x] Run Phase 28 Red tests and record expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.evidenceCatalogSchemaVersion` was `undefined` and Settings did not render `发布证据目录`; `python3 -m pytest scripts/tests/test_phase28_release_evidence_catalog.py -q` failed because `scripts/verify_phase28_release_evidence_catalog.py` does not exist.
+- [x] Run planning-doc checks before checkpoint commit.
+  - Evidence: placeholder scan over ADR 0025, Phase 28 spec, and Phase 28 plan passed; `git diff --check` passed.
+- [ ] Commit the Phase 28 planning and Red-test checkpoint.
+- [ ] Implement evidence catalog JSON, generator extension, generated metadata, Settings evidence catalog UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [ ] Run focused Phase 28 frontend tests.
+- [ ] Run final Phase 28/27/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+- [ ] Commit Phase 28 implementation checkpoint.
+
+Review: Phase 28 planning keeps the same blocked scopes as Phase 27 and adds only static docs/tests plus future inert release metadata. Implementation must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local file-open behavior, or any runtime capability.
+
 ## Review
 
 - Current repo contains prototype assets and generation scripts, not a runnable app.

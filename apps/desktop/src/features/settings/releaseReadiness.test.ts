@@ -359,4 +359,35 @@ describe("releaseReadiness generated metadata", () => {
       }),
     );
   });
+
+  it("records sanitized release evidence catalog provenance", () => {
+    expect(releaseReadiness.evidenceCatalogSchemaVersion).toBe(
+      "clawperch.release-evidence-catalog.v1",
+    );
+    expect(releaseReadiness.evidenceCatalogCountLabel).toBe("证据目录 6 项");
+    expect(releaseReadiness.evidenceCatalogItems.map((item) => item.id)).toEqual([
+      "gate-chain-evidence",
+      "static-metadata-evidence",
+      "handoff-evidence",
+      "release-candidate-evidence",
+      "sensitive-boundary-evidence",
+      "troubleshooting-evidence",
+    ]);
+    expect(releaseReadiness.evidenceCatalogItems[0]).toEqual(
+      expect.objectContaining({
+        label: "Gate chain evidence",
+        artifactPath: "docs/release/clawperch-v5-safety-gate-index.json",
+        evidenceCommand: "pnpm verify:phase16-safety-index-gate",
+      }),
+    );
+    expect(
+      releaseReadiness.evidenceCatalogItems[releaseReadiness.evidenceCatalogItems.length - 1],
+    ).toEqual(
+      expect.objectContaining({
+        label: "Troubleshooting evidence",
+        artifactPath: "docs/release/clawperch-v5-release-troubleshooting-index.json",
+        evidenceCommand: "pnpm verify:phase26-release-troubleshooting-index-gate",
+      }),
+    );
+  });
 });

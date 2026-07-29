@@ -89,6 +89,7 @@ Current branch state:
 - Phase 25 Release Operator Runbook is complete at `2e3a4d7 feat: 添加 Phase 25 发布操作手册`; planning/Red checkpoint is `fa025dc docs: 规划 Phase 25 发布操作手册`. Scope: sanitized checked-in release operator runbook metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive behavior changes.
 - Phase 26 Release Troubleshooting Index is complete at `3ba90c4 feat: 添加 Phase 26 发布排障索引`; planning/Red checkpoint is `93e60d4 docs: 规划 Phase 26 发布排障索引`. Scope: sanitized checked-in release troubleshooting metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive behavior changes.
 - Phase 27 Release Readiness Glossary is complete at `671b5d1 feat: 添加 Phase 27 发布术语表`; planning/Red checkpoint is `c3037f6 docs: 规划 Phase 27 发布术语表`. Scope: sanitized checked-in release glossary metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link behavior changes.
+- Phase 28 Release Evidence Catalog planning/Red is in progress; planning files and Red tests are prepared, implementation has not started. Scope: sanitized checked-in release evidence catalog metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open behavior changes.
 
 Completed:
 
@@ -168,8 +169,8 @@ Not completed:
 
 Recommended next action:
 
-- Choose the next post-MVP capability only after a new ADR/spec/implementation plan and Red tests; do not expand runtime/source/command/scanner/retention/export/archive capability from the Phase 26 static troubleshooting metadata slice.
-- Do not enable logs ingestion, local-guarded mutation, dangerous commands, broad scanner access, new retention behavior, raw command output retention, CI artifact upload, export/archive behavior, or raw provider payload persistence without that new planning checkpoint.
+- Continue Phase 28 Release Evidence Catalog implementation from the planning/Red checkpoint; do not expand runtime/source/command/scanner/retention/export/archive/external-link/local-file-open capability from this static evidence catalog slice.
+- Do not enable logs ingestion, local-guarded mutation, dangerous commands, broad scanner access, new retention behavior, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local file-open behavior, or raw provider payload persistence without a future planning checkpoint.
 
 Restart prompt:
 

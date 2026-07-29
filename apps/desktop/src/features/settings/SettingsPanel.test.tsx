@@ -331,6 +331,10 @@ describe("SettingsPanel", () => {
     expect(screen.getByText("术语表 7 项")).toBeInTheDocument();
     expect(screen.getByText("Fixture mode")).toBeInTheDocument();
     expect(screen.getByText("Raw payload redaction")).toBeInTheDocument();
+    expect(screen.getByText("发布证据目录")).toBeInTheDocument();
+    expect(screen.getByText("证据目录 6 项")).toBeInTheDocument();
+    expect(screen.getByText("Gate chain evidence")).toBeInTheDocument();
+    expect(screen.getByText("Sensitive boundary evidence")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行安全门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行历史门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行核对门禁" })).not.toBeInTheDocument();
@@ -346,5 +350,7 @@ describe("SettingsPanel", () => {
     expect(screen.queryByRole("button", { name: "运行排障门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "导出术语表" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行术语门禁" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "导出证据目录" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "运行证据目录门禁" })).not.toBeInTheDocument();
   });
 });
