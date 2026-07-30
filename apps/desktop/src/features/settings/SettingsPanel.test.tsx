@@ -367,6 +367,10 @@ describe("SettingsPanel", () => {
     expect(screen.getByText("评审 FAQ 6 项")).toBeInTheDocument();
     expect(screen.getByText("Runtime gate reviewer FAQ")).toBeInTheDocument();
     expect(screen.getByText("Privacy gate reviewer FAQ")).toBeInTheDocument();
+    expect(screen.getByText("发布证据术语交叉索引")).toBeInTheDocument();
+    expect(screen.getByText("术语交叉索引 6 项")).toBeInTheDocument();
+    expect(screen.getByText("Runtime evidence term crosswalk")).toBeInTheDocument();
+    expect(screen.getByText("Privacy evidence term crosswalk")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行安全门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行历史门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行核对门禁" })).not.toBeInTheDocument();
@@ -407,5 +411,8 @@ describe("SettingsPanel", () => {
     expect(screen.queryByRole("button", { name: "导出评审 FAQ" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行评审 FAQ 门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "记录 FAQ 状态" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "导出术语交叉索引" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "运行术语交叉索引门禁" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "记录术语交叉索引状态" })).not.toBeInTheDocument();
   });
 });

@@ -660,4 +660,43 @@ describe("releaseReadiness generated metadata", () => {
       }),
     );
   });
+
+  it("records sanitized release evidence glossary crosswalk provenance", () => {
+    expect(releaseReadiness.evidenceGlossaryCrosswalkSchemaVersion).toBe(
+      "clawperch.release-evidence-glossary-crosswalk.v1",
+    );
+    expect(releaseReadiness.evidenceGlossaryCrosswalkCountLabel).toBe(
+      "术语交叉索引 6 项",
+    );
+    expect(releaseReadiness.evidenceGlossaryCrosswalkItems.map((item) => item.id)).toEqual([
+      "runtime-term-crosswalk",
+      "scanner-term-crosswalk",
+      "command-term-crosswalk",
+      "privacy-term-crosswalk",
+      "metadata-term-crosswalk",
+      "handoff-term-crosswalk",
+    ]);
+    expect(releaseReadiness.evidenceGlossaryCrosswalkItems[0]).toEqual(
+      expect.objectContaining({
+        label: "Runtime evidence term crosswalk",
+        glossaryTermId: "fixture-mode",
+        evidenceCatalogItemId: "gate-chain-evidence",
+        crosswalkOrder: 1,
+      }),
+    );
+    expect(
+      releaseReadiness.evidenceGlossaryCrosswalkItems[
+        releaseReadiness.evidenceGlossaryCrosswalkItems.length - 1
+      ],
+    ).toEqual(
+      expect.objectContaining({
+        label: "Handoff evidence term crosswalk",
+        evidenceCommands: [
+          "pnpm verify:phase37-release-evidence-glossary-crosswalk-gate",
+          "pnpm verify:phase28-release-evidence-catalog-gate",
+          "pnpm verify:phase15-safety-handoff-gate",
+        ],
+      }),
+    );
+  });
 });
