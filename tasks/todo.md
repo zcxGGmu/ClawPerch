@@ -2,7 +2,36 @@
 
 ## Plan
 
-- [x] Continue Phase 30 release evidence acceptance checklist.
+- [ ] Continue Phase 31 release evidence review sequence.
+
+## Phase 31 Release Evidence Review Sequence Checkpoint
+
+Status: planning/Red in progress. Scope: add a sanitized static release evidence review sequence and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
+
+- [x] Confirm startup git status, current branch, and latest status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `438020d docs: 记录 Phase 30 发布证据验收清单状态`.
+- [x] Review project lessons, todo, V5 checklist, next-startup prompt, requested Phase 8-30 specs/plans, ADR 0001-0027, Phase 30 generated metadata, SettingsPanel, generator, verifier, README gate docs, and workflow boundaries.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative.
+- [x] Choose the next low-risk post-MVP slice.
+  - Evidence: selected Phase 31 Release Evidence Review Sequence because it orders existing Phase 30 acceptance checklist rows without expanding runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state capability.
+- [x] Write ADR 0028.
+  - Evidence: `docs/architecture/adr-0028-release-evidence-review-sequence.md`.
+- [x] Write Phase 31 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-29-clawperch-v5-release-evidence-review-sequence-design.md`.
+- [x] Write Phase 31 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-29-clawperch-v5-phase31-release-evidence-review-sequence.md`.
+- [x] Add Phase 31 Red tests before implementation.
+  - Evidence: `releaseReadiness.test.ts` expects generated review sequence fields; `SettingsPanel.test.tsx` expects the `发布证据评审顺序` section; `scripts/tests/test_phase31_release_evidence_review_sequence.py` runs the future Phase 31 verifier.
+- [x] Run Phase 31 Red tests and record expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.reviewSequenceSchemaVersion` was `undefined` and Settings did not render `发布证据评审顺序`; `python3 -m pytest scripts/tests/test_phase31_release_evidence_review_sequence.py -q` failed because `scripts/verify_phase31_release_evidence_review_sequence.py` does not exist.
+- [x] Commit the Phase 31 planning and Red-test checkpoint.
+  - Evidence: this planning/Red checkpoint commit records ADR 0028, Phase 31 spec/plan, Red tests, Red failure output, and unchanged blocked scopes.
+- [ ] Implement review sequence metadata, generator extension, Settings UI, verifier, README docs, and package gate.
+- [ ] Run Phase 31 Green verification.
+- [ ] Run final Phase 31 verification chain.
+- [ ] Commit Phase 31 implementation checkpoint and status handoff.
+
+Review: Phase 31 is selected as static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, or any runtime capability.
 
 ## Phase 30 Release Evidence Acceptance Checklist Checkpoint
 

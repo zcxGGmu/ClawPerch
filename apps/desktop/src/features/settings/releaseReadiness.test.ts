@@ -456,4 +456,35 @@ describe("releaseReadiness generated metadata", () => {
       }),
     );
   });
+
+  it("records sanitized release evidence review sequence provenance", () => {
+    expect(releaseReadiness.reviewSequenceSchemaVersion).toBe(
+      "clawperch.release-evidence-review-sequence.v1",
+    );
+    expect(releaseReadiness.reviewSequenceCountLabel).toBe("评审顺序 6 项");
+    expect(releaseReadiness.reviewSequenceItems.map((item) => item.id)).toEqual([
+      "runtime-evidence-review",
+      "scanner-evidence-review",
+      "command-evidence-review",
+      "privacy-evidence-review",
+      "artifact-evidence-review",
+      "handoff-evidence-review",
+    ]);
+    expect(releaseReadiness.reviewSequenceItems[0]).toEqual(
+      expect.objectContaining({
+        label: "Runtime evidence review",
+        acceptanceChecklistItemId: "runtime-evidence-acceptance",
+        reviewOrder: 1,
+      }),
+    );
+    expect(releaseReadiness.reviewSequenceItems[releaseReadiness.reviewSequenceItems.length - 1]).toEqual(
+      expect.objectContaining({
+        label: "Handoff evidence review",
+        evidenceCommands: [
+          "pnpm verify:phase31-release-evidence-review-sequence-gate",
+          "pnpm verify:phase15-safety-handoff-gate",
+        ],
+      }),
+    );
+  });
 });
