@@ -6,11 +6,11 @@
 - [x] Complete Phase 32 release evidence escalation matrix.
 - [x] Complete Phase 33 release evidence drill script.
 - [x] Complete Phase 34 release evidence gate dependency map.
-- [ ] Complete Phase 35 release evidence gate failure triage.
+- [x] Complete Phase 35 release evidence gate failure triage.
 
 ## Phase 35 Release Evidence Gate Failure Triage Checkpoint
 
-Status: planning/Red in progress. Scope: add sanitized static release evidence gate failure triage metadata and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress/dependency-state/failure-state behavior changes.
+Status: complete. Planning/Red checkpoint: `cd1da4c docs: 规划 Phase 35 发布证据门禁失败分诊`. Implementation checkpoint: `52571af feat: 添加 Phase 35 发布证据门禁失败分诊`. Status handoff: this docs refresh commit; confirm with `git log -1 --oneline`. Scope: add sanitized static release evidence gate failure triage metadata and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress/dependency-state/failure-state behavior changes.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `a9fdaf6 docs: 记录 Phase 34 发布证据门禁依赖图状态`.
@@ -28,13 +28,18 @@ Status: planning/Red in progress. Scope: add sanitized static release evidence g
   - Evidence: `releaseReadiness.test.ts` expects generated gate failure triage fields; `SettingsPanel.test.tsx` expects the `发布证据门禁失败分诊` section; `scripts/tests/test_phase35_release_evidence_gate_failure_triage.py` runs the future Phase 35 verifier.
 - [x] Run Phase 35 Red tests and record expected failure.
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.gateFailureTriageSchemaVersion` was `undefined` and Settings did not render `发布证据门禁失败分诊`; `python3 -m pytest scripts/tests/test_phase35_release_evidence_gate_failure_triage.py -q` failed because `scripts/verify_phase35_release_evidence_gate_failure_triage.py` does not exist.
-- [ ] Commit the Phase 35 planning and Red-test checkpoint.
-- [ ] Implement triage metadata, generator extension, Settings UI, verifier, README docs, and package gate.
-- [ ] Run Phase 35 Green verification.
-- [ ] Run final Phase 35 verification chain.
-- [ ] Commit Phase 35 implementation checkpoint and status handoff.
+- [x] Commit the Phase 35 planning and Red-test checkpoint.
+  - Evidence: `cd1da4c docs: 规划 Phase 35 发布证据门禁失败分诊` records ADR 0032, the Phase 35 spec/plan, Red tests, Red failure output, and unchanged blocked scopes.
+- [x] Implement triage metadata, generator extension, Settings UI, verifier, README docs, and package gate.
+  - Evidence: implementation checkpoint `52571af feat: 添加 Phase 35 发布证据门禁失败分诊` adds `docs/release/clawperch-v5-release-evidence-gate-failure-triage.json`, `--include-evidence-gate-failure-triage`, generated Settings metadata, inert `发布证据门禁失败分诊` rendering, Phase 35 verifier, package gate, and README docs.
+- [x] Run Phase 35 Green verification.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase35_release_evidence_gate_failure_triage.py -q` passed; `pnpm verify:phase35-release-evidence-gate-failure-triage-gate` passed and validated Phase 34 generator independence by temporarily renaming the Phase 35 triage JSON.
+- [x] Run final Phase 35 verification chain.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase35_release_evidence_gate_failure_triage.py -q`, `pnpm verify:phase35-release-evidence-gate-failure-triage-gate`, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 35 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 35 gate also ran Phase 34/33/32/31/30/29/28/27/26/25/24/23/22/21/20/19/18/17/16/15/14 upstream gates.
+- [x] Commit Phase 35 implementation checkpoint and status handoff.
+  - Evidence: implementation checkpoint `52571af feat: 添加 Phase 35 发布证据门禁失败分诊`; this status handoff docs refresh commit records the final checkpoint and next-startup prompt.
 
-Review: Phase 35 is currently planning/Red only. The Red failures prove the new tests are active and fail for the intended missing generated metadata/UI/verifier reasons. It must remain static release metadata and read-only Settings UI only. It must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, drill-progress persistence, dependency-state persistence, failure-state persistence, or any runtime capability.
+Review: Phase 35 is complete as static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, drill-progress persistence, dependency-state persistence, failure-state persistence, or any runtime capability. Phase 35 pytest and package gate should run serially because the verifier temporarily renames the triage JSON while validating Phase 34 independence.
 
 ## Phase 34 Release Evidence Gate Dependency Map Checkpoint
 
