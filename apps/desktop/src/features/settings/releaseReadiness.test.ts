@@ -522,4 +522,35 @@ describe("releaseReadiness generated metadata", () => {
       }),
     );
   });
+
+  it("records sanitized release evidence drill script provenance", () => {
+    expect(releaseReadiness.drillScriptSchemaVersion).toBe(
+      "clawperch.release-evidence-drill-script.v1",
+    );
+    expect(releaseReadiness.drillScriptCountLabel).toBe("演练脚本 6 项");
+    expect(releaseReadiness.drillScriptItems.map((item) => item.id)).toEqual([
+      "runtime-evidence-drill",
+      "scanner-evidence-drill",
+      "command-evidence-drill",
+      "privacy-evidence-drill",
+      "artifact-evidence-drill",
+      "handoff-evidence-drill",
+    ]);
+    expect(releaseReadiness.drillScriptItems[0]).toEqual(
+      expect.objectContaining({
+        label: "Runtime evidence drill",
+        escalationMatrixItemId: "runtime-evidence-escalation",
+        drillOrder: 1,
+      }),
+    );
+    expect(releaseReadiness.drillScriptItems[releaseReadiness.drillScriptItems.length - 1]).toEqual(
+      expect.objectContaining({
+        label: "Handoff evidence drill",
+        evidenceCommands: [
+          "pnpm verify:phase33-release-evidence-drill-script-gate",
+          "pnpm verify:phase15-safety-handoff-gate",
+        ],
+      }),
+    );
+  });
 });

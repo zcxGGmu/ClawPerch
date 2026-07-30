@@ -94,6 +94,7 @@ Current branch state:
 - Phase 30 Release Evidence Acceptance Checklist is complete at `3222e03 feat: 添加 Phase 30 发布证据验收清单`; planning/Red checkpoint is `5553632 docs: 规划 Phase 30 发布证据验收清单`. Scope: sanitized checked-in release evidence acceptance metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
 - Phase 31 Release Evidence Review Sequence is complete at `e112742 feat: 添加 Phase 31 发布证据评审顺序`; planning/Red checkpoint is `ba9ce32 docs: 规划 Phase 31 发布证据评审顺序`. Scope: sanitized checked-in release evidence review sequence metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
 - Phase 32 Release Evidence Escalation Matrix is complete at `37d9497 feat: 添加 Phase 32 发布证据升级矩阵`; planning/Red checkpoint is `33bdeb5 docs: 规划 Phase 32 发布证据升级矩阵`. Scope: sanitized checked-in release evidence escalation metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
+- Phase 33 Release Evidence Drill Script planning is in progress. Selected scope: sanitized checked-in release evidence drill script metadata, generated static Settings metadata, and inert `发布证据演练脚本` rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress behavior changes.
 
 Completed:
 
@@ -2050,3 +2051,40 @@ Phase 32 exit criteria:
   - Evidence: Phase 32 package gate passed and invoked `pnpm verify:phase31-release-evidence-review-sequence-gate`.
 - [x] Phase 32 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, or any runtime capability.
   - Evidence: Phase 32 artifacts are static metadata, generated Settings metadata, inert UI rendering, docs, tests, and verifier/package-gate code only.
+
+## Phase 33: Release Evidence Drill Script
+
+Goal: add a sanitized static release evidence drill script so release reviewers can rehearse each Phase 32 escalation row without enabling new runtime, source, command, scanner, retention, export, archive, external-link, local-file-open, review-state, drill-progress, or persistence behavior.
+
+Dependencies:
+
+- Phase 32 Release Evidence Escalation Matrix complete.
+
+Checklist:
+
+- [x] Select Phase 33 scope after Phase 32 completion.
+  - Evidence: selected a static release evidence drill script because Phase 32 defines bounded safe responses, but reviewers still need an explicit sanitized dry-run sequence for rehearsing those responses.
+- [x] Create ADR 0030 for the release evidence drill script.
+  - Evidence: `docs/architecture/adr-0030-release-evidence-drill-script.md`.
+- [x] Create the Phase 33 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-30-clawperch-v5-release-evidence-drill-script-design.md`.
+- [x] Create the Phase 33 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-30-clawperch-v5-phase33-release-evidence-drill-script.md`.
+- [x] Start Phase 33 with Red frontend and pytest checks before implementation.
+  - Evidence: `releaseReadiness.test.ts`, `SettingsPanel.test.tsx`, and `scripts/tests/test_phase33_release_evidence_drill_script.py` now expect future drill script metadata, UI, and verifier.
+- [x] Run Phase 33 Red tests and record expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.drillScriptSchemaVersion` was `undefined` and Settings did not render `发布证据演练脚本`; `python3 -m pytest scripts/tests/test_phase33_release_evidence_drill_script.py -q` failed because `scripts/verify_phase33_release_evidence_drill_script.py` does not exist.
+- [ ] Commit the Phase 33 planning and Red-test checkpoint.
+- [ ] Implement drill script JSON, generator extension, generated metadata, Settings drill script UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [ ] Run Phase 33 Green verification.
+- [ ] Run final Phase 33/32/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+- [ ] Commit Phase 33 implementation checkpoint.
+
+Phase 33 exit criteria:
+
+- [ ] ADR 0030, Phase 33 spec, and Phase 33 plan exist and contain no placeholders.
+- [ ] Red tests fail for the expected missing drill script metadata/UI/verifier reasons before implementation.
+- [ ] `docs/release/clawperch-v5-release-evidence-drill-script.json` contains sanitized drill rows only.
+- [ ] Generated Settings metadata and Settings UI render `发布证据演练脚本` as read-only text.
+- [ ] `pnpm verify:phase33-release-evidence-drill-script-gate` passes and calls the upstream Phase 32 gate.
+- [ ] Phase 33 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, drill-progress persistence, or any runtime capability.

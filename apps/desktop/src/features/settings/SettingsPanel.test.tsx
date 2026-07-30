@@ -351,6 +351,10 @@ describe("SettingsPanel", () => {
     expect(screen.getByText("升级矩阵 6 项")).toBeInTheDocument();
     expect(screen.getByText("Runtime evidence escalation")).toBeInTheDocument();
     expect(screen.getByText("Privacy evidence escalation")).toBeInTheDocument();
+    expect(screen.getByText("发布证据演练脚本")).toBeInTheDocument();
+    expect(screen.getByText("演练脚本 6 项")).toBeInTheDocument();
+    expect(screen.getByText("Runtime evidence drill")).toBeInTheDocument();
+    expect(screen.getByText("Privacy evidence drill")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行安全门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行历史门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行核对门禁" })).not.toBeInTheDocument();
@@ -379,5 +383,8 @@ describe("SettingsPanel", () => {
     expect(screen.queryByRole("button", { name: "导出升级矩阵" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行升级矩阵门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "记录升级状态" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "导出演练脚本" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "运行演练门禁" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "记录演练进度" })).not.toBeInTheDocument();
   });
 });
