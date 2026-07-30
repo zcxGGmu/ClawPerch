@@ -12,7 +12,7 @@
 
 ## Phase 37 Release Evidence Glossary Crosswalk Checkpoint
 
-Status: planning/Red complete; implementation not started. Scope: add sanitized static release evidence glossary crosswalk metadata and render it in Settings from generated metadata only; do not continue the Phase 36 FAQ chain, and do not expand runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state behavior.
+Status: planning/Red complete; implementation not started. Planning/Red checkpoint: `fcda12f docs: 规划 Phase 37 发布证据术语交叉索引`. Status handoff: this docs refresh commit; confirm with `git log -1 --oneline`. Scope: add sanitized static release evidence glossary crosswalk metadata and render it in Settings from generated metadata only; do not continue the Phase 36 FAQ chain, and do not expand runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state behavior.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `223270c docs: 记录 Phase 36 发布证据门禁评审 FAQ 状态`.
@@ -30,7 +30,10 @@ Status: planning/Red complete; implementation not started. Scope: add sanitized 
   - Evidence: `releaseReadiness.test.ts` expects generated glossary crosswalk fields; `SettingsPanel.test.tsx` expects the `发布证据术语交叉索引` section; `scripts/tests/test_phase37_release_evidence_glossary_crosswalk.py` runs the future Phase 37 verifier.
 - [x] Run Phase 37 Red tests and record expected failure.
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.evidenceGlossaryCrosswalkSchemaVersion` was `undefined` and Settings did not render `发布证据术语交叉索引`; `python3 -m pytest scripts/tests/test_phase37_release_evidence_glossary_crosswalk.py -q` failed because `scripts/verify_phase37_release_evidence_glossary_crosswalk.py` does not exist.
-- [ ] Commit the Phase 37 planning and Red-test checkpoint.
+- [x] Commit the Phase 37 planning and Red-test checkpoint.
+  - Evidence: `fcda12f docs: 规划 Phase 37 发布证据术语交叉索引`.
+- [x] Refresh Phase 37 planning status handoff docs.
+  - Evidence: this docs refresh commit records planning/Red completion, implementation-not-started scope, and next-startup prompt.
 - [ ] Implement crosswalk metadata, generator extension, Settings UI, verifier, README docs, and package gate.
 - [ ] Run Phase 37 Green verification.
 - [ ] Run final Phase 37 verification chain.
