@@ -629,6 +629,24 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
               ))}
             </ul>
           </section>
+          <section aria-label="发布就绪证据评审顺序">
+            <h4>发布证据评审顺序</h4>
+            <p>{releaseReadiness.reviewSequenceCountLabel}</p>
+            <ul className="settings-panel__readiness-list">
+              {releaseReadiness.reviewSequenceItems.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.label}</strong>
+                  <span>{`顺序 ${item.reviewOrder}`}</span>
+                  <span>{`验收 ${item.acceptanceChecklistItemId}`}</span>
+                  <span>{item.reviewAction}</span>
+                  <span>{item.stopCondition}</span>
+                  {item.evidenceCommands.map((command) => (
+                    <code key={command}>{command}</code>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </section>
       <section className="settings-panel__sources" aria-label={copy.settings.sourcesTitle}>

@@ -12,7 +12,8 @@
 // Source: docs/release/clawperch-v5-release-evidence-catalog.json.
 // Source: docs/release/clawperch-v5-release-evidence-coverage-matrix.json.
 // Source: docs/release/clawperch-v5-release-evidence-acceptance-checklist.json.
-// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist`.
+// Source: docs/release/clawperch-v5-release-evidence-review-sequence.json.
+// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist --include-evidence-review-sequence`.
 
 export interface ReleaseReadinessGate {
   phase: number;
@@ -122,6 +123,16 @@ export interface ReleaseReadinessAcceptanceChecklistItem {
   evidenceCommands: string[];
 }
 
+export interface ReleaseReadinessReviewSequenceItem {
+  id: string;
+  label: string;
+  acceptanceChecklistItemId: string;
+  reviewOrder: number;
+  reviewAction: string;
+  stopCondition: string;
+  evidenceCommands: string[];
+}
+
 export interface ReleaseReadinessStatus {
   title: string;
   body: string;
@@ -169,6 +180,9 @@ export interface ReleaseReadinessStatus {
   acceptanceChecklistSchemaVersion: string;
   acceptanceChecklistUpdatedAt: string;
   acceptanceChecklistCountLabel: string;
+  reviewSequenceSchemaVersion: string;
+  reviewSequenceUpdatedAt: string;
+  reviewSequenceCountLabel: string;
   gates: ReleaseReadinessGate[];
   historyEntries: ReleaseReadinessHistoryEntry[];
   reviewItems: ReleaseReadinessReviewItem[];
@@ -182,6 +196,7 @@ export interface ReleaseReadinessStatus {
   evidenceCatalogItems: ReleaseReadinessEvidenceCatalogItem[];
   coverageMatrixItems: ReleaseReadinessCoverageMatrixItem[];
   acceptanceChecklistItems: ReleaseReadinessAcceptanceChecklistItem[];
+  reviewSequenceItems: ReleaseReadinessReviewSequenceItem[];
   blockedScopes: string[];
   redactionFlags: string[];
 }
@@ -233,6 +248,9 @@ export const releaseReadiness: ReleaseReadinessStatus = {
   acceptanceChecklistSchemaVersion: "clawperch.release-evidence-acceptance-checklist.v1",
   acceptanceChecklistUpdatedAt: "2026-07-29",
   acceptanceChecklistCountLabel: "验收清单 6 项",
+  reviewSequenceSchemaVersion: "clawperch.release-evidence-review-sequence.v1",
+  reviewSequenceUpdatedAt: "2026-07-30",
+  reviewSequenceCountLabel: "评审顺序 6 项",
   gates: [
     {
       phase: 16,
@@ -966,6 +984,82 @@ export const releaseReadiness: ReleaseReadinessStatus = {
       ],
       evidenceCommands: [
         "pnpm verify:phase30-release-evidence-acceptance-checklist-gate",
+        "pnpm verify:phase15-safety-handoff-gate",
+      ],
+    },
+  ],
+  reviewSequenceItems: [
+    {
+      id: "runtime-evidence-review",
+      label: "Runtime evidence review",
+      acceptanceChecklistItemId: "runtime-evidence-acceptance",
+      reviewOrder: 1,
+      reviewAction: "Confirm runtime evidence before reviewing other release evidence.",
+      stopCondition: "Stop if Settings evidence implies runtime source reads or provider enablement.",
+      evidenceCommands: [
+        "pnpm verify:phase31-release-evidence-review-sequence-gate",
+        "pnpm verify:phase30-release-evidence-acceptance-checklist-gate",
+      ],
+    },
+    {
+      id: "scanner-evidence-review",
+      label: "Scanner evidence review",
+      acceptanceChecklistItemId: "scanner-evidence-acceptance",
+      reviewOrder: 2,
+      reviewAction: "Confirm scanner evidence stays allowlist-only and metadata-only.",
+      stopCondition: "Stop if evidence includes scanner file contents or non-allowlisted local paths.",
+      evidenceCommands: [
+        "pnpm verify:phase31-release-evidence-review-sequence-gate",
+        "pnpm verify:phase8-release-gate",
+        "pnpm verify:sensitive",
+      ],
+    },
+    {
+      id: "command-evidence-review",
+      label: "Command evidence review",
+      acceptanceChecklistItemId: "command-evidence-acceptance",
+      reviewOrder: 3,
+      reviewAction: "Confirm command evidence proves dangerous commands remain blocked.",
+      stopCondition: "Stop if evidence suggests shell execution or raw command output retention.",
+      evidenceCommands: [
+        "pnpm verify:phase31-release-evidence-review-sequence-gate",
+        "pnpm verify:phase16-safety-index-gate",
+      ],
+    },
+    {
+      id: "privacy-evidence-review",
+      label: "Privacy evidence review",
+      acceptanceChecklistItemId: "privacy-evidence-acceptance",
+      reviewOrder: 4,
+      reviewAction: "Confirm privacy evidence stays sanitized before artifact review.",
+      stopCondition: "Stop if raw provider payloads prompts logs paths or command output appear.",
+      evidenceCommands: [
+        "pnpm verify:phase31-release-evidence-review-sequence-gate",
+        "pnpm verify:sensitive",
+        "pnpm verify:phase30-release-evidence-acceptance-checklist-gate",
+      ],
+    },
+    {
+      id: "artifact-evidence-review",
+      label: "Artifact evidence review",
+      acceptanceChecklistItemId: "artifact-evidence-acceptance",
+      reviewOrder: 5,
+      reviewAction: "Confirm release artifacts remain checked-in repository text only.",
+      stopCondition: "Stop if the UI or metadata implies export archive upload link or file-open behavior.",
+      evidenceCommands: [
+        "pnpm verify:phase31-release-evidence-review-sequence-gate",
+        "pnpm verify:phase22-release-handoff-packet-gate",
+      ],
+    },
+    {
+      id: "handoff-evidence-review",
+      label: "Handoff evidence review",
+      acceptanceChecklistItemId: "handoff-evidence-acceptance",
+      reviewOrder: 6,
+      reviewAction: "Confirm handoff evidence names latest checkpoints and unchanged blocked scopes.",
+      stopCondition: "Stop if startup evidence omits git status branch or latest commit checks.",
+      evidenceCommands: [
+        "pnpm verify:phase31-release-evidence-review-sequence-gate",
         "pnpm verify:phase15-safety-handoff-gate",
       ],
     },
