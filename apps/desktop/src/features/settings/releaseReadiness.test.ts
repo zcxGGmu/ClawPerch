@@ -553,4 +553,39 @@ describe("releaseReadiness generated metadata", () => {
       }),
     );
   });
+
+  it("records sanitized release evidence gate dependency map provenance", () => {
+    expect(releaseReadiness.gateDependencyMapSchemaVersion).toBe(
+      "clawperch.release-evidence-gate-dependency-map.v1",
+    );
+    expect(releaseReadiness.gateDependencyMapCountLabel).toBe("门禁依赖 6 项");
+    expect(releaseReadiness.gateDependencyMapItems.map((item) => item.id)).toEqual([
+      "runtime-gate-dependency",
+      "scanner-gate-dependency",
+      "command-gate-dependency",
+      "privacy-gate-dependency",
+      "artifact-gate-dependency",
+      "handoff-gate-dependency",
+    ]);
+    expect(releaseReadiness.gateDependencyMapItems[0]).toEqual(
+      expect.objectContaining({
+        label: "Runtime gate dependency",
+        drillScriptItemId: "runtime-evidence-drill",
+        gateOrder: 1,
+      }),
+    );
+    expect(
+      releaseReadiness.gateDependencyMapItems[
+        releaseReadiness.gateDependencyMapItems.length - 1
+      ],
+    ).toEqual(
+      expect.objectContaining({
+        label: "Handoff gate dependency",
+        upstreamGateCommands: [
+          "pnpm verify:phase33-release-evidence-drill-script-gate",
+          "pnpm verify:phase15-safety-handoff-gate",
+        ],
+      }),
+    );
+  });
 });
