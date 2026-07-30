@@ -4,11 +4,11 @@
 
 - [x] Complete Phase 31 release evidence review sequence.
 - [x] Complete Phase 32 release evidence escalation matrix.
-- [ ] Complete Phase 33 release evidence drill script.
+- [x] Complete Phase 33 release evidence drill script.
 
 ## Phase 33 Release Evidence Drill Script Checkpoint
 
-Status: planning/Red in progress. Scope: add sanitized static release evidence drill script metadata and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress behavior changes.
+Status: complete. Planning/Red checkpoint: `eff523e docs: 规划 Phase 33 发布证据演练脚本`. Implementation checkpoint: `cfa990b feat: 添加 Phase 33 发布证据演练脚本`. Status handoff: this docs refresh commit; confirm with `git log -1 --oneline`. Scope: add sanitized static release evidence drill script metadata and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress behavior changes.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `edb1354 docs: 记录 Phase 32 发布证据升级矩阵状态`.
@@ -26,13 +26,18 @@ Status: planning/Red in progress. Scope: add sanitized static release evidence d
   - Evidence: `releaseReadiness.test.ts` expects generated drill script fields; `SettingsPanel.test.tsx` expects the `发布证据演练脚本` section; `scripts/tests/test_phase33_release_evidence_drill_script.py` runs the future Phase 33 verifier.
 - [x] Run Phase 33 Red tests and record expected failure.
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.drillScriptSchemaVersion` was `undefined` and Settings did not render `发布证据演练脚本`; `python3 -m pytest scripts/tests/test_phase33_release_evidence_drill_script.py -q` failed because `scripts/verify_phase33_release_evidence_drill_script.py` does not exist.
-- [ ] Commit the Phase 33 planning and Red-test checkpoint.
-- [ ] Implement drill script metadata, generator extension, Settings UI, verifier, README docs, and package gate.
-- [ ] Run Phase 33 Green verification.
-- [ ] Run final Phase 33 verification chain.
-- [ ] Commit Phase 33 implementation checkpoint and status handoff.
+- [x] Commit the Phase 33 planning and Red-test checkpoint.
+  - Evidence: `eff523e docs: 规划 Phase 33 发布证据演练脚本` records ADR 0030, Phase 33 spec/plan, Red tests, Red failure output, and unchanged blocked scopes.
+- [x] Implement drill script metadata, generator extension, Settings UI, verifier, README docs, and package gate.
+  - Evidence: implementation checkpoint `cfa990b feat: 添加 Phase 33 发布证据演练脚本` adds `docs/release/clawperch-v5-release-evidence-drill-script.json`, `--include-evidence-drill-script`, generated Settings metadata, inert `发布证据演练脚本` rendering, Phase 33 verifier, package gate, and README docs.
+- [x] Run Phase 33 Green verification.
+  - Evidence: generator write/check, focused frontend tests, Phase 33 pytest, and `pnpm verify:phase33-release-evidence-drill-script-gate` passed; Phase 33 pytest and package gate were run serially because the verifier temporarily renames the drill script JSON to prove Phase 32 independence.
+- [x] Run final Phase 33 verification chain.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase33_release_evidence_drill_script.py -q`, `pnpm verify:phase33-release-evidence-drill-script-gate`, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 33 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 33 gate also ran Phase 32/31/30/29/28/27/26/25/24/23/22/21/20/19/18/17/16/15/14 upstream gates.
+- [x] Commit Phase 33 implementation checkpoint and status handoff.
+  - Evidence: implementation checkpoint `cfa990b feat: 添加 Phase 33 发布证据演练脚本`; this status handoff docs refresh commit records the final checkpoint and next-startup prompt.
 
-Review: Phase 33 is selected as static release metadata and read-only Settings UI only. It must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, drill-progress persistence, or any runtime capability.
+Review: Phase 33 is complete as static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, drill-progress persistence, or any runtime capability. Phase 33 verifier checks should run serially with the pytest wrapper because the verifier temporarily renames the drill script JSON while validating Phase 32 independence.
 
 ## Phase 32 Release Evidence Escalation Matrix Checkpoint
 
