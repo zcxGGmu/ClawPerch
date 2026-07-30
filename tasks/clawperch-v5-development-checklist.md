@@ -95,7 +95,7 @@ Current branch state:
 - Phase 31 Release Evidence Review Sequence is complete at `e112742 feat: 添加 Phase 31 发布证据评审顺序`; planning/Red checkpoint is `ba9ce32 docs: 规划 Phase 31 发布证据评审顺序`. Scope: sanitized checked-in release evidence review sequence metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
 - Phase 32 Release Evidence Escalation Matrix is complete at `37d9497 feat: 添加 Phase 32 发布证据升级矩阵`; planning/Red checkpoint is `33bdeb5 docs: 规划 Phase 32 发布证据升级矩阵`. Scope: sanitized checked-in release evidence escalation metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
 - Phase 33 Release Evidence Drill Script is complete at `cfa990b feat: 添加 Phase 33 发布证据演练脚本`; planning/Red checkpoint is `eff523e docs: 规划 Phase 33 发布证据演练脚本`. Scope: sanitized checked-in release evidence drill script metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress behavior changes.
-- Phase 34 Release Evidence Gate Dependency Map planning/Red is in progress. Scope: sanitized checked-in release evidence gate dependency metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress/dependency-state behavior changes.
+- Phase 34 Release Evidence Gate Dependency Map is complete at `db86457 feat: 添加 Phase 34 发布证据门禁依赖图`; planning/Red checkpoint is `1e23727 docs: 规划 Phase 34 发布证据门禁依赖图`; planning status checkpoint is `612248f docs: 记录 Phase 34 规划状态`. Scope: sanitized checked-in release evidence gate dependency metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress/dependency-state behavior changes.
 
 Completed:
 
@@ -175,13 +175,13 @@ Not completed:
 
 Recommended next action:
 
-- Phase 0 through Phase 33 are complete. Choose the next low-risk post-MVP slice only after a fresh ADR/spec/implementation plan and Red tests; do not expand runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress capability from the Phase 33 static drill script slice.
-- Do not enable logs ingestion, local-guarded mutation, dangerous commands, broad scanner access, new retention behavior, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local file-open behavior, or raw provider payload persistence without a future planning checkpoint.
+- Phase 0 through Phase 34 are complete. Choose the next low-risk post-MVP slice only after a fresh ADR/spec/implementation plan and Red tests; do not expand runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress/dependency-state capability from the Phase 34 static dependency map slice.
+- Do not enable logs ingestion, local-guarded mutation, dangerous commands, broad scanner access, new retention behavior, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local file-open behavior, review-state persistence, drill-progress persistence, dependency-state persistence, or raw provider payload persistence without a future planning checkpoint.
 
 Restart prompt:
 
 ```text
-Use the current prompt in `tasks/next-startup-prompt.md`. It now resumes after the completed Phase 33 Release Evidence Drill Script checkpoint; the next session should confirm the newest docs/status commit with `git log -1 --oneline` before choosing a new low-risk post-MVP slice.
+Use the current prompt in `tasks/next-startup-prompt.md`. It now resumes after the completed Phase 34 Release Evidence Gate Dependency Map checkpoint; the next session should confirm the newest docs/status commit with `git log -1 --oneline` before choosing a new low-risk post-MVP slice.
 ```
 
 ## Global Gates
@@ -2125,16 +2125,26 @@ Checklist:
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.gateDependencyMapSchemaVersion` was `undefined` and Settings did not render `发布证据门禁依赖图`; `python3 -m pytest scripts/tests/test_phase34_release_evidence_gate_dependency_map.py -q` failed because `scripts/verify_phase34_release_evidence_gate_dependency_map.py` does not exist.
 - [x] Commit the Phase 34 planning and Red-test checkpoint.
   - Evidence: `1e23727 docs: 规划 Phase 34 发布证据门禁依赖图` records ADR 0031, Phase 34 spec/plan, Red tests, Red failure output, and unchanged blocked scopes.
-- [ ] Implement dependency map JSON, generator extension, generated metadata, Settings dependency map UI, focused verifier, root package script, README documentation, and handoff doc checks.
-- [ ] Run Phase 34 Green verification.
-- [ ] Run final Phase 34/33/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
-- [ ] Commit Phase 34 implementation checkpoint.
+- [x] Implement dependency map JSON, generator extension, generated metadata, Settings dependency map UI, focused verifier, root package script, README documentation, and handoff doc checks.
+  - Evidence: implementation checkpoint `db86457 feat: 添加 Phase 34 发布证据门禁依赖图` adds the checked-in dependency map JSON, `--include-evidence-gate-dependency-map`, generated Settings metadata, inert `发布证据门禁依赖图` rendering, Phase 34 verifier, package gate, README docs, and the Phase 34 spec alignment patch.
+- [x] Run Phase 34 Green verification.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase34_release_evidence_gate_dependency_map.py -q` passed with 1 test; `pnpm verify:phase34-release-evidence-gate-dependency-map-gate` passed and invoked the Phase 33 upstream gate. Run Phase 34 pytest and package gate serially because the verifier temporarily renames the dependency map JSON to prove Phase 33 independence.
+- [x] Run final Phase 34/33/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+  - Evidence: final chain passed with `python3 -m pytest scripts/tests/test_phase34_release_evidence_gate_dependency_map.py -q`, `pnpm verify:phase34-release-evidence-gate-dependency-map-gate`, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 34 Python compile, `pnpm verify:sensitive`, and `git diff --check`.
+- [x] Commit Phase 34 implementation checkpoint.
+  - Evidence: `db86457 feat: 添加 Phase 34 发布证据门禁依赖图`; this status handoff commit records completed scope and next-startup guidance.
 
 Phase 34 exit criteria:
 
-- [ ] ADR 0031, Phase 34 spec, and Phase 34 plan exist and contain no placeholders.
-- [ ] Red tests fail for the expected missing dependency map metadata/UI/verifier reasons before implementation.
-- [ ] `docs/release/clawperch-v5-release-evidence-gate-dependency-map.json` contains sanitized dependency rows only.
-- [ ] Generated Settings metadata and Settings UI render `发布证据门禁依赖图` as read-only text.
-- [ ] `pnpm verify:phase34-release-evidence-gate-dependency-map-gate` passes and calls the upstream Phase 33 gate.
-- [ ] Phase 34 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, drill-progress persistence, dependency-state persistence, or any runtime capability.
+- [x] ADR 0031, Phase 34 spec, and Phase 34 plan exist and contain no placeholders.
+  - Evidence: Phase 34 planning/Red checkpoint `1e23727 docs: 规划 Phase 34 发布证据门禁依赖图`; final `git diff --check` passed.
+- [x] Red tests fail for the expected missing dependency map metadata/UI/verifier reasons before implementation.
+  - Evidence: focused frontend Red tests failed for missing `gateDependencyMapSchemaVersion` / `发布证据门禁依赖图`; pytest failed because the Phase 34 verifier did not exist.
+- [x] `docs/release/clawperch-v5-release-evidence-gate-dependency-map.json` contains sanitized dependency rows only.
+  - Evidence: Phase 34 verifier validates schema, exact item order, drill references, gate order, `pnpm verify:*` labels, blocked scopes, redaction flags, forbidden markers, and upstream Phase 33 independence.
+- [x] Generated Settings metadata and Settings UI render `发布证据门禁依赖图` as read-only text.
+  - Evidence: focused Settings tests passed; Phase 34 verifier scans `SettingsPanel.tsx` for forbidden action markers such as gate-run, export, link, file-open, review-state, drill-progress, and dependency-state actions.
+- [x] `pnpm verify:phase34-release-evidence-gate-dependency-map-gate` passes and calls the upstream Phase 33 gate.
+  - Evidence: Phase 34 package gate passed and invoked `pnpm verify:phase33-release-evidence-drill-script-gate`, which ran the Phase 33/32/31/30/29/28/27/26/25/24/23/22/21/20/19/18/17/16/15/14 upstream gate chain.
+- [x] Phase 34 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, drill-progress persistence, dependency-state persistence, or any runtime capability.
+  - Evidence: Phase 34 artifacts are static metadata, generated Settings metadata, inert UI rendering, docs, tests, and verifier/package-gate code only.
