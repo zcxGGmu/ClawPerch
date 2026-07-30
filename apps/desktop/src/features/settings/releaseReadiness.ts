@@ -10,6 +10,7 @@
 // Source: docs/release/clawperch-v5-release-troubleshooting-index.json.
 // Source: docs/release/clawperch-v5-release-readiness-glossary.json.
 // Source: docs/release/clawperch-v5-release-evidence-catalog.json.
+// Source: docs/release/clawperch-v5-release-evidence-glossary-crosswalk.json.
 // Source: docs/release/clawperch-v5-release-evidence-coverage-matrix.json.
 // Source: docs/release/clawperch-v5-release-evidence-acceptance-checklist.json.
 // Source: docs/release/clawperch-v5-release-evidence-review-sequence.json.
@@ -18,7 +19,7 @@
 // Source: docs/release/clawperch-v5-release-evidence-gate-dependency-map.json.
 // Source: docs/release/clawperch-v5-release-evidence-gate-failure-triage.json.
 // Source: docs/release/clawperch-v5-release-evidence-gate-reviewer-faq.json.
-// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist --include-evidence-review-sequence --include-evidence-escalation-matrix --include-evidence-drill-script --include-evidence-gate-dependency-map --include-evidence-gate-failure-triage --include-evidence-gate-reviewer-faq`.
+// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist --include-evidence-review-sequence --include-evidence-escalation-matrix --include-evidence-drill-script --include-evidence-gate-dependency-map --include-evidence-gate-failure-triage --include-evidence-gate-reviewer-faq --include-evidence-glossary-crosswalk`.
 
 export interface ReleaseReadinessGate {
   phase: number;
@@ -108,6 +109,18 @@ export interface ReleaseReadinessEvidenceCatalogItem {
   artifactPath: string;
   reviewPurpose: string;
   evidenceCommand: string;
+}
+
+export interface ReleaseReadinessEvidenceGlossaryCrosswalkItem {
+  id: string;
+  label: string;
+  glossaryTermId: string;
+  evidenceCatalogItemId: string;
+  crosswalkOrder: number;
+  safeInterpretation: string;
+  evidenceSurface: string;
+  blockedMisread: string;
+  evidenceCommands: string[];
 }
 
 export interface ReleaseReadinessCoverageMatrixItem {
@@ -234,6 +247,9 @@ export interface ReleaseReadinessStatus {
   evidenceCatalogSchemaVersion: string;
   evidenceCatalogUpdatedAt: string;
   evidenceCatalogCountLabel: string;
+  evidenceGlossaryCrosswalkSchemaVersion: string;
+  evidenceGlossaryCrosswalkUpdatedAt: string;
+  evidenceGlossaryCrosswalkCountLabel: string;
   coverageMatrixSchemaVersion: string;
   coverageMatrixUpdatedAt: string;
   coverageMatrixCountLabel: string;
@@ -269,6 +285,7 @@ export interface ReleaseReadinessStatus {
   troubleshootingItems: ReleaseReadinessTroubleshootingItem[];
   glossaryItems: ReleaseReadinessGlossaryItem[];
   evidenceCatalogItems: ReleaseReadinessEvidenceCatalogItem[];
+  evidenceGlossaryCrosswalkItems: ReleaseReadinessEvidenceGlossaryCrosswalkItem[];
   coverageMatrixItems: ReleaseReadinessCoverageMatrixItem[];
   acceptanceChecklistItems: ReleaseReadinessAcceptanceChecklistItem[];
   reviewSequenceItems: ReleaseReadinessReviewSequenceItem[];
@@ -322,6 +339,9 @@ export const releaseReadiness: ReleaseReadinessStatus = {
   evidenceCatalogSchemaVersion: "clawperch.release-evidence-catalog.v1",
   evidenceCatalogUpdatedAt: "2026-07-29",
   evidenceCatalogCountLabel: "证据目录 6 项",
+  evidenceGlossaryCrosswalkSchemaVersion: "clawperch.release-evidence-glossary-crosswalk.v1",
+  evidenceGlossaryCrosswalkUpdatedAt: "2026-07-31",
+  evidenceGlossaryCrosswalkCountLabel: "术语交叉索引 6 项",
   coverageMatrixSchemaVersion: "clawperch.release-evidence-coverage-matrix.v1",
   coverageMatrixUpdatedAt: "2026-07-29",
   coverageMatrixCountLabel: "覆盖矩阵 6 项",
@@ -895,6 +915,97 @@ export const releaseReadiness: ReleaseReadinessStatus = {
       artifactPath: "docs/release/clawperch-v5-release-troubleshooting-index.json",
       reviewPurpose: "Confirm safe failure handling remains mapped to existing gate labels.",
       evidenceCommand: "pnpm verify:phase26-release-troubleshooting-index-gate",
+    },
+  ],
+  evidenceGlossaryCrosswalkItems: [
+    {
+      id: "runtime-term-crosswalk",
+      label: "Runtime evidence term crosswalk",
+      glossaryTermId: "fixture-mode",
+      evidenceCatalogItemId: "gate-chain-evidence",
+      crosswalkOrder: 1,
+      safeInterpretation: "Fixture mode remains the deterministic release baseline.",
+      evidenceSurface: "Use the checked-in gate chain evidence label only.",
+      blockedMisread: "Do not treat the term as approval for live provider reads.",
+      evidenceCommands: [
+        "pnpm verify:phase37-release-evidence-glossary-crosswalk-gate",
+        "pnpm verify:phase28-release-evidence-catalog-gate",
+      ],
+    },
+    {
+      id: "scanner-term-crosswalk",
+      label: "Scanner evidence term crosswalk",
+      glossaryTermId: "local-scanner-allowlist",
+      evidenceCatalogItemId: "sensitive-boundary-evidence",
+      crosswalkOrder: 2,
+      safeInterpretation: "Scanner review remains allowlist-only and metadata-only.",
+      evidenceSurface: "Use sensitive-boundary evidence labels without opening local roots.",
+      blockedMisread: "Do not treat the term as approval for broad scanner access.",
+      evidenceCommands: [
+        "pnpm verify:phase37-release-evidence-glossary-crosswalk-gate",
+        "pnpm verify:phase28-release-evidence-catalog-gate",
+        "pnpm verify:sensitive",
+      ],
+    },
+    {
+      id: "command-term-crosswalk",
+      label: "Command evidence term crosswalk",
+      glossaryTermId: "command-broker-dangerous-block",
+      evidenceCatalogItemId: "troubleshooting-evidence",
+      crosswalkOrder: 3,
+      safeInterpretation: "Command Broker review remains tied to static blocked-command labels.",
+      evidenceSurface: "Use troubleshooting evidence labels and existing safety gate names only.",
+      blockedMisread: "Do not treat the term as approval to execute shell commands.",
+      evidenceCommands: [
+        "pnpm verify:phase37-release-evidence-glossary-crosswalk-gate",
+        "pnpm verify:phase28-release-evidence-catalog-gate",
+        "pnpm verify:phase16-safety-index-gate",
+      ],
+    },
+    {
+      id: "privacy-term-crosswalk",
+      label: "Privacy evidence term crosswalk",
+      glossaryTermId: "raw-payload-redaction",
+      evidenceCatalogItemId: "sensitive-boundary-evidence",
+      crosswalkOrder: 4,
+      safeInterpretation: "Privacy review remains sanitized and excludes raw payload retention.",
+      evidenceSurface: "Use sensitive-boundary evidence labels and redaction gate names only.",
+      blockedMisread: "Do not treat the term as approval to retain raw payloads or command output.",
+      evidenceCommands: [
+        "pnpm verify:phase37-release-evidence-glossary-crosswalk-gate",
+        "pnpm verify:phase28-release-evidence-catalog-gate",
+        "pnpm verify:sensitive",
+      ],
+    },
+    {
+      id: "metadata-term-crosswalk",
+      label: "Metadata evidence term crosswalk",
+      glossaryTermId: "static-release-metadata",
+      evidenceCatalogItemId: "static-metadata-evidence",
+      crosswalkOrder: 5,
+      safeInterpretation: "Release metadata remains generated from checked-in JSON only.",
+      evidenceSurface: "Use the static generated metadata evidence label only.",
+      blockedMisread: "Do not treat the term as approval for runtime source reads.",
+      evidenceCommands: [
+        "pnpm verify:phase37-release-evidence-glossary-crosswalk-gate",
+        "pnpm verify:phase28-release-evidence-catalog-gate",
+        "pnpm verify:phase18-release-readiness-sync-gate",
+      ],
+    },
+    {
+      id: "handoff-term-crosswalk",
+      label: "Handoff evidence term crosswalk",
+      glossaryTermId: "handoff-freshness",
+      evidenceCatalogItemId: "handoff-evidence",
+      crosswalkOrder: 6,
+      safeInterpretation: "Handoff review remains a static startup-status freshness check.",
+      evidenceSurface: "Use the checked-in next-startup prompt evidence label only.",
+      blockedMisread: "Do not treat the term as approval to persist reviewer state.",
+      evidenceCommands: [
+        "pnpm verify:phase37-release-evidence-glossary-crosswalk-gate",
+        "pnpm verify:phase28-release-evidence-catalog-gate",
+        "pnpm verify:phase15-safety-handoff-gate",
+      ],
     },
   ],
   coverageMatrixItems: [

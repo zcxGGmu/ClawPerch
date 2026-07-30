@@ -591,6 +591,26 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
               ))}
             </ul>
           </section>
+          <section aria-label="发布就绪证据术语交叉索引">
+            <h4>发布证据术语交叉索引</h4>
+            <p>{releaseReadiness.evidenceGlossaryCrosswalkCountLabel}</p>
+            <ul className="settings-panel__readiness-list">
+              {releaseReadiness.evidenceGlossaryCrosswalkItems.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.label}</strong>
+                  <span>{`顺序 ${item.crosswalkOrder}`}</span>
+                  <span>{`术语 ${item.glossaryTermId}`}</span>
+                  <span>{`证据 ${item.evidenceCatalogItemId}`}</span>
+                  <span>{item.safeInterpretation}</span>
+                  <span>{item.evidenceSurface}</span>
+                  <span>{item.blockedMisread}</span>
+                  {item.evidenceCommands.map((command) => (
+                    <code key={command}>{command}</code>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </section>
           <section aria-label="发布就绪证据覆盖矩阵">
             <h4>发布证据覆盖矩阵</h4>
             <p>{releaseReadiness.coverageMatrixCountLabel}</p>
