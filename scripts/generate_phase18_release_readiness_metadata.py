@@ -31,6 +31,9 @@ EVIDENCE_ESCALATION_MATRIX = (
 EVIDENCE_DRILL_SCRIPT = (
     ROOT / "docs" / "release" / "clawperch-v5-release-evidence-drill-script.json"
 )
+EVIDENCE_GATE_DEPENDENCY_MAP = (
+    ROOT / "docs" / "release" / "clawperch-v5-release-evidence-gate-dependency-map.json"
+)
 OUTPUT = ROOT / "apps" / "desktop" / "src" / "features" / "settings" / "releaseReadiness.ts"
 
 GENERATED_BY = "scripts/generate_phase18_release_readiness_metadata.py"
@@ -50,6 +53,7 @@ ACCEPTANCE_CHECKLIST_SCHEMA_VERSION = "clawperch.release-evidence-acceptance-che
 EVIDENCE_REVIEW_SEQUENCE_SCHEMA_VERSION = "clawperch.release-evidence-review-sequence.v1"
 EVIDENCE_ESCALATION_MATRIX_SCHEMA_VERSION = "clawperch.release-evidence-escalation-matrix.v1"
 EVIDENCE_DRILL_SCRIPT_SCHEMA_VERSION = "clawperch.release-evidence-drill-script.v1"
+EVIDENCE_GATE_DEPENDENCY_MAP_SCHEMA_VERSION = "clawperch.release-evidence-gate-dependency-map.v1"
 
 GATE_LABELS = {
     "phase16-safety-index": "Phase 16 / Safety gate index",
@@ -430,6 +434,53 @@ EXPECTED_DRILL_SCRIPT_COMMANDS = [
     [
         "pnpm verify:phase33-release-evidence-drill-script-gate",
         "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+    ],
+    [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:phase8-release-gate",
+        "pnpm verify:sensitive",
+    ],
+    [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:phase16-safety-index-gate",
+    ],
+    [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:sensitive",
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+    ],
+    [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:phase22-release-handoff-packet-gate",
+    ],
+    [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:phase15-safety-handoff-gate",
+    ],
+]
+EXPECTED_GATE_DEPENDENCY_IDS = [
+    "runtime-gate-dependency",
+    "scanner-gate-dependency",
+    "command-gate-dependency",
+    "privacy-gate-dependency",
+    "artifact-gate-dependency",
+    "handoff-gate-dependency",
+]
+EXPECTED_GATE_DEPENDENCY_DRILL_IDS = EXPECTED_DRILL_SCRIPT_IDS
+EXPECTED_GATE_DEPENDENCY_ORDERS = [1, 2, 3, 4, 5, 6]
+EXPECTED_GATE_DEPENDENCY_PRIMARY_COMMANDS = [
+    "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+    "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+    "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+    "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+    "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+    "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+]
+EXPECTED_GATE_DEPENDENCY_UPSTREAM_COMMANDS = [
+    [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+        "pnpm verify:phase8-release-gate",
     ],
     [
         "pnpm verify:phase33-release-evidence-drill-script-gate",
@@ -1466,6 +1517,92 @@ def read_evidence_drill_script(
     return drill_script
 
 
+def read_evidence_gate_dependency_map(
+    index: dict[str, Any],
+    evidence_drill_script: dict[str, Any],
+) -> dict[str, Any]:
+    dependency_map = json.loads(EVIDENCE_GATE_DEPENDENCY_MAP.read_text(encoding="utf-8"))
+    if not isinstance(dependency_map, dict):
+        raise AssertionError("Release evidence gate dependency map must be a JSON object")
+    if dependency_map.get("schemaVersion") != EVIDENCE_GATE_DEPENDENCY_MAP_SCHEMA_VERSION:
+        raise AssertionError("Release evidence gate dependency map schema version mismatch")
+    if dependency_map.get("generatedFrom") != [
+        "docs/release/clawperch-v5-safety-gate-index.json",
+        "docs/release/clawperch-v5-release-evidence-drill-script.json",
+    ]:
+        raise AssertionError("Release evidence gate dependency map generatedFrom mismatch")
+    if not isinstance(dependency_map.get("updatedAt"), str):
+        raise AssertionError("Release evidence gate dependency map must include updatedAt")
+    for label, source in [
+        ("safety index", index),
+        ("drill script", evidence_drill_script),
+    ]:
+        if dependency_map.get("blockedScopes") != source.get("blockedScopes"):
+            raise AssertionError(f"Release evidence gate dependency map blocked scopes must match {label}")
+        if dependency_map.get("redaction") != source.get("redaction"):
+            raise AssertionError(f"Release evidence gate dependency map redaction flags must match {label}")
+
+    drill_ids = {
+        item.get("id")
+        for item in evidence_drill_script.get("items", [])
+        if isinstance(item, dict)
+    }
+    items = dependency_map.get("items")
+    if not isinstance(items, list):
+        raise AssertionError("Release evidence gate dependency map items must be a list")
+    ids = [item.get("id") for item in items if isinstance(item, dict)]
+    drill_refs = [item.get("drillScriptItemId") for item in items if isinstance(item, dict)]
+    orders = [item.get("gateOrder") for item in items if isinstance(item, dict)]
+    primary_commands = [item.get("primaryGateCommand") for item in items if isinstance(item, dict)]
+    upstream_commands = [item.get("upstreamGateCommands") for item in items if isinstance(item, dict)]
+    if ids != EXPECTED_GATE_DEPENDENCY_IDS:
+        raise AssertionError(f"Release evidence gate dependency map item order mismatch: {ids}")
+    if drill_refs != EXPECTED_GATE_DEPENDENCY_DRILL_IDS:
+        raise AssertionError(f"Release evidence gate dependency map drill reference mismatch: {drill_refs}")
+    if orders != EXPECTED_GATE_DEPENDENCY_ORDERS:
+        raise AssertionError(f"Release evidence gate dependency map order mismatch: {orders}")
+    if primary_commands != EXPECTED_GATE_DEPENDENCY_PRIMARY_COMMANDS:
+        raise AssertionError(f"Release evidence gate dependency map primary command mismatch: {primary_commands}")
+    if upstream_commands != EXPECTED_GATE_DEPENDENCY_UPSTREAM_COMMANDS:
+        raise AssertionError(f"Release evidence gate dependency map upstream command mismatch: {upstream_commands}")
+    for item in items:
+        if not isinstance(item, dict):
+            raise AssertionError("Release evidence gate dependency map items must be objects")
+        for key in [
+            "id",
+            "label",
+            "drillScriptItemId",
+            "gateOrder",
+            "primaryGateCommand",
+            "upstreamGateCommands",
+            "dependencyCheck",
+            "isolationBoundary",
+        ]:
+            if key not in item:
+                raise AssertionError(f"Release evidence gate dependency map item missing {key}")
+        drill_ref = item.get("drillScriptItemId")
+        if drill_ref not in drill_ids:
+            raise AssertionError(
+                f"Release evidence gate dependency map references unknown drill script id: {drill_ref}"
+            )
+        if not isinstance(item.get("gateOrder"), int):
+            raise AssertionError("Release evidence gate dependency map gateOrder must be an integer")
+        primary = item.get("primaryGateCommand")
+        if not isinstance(primary, str) or not primary.startswith("pnpm verify:"):
+            raise AssertionError("Release evidence gate dependency map primaryGateCommand must be a pnpm verify label")
+        upstream = item.get("upstreamGateCommands")
+        if not isinstance(upstream, list) or not upstream:
+            raise AssertionError("Release evidence gate dependency map upstreamGateCommands must be a non-empty list")
+        for command in upstream:
+            if not isinstance(command, str) or not command.startswith("pnpm verify:"):
+                raise AssertionError("Release evidence gate dependency map upstream commands must be pnpm verify labels")
+        for key in ["dependencyCheck", "isolationBoundary"]:
+            value = item.get(key)
+            if not isinstance(value, str) or not value:
+                raise AssertionError(f"Release evidence gate dependency map {key} must be a non-empty string")
+    return dependency_map
+
+
 def gate_rows(index: dict[str, Any]) -> list[dict[str, Any]]:
     gates = index.get("gates")
     if not isinstance(gates, list) or not gates:
@@ -1832,6 +1969,29 @@ def render_evidence_drill_script_array(items: list[dict[str, Any]]) -> list[str]
     return lines
 
 
+def render_evidence_gate_dependency_map_array(items: list[dict[str, Any]]) -> list[str]:
+    lines = ["  gateDependencyMapItems: ["]
+    for item in items:
+        lines.extend(
+            [
+                "    {",
+                f"      id: {js(str(item['id']))},",
+                f"      label: {js(str(item['label']))},",
+                f"      drillScriptItemId: {js(str(item['drillScriptItemId']))},",
+                f"      gateOrder: {item['gateOrder']},",
+                f"      primaryGateCommand: {js(str(item['primaryGateCommand']))},",
+                "      upstreamGateCommands: [",
+                *[f"        {js(str(value))}," for value in item["upstreamGateCommands"]],
+                "      ],",
+                f"      dependencyCheck: {js(str(item['dependencyCheck']))},",
+                f"      isolationBoundary: {js(str(item['isolationBoundary']))},",
+                "    },",
+            ]
+        )
+    lines.append("  ],")
+    return lines
+
+
 
 def render_metadata(
     index: dict[str, Any],
@@ -1850,6 +2010,7 @@ def render_metadata(
     evidence_review_sequence: dict[str, Any] | None = None,
     evidence_escalation_matrix: dict[str, Any] | None = None,
     evidence_drill_script: dict[str, Any] | None = None,
+    evidence_gate_dependency_map: dict[str, Any] | None = None,
 ) -> str:
     gates = gate_rows(index)
     latest_phase = gates[0]["phase"]
@@ -1870,6 +2031,9 @@ def render_metadata(
         evidence_escalation_matrix["items"] if evidence_escalation_matrix is not None else []
     )
     drill_script_items = evidence_drill_script["items"] if evidence_drill_script is not None else []
+    gate_dependency_items = (
+        evidence_gate_dependency_map["items"] if evidence_gate_dependency_map is not None else []
+    )
     command_mode = " --include-history --include-review" if review is not None else ""
     if boundary is not None:
         command_mode = " --include-history --include-review --include-boundary"
@@ -1947,6 +2111,16 @@ def render_metadata(
             "--include-evidence-catalog --include-coverage-matrix "
             "--include-acceptance-checklist --include-evidence-review-sequence "
             "--include-evidence-escalation-matrix --include-evidence-drill-script"
+        )
+    if evidence_gate_dependency_map is not None:
+        command_mode = (
+            " --include-history --include-review --include-boundary "
+            "--include-handoff --include-risk --include-decision "
+            "--include-runbook --include-troubleshooting --include-glossary "
+            "--include-evidence-catalog --include-coverage-matrix "
+            "--include-acceptance-checklist --include-evidence-review-sequence "
+            "--include-evidence-escalation-matrix --include-evidence-drill-script "
+            "--include-evidence-gate-dependency-map"
         )
     if history is not None and review is None:
         command_mode = " --include-history"
@@ -2026,6 +2200,11 @@ def render_metadata(
         *(
             ["// Source: docs/release/clawperch-v5-release-evidence-drill-script.json."]
             if evidence_drill_script is not None
+            else []
+        ),
+        *(
+            ["// Source: docs/release/clawperch-v5-release-evidence-gate-dependency-map.json."]
+            if evidence_gate_dependency_map is not None
             else []
         ),
         *(
@@ -2268,6 +2447,23 @@ def render_metadata(
             if evidence_drill_script is not None
             else []
         ),
+        *(
+            [
+                "export interface ReleaseReadinessGateDependencyMapItem {",
+                "  id: string;",
+                "  label: string;",
+                "  drillScriptItemId: string;",
+                "  gateOrder: number;",
+                "  primaryGateCommand: string;",
+                "  upstreamGateCommands: string[];",
+                "  dependencyCheck: string;",
+                "  isolationBoundary: string;",
+                "}",
+                "",
+            ]
+            if evidence_gate_dependency_map is not None
+            else []
+        ),
         "export interface ReleaseReadinessStatus {",
         "  title: string;",
         "  body: string;",
@@ -2414,6 +2610,15 @@ def render_metadata(
             if evidence_drill_script is not None
             else []
         ),
+        *(
+            [
+                "  gateDependencyMapSchemaVersion: string;",
+                "  gateDependencyMapUpdatedAt: string;",
+                "  gateDependencyMapCountLabel: string;",
+            ]
+            if evidence_gate_dependency_map is not None
+            else []
+        ),
         "  gates: ReleaseReadinessGate[];",
         *(["  historyEntries: ReleaseReadinessHistoryEntry[];"] if history is not None else []),
         *(["  reviewItems: ReleaseReadinessReviewItem[];"] if review is not None else []),
@@ -2456,6 +2661,11 @@ def render_metadata(
         *(
             ["  drillScriptItems: ReleaseReadinessDrillScriptItem[];"]
             if evidence_drill_script is not None
+            else []
+        ),
+        *(
+            ["  gateDependencyMapItems: ReleaseReadinessGateDependencyMapItem[];"]
+            if evidence_gate_dependency_map is not None
             else []
         ),
         "  blockedScopes: string[];",
@@ -2608,6 +2818,15 @@ def render_metadata(
             if evidence_drill_script is not None
             else []
         ),
+        *(
+            [
+                f"  gateDependencyMapSchemaVersion: {js(str(evidence_gate_dependency_map['schemaVersion']))},",
+                f"  gateDependencyMapUpdatedAt: {js(str(evidence_gate_dependency_map['updatedAt']))},",
+                f"  gateDependencyMapCountLabel: {js(f'门禁依赖 {len(gate_dependency_items)} 项')},",
+            ]
+            if evidence_gate_dependency_map is not None
+            else []
+        ),
         *render_gate_array(gates),
         *(render_history_array(history_entries) if history is not None else []),
         *(render_review_array(review_items) if review is not None else []),
@@ -2646,6 +2865,11 @@ def render_metadata(
         *(
             render_evidence_drill_script_array(drill_script_items)
             if evidence_drill_script is not None
+            else []
+        ),
+        *(
+            render_evidence_gate_dependency_map_array(gate_dependency_items)
+            if evidence_gate_dependency_map is not None
             else []
         ),
         *render_array("blockedScopes", blocked_scope_labels(index)),
@@ -2998,6 +3222,33 @@ def verify_evidence_drill_script_metadata(drill_script: dict[str, Any], text: st
         raise AssertionError(f"Phase 33 generated metadata is missing token(s): {', '.join(missing)}")
 
 
+def verify_evidence_gate_dependency_map_metadata(dependency_map: dict[str, Any], text: str) -> None:
+    dependency_count_label = f"门禁依赖 {len(dependency_map['items'])} 项"
+    expected_tokens = [
+        "Source: docs/release/clawperch-v5-release-evidence-gate-dependency-map.json",
+        "ReleaseReadinessGateDependencyMapItem",
+        "gateDependencyMapSchemaVersion",
+        "gateDependencyMapUpdatedAt",
+        "gateDependencyMapCountLabel",
+        f"gateDependencyMapSchemaVersion: {js(str(dependency_map['schemaVersion']))}",
+        f"gateDependencyMapUpdatedAt: {js(str(dependency_map['updatedAt']))}",
+        f"gateDependencyMapCountLabel: {js(dependency_count_label)}",
+        *[f"id: {js(str(item['id']))}" for item in dependency_map["items"]],
+        *[f"label: {js(str(item['label']))}" for item in dependency_map["items"]],
+        *[
+            f"drillScriptItemId: {js(str(item['drillScriptItemId']))}"
+            for item in dependency_map["items"]
+        ],
+        *[
+            f"primaryGateCommand: {js(str(item['primaryGateCommand']))}"
+            for item in dependency_map["items"]
+        ],
+    ]
+    missing = [token for token in expected_tokens if token not in text]
+    if missing:
+        raise AssertionError(f"Phase 34 generated metadata is missing token(s): {', '.join(missing)}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate Settings release-readiness static metadata.")
     parser.add_argument("--check", action="store_true", help="Fail when generated metadata differs from the file.")
@@ -3076,6 +3327,11 @@ def main() -> int:
         action="store_true",
         help="Include the optional Phase 33 release evidence drill script.",
     )
+    parser.add_argument(
+        "--include-evidence-gate-dependency-map",
+        action="store_true",
+        help="Include the optional Phase 34 release evidence gate dependency map.",
+    )
     args = parser.parse_args()
     if args.include_review and not args.include_history:
         raise SystemExit("--include-review requires --include-history")
@@ -3148,6 +3404,15 @@ def main() -> int:
             "--include-runbook --include-troubleshooting --include-glossary "
             "--include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist "
             "--include-evidence-review-sequence --include-evidence-escalation-matrix"
+        )
+    if args.include_evidence_gate_dependency_map and not args.include_evidence_drill_script:
+        raise SystemExit(
+            "--include-evidence-gate-dependency-map requires --include-history --include-review "
+            "--include-boundary --include-handoff --include-risk --include-decision "
+            "--include-runbook --include-troubleshooting --include-glossary "
+            "--include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist "
+            "--include-evidence-review-sequence --include-evidence-escalation-matrix "
+            "--include-evidence-drill-script"
         )
 
     index = read_index()
@@ -3273,6 +3538,11 @@ def main() -> int:
         if args.include_evidence_drill_script and evidence_escalation_matrix is not None
         else None
     )
+    evidence_gate_dependency_map = (
+        read_evidence_gate_dependency_map(index, evidence_drill_script)
+        if args.include_evidence_gate_dependency_map and evidence_drill_script is not None
+        else None
+    )
     rendered = render_metadata(
         index,
         history,
@@ -3290,6 +3560,7 @@ def main() -> int:
         evidence_review_sequence,
         evidence_escalation_matrix,
         evidence_drill_script,
+        evidence_gate_dependency_map,
     )
     if args.check:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.is_file() else ""
@@ -3524,6 +3795,34 @@ def main() -> int:
                 "Phase 31 review sequence, and Phase 32 escalation matrix is synchronized."
             )
             return 0
+        if evidence_gate_dependency_map is None and evidence_drill_script is not None:
+            verify_base_metadata(index, current)
+            verify_history_metadata(history, current)
+            verify_review_metadata(review, current)
+            verify_boundary_metadata(boundary, current)
+            verify_handoff_metadata(handoff, current)
+            verify_risk_metadata(risk, current)
+            verify_decision_metadata(decision, current)
+            verify_runbook_metadata(runbook, current)
+            verify_troubleshooting_metadata(troubleshooting, current)
+            verify_glossary_metadata(glossary, current)
+            verify_evidence_catalog_metadata(evidence_catalog, current)
+            verify_coverage_matrix_metadata(coverage_matrix, current)
+            verify_acceptance_checklist_metadata(acceptance_checklist, current)
+            verify_evidence_review_sequence_metadata(evidence_review_sequence, current)
+            verify_evidence_escalation_matrix_metadata(evidence_escalation_matrix, current)
+            verify_evidence_drill_script_metadata(evidence_drill_script, current)
+            print(
+                "Phase 18 release-readiness metadata with Phase 19 history, "
+                "Phase 20 review, Phase 21 boundary matrix, Phase 22 handoff packet, "
+                "Phase 23 risk register, Phase 24 decision summary, and "
+                "Phase 25 operator runbook, Phase 26 troubleshooting index, and "
+                "Phase 27 glossary, Phase 28 evidence catalog, and "
+                "Phase 29 coverage matrix, Phase 30 acceptance checklist, "
+                "Phase 31 review sequence, Phase 32 escalation matrix, and "
+                "Phase 33 drill script is synchronized."
+            )
+            return 0
         if current != rendered:
             raise SystemExit(
                 "releaseReadiness.ts is out of sync; run the Phase 18 metadata generator "
@@ -3532,7 +3831,8 @@ def main() -> int:
                 "--include-runbook --include-troubleshooting --include-glossary "
                 "--include-evidence-catalog --include-coverage-matrix "
                 "--include-acceptance-checklist --include-evidence-review-sequence "
-                "--include-evidence-escalation-matrix --include-evidence-drill-script."
+                "--include-evidence-escalation-matrix --include-evidence-drill-script "
+                "--include-evidence-gate-dependency-map."
             )
         verify_decision_metadata(decision, current)
         verify_runbook_metadata(runbook, current)
@@ -3544,6 +3844,7 @@ def main() -> int:
         verify_evidence_review_sequence_metadata(evidence_review_sequence, current)
         verify_evidence_escalation_matrix_metadata(evidence_escalation_matrix, current)
         verify_evidence_drill_script_metadata(evidence_drill_script, current)
+        verify_evidence_gate_dependency_map_metadata(evidence_gate_dependency_map, current)
         print(
             "Phase 18 release-readiness metadata with Phase 19 history, "
             "Phase 20 review, Phase 21 boundary matrix, Phase 22 handoff packet, "
@@ -3551,8 +3852,8 @@ def main() -> int:
             "Phase 25 operator runbook, Phase 26 troubleshooting index, and "
             "Phase 27 glossary, Phase 28 evidence catalog, and "
             "Phase 29 coverage matrix, Phase 30 acceptance checklist, "
-            "Phase 31 review sequence, Phase 32 escalation matrix, and "
-            "Phase 33 drill script is synchronized."
+            "Phase 31 review sequence, Phase 32 escalation matrix, "
+            "Phase 33 drill script, and Phase 34 gate dependency map is synchronized."
         )
         return 0
 

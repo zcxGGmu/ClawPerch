@@ -15,7 +15,8 @@
 // Source: docs/release/clawperch-v5-release-evidence-review-sequence.json.
 // Source: docs/release/clawperch-v5-release-evidence-escalation-matrix.json.
 // Source: docs/release/clawperch-v5-release-evidence-drill-script.json.
-// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist --include-evidence-review-sequence --include-evidence-escalation-matrix --include-evidence-drill-script`.
+// Source: docs/release/clawperch-v5-release-evidence-gate-dependency-map.json.
+// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist --include-evidence-review-sequence --include-evidence-escalation-matrix --include-evidence-drill-script --include-evidence-gate-dependency-map`.
 
 export interface ReleaseReadinessGate {
   phase: number;
@@ -155,6 +156,17 @@ export interface ReleaseReadinessDrillScriptItem {
   evidenceCommands: string[];
 }
 
+export interface ReleaseReadinessGateDependencyMapItem {
+  id: string;
+  label: string;
+  drillScriptItemId: string;
+  gateOrder: number;
+  primaryGateCommand: string;
+  upstreamGateCommands: string[];
+  dependencyCheck: string;
+  isolationBoundary: string;
+}
+
 export interface ReleaseReadinessStatus {
   title: string;
   body: string;
@@ -211,6 +223,9 @@ export interface ReleaseReadinessStatus {
   drillScriptSchemaVersion: string;
   drillScriptUpdatedAt: string;
   drillScriptCountLabel: string;
+  gateDependencyMapSchemaVersion: string;
+  gateDependencyMapUpdatedAt: string;
+  gateDependencyMapCountLabel: string;
   gates: ReleaseReadinessGate[];
   historyEntries: ReleaseReadinessHistoryEntry[];
   reviewItems: ReleaseReadinessReviewItem[];
@@ -227,6 +242,7 @@ export interface ReleaseReadinessStatus {
   reviewSequenceItems: ReleaseReadinessReviewSequenceItem[];
   escalationMatrixItems: ReleaseReadinessEscalationMatrixItem[];
   drillScriptItems: ReleaseReadinessDrillScriptItem[];
+  gateDependencyMapItems: ReleaseReadinessGateDependencyMapItem[];
   blockedScopes: string[];
   redactionFlags: string[];
 }
@@ -287,6 +303,9 @@ export const releaseReadiness: ReleaseReadinessStatus = {
   drillScriptSchemaVersion: "clawperch.release-evidence-drill-script.v1",
   drillScriptUpdatedAt: "2026-07-30",
   drillScriptCountLabel: "演练脚本 6 项",
+  gateDependencyMapSchemaVersion: "clawperch.release-evidence-gate-dependency-map.v1",
+  gateDependencyMapUpdatedAt: "2026-07-30",
+  gateDependencyMapCountLabel: "门禁依赖 6 项",
   gates: [
     {
       phase: 16,
@@ -1250,6 +1269,89 @@ export const releaseReadiness: ReleaseReadinessStatus = {
         "pnpm verify:phase33-release-evidence-drill-script-gate",
         "pnpm verify:phase15-safety-handoff-gate",
       ],
+    },
+  ],
+  gateDependencyMapItems: [
+    {
+      id: "runtime-gate-dependency",
+      label: "Runtime gate dependency",
+      drillScriptItemId: "runtime-evidence-drill",
+      gateOrder: 1,
+      primaryGateCommand: "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+      upstreamGateCommands: [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+        "pnpm verify:phase8-release-gate",
+      ],
+      dependencyCheck: "Confirm runtime drill evidence is protected by static drill, escalation, and read-only real-source gates.",
+      isolationBoundary: "Settings shows command labels only and does not run gates or store output.",
+    },
+    {
+      id: "scanner-gate-dependency",
+      label: "Scanner gate dependency",
+      drillScriptItemId: "scanner-evidence-drill",
+      gateOrder: 2,
+      primaryGateCommand: "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+      upstreamGateCommands: [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:phase8-release-gate",
+        "pnpm verify:sensitive",
+      ],
+      dependencyCheck: "Confirm scanner drill evidence is protected by allowlist and sensitive-marker gates.",
+      isolationBoundary: "Settings shows metadata-only scanner evidence and never opens local roots.",
+    },
+    {
+      id: "command-gate-dependency",
+      label: "Command gate dependency",
+      drillScriptItemId: "command-evidence-drill",
+      gateOrder: 3,
+      primaryGateCommand: "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+      upstreamGateCommands: [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:phase16-safety-index-gate",
+      ],
+      dependencyCheck: "Confirm command drill evidence is protected by the dangerous-command block gate.",
+      isolationBoundary: "Settings shows command labels only and never builds shell strings.",
+    },
+    {
+      id: "privacy-gate-dependency",
+      label: "Privacy gate dependency",
+      drillScriptItemId: "privacy-evidence-drill",
+      gateOrder: 4,
+      primaryGateCommand: "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+      upstreamGateCommands: [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:sensitive",
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+      ],
+      dependencyCheck: "Confirm privacy drill evidence is protected by sensitive-marker and escalation gates.",
+      isolationBoundary: "Settings shows redaction labels only and never retains raw payloads, paths, prompts, logs, or output.",
+    },
+    {
+      id: "artifact-gate-dependency",
+      label: "Artifact gate dependency",
+      drillScriptItemId: "artifact-evidence-drill",
+      gateOrder: 5,
+      primaryGateCommand: "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+      upstreamGateCommands: [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:phase22-release-handoff-packet-gate",
+      ],
+      dependencyCheck: "Confirm artifact drill evidence is protected by static handoff artifact gates.",
+      isolationBoundary: "Settings does not export files, create archives, upload artifacts, open links, or open local files.",
+    },
+    {
+      id: "handoff-gate-dependency",
+      label: "Handoff gate dependency",
+      drillScriptItemId: "handoff-evidence-drill",
+      gateOrder: 6,
+      primaryGateCommand: "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+      upstreamGateCommands: [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:phase15-safety-handoff-gate",
+      ],
+      dependencyCheck: "Confirm handoff drill evidence is protected by startup and freshness gates.",
+      isolationBoundary: "Settings shows restart guidance labels only and does not store dependency state, review state, or drill progress.",
     },
   ],
   blockedScopes: [

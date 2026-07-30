@@ -47,8 +47,9 @@ Create `docs/release/clawperch-v5-release-evidence-gate-dependency-map.json`:
       "label": "Runtime gate dependency",
       "drillScriptItemId": "runtime-evidence-drill",
       "gateOrder": 1,
-      "primaryGateCommand": "pnpm verify:phase33-release-evidence-drill-script-gate",
+      "primaryGateCommand": "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
       "upstreamGateCommands": [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
         "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
         "pnpm verify:phase8-release-gate"
       ],
