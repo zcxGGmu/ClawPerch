@@ -98,7 +98,7 @@ Current branch state:
 - Phase 34 Release Evidence Gate Dependency Map is complete at `db86457 feat: 添加 Phase 34 发布证据门禁依赖图`; planning/Red checkpoint is `1e23727 docs: 规划 Phase 34 发布证据门禁依赖图`; planning status checkpoint is `612248f docs: 记录 Phase 34 规划状态`. Scope: sanitized checked-in release evidence gate dependency metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress/dependency-state behavior changes.
 - Phase 35 Release Evidence Gate Failure Triage is complete at `52571af feat: 添加 Phase 35 发布证据门禁失败分诊`; planning/Red checkpoint is `cd1da4c docs: 规划 Phase 35 发布证据门禁失败分诊`. Scope: sanitized checked-in release evidence gate failure triage metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress/dependency-state/failure-state behavior changes.
 - Phase 36 Release Evidence Gate Reviewer FAQ is complete at `bb64816 feat: 添加 Phase 36 发布证据门禁评审 FAQ`; planning/Red checkpoint is `933366c docs: 规划 Phase 36 发布证据门禁评审 FAQ`. Scope: sanitized checked-in release evidence gate reviewer FAQ metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state behavior changes.
-- Phase 37 Release Evidence Glossary Crosswalk planning/Red is complete at `fcda12f docs: 规划 Phase 37 发布证据术语交叉索引`; implementation is not started, and status handoff is this docs refresh commit. Scope: sanitized checked-in release evidence glossary crosswalk metadata and read-only Settings rendering only; it maps Phase 27 glossary terms to Phase 28 evidence catalog surfaces and does not directly extend Phase 36 or runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state behavior. Red evidence: frontend tests fail because generated crosswalk fields / `发布证据术语交叉索引` UI are missing; pytest fails because `scripts/verify_phase37_release_evidence_glossary_crosswalk.py` does not exist.
+- Phase 37 Release Evidence Glossary Crosswalk is complete at `8b99813 feat: 添加 Phase 37 发布证据术语交叉索引`; planning/Red checkpoint is `fcda12f docs: 规划 Phase 37 发布证据术语交叉索引`. Scope: sanitized checked-in release evidence glossary crosswalk metadata and read-only Settings rendering only; it maps Phase 27 glossary terms to Phase 28 evidence catalog surfaces and does not directly extend Phase 36 or runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state behavior. Green/final evidence: Phase 37 pytest, Phase 37 package gate, explicit Phase 13/12/11/10/9/8 gates, desktop typecheck, Phase 37 Python compile, sensitive scan, and `git diff --check` passed.
 
 Completed:
 
@@ -2103,6 +2103,50 @@ Phase 33 exit criteria:
   - Evidence: Phase 33 package gate passed and invoked `pnpm verify:phase32-release-evidence-escalation-matrix-gate`.
 - [x] Phase 33 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, drill-progress persistence, or any runtime capability.
   - Evidence: Phase 33 artifacts are static metadata, generated Settings metadata, inert UI rendering, docs, tests, and verifier/package-gate code only.
+
+## Phase 37: Release Evidence Glossary Crosswalk
+
+Goal: add a static release evidence glossary crosswalk for existing Phase 27 glossary terms and Phase 28 evidence catalog rows.
+
+Dependencies:
+
+- ADR 0034
+- Phase 37 design spec
+- Phase 37 implementation plan
+- Phase 27 release readiness glossary metadata and verifier
+- Phase 28 release evidence catalog metadata and verifier
+
+Checklist:
+
+- [x] Confirm startup state.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `6b1b7a0 docs: 记录 Phase 37 规划状态`.
+- [x] Create ADR 0034, Phase 37 spec, and Phase 37 implementation plan.
+  - Evidence: `docs/architecture/adr-0034-release-evidence-glossary-crosswalk.md`, `docs/superpowers/specs/2026-07-31-clawperch-v5-release-evidence-glossary-crosswalk-design.md`, and `docs/superpowers/plans/2026-07-31-clawperch-v5-phase37-release-evidence-glossary-crosswalk.md`.
+- [x] Add Phase 37 Red tests before implementation.
+  - Evidence: `apps/desktop/src/features/settings/releaseReadiness.test.ts`, `apps/desktop/src/features/settings/SettingsPanel.test.tsx`, and `scripts/tests/test_phase37_release_evidence_glossary_crosswalk.py`.
+- [x] Run Phase 37 Red tests and record expected failure.
+  - Red evidence: focused frontend tests failed for missing `evidenceGlossaryCrosswalkSchemaVersion` / `发布证据术语交叉索引`; pytest failed because the Phase 37 verifier did not exist.
+- [x] Commit the Phase 37 planning/Red checkpoint.
+  - Evidence: `fcda12f docs: 规划 Phase 37 发布证据术语交叉索引`.
+- [x] Implement static glossary crosswalk JSON, generator extension, generated metadata, inert Settings rendering, verifier, package gate, and README docs.
+  - Evidence: implementation checkpoint `8b99813 feat: 添加 Phase 37 发布证据术语交叉索引`; `pnpm verify:phase37-release-evidence-glossary-crosswalk-gate` is wired to `scripts/verify_phase37_release_evidence_glossary_crosswalk.py`; generated Settings metadata renders `发布证据术语交叉索引` as text only.
+- [x] Run Phase 37 Green verification and final gate chain.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase37_release_evidence_glossary_crosswalk.py -q`, `pnpm verify:phase37-release-evidence-glossary-crosswalk-gate`, explicit Phase 13/12/11/10/9/8 gates, desktop typecheck, Phase 37 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed.
+- [x] Commit Phase 37 implementation and status handoff.
+  - Evidence: implementation checkpoint `8b99813 feat: 添加 Phase 37 发布证据术语交叉索引`; this docs refresh commit records the final status and next-startup prompt.
+
+Phase 37 exit criteria:
+
+- [x] Red tests failed first for missing glossary crosswalk metadata/UI/verifier.
+  - Evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` and `python3 -m pytest scripts/tests/test_phase37_release_evidence_glossary_crosswalk.py -q` failed for the expected missing implementation reasons.
+- [x] Glossary crosswalk metadata is sanitized checked-in JSON only.
+  - Evidence: Phase 37 verifier validates exact crosswalk items, Phase 27 glossary references, Phase 28 evidence catalog references, `pnpm verify:*` labels, blocked scopes, redaction flags, and forbidden markers.
+- [x] Settings renders `发布证据术语交叉索引` as text only.
+  - Evidence: focused Settings tests cover inert labels and Phase 37 verifier scans `SettingsPanel.tsx` for forbidden action markers such as export, gate-run, link, file-open, FAQ-state, review-state, drill-progress, dependency-state, and failure-state actions.
+- [x] Phase 37 gate passes and calls upstream Phase 28.
+  - Evidence: `pnpm verify:phase37-release-evidence-glossary-crosswalk-gate` passed and invoked `pnpm verify:phase28-release-evidence-catalog-gate` after confirming Phase 28 generator independence without the Phase 37 crosswalk JSON.
+- [x] No runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state capability is added.
+  - Evidence: Phase 37 artifacts are static metadata, generated Settings metadata, inert UI rendering, docs, tests, and verifier/package-gate code only.
 
 ## Phase 36: Release Evidence Gate Reviewer FAQ
 

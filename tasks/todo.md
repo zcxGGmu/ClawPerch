@@ -8,16 +8,16 @@
 - [x] Complete Phase 34 release evidence gate dependency map.
 - [x] Complete Phase 35 release evidence gate failure triage.
 - [x] Complete Phase 36 release evidence gate reviewer FAQ.
-- [ ] Complete Phase 37 release evidence glossary crosswalk.
+- [x] Complete Phase 37 release evidence glossary crosswalk.
 
 ## Phase 37 Release Evidence Glossary Crosswalk Checkpoint
 
-Status: planning/Red complete; implementation not started. Planning/Red checkpoint: `fcda12f docs: 规划 Phase 37 发布证据术语交叉索引`. Status handoff: this docs refresh commit; confirm with `git log -1 --oneline`. Scope: add sanitized static release evidence glossary crosswalk metadata and render it in Settings from generated metadata only; do not continue the Phase 36 FAQ chain, and do not expand runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state behavior.
+Status: complete. Planning/Red checkpoint: `fcda12f docs: 规划 Phase 37 发布证据术语交叉索引`. Implementation checkpoint: `8b99813 feat: 添加 Phase 37 发布证据术语交叉索引`. Status handoff: this docs refresh commit; confirm with `git log -1 --oneline`. Scope: added sanitized static release evidence glossary crosswalk metadata and rendered it in Settings from generated metadata only; did not continue the Phase 36 FAQ chain, and did not expand runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state behavior.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
-  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `223270c docs: 记录 Phase 36 发布证据门禁评审 FAQ 状态`.
-- [x] Review project lessons, todo, V5 checklist, next-startup prompt, requested Phase 8-36 specs/plans, ADR 0001-0033, Phase 36 generated metadata, SettingsPanel, generator, verifier, README gate docs, and workflow boundaries.
-  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative; local reads covered current status docs and Phase 36 implementation patterns.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter` with Phase 37 implementation files modified/untracked; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `6b1b7a0 docs: 记录 Phase 37 规划状态`.
+- [x] Review project lessons, todo, V5 checklist, next-startup prompt, requested Phase 8-37 specs/plans, ADR 0001-0034, Phase 37 generated metadata, SettingsPanel, generator, verifier, README gate docs, and workflow boundaries.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative; local reads covered current status docs and Phase 37 implementation patterns.
 - [x] Choose the next low-risk post-MVP slice.
   - Evidence: selected Phase 37 Release Evidence Glossary Crosswalk because it maps existing Phase 27 glossary terms to Phase 28 evidence catalog surfaces without directly extending Phase 36 and without expanding runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state capability.
 - [x] Write ADR 0034.
@@ -34,12 +34,16 @@ Status: planning/Red complete; implementation not started. Planning/Red checkpoi
   - Evidence: `fcda12f docs: 规划 Phase 37 发布证据术语交叉索引`.
 - [x] Refresh Phase 37 planning status handoff docs.
   - Evidence: this docs refresh commit records planning/Red completion, implementation-not-started scope, and next-startup prompt.
-- [ ] Implement crosswalk metadata, generator extension, Settings UI, verifier, README docs, and package gate.
-- [ ] Run Phase 37 Green verification.
-- [ ] Run final Phase 37 verification chain.
-- [ ] Commit Phase 37 implementation checkpoint and status handoff.
+- [x] Implement crosswalk metadata, generator extension, Settings UI, verifier, README docs, and package gate.
+  - Evidence: added checked-in glossary crosswalk JSON, `--include-evidence-glossary-crosswalk`, generated Settings metadata fields, inert `发布证据术语交叉索引` rendering, Phase 37 verifier, package gate `pnpm verify:phase37-release-evidence-glossary-crosswalk-gate`, and README docs.
+- [x] Run Phase 37 Green verification.
+  - Evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` passed with 2 files / 32 tests; `python3 -m pytest scripts/tests/test_phase37_release_evidence_glossary_crosswalk.py -q` passed with 1 test; `pnpm verify:phase37-release-evidence-glossary-crosswalk-gate` passed and validated Phase 28 generator/gate independence by temporarily renaming the Phase 37 crosswalk JSON.
+- [x] Run final Phase 37 verification chain.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase37_release_evidence_glossary_crosswalk.py -q`, `pnpm verify:phase37-release-evidence-glossary-crosswalk-gate`, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 37 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 37 gate also ran Phase 28/27/26/25/24/23/22/21/20/19/18/17/16/15/14 upstream gates.
+- [x] Commit Phase 37 implementation checkpoint and status handoff.
+  - Evidence: implementation checkpoint `8b99813 feat: 添加 Phase 37 发布证据术语交叉索引`; this status handoff docs refresh commit records the final checkpoint and next-startup prompt.
 
-Review: Phase 37 planning/Red is complete as static release metadata and read-only Settings UI only; implementation is not started. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, FAQ-state persistence, review-state persistence, drill-progress persistence, dependency-state persistence, failure-state persistence, or any runtime capability. Phase 37 pytest and package gate should run serially because the planned verifier temporarily renames the crosswalk JSON while validating Phase 28 independence.
+Review: Phase 37 is complete as static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, FAQ-state persistence, review-state persistence, drill-progress persistence, dependency-state persistence, failure-state persistence, or any runtime capability. Phase 37 pytest and package gate ran serially because the verifier temporarily renames the crosswalk JSON while validating Phase 28 independence.
 
 ## Phase 36 Release Evidence Gate Reviewer FAQ Checkpoint
 
