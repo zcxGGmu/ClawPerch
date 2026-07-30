@@ -34,7 +34,7 @@ Evidence: <command, output summary, commit SHA, screenshot path, or review note>
 
 ## Current Handoff
 
-Last updated: 2026-07-29.
+Last updated: 2026-07-30.
 
 Current branch state:
 
@@ -93,7 +93,7 @@ Current branch state:
 - Phase 29 Release Evidence Coverage Matrix is complete at `89b0a4d feat: 添加 Phase 29 发布证据覆盖矩阵`; planning/Red checkpoint is `5af621e docs: 规划 Phase 29 发布证据覆盖矩阵`. Scope: sanitized checked-in release evidence coverage metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open behavior changes.
 - Phase 30 Release Evidence Acceptance Checklist is complete at `3222e03 feat: 添加 Phase 30 发布证据验收清单`; planning/Red checkpoint is `5553632 docs: 规划 Phase 30 发布证据验收清单`. Scope: sanitized checked-in release evidence acceptance metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
 - Phase 31 Release Evidence Review Sequence is complete at `e112742 feat: 添加 Phase 31 发布证据评审顺序`; planning/Red checkpoint is `ba9ce32 docs: 规划 Phase 31 发布证据评审顺序`. Scope: sanitized checked-in release evidence review sequence metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
-- Phase 32 Release Evidence Escalation Matrix implementation is complete; status handoff pending. Planning/Red checkpoint is `33bdeb5 docs: 规划 Phase 32 发布证据升级矩阵`. Scope: sanitized checked-in release evidence escalation metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
+- Phase 32 Release Evidence Escalation Matrix is complete at `37d9497 feat: 添加 Phase 32 发布证据升级矩阵`; planning/Red checkpoint is `33bdeb5 docs: 规划 Phase 32 发布证据升级矩阵`. Scope: sanitized checked-in release evidence escalation metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
 
 Completed:
 
@@ -173,13 +173,13 @@ Not completed:
 
 Recommended next action:
 
-- Phase 0 through Phase 31 are complete. Choose the next low-risk post-MVP slice only after a fresh ADR/spec/implementation plan and Red tests; do not expand runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state capability from the Phase 31 static review sequence slice.
+- Phase 0 through Phase 32 are complete. Choose the next low-risk post-MVP slice only after a fresh ADR/spec/implementation plan and Red tests; do not expand runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state capability from the Phase 32 static escalation matrix slice.
 - Do not enable logs ingestion, local-guarded mutation, dangerous commands, broad scanner access, new retention behavior, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local file-open behavior, or raw provider payload persistence without a future planning checkpoint.
 
 Restart prompt:
 
 ```text
-Use the current prompt in `tasks/next-startup-prompt.md`. It now resumes after the completed Phase 29 Release Evidence Coverage Matrix checkpoint; the next session should confirm the newest docs/status commit with `git log -1 --oneline` before choosing a new low-risk post-MVP slice.
+Use the current prompt in `tasks/next-startup-prompt.md`. It now resumes after the completed Phase 32 Release Evidence Escalation Matrix checkpoint; the next session should confirm the newest docs/status commit with `git log -1 --oneline` before choosing a new low-risk post-MVP slice.
 ```
 
 ## Global Gates
@@ -2028,11 +2028,13 @@ Checklist:
 - [x] Commit the Phase 32 planning and Red-test checkpoint.
   - Evidence: `33bdeb5 docs: 规划 Phase 32 发布证据升级矩阵` records ADR 0029, Phase 32 spec/plan, Red tests, Red failure output, and unchanged blocked scopes.
 - [x] Implement escalation matrix JSON, generator extension, generated metadata, Settings escalation matrix UI, focused verifier, root package script, README documentation, and handoff doc checks.
-  - Evidence: implementation checkpoint pending; added `docs/release/clawperch-v5-release-evidence-escalation-matrix.json`, `--include-evidence-escalation-matrix`, generated Settings metadata, inert `发布证据升级矩阵` rendering, Phase 32 verifier, package gate, and README docs.
+  - Evidence: implementation checkpoint `37d9497 feat: 添加 Phase 32 发布证据升级矩阵` adds `docs/release/clawperch-v5-release-evidence-escalation-matrix.json`, `--include-evidence-escalation-matrix`, generated Settings metadata, inert `发布证据升级矩阵` rendering, Phase 32 verifier, package gate, and README docs.
 - [x] Run Phase 32 Green verification.
   - Evidence: generator write/check, focused frontend tests, Phase 32 pytest, and `pnpm verify:phase32-release-evidence-escalation-matrix-gate` passed; Phase 32 pytest and package gate were run serially because the verifier temporarily renames the escalation matrix JSON to prove Phase 31 independence.
-- [ ] Run final Phase 32/31/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
-- [ ] Commit Phase 32 implementation checkpoint.
+- [x] Run final Phase 32/31/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase32_release_evidence_escalation_matrix.py -q`, `pnpm verify:phase32-release-evidence-escalation-matrix-gate`, explicit Phase 13/12/11/10/9/8 gates, desktop typecheck, Phase 32 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 32 gate also invoked the upstream Phase 31/30/29/28/27/26/25/24/23/22/21/20/19/18/17/16/15/14 gate chain.
+- [x] Commit Phase 32 implementation checkpoint.
+  - Evidence: `37d9497 feat: 添加 Phase 32 发布证据升级矩阵`; this status handoff commit records completed scope and next-startup guidance.
 
 Phase 32 exit criteria:
 

@@ -7,7 +7,7 @@
 
 ## Phase 32 Release Evidence Escalation Matrix Checkpoint
 
-Status: implementation complete; status handoff pending. Planning/Red checkpoint: `33bdeb5 docs: 规划 Phase 32 发布证据升级矩阵`. Implementation checkpoint: this implementation commit. Scope: add a sanitized static release evidence escalation matrix and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
+Status: complete. Planning/Red checkpoint: `33bdeb5 docs: 规划 Phase 32 发布证据升级矩阵`. Implementation checkpoint: `37d9497 feat: 添加 Phase 32 发布证据升级矩阵`. Status handoff: this docs refresh commit; confirm with `git log -1 --oneline`. Scope: add a sanitized static release evidence escalation matrix and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `035996c docs: 记录 Phase 31 发布证据评审顺序状态`.
@@ -31,10 +31,12 @@ Status: implementation complete; status handoff pending. Planning/Red checkpoint
   - Evidence: added `docs/release/clawperch-v5-release-evidence-escalation-matrix.json`, extended `scripts/generate_phase18_release_readiness_metadata.py` with `--include-evidence-escalation-matrix`, regenerated `releaseReadiness.ts`, rendered `发布证据升级矩阵`, added `scripts/verify_phase32_release_evidence_escalation_matrix.py`, added root `pnpm verify:phase32-release-evidence-escalation-matrix-gate`, and documented Phase 32 in README.
 - [x] Run Phase 32 Green verification.
   - Evidence: focused `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel`, `python3 -m pytest scripts/tests/test_phase32_release_evidence_escalation_matrix.py -q`, and `pnpm verify:phase32-release-evidence-escalation-matrix-gate` passed. Phase 32 pytest and package gate were run serially because the verifier temporarily renames the Phase 32 escalation matrix JSON while proving Phase 31 independence.
-- [ ] Run final Phase 32 verification chain.
-- [ ] Commit Phase 32 implementation checkpoint and status handoff.
+- [x] Run final Phase 32 verification chain.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase32_release_evidence_escalation_matrix.py -q`, `pnpm verify:phase32-release-evidence-escalation-matrix-gate`, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 32 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 32 gate also ran Phase 31/30/29/28/27/26/25/24/23/22/21/20/19/18/17/16/15/14 upstream gates.
+- [x] Commit Phase 32 implementation checkpoint and status handoff.
+  - Evidence: implementation checkpoint `37d9497 feat: 添加 Phase 32 发布证据升级矩阵`; this status handoff docs refresh commit records the final checkpoint and next-startup prompt.
 
-Review: Phase 32 is selected as static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, or any runtime capability.
+Review: Phase 32 is complete as static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, or any runtime capability.
 
 ## Phase 31 Release Evidence Review Sequence Checkpoint
 
