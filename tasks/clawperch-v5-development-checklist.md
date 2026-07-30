@@ -2123,7 +2123,8 @@ Checklist:
   - Evidence: `releaseReadiness.test.ts`, `SettingsPanel.test.tsx`, and `scripts/tests/test_phase34_release_evidence_gate_dependency_map.py` now expect future dependency map metadata, UI, and verifier.
 - [x] Run Phase 34 Red tests and record expected failure.
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.gateDependencyMapSchemaVersion` was `undefined` and Settings did not render `发布证据门禁依赖图`; `python3 -m pytest scripts/tests/test_phase34_release_evidence_gate_dependency_map.py -q` failed because `scripts/verify_phase34_release_evidence_gate_dependency_map.py` does not exist.
-- [ ] Commit the Phase 34 planning and Red-test checkpoint.
+- [x] Commit the Phase 34 planning and Red-test checkpoint.
+  - Evidence: `1e23727 docs: 规划 Phase 34 发布证据门禁依赖图` records ADR 0031, Phase 34 spec/plan, Red tests, Red failure output, and unchanged blocked scopes.
 - [ ] Implement dependency map JSON, generator extension, generated metadata, Settings dependency map UI, focused verifier, root package script, README documentation, and handoff doc checks.
 - [ ] Run Phase 34 Green verification.
 - [ ] Run final Phase 34/33/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
