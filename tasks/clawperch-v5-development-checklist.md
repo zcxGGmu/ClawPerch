@@ -93,7 +93,7 @@ Current branch state:
 - Phase 29 Release Evidence Coverage Matrix is complete at `89b0a4d feat: 添加 Phase 29 发布证据覆盖矩阵`; planning/Red checkpoint is `5af621e docs: 规划 Phase 29 发布证据覆盖矩阵`. Scope: sanitized checked-in release evidence coverage metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open behavior changes.
 - Phase 30 Release Evidence Acceptance Checklist is complete at `3222e03 feat: 添加 Phase 30 发布证据验收清单`; planning/Red checkpoint is `5553632 docs: 规划 Phase 30 发布证据验收清单`. Scope: sanitized checked-in release evidence acceptance metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
 - Phase 31 Release Evidence Review Sequence is complete at `e112742 feat: 添加 Phase 31 发布证据评审顺序`; planning/Red checkpoint is `ba9ce32 docs: 规划 Phase 31 发布证据评审顺序`. Scope: sanitized checked-in release evidence review sequence metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
-- Phase 32 Release Evidence Escalation Matrix is in planning/Red. Scope: sanitized checked-in release evidence escalation metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
+- Phase 32 Release Evidence Escalation Matrix implementation is complete; status handoff pending. Planning/Red checkpoint is `33bdeb5 docs: 规划 Phase 32 发布证据升级矩阵`. Scope: sanitized checked-in release evidence escalation metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
 
 Completed:
 
@@ -2025,9 +2025,12 @@ Checklist:
   - Evidence: `releaseReadiness.test.ts`, `SettingsPanel.test.tsx`, and `scripts/tests/test_phase32_release_evidence_escalation_matrix.py` now expect future escalation matrix metadata, UI, and verifier.
 - [x] Run Phase 32 Red tests and record expected failure.
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.escalationMatrixSchemaVersion` was `undefined` and Settings did not render `发布证据升级矩阵`; `python3 -m pytest scripts/tests/test_phase32_release_evidence_escalation_matrix.py -q` failed because `scripts/verify_phase32_release_evidence_escalation_matrix.py` does not exist.
-- [ ] Commit the Phase 32 planning and Red-test checkpoint.
-- [ ] Implement escalation matrix JSON, generator extension, generated metadata, Settings escalation matrix UI, focused verifier, root package script, README documentation, and handoff doc checks.
-- [ ] Run Phase 32 Green verification.
+- [x] Commit the Phase 32 planning and Red-test checkpoint.
+  - Evidence: `33bdeb5 docs: 规划 Phase 32 发布证据升级矩阵` records ADR 0029, Phase 32 spec/plan, Red tests, Red failure output, and unchanged blocked scopes.
+- [x] Implement escalation matrix JSON, generator extension, generated metadata, Settings escalation matrix UI, focused verifier, root package script, README documentation, and handoff doc checks.
+  - Evidence: implementation checkpoint pending; added `docs/release/clawperch-v5-release-evidence-escalation-matrix.json`, `--include-evidence-escalation-matrix`, generated Settings metadata, inert `发布证据升级矩阵` rendering, Phase 32 verifier, package gate, and README docs.
+- [x] Run Phase 32 Green verification.
+  - Evidence: generator write/check, focused frontend tests, Phase 32 pytest, and `pnpm verify:phase32-release-evidence-escalation-matrix-gate` passed; Phase 32 pytest and package gate were run serially because the verifier temporarily renames the escalation matrix JSON to prove Phase 31 independence.
 - [ ] Run final Phase 32/31/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
 - [ ] Commit Phase 32 implementation checkpoint.
 
@@ -2037,7 +2040,11 @@ Phase 32 exit criteria:
   - Evidence: placeholder scan over ADR 0029, Phase 32 spec, and Phase 32 plan passed; `git diff --check` passed.
 - [x] Red tests fail for the expected missing escalation matrix metadata/UI/verifier reasons before implementation.
   - Evidence: focused frontend Red tests failed for missing `escalationMatrixSchemaVersion` / `发布证据升级矩阵`; pytest failed because the Phase 32 verifier did not exist.
-- [ ] `docs/release/clawperch-v5-release-evidence-escalation-matrix.json` contains sanitized escalation matrix rows only.
-- [ ] Generated Settings metadata and Settings UI render `发布证据升级矩阵` as read-only text.
-- [ ] `pnpm verify:phase32-release-evidence-escalation-matrix-gate` passes and calls the upstream Phase 31 gate.
-- [ ] Phase 32 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, or any runtime capability.
+- [x] `docs/release/clawperch-v5-release-evidence-escalation-matrix.json` contains sanitized escalation matrix rows only.
+  - Evidence: Phase 32 verifier validates schema, exact item order, escalation order, review sequence references, `pnpm verify:*` labels, blocked scopes, redaction flags, and forbidden markers.
+- [x] Generated Settings metadata and Settings UI render `发布证据升级矩阵` as read-only text.
+  - Evidence: focused Settings tests passed and Phase 32 verifier scans `SettingsPanel.tsx` for forbidden action markers such as export, gate-run, link, file-open, review-progress, and escalation-state actions.
+- [x] `pnpm verify:phase32-release-evidence-escalation-matrix-gate` passes and calls the upstream Phase 31 gate.
+  - Evidence: Phase 32 package gate passed and invoked `pnpm verify:phase31-release-evidence-review-sequence-gate`.
+- [x] Phase 32 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, or any runtime capability.
+  - Evidence: Phase 32 artifacts are static metadata, generated Settings metadata, inert UI rendering, docs, tests, and verifier/package-gate code only.

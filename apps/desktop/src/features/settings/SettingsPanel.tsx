@@ -647,6 +647,24 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
               ))}
             </ul>
           </section>
+          <section aria-label="发布就绪证据升级矩阵">
+            <h4>发布证据升级矩阵</h4>
+            <p>{releaseReadiness.escalationMatrixCountLabel}</p>
+            <ul className="settings-panel__readiness-list">
+              {releaseReadiness.escalationMatrixItems.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.label}</strong>
+                  <span>{`顺序 ${item.escalationOrder}`}</span>
+                  <span>{`评审 ${item.reviewSequenceItemId}`}</span>
+                  <span>{item.escalationTrigger}</span>
+                  <span>{item.safeResponse}</span>
+                  {item.evidenceCommands.map((command) => (
+                    <code key={command}>{command}</code>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </section>
       <section className="settings-panel__sources" aria-label={copy.settings.sourcesTitle}>

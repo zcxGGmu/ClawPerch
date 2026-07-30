@@ -38,7 +38,8 @@
     "verify:phase28-release-evidence-catalog-gate": "python3 scripts/verify_phase28_release_evidence_catalog.py",
     "verify:phase29-release-evidence-coverage-matrix-gate": "python3 scripts/verify_phase29_release_evidence_coverage_matrix.py",
     "verify:phase30-release-evidence-acceptance-checklist-gate": "python3 scripts/verify_phase30_release_evidence_acceptance_checklist.py",
-    "verify:phase31-release-evidence-review-sequence-gate": "python3 scripts/verify_phase31_release_evidence_review_sequence.py"
+    "verify:phase31-release-evidence-review-sequence-gate": "python3 scripts/verify_phase31_release_evidence_review_sequence.py",
+    "verify:phase32-release-evidence-escalation-matrix-gate": "python3 scripts/verify_phase32_release_evidence_escalation_matrix.py"
   },
   "devDependencies": {}
 }

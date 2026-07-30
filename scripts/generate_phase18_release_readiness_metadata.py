@@ -25,6 +25,9 @@ ACCEPTANCE_CHECKLIST = (
 EVIDENCE_REVIEW_SEQUENCE = (
     ROOT / "docs" / "release" / "clawperch-v5-release-evidence-review-sequence.json"
 )
+EVIDENCE_ESCALATION_MATRIX = (
+    ROOT / "docs" / "release" / "clawperch-v5-release-evidence-escalation-matrix.json"
+)
 OUTPUT = ROOT / "apps" / "desktop" / "src" / "features" / "settings" / "releaseReadiness.ts"
 
 GENERATED_BY = "scripts/generate_phase18_release_readiness_metadata.py"
@@ -42,6 +45,7 @@ EVIDENCE_CATALOG_SCHEMA_VERSION = "clawperch.release-evidence-catalog.v1"
 COVERAGE_MATRIX_SCHEMA_VERSION = "clawperch.release-evidence-coverage-matrix.v1"
 ACCEPTANCE_CHECKLIST_SCHEMA_VERSION = "clawperch.release-evidence-acceptance-checklist.v1"
 EVIDENCE_REVIEW_SEQUENCE_SCHEMA_VERSION = "clawperch.release-evidence-review-sequence.v1"
+EVIDENCE_ESCALATION_MATRIX_SCHEMA_VERSION = "clawperch.release-evidence-escalation-matrix.v1"
 
 GATE_LABELS = {
     "phase16-safety-index": "Phase 16 / Safety gate index",
@@ -367,6 +371,44 @@ EXPECTED_REVIEW_SEQUENCE_COMMANDS = [
     ],
     [
         "pnpm verify:phase31-release-evidence-review-sequence-gate",
+        "pnpm verify:phase15-safety-handoff-gate",
+    ],
+]
+EXPECTED_ESCALATION_MATRIX_IDS = [
+    "runtime-evidence-escalation",
+    "scanner-evidence-escalation",
+    "command-evidence-escalation",
+    "privacy-evidence-escalation",
+    "artifact-evidence-escalation",
+    "handoff-evidence-escalation",
+]
+EXPECTED_ESCALATION_MATRIX_REVIEW_IDS = EXPECTED_REVIEW_SEQUENCE_IDS
+EXPECTED_ESCALATION_MATRIX_ORDERS = [1, 2, 3, 4, 5, 6]
+EXPECTED_ESCALATION_MATRIX_COMMANDS = [
+    [
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+        "pnpm verify:phase31-release-evidence-review-sequence-gate",
+    ],
+    [
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+        "pnpm verify:phase8-release-gate",
+        "pnpm verify:sensitive",
+    ],
+    [
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+        "pnpm verify:phase16-safety-index-gate",
+    ],
+    [
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+        "pnpm verify:sensitive",
+        "pnpm verify:phase31-release-evidence-review-sequence-gate",
+    ],
+    [
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+        "pnpm verify:phase22-release-handoff-packet-gate",
+    ],
+    [
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
         "pnpm verify:phase15-safety-handoff-gate",
     ],
 ]
@@ -1224,6 +1266,84 @@ def read_evidence_review_sequence(
                 raise AssertionError("Release evidence review sequence commands must be pnpm verify labels")
     return review_sequence
 
+def read_evidence_escalation_matrix(
+    index: dict[str, Any],
+    evidence_review_sequence: dict[str, Any],
+) -> dict[str, Any]:
+    escalation_matrix = json.loads(EVIDENCE_ESCALATION_MATRIX.read_text(encoding="utf-8"))
+    if not isinstance(escalation_matrix, dict):
+        raise AssertionError("Release evidence escalation matrix must be a JSON object")
+    if escalation_matrix.get("schemaVersion") != EVIDENCE_ESCALATION_MATRIX_SCHEMA_VERSION:
+        raise AssertionError("Release evidence escalation matrix schema version mismatch")
+    if escalation_matrix.get("generatedFrom") != [
+        "docs/release/clawperch-v5-safety-gate-index.json",
+        "docs/release/clawperch-v5-release-evidence-review-sequence.json",
+    ]:
+        raise AssertionError("Release evidence escalation matrix generatedFrom mismatch")
+    if not isinstance(escalation_matrix.get("updatedAt"), str):
+        raise AssertionError("Release evidence escalation matrix must include updatedAt")
+    for label, source in [
+        ("safety index", index),
+        ("review sequence", evidence_review_sequence),
+    ]:
+        if escalation_matrix.get("blockedScopes") != source.get("blockedScopes"):
+            raise AssertionError(f"Release evidence escalation matrix blocked scopes must match {label}")
+        if escalation_matrix.get("redaction") != source.get("redaction"):
+            raise AssertionError(f"Release evidence escalation matrix redaction flags must match {label}")
+
+    review_ids = {
+        item.get("id")
+        for item in evidence_review_sequence.get("items", [])
+        if isinstance(item, dict)
+    }
+    items = escalation_matrix.get("items")
+    if not isinstance(items, list):
+        raise AssertionError("Release evidence escalation matrix items must be a list")
+    ids = [item.get("id") for item in items if isinstance(item, dict)]
+    review_refs = [item.get("reviewSequenceItemId") for item in items if isinstance(item, dict)]
+    orders = [item.get("escalationOrder") for item in items if isinstance(item, dict)]
+    commands = [item.get("evidenceCommands") for item in items if isinstance(item, dict)]
+    if ids != EXPECTED_ESCALATION_MATRIX_IDS:
+        raise AssertionError(f"Release evidence escalation matrix item order mismatch: {ids}")
+    if review_refs != EXPECTED_ESCALATION_MATRIX_REVIEW_IDS:
+        raise AssertionError(f"Release evidence escalation matrix review reference mismatch: {review_refs}")
+    if orders != EXPECTED_ESCALATION_MATRIX_ORDERS:
+        raise AssertionError(f"Release evidence escalation matrix order mismatch: {orders}")
+    if commands != EXPECTED_ESCALATION_MATRIX_COMMANDS:
+        raise AssertionError(f"Release evidence escalation matrix command mismatch: {commands}")
+    for item in items:
+        if not isinstance(item, dict):
+            raise AssertionError("Release evidence escalation matrix items must be objects")
+        for key in [
+            "id",
+            "label",
+            "reviewSequenceItemId",
+            "escalationOrder",
+            "escalationTrigger",
+            "safeResponse",
+            "evidenceCommands",
+        ]:
+            if key not in item:
+                raise AssertionError(f"Release evidence escalation matrix item missing {key}")
+        review_ref = item.get("reviewSequenceItemId")
+        if review_ref not in review_ids:
+            raise AssertionError(
+                f"Release evidence escalation matrix references unknown review sequence id: {review_ref}"
+            )
+        if not isinstance(item.get("escalationOrder"), int):
+            raise AssertionError("Release evidence escalation matrix escalationOrder must be an integer")
+        for key in ["escalationTrigger", "safeResponse"]:
+            value = item.get(key)
+            if not isinstance(value, str) or not value:
+                raise AssertionError(f"Release evidence escalation matrix {key} must be a non-empty string")
+        evidence_commands = item.get("evidenceCommands")
+        if not isinstance(evidence_commands, list) or not evidence_commands:
+            raise AssertionError("Release evidence escalation matrix evidenceCommands must be a non-empty list")
+        for command in evidence_commands:
+            if not isinstance(command, str) or not command.startswith("pnpm verify:"):
+                raise AssertionError("Release evidence escalation matrix commands must be pnpm verify labels")
+    return escalation_matrix
+
 
 def gate_rows(index: dict[str, Any]) -> list[dict[str, Any]]:
     gates = index.get("gates")
@@ -1547,6 +1667,28 @@ def render_evidence_review_sequence_array(items: list[dict[str, Any]]) -> list[s
     lines.append("  ],")
     return lines
 
+def render_evidence_escalation_matrix_array(items: list[dict[str, Any]]) -> list[str]:
+    lines = ["  escalationMatrixItems: ["]
+    for item in items:
+        lines.extend(
+            [
+                "    {",
+                f"      id: {js(str(item['id']))},",
+                f"      label: {js(str(item['label']))},",
+                f"      reviewSequenceItemId: {js(str(item['reviewSequenceItemId']))},",
+                f"      escalationOrder: {item['escalationOrder']},",
+                f"      escalationTrigger: {js(str(item['escalationTrigger']))},",
+                f"      safeResponse: {js(str(item['safeResponse']))},",
+                "      evidenceCommands: [",
+                *[f"        {js(str(value))}," for value in item["evidenceCommands"]],
+                "      ],",
+                "    },",
+            ]
+        )
+    lines.append("  ],")
+    return lines
+
+
 
 def render_metadata(
     index: dict[str, Any],
@@ -1563,6 +1705,7 @@ def render_metadata(
     coverage_matrix: dict[str, Any] | None = None,
     acceptance_checklist: dict[str, Any] | None = None,
     evidence_review_sequence: dict[str, Any] | None = None,
+    evidence_escalation_matrix: dict[str, Any] | None = None,
 ) -> str:
     gates = gate_rows(index)
     latest_phase = gates[0]["phase"]
@@ -1579,6 +1722,9 @@ def render_metadata(
     coverage_matrix_items = coverage_matrix["items"] if coverage_matrix is not None else []
     acceptance_checklist_items = acceptance_checklist["items"] if acceptance_checklist is not None else []
     review_sequence_items = evidence_review_sequence["items"] if evidence_review_sequence is not None else []
+    escalation_matrix_items = (
+        evidence_escalation_matrix["items"] if evidence_escalation_matrix is not None else []
+    )
     command_mode = " --include-history --include-review" if review is not None else ""
     if boundary is not None:
         command_mode = " --include-history --include-review --include-boundary"
@@ -1638,6 +1784,15 @@ def render_metadata(
             "--include-runbook --include-troubleshooting --include-glossary "
             "--include-evidence-catalog --include-coverage-matrix "
             "--include-acceptance-checklist --include-evidence-review-sequence"
+        )
+    if evidence_escalation_matrix is not None:
+        command_mode = (
+            " --include-history --include-review --include-boundary "
+            "--include-handoff --include-risk --include-decision "
+            "--include-runbook --include-troubleshooting --include-glossary "
+            "--include-evidence-catalog --include-coverage-matrix "
+            "--include-acceptance-checklist --include-evidence-review-sequence "
+            "--include-evidence-escalation-matrix"
         )
     if history is not None and review is None:
         command_mode = " --include-history"
@@ -1707,6 +1862,11 @@ def render_metadata(
         *(
             ["// Source: docs/release/clawperch-v5-release-evidence-review-sequence.json."]
             if evidence_review_sequence is not None
+            else []
+        ),
+        *(
+            ["// Source: docs/release/clawperch-v5-release-evidence-escalation-matrix.json."]
+            if evidence_escalation_matrix is not None
             else []
         ),
         *(
@@ -1917,6 +2077,22 @@ def render_metadata(
             if evidence_review_sequence is not None
             else []
         ),
+        *(
+            [
+                "export interface ReleaseReadinessEscalationMatrixItem {",
+                "  id: string;",
+                "  label: string;",
+                "  reviewSequenceItemId: string;",
+                "  escalationOrder: number;",
+                "  escalationTrigger: string;",
+                "  safeResponse: string;",
+                "  evidenceCommands: string[];",
+                "}",
+                "",
+            ]
+            if evidence_escalation_matrix is not None
+            else []
+        ),
         "export interface ReleaseReadinessStatus {",
         "  title: string;",
         "  body: string;",
@@ -2045,6 +2221,15 @@ def render_metadata(
             if evidence_review_sequence is not None
             else []
         ),
+        *(
+            [
+                "  escalationMatrixSchemaVersion: string;",
+                "  escalationMatrixUpdatedAt: string;",
+                "  escalationMatrixCountLabel: string;",
+            ]
+            if evidence_escalation_matrix is not None
+            else []
+        ),
         "  gates: ReleaseReadinessGate[];",
         *(["  historyEntries: ReleaseReadinessHistoryEntry[];"] if history is not None else []),
         *(["  reviewItems: ReleaseReadinessReviewItem[];"] if review is not None else []),
@@ -2077,6 +2262,11 @@ def render_metadata(
         *(
             ["  reviewSequenceItems: ReleaseReadinessReviewSequenceItem[];"]
             if evidence_review_sequence is not None
+            else []
+        ),
+        *(
+            ["  escalationMatrixItems: ReleaseReadinessEscalationMatrixItem[];"]
+            if evidence_escalation_matrix is not None
             else []
         ),
         "  blockedScopes: string[];",
@@ -2211,6 +2401,15 @@ def render_metadata(
             if evidence_review_sequence is not None
             else []
         ),
+        *(
+            [
+                f"  escalationMatrixSchemaVersion: {js(str(evidence_escalation_matrix['schemaVersion']))},",
+                f"  escalationMatrixUpdatedAt: {js(str(evidence_escalation_matrix['updatedAt']))},",
+                f"  escalationMatrixCountLabel: {js(f'升级矩阵 {len(escalation_matrix_items)} 项')},",
+            ]
+            if evidence_escalation_matrix is not None
+            else []
+        ),
         *render_gate_array(gates),
         *(render_history_array(history_entries) if history is not None else []),
         *(render_review_array(review_items) if review is not None else []),
@@ -2239,6 +2438,11 @@ def render_metadata(
         *(
             render_evidence_review_sequence_array(review_sequence_items)
             if evidence_review_sequence is not None
+            else []
+        ),
+        *(
+            render_evidence_escalation_matrix_array(escalation_matrix_items)
+            if evidence_escalation_matrix is not None
             else []
         ),
         *render_array("blockedScopes", blocked_scope_labels(index)),
@@ -2544,6 +2748,29 @@ def verify_evidence_review_sequence_metadata(review_sequence: dict[str, Any], te
         raise AssertionError(f"Phase 31 generated metadata is missing token(s): {', '.join(missing)}")
 
 
+
+def verify_evidence_escalation_matrix_metadata(escalation_matrix: dict[str, Any], text: str) -> None:
+    escalation_matrix_count_label = f"升级矩阵 {len(escalation_matrix['items'])} 项"
+    expected_tokens = [
+        "Source: docs/release/clawperch-v5-release-evidence-escalation-matrix.json",
+        "ReleaseReadinessEscalationMatrixItem",
+        "escalationMatrixSchemaVersion",
+        "escalationMatrixUpdatedAt",
+        "escalationMatrixCountLabel",
+        f"escalationMatrixSchemaVersion: {js(str(escalation_matrix['schemaVersion']))}",
+        f"escalationMatrixUpdatedAt: {js(str(escalation_matrix['updatedAt']))}",
+        f"escalationMatrixCountLabel: {js(escalation_matrix_count_label)}",
+        *[f"id: {js(str(item['id']))}" for item in escalation_matrix["items"]],
+        *[f"label: {js(str(item['label']))}" for item in escalation_matrix["items"]],
+        *[
+            f"reviewSequenceItemId: {js(str(item['reviewSequenceItemId']))}"
+            for item in escalation_matrix["items"]
+        ],
+    ]
+    missing = [token for token in expected_tokens if token not in text]
+    if missing:
+        raise AssertionError(f"Phase 32 generated metadata is missing token(s): {', '.join(missing)}")
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate Settings release-readiness static metadata.")
     parser.add_argument("--check", action="store_true", help="Fail when generated metadata differs from the file.")
@@ -2612,6 +2839,11 @@ def main() -> int:
         action="store_true",
         help="Include the optional Phase 31 release evidence review sequence.",
     )
+    parser.add_argument(
+        "--include-evidence-escalation-matrix",
+        action="store_true",
+        help="Include the optional Phase 32 release evidence escalation matrix.",
+    )
     args = parser.parse_args()
     if args.include_review and not args.include_history:
         raise SystemExit("--include-review requires --include-history")
@@ -2668,6 +2900,14 @@ def main() -> int:
             "--include-boundary --include-handoff --include-risk --include-decision "
             "--include-runbook --include-troubleshooting --include-glossary "
             "--include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist"
+        )
+    if args.include_evidence_escalation_matrix and not args.include_evidence_review_sequence:
+        raise SystemExit(
+            "--include-evidence-escalation-matrix requires --include-history --include-review "
+            "--include-boundary --include-handoff --include-risk --include-decision "
+            "--include-runbook --include-troubleshooting --include-glossary "
+            "--include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist "
+            "--include-evidence-review-sequence"
         )
 
     index = read_index()
@@ -2783,6 +3023,11 @@ def main() -> int:
         if args.include_evidence_review_sequence and acceptance_checklist is not None
         else None
     )
+    evidence_escalation_matrix = (
+        read_evidence_escalation_matrix(index, evidence_review_sequence)
+        if args.include_evidence_escalation_matrix and evidence_review_sequence is not None
+        else None
+    )
     rendered = render_metadata(
         index,
         history,
@@ -2798,6 +3043,7 @@ def main() -> int:
         coverage_matrix,
         acceptance_checklist,
         evidence_review_sequence,
+        evidence_escalation_matrix,
     )
     if args.check:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.is_file() else ""
@@ -2981,6 +3227,31 @@ def main() -> int:
                 "Phase 29 coverage matrix, and Phase 30 acceptance checklist is synchronized."
             )
             return 0
+        if evidence_escalation_matrix is None and evidence_review_sequence is not None:
+            verify_base_metadata(index, current)
+            verify_history_metadata(history, current)
+            verify_review_metadata(review, current)
+            verify_boundary_metadata(boundary, current)
+            verify_handoff_metadata(handoff, current)
+            verify_risk_metadata(risk, current)
+            verify_decision_metadata(decision, current)
+            verify_runbook_metadata(runbook, current)
+            verify_troubleshooting_metadata(troubleshooting, current)
+            verify_glossary_metadata(glossary, current)
+            verify_evidence_catalog_metadata(evidence_catalog, current)
+            verify_coverage_matrix_metadata(coverage_matrix, current)
+            verify_acceptance_checklist_metadata(acceptance_checklist, current)
+            verify_evidence_review_sequence_metadata(evidence_review_sequence, current)
+            print(
+                "Phase 18 release-readiness metadata with Phase 19 history, "
+                "Phase 20 review, Phase 21 boundary matrix, Phase 22 handoff packet, "
+                "Phase 23 risk register, Phase 24 decision summary, and "
+                "Phase 25 operator runbook, Phase 26 troubleshooting index, and "
+                "Phase 27 glossary, Phase 28 evidence catalog, and "
+                "Phase 29 coverage matrix, Phase 30 acceptance checklist, and "
+                "Phase 31 review sequence is synchronized."
+            )
+            return 0
         if current != rendered:
             raise SystemExit(
                 "releaseReadiness.ts is out of sync; run the Phase 18 metadata generator "
@@ -2988,7 +3259,8 @@ def main() -> int:
                 "--include-handoff --include-risk --include-decision "
                 "--include-runbook --include-troubleshooting --include-glossary "
                 "--include-evidence-catalog --include-coverage-matrix "
-                "--include-acceptance-checklist --include-evidence-review-sequence."
+                "--include-acceptance-checklist --include-evidence-review-sequence "
+                "--include-evidence-escalation-matrix."
             )
         verify_decision_metadata(decision, current)
         verify_runbook_metadata(runbook, current)
@@ -2998,14 +3270,15 @@ def main() -> int:
         verify_coverage_matrix_metadata(coverage_matrix, current)
         verify_acceptance_checklist_metadata(acceptance_checklist, current)
         verify_evidence_review_sequence_metadata(evidence_review_sequence, current)
+        verify_evidence_escalation_matrix_metadata(evidence_escalation_matrix, current)
         print(
             "Phase 18 release-readiness metadata with Phase 19 history, "
             "Phase 20 review, Phase 21 boundary matrix, Phase 22 handoff packet, "
             "Phase 23 risk register, Phase 24 decision summary, and "
             "Phase 25 operator runbook, Phase 26 troubleshooting index, and "
             "Phase 27 glossary, Phase 28 evidence catalog, and "
-            "Phase 29 coverage matrix, Phase 30 acceptance checklist, and "
-            "Phase 31 review sequence is synchronized."
+            "Phase 29 coverage matrix, Phase 30 acceptance checklist, "
+            "Phase 31 review sequence, and Phase 32 escalation matrix is synchronized."
         )
         return 0
 

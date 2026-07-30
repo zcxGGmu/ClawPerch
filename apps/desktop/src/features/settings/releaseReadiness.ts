@@ -13,7 +13,8 @@
 // Source: docs/release/clawperch-v5-release-evidence-coverage-matrix.json.
 // Source: docs/release/clawperch-v5-release-evidence-acceptance-checklist.json.
 // Source: docs/release/clawperch-v5-release-evidence-review-sequence.json.
-// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist --include-evidence-review-sequence`.
+// Source: docs/release/clawperch-v5-release-evidence-escalation-matrix.json.
+// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist --include-evidence-review-sequence --include-evidence-escalation-matrix`.
 
 export interface ReleaseReadinessGate {
   phase: number;
@@ -133,6 +134,16 @@ export interface ReleaseReadinessReviewSequenceItem {
   evidenceCommands: string[];
 }
 
+export interface ReleaseReadinessEscalationMatrixItem {
+  id: string;
+  label: string;
+  reviewSequenceItemId: string;
+  escalationOrder: number;
+  escalationTrigger: string;
+  safeResponse: string;
+  evidenceCommands: string[];
+}
+
 export interface ReleaseReadinessStatus {
   title: string;
   body: string;
@@ -183,6 +194,9 @@ export interface ReleaseReadinessStatus {
   reviewSequenceSchemaVersion: string;
   reviewSequenceUpdatedAt: string;
   reviewSequenceCountLabel: string;
+  escalationMatrixSchemaVersion: string;
+  escalationMatrixUpdatedAt: string;
+  escalationMatrixCountLabel: string;
   gates: ReleaseReadinessGate[];
   historyEntries: ReleaseReadinessHistoryEntry[];
   reviewItems: ReleaseReadinessReviewItem[];
@@ -197,6 +211,7 @@ export interface ReleaseReadinessStatus {
   coverageMatrixItems: ReleaseReadinessCoverageMatrixItem[];
   acceptanceChecklistItems: ReleaseReadinessAcceptanceChecklistItem[];
   reviewSequenceItems: ReleaseReadinessReviewSequenceItem[];
+  escalationMatrixItems: ReleaseReadinessEscalationMatrixItem[];
   blockedScopes: string[];
   redactionFlags: string[];
 }
@@ -251,6 +266,9 @@ export const releaseReadiness: ReleaseReadinessStatus = {
   reviewSequenceSchemaVersion: "clawperch.release-evidence-review-sequence.v1",
   reviewSequenceUpdatedAt: "2026-07-30",
   reviewSequenceCountLabel: "评审顺序 6 项",
+  escalationMatrixSchemaVersion: "clawperch.release-evidence-escalation-matrix.v1",
+  escalationMatrixUpdatedAt: "2026-07-30",
+  escalationMatrixCountLabel: "升级矩阵 6 项",
   gates: [
     {
       phase: 16,
@@ -1060,6 +1078,82 @@ export const releaseReadiness: ReleaseReadinessStatus = {
       stopCondition: "Stop if startup evidence omits git status branch or latest commit checks.",
       evidenceCommands: [
         "pnpm verify:phase31-release-evidence-review-sequence-gate",
+        "pnpm verify:phase15-safety-handoff-gate",
+      ],
+    },
+  ],
+  escalationMatrixItems: [
+    {
+      id: "runtime-evidence-escalation",
+      label: "Runtime evidence escalation",
+      reviewSequenceItemId: "runtime-evidence-review",
+      escalationOrder: 1,
+      escalationTrigger: "Runtime review stop condition is present in static evidence.",
+      safeResponse: "Pause evidence review and re-run the bounded release evidence gates before continuing.",
+      evidenceCommands: [
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+        "pnpm verify:phase31-release-evidence-review-sequence-gate",
+      ],
+    },
+    {
+      id: "scanner-evidence-escalation",
+      label: "Scanner evidence escalation",
+      reviewSequenceItemId: "scanner-evidence-review",
+      escalationOrder: 2,
+      escalationTrigger: "Scanner review stop condition is present in static evidence.",
+      safeResponse: "Pause scanner evidence review and confirm allowlist-only metadata evidence before continuing.",
+      evidenceCommands: [
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+        "pnpm verify:phase8-release-gate",
+        "pnpm verify:sensitive",
+      ],
+    },
+    {
+      id: "command-evidence-escalation",
+      label: "Command evidence escalation",
+      reviewSequenceItemId: "command-evidence-review",
+      escalationOrder: 3,
+      escalationTrigger: "Command review stop condition is present in static evidence.",
+      safeResponse: "Pause command evidence review and confirm dangerous commands remain blocked before continuing.",
+      evidenceCommands: [
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+        "pnpm verify:phase16-safety-index-gate",
+      ],
+    },
+    {
+      id: "privacy-evidence-escalation",
+      label: "Privacy evidence escalation",
+      reviewSequenceItemId: "privacy-evidence-review",
+      escalationOrder: 4,
+      escalationTrigger: "Privacy review stop condition is present in static evidence.",
+      safeResponse: "Pause release evidence review and confirm sensitive markers stay redacted before continuing.",
+      evidenceCommands: [
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+        "pnpm verify:sensitive",
+        "pnpm verify:phase31-release-evidence-review-sequence-gate",
+      ],
+    },
+    {
+      id: "artifact-evidence-escalation",
+      label: "Artifact evidence escalation",
+      reviewSequenceItemId: "artifact-evidence-review",
+      escalationOrder: 5,
+      escalationTrigger: "Artifact review stop condition is present in static evidence.",
+      safeResponse: "Pause artifact evidence review and confirm checked-in release artifacts remain text-only.",
+      evidenceCommands: [
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+        "pnpm verify:phase22-release-handoff-packet-gate",
+      ],
+    },
+    {
+      id: "handoff-evidence-escalation",
+      label: "Handoff evidence escalation",
+      reviewSequenceItemId: "handoff-evidence-review",
+      escalationOrder: 6,
+      escalationTrigger: "Handoff review stop condition is present in static evidence.",
+      safeResponse: "Pause handoff evidence review and refresh startup status before continuing.",
+      evidenceCommands: [
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
         "pnpm verify:phase15-safety-handoff-gate",
       ],
     },

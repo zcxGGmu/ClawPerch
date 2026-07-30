@@ -3,11 +3,11 @@
 ## Plan
 
 - [x] Complete Phase 31 release evidence review sequence.
-- [ ] Complete Phase 32 release evidence escalation matrix.
+- [x] Complete Phase 32 release evidence escalation matrix.
 
 ## Phase 32 Release Evidence Escalation Matrix Checkpoint
 
-Status: planning/Red in progress. Scope: add a sanitized static release evidence escalation matrix and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
+Status: implementation complete; status handoff pending. Planning/Red checkpoint: `33bdeb5 docs: 规划 Phase 32 发布证据升级矩阵`. Implementation checkpoint: this implementation commit. Scope: add a sanitized static release evidence escalation matrix and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `035996c docs: 记录 Phase 31 发布证据评审顺序状态`.
@@ -25,9 +25,12 @@ Status: planning/Red in progress. Scope: add a sanitized static release evidence
   - Evidence: `releaseReadiness.test.ts` expects generated escalation matrix fields; `SettingsPanel.test.tsx` expects the `发布证据升级矩阵` section; `scripts/tests/test_phase32_release_evidence_escalation_matrix.py` runs the future Phase 32 verifier.
 - [x] Run Phase 32 Red tests and record expected failure.
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.escalationMatrixSchemaVersion` was `undefined` and Settings did not render `发布证据升级矩阵`; `python3 -m pytest scripts/tests/test_phase32_release_evidence_escalation_matrix.py -q` failed because `scripts/verify_phase32_release_evidence_escalation_matrix.py` does not exist.
-- [ ] Commit the Phase 32 planning and Red-test checkpoint.
-- [ ] Implement escalation matrix metadata, generator extension, Settings UI, verifier, README docs, and package gate.
-- [ ] Run Phase 32 Green verification.
+- [x] Commit the Phase 32 planning and Red-test checkpoint.
+  - Evidence: `33bdeb5 docs: 规划 Phase 32 发布证据升级矩阵` records ADR 0029, Phase 32 spec/plan, Red tests, Red failure output, and unchanged blocked scopes.
+- [x] Implement escalation matrix metadata, generator extension, Settings UI, verifier, README docs, and package gate.
+  - Evidence: added `docs/release/clawperch-v5-release-evidence-escalation-matrix.json`, extended `scripts/generate_phase18_release_readiness_metadata.py` with `--include-evidence-escalation-matrix`, regenerated `releaseReadiness.ts`, rendered `发布证据升级矩阵`, added `scripts/verify_phase32_release_evidence_escalation_matrix.py`, added root `pnpm verify:phase32-release-evidence-escalation-matrix-gate`, and documented Phase 32 in README.
+- [x] Run Phase 32 Green verification.
+  - Evidence: focused `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel`, `python3 -m pytest scripts/tests/test_phase32_release_evidence_escalation_matrix.py -q`, and `pnpm verify:phase32-release-evidence-escalation-matrix-gate` passed. Phase 32 pytest and package gate were run serially because the verifier temporarily renames the Phase 32 escalation matrix JSON while proving Phase 31 independence.
 - [ ] Run final Phase 32 verification chain.
 - [ ] Commit Phase 32 implementation checkpoint and status handoff.
 
