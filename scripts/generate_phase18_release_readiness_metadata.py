@@ -28,6 +28,9 @@ EVIDENCE_REVIEW_SEQUENCE = (
 EVIDENCE_ESCALATION_MATRIX = (
     ROOT / "docs" / "release" / "clawperch-v5-release-evidence-escalation-matrix.json"
 )
+EVIDENCE_DRILL_SCRIPT = (
+    ROOT / "docs" / "release" / "clawperch-v5-release-evidence-drill-script.json"
+)
 OUTPUT = ROOT / "apps" / "desktop" / "src" / "features" / "settings" / "releaseReadiness.ts"
 
 GENERATED_BY = "scripts/generate_phase18_release_readiness_metadata.py"
@@ -46,6 +49,7 @@ COVERAGE_MATRIX_SCHEMA_VERSION = "clawperch.release-evidence-coverage-matrix.v1"
 ACCEPTANCE_CHECKLIST_SCHEMA_VERSION = "clawperch.release-evidence-acceptance-checklist.v1"
 EVIDENCE_REVIEW_SEQUENCE_SCHEMA_VERSION = "clawperch.release-evidence-review-sequence.v1"
 EVIDENCE_ESCALATION_MATRIX_SCHEMA_VERSION = "clawperch.release-evidence-escalation-matrix.v1"
+EVIDENCE_DRILL_SCRIPT_SCHEMA_VERSION = "clawperch.release-evidence-drill-script.v1"
 
 GATE_LABELS = {
     "phase16-safety-index": "Phase 16 / Safety gate index",
@@ -409,6 +413,44 @@ EXPECTED_ESCALATION_MATRIX_COMMANDS = [
     ],
     [
         "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+        "pnpm verify:phase15-safety-handoff-gate",
+    ],
+]
+EXPECTED_DRILL_SCRIPT_IDS = [
+    "runtime-evidence-drill",
+    "scanner-evidence-drill",
+    "command-evidence-drill",
+    "privacy-evidence-drill",
+    "artifact-evidence-drill",
+    "handoff-evidence-drill",
+]
+EXPECTED_DRILL_SCRIPT_ESCALATION_IDS = EXPECTED_ESCALATION_MATRIX_IDS
+EXPECTED_DRILL_SCRIPT_ORDERS = [1, 2, 3, 4, 5, 6]
+EXPECTED_DRILL_SCRIPT_COMMANDS = [
+    [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+    ],
+    [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:phase8-release-gate",
+        "pnpm verify:sensitive",
+    ],
+    [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:phase16-safety-index-gate",
+    ],
+    [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:sensitive",
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+    ],
+    [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:phase22-release-handoff-packet-gate",
+    ],
+    [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
         "pnpm verify:phase15-safety-handoff-gate",
     ],
 ]
@@ -1345,6 +1387,85 @@ def read_evidence_escalation_matrix(
     return escalation_matrix
 
 
+def read_evidence_drill_script(
+    index: dict[str, Any],
+    evidence_escalation_matrix: dict[str, Any],
+) -> dict[str, Any]:
+    drill_script = json.loads(EVIDENCE_DRILL_SCRIPT.read_text(encoding="utf-8"))
+    if not isinstance(drill_script, dict):
+        raise AssertionError("Release evidence drill script must be a JSON object")
+    if drill_script.get("schemaVersion") != EVIDENCE_DRILL_SCRIPT_SCHEMA_VERSION:
+        raise AssertionError("Release evidence drill script schema version mismatch")
+    if drill_script.get("generatedFrom") != [
+        "docs/release/clawperch-v5-safety-gate-index.json",
+        "docs/release/clawperch-v5-release-evidence-escalation-matrix.json",
+    ]:
+        raise AssertionError("Release evidence drill script generatedFrom mismatch")
+    if not isinstance(drill_script.get("updatedAt"), str):
+        raise AssertionError("Release evidence drill script must include updatedAt")
+    for label, source in [
+        ("safety index", index),
+        ("escalation matrix", evidence_escalation_matrix),
+    ]:
+        if drill_script.get("blockedScopes") != source.get("blockedScopes"):
+            raise AssertionError(f"Release evidence drill script blocked scopes must match {label}")
+        if drill_script.get("redaction") != source.get("redaction"):
+            raise AssertionError(f"Release evidence drill script redaction flags must match {label}")
+
+    escalation_ids = {
+        item.get("id")
+        for item in evidence_escalation_matrix.get("items", [])
+        if isinstance(item, dict)
+    }
+    items = drill_script.get("items")
+    if not isinstance(items, list):
+        raise AssertionError("Release evidence drill script items must be a list")
+    ids = [item.get("id") for item in items if isinstance(item, dict)]
+    escalation_refs = [item.get("escalationMatrixItemId") for item in items if isinstance(item, dict)]
+    orders = [item.get("drillOrder") for item in items if isinstance(item, dict)]
+    commands = [item.get("evidenceCommands") for item in items if isinstance(item, dict)]
+    if ids != EXPECTED_DRILL_SCRIPT_IDS:
+        raise AssertionError(f"Release evidence drill script item order mismatch: {ids}")
+    if escalation_refs != EXPECTED_DRILL_SCRIPT_ESCALATION_IDS:
+        raise AssertionError(f"Release evidence drill script escalation reference mismatch: {escalation_refs}")
+    if orders != EXPECTED_DRILL_SCRIPT_ORDERS:
+        raise AssertionError(f"Release evidence drill script order mismatch: {orders}")
+    if commands != EXPECTED_DRILL_SCRIPT_COMMANDS:
+        raise AssertionError(f"Release evidence drill script command mismatch: {commands}")
+    for item in items:
+        if not isinstance(item, dict):
+            raise AssertionError("Release evidence drill script items must be objects")
+        for key in [
+            "id",
+            "label",
+            "escalationMatrixItemId",
+            "drillOrder",
+            "drillCue",
+            "expectedOutcome",
+            "evidenceCommands",
+        ]:
+            if key not in item:
+                raise AssertionError(f"Release evidence drill script item missing {key}")
+        escalation_ref = item.get("escalationMatrixItemId")
+        if escalation_ref not in escalation_ids:
+            raise AssertionError(
+                f"Release evidence drill script references unknown escalation matrix id: {escalation_ref}"
+            )
+        if not isinstance(item.get("drillOrder"), int):
+            raise AssertionError("Release evidence drill script drillOrder must be an integer")
+        for key in ["drillCue", "expectedOutcome"]:
+            value = item.get(key)
+            if not isinstance(value, str) or not value:
+                raise AssertionError(f"Release evidence drill script {key} must be a non-empty string")
+        evidence_commands = item.get("evidenceCommands")
+        if not isinstance(evidence_commands, list) or not evidence_commands:
+            raise AssertionError("Release evidence drill script evidenceCommands must be a non-empty list")
+        for command in evidence_commands:
+            if not isinstance(command, str) or not command.startswith("pnpm verify:"):
+                raise AssertionError("Release evidence drill script commands must be pnpm verify labels")
+    return drill_script
+
+
 def gate_rows(index: dict[str, Any]) -> list[dict[str, Any]]:
     gates = index.get("gates")
     if not isinstance(gates, list) or not gates:
@@ -1689,6 +1810,28 @@ def render_evidence_escalation_matrix_array(items: list[dict[str, Any]]) -> list
     return lines
 
 
+def render_evidence_drill_script_array(items: list[dict[str, Any]]) -> list[str]:
+    lines = ["  drillScriptItems: ["]
+    for item in items:
+        lines.extend(
+            [
+                "    {",
+                f"      id: {js(str(item['id']))},",
+                f"      label: {js(str(item['label']))},",
+                f"      escalationMatrixItemId: {js(str(item['escalationMatrixItemId']))},",
+                f"      drillOrder: {item['drillOrder']},",
+                f"      drillCue: {js(str(item['drillCue']))},",
+                f"      expectedOutcome: {js(str(item['expectedOutcome']))},",
+                "      evidenceCommands: [",
+                *[f"        {js(str(value))}," for value in item["evidenceCommands"]],
+                "      ],",
+                "    },",
+            ]
+        )
+    lines.append("  ],")
+    return lines
+
+
 
 def render_metadata(
     index: dict[str, Any],
@@ -1706,6 +1849,7 @@ def render_metadata(
     acceptance_checklist: dict[str, Any] | None = None,
     evidence_review_sequence: dict[str, Any] | None = None,
     evidence_escalation_matrix: dict[str, Any] | None = None,
+    evidence_drill_script: dict[str, Any] | None = None,
 ) -> str:
     gates = gate_rows(index)
     latest_phase = gates[0]["phase"]
@@ -1725,6 +1869,7 @@ def render_metadata(
     escalation_matrix_items = (
         evidence_escalation_matrix["items"] if evidence_escalation_matrix is not None else []
     )
+    drill_script_items = evidence_drill_script["items"] if evidence_drill_script is not None else []
     command_mode = " --include-history --include-review" if review is not None else ""
     if boundary is not None:
         command_mode = " --include-history --include-review --include-boundary"
@@ -1793,6 +1938,15 @@ def render_metadata(
             "--include-evidence-catalog --include-coverage-matrix "
             "--include-acceptance-checklist --include-evidence-review-sequence "
             "--include-evidence-escalation-matrix"
+        )
+    if evidence_drill_script is not None:
+        command_mode = (
+            " --include-history --include-review --include-boundary "
+            "--include-handoff --include-risk --include-decision "
+            "--include-runbook --include-troubleshooting --include-glossary "
+            "--include-evidence-catalog --include-coverage-matrix "
+            "--include-acceptance-checklist --include-evidence-review-sequence "
+            "--include-evidence-escalation-matrix --include-evidence-drill-script"
         )
     if history is not None and review is None:
         command_mode = " --include-history"
@@ -1867,6 +2021,11 @@ def render_metadata(
         *(
             ["// Source: docs/release/clawperch-v5-release-evidence-escalation-matrix.json."]
             if evidence_escalation_matrix is not None
+            else []
+        ),
+        *(
+            ["// Source: docs/release/clawperch-v5-release-evidence-drill-script.json."]
+            if evidence_drill_script is not None
             else []
         ),
         *(
@@ -2093,6 +2252,22 @@ def render_metadata(
             if evidence_escalation_matrix is not None
             else []
         ),
+        *(
+            [
+                "export interface ReleaseReadinessDrillScriptItem {",
+                "  id: string;",
+                "  label: string;",
+                "  escalationMatrixItemId: string;",
+                "  drillOrder: number;",
+                "  drillCue: string;",
+                "  expectedOutcome: string;",
+                "  evidenceCommands: string[];",
+                "}",
+                "",
+            ]
+            if evidence_drill_script is not None
+            else []
+        ),
         "export interface ReleaseReadinessStatus {",
         "  title: string;",
         "  body: string;",
@@ -2230,6 +2405,15 @@ def render_metadata(
             if evidence_escalation_matrix is not None
             else []
         ),
+        *(
+            [
+                "  drillScriptSchemaVersion: string;",
+                "  drillScriptUpdatedAt: string;",
+                "  drillScriptCountLabel: string;",
+            ]
+            if evidence_drill_script is not None
+            else []
+        ),
         "  gates: ReleaseReadinessGate[];",
         *(["  historyEntries: ReleaseReadinessHistoryEntry[];"] if history is not None else []),
         *(["  reviewItems: ReleaseReadinessReviewItem[];"] if review is not None else []),
@@ -2267,6 +2451,11 @@ def render_metadata(
         *(
             ["  escalationMatrixItems: ReleaseReadinessEscalationMatrixItem[];"]
             if evidence_escalation_matrix is not None
+            else []
+        ),
+        *(
+            ["  drillScriptItems: ReleaseReadinessDrillScriptItem[];"]
+            if evidence_drill_script is not None
             else []
         ),
         "  blockedScopes: string[];",
@@ -2410,6 +2599,15 @@ def render_metadata(
             if evidence_escalation_matrix is not None
             else []
         ),
+        *(
+            [
+                f"  drillScriptSchemaVersion: {js(str(evidence_drill_script['schemaVersion']))},",
+                f"  drillScriptUpdatedAt: {js(str(evidence_drill_script['updatedAt']))},",
+                f"  drillScriptCountLabel: {js(f'演练脚本 {len(drill_script_items)} 项')},",
+            ]
+            if evidence_drill_script is not None
+            else []
+        ),
         *render_gate_array(gates),
         *(render_history_array(history_entries) if history is not None else []),
         *(render_review_array(review_items) if review is not None else []),
@@ -2443,6 +2641,11 @@ def render_metadata(
         *(
             render_evidence_escalation_matrix_array(escalation_matrix_items)
             if evidence_escalation_matrix is not None
+            else []
+        ),
+        *(
+            render_evidence_drill_script_array(drill_script_items)
+            if evidence_drill_script is not None
             else []
         ),
         *render_array("blockedScopes", blocked_scope_labels(index)),
@@ -2771,6 +2974,30 @@ def verify_evidence_escalation_matrix_metadata(escalation_matrix: dict[str, Any]
     if missing:
         raise AssertionError(f"Phase 32 generated metadata is missing token(s): {', '.join(missing)}")
 
+
+def verify_evidence_drill_script_metadata(drill_script: dict[str, Any], text: str) -> None:
+    drill_script_count_label = f"演练脚本 {len(drill_script['items'])} 项"
+    expected_tokens = [
+        "Source: docs/release/clawperch-v5-release-evidence-drill-script.json",
+        "ReleaseReadinessDrillScriptItem",
+        "drillScriptSchemaVersion",
+        "drillScriptUpdatedAt",
+        "drillScriptCountLabel",
+        f"drillScriptSchemaVersion: {js(str(drill_script['schemaVersion']))}",
+        f"drillScriptUpdatedAt: {js(str(drill_script['updatedAt']))}",
+        f"drillScriptCountLabel: {js(drill_script_count_label)}",
+        *[f"id: {js(str(item['id']))}" for item in drill_script["items"]],
+        *[f"label: {js(str(item['label']))}" for item in drill_script["items"]],
+        *[
+            f"escalationMatrixItemId: {js(str(item['escalationMatrixItemId']))}"
+            for item in drill_script["items"]
+        ],
+    ]
+    missing = [token for token in expected_tokens if token not in text]
+    if missing:
+        raise AssertionError(f"Phase 33 generated metadata is missing token(s): {', '.join(missing)}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate Settings release-readiness static metadata.")
     parser.add_argument("--check", action="store_true", help="Fail when generated metadata differs from the file.")
@@ -2844,6 +3071,11 @@ def main() -> int:
         action="store_true",
         help="Include the optional Phase 32 release evidence escalation matrix.",
     )
+    parser.add_argument(
+        "--include-evidence-drill-script",
+        action="store_true",
+        help="Include the optional Phase 33 release evidence drill script.",
+    )
     args = parser.parse_args()
     if args.include_review and not args.include_history:
         raise SystemExit("--include-review requires --include-history")
@@ -2908,6 +3140,14 @@ def main() -> int:
             "--include-runbook --include-troubleshooting --include-glossary "
             "--include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist "
             "--include-evidence-review-sequence"
+        )
+    if args.include_evidence_drill_script and not args.include_evidence_escalation_matrix:
+        raise SystemExit(
+            "--include-evidence-drill-script requires --include-history --include-review "
+            "--include-boundary --include-handoff --include-risk --include-decision "
+            "--include-runbook --include-troubleshooting --include-glossary "
+            "--include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist "
+            "--include-evidence-review-sequence --include-evidence-escalation-matrix"
         )
 
     index = read_index()
@@ -3028,6 +3268,11 @@ def main() -> int:
         if args.include_evidence_escalation_matrix and evidence_review_sequence is not None
         else None
     )
+    evidence_drill_script = (
+        read_evidence_drill_script(index, evidence_escalation_matrix)
+        if args.include_evidence_drill_script and evidence_escalation_matrix is not None
+        else None
+    )
     rendered = render_metadata(
         index,
         history,
@@ -3044,6 +3289,7 @@ def main() -> int:
         acceptance_checklist,
         evidence_review_sequence,
         evidence_escalation_matrix,
+        evidence_drill_script,
     )
     if args.check:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.is_file() else ""
@@ -3252,6 +3498,32 @@ def main() -> int:
                 "Phase 31 review sequence is synchronized."
             )
             return 0
+        if evidence_drill_script is None and evidence_escalation_matrix is not None:
+            verify_base_metadata(index, current)
+            verify_history_metadata(history, current)
+            verify_review_metadata(review, current)
+            verify_boundary_metadata(boundary, current)
+            verify_handoff_metadata(handoff, current)
+            verify_risk_metadata(risk, current)
+            verify_decision_metadata(decision, current)
+            verify_runbook_metadata(runbook, current)
+            verify_troubleshooting_metadata(troubleshooting, current)
+            verify_glossary_metadata(glossary, current)
+            verify_evidence_catalog_metadata(evidence_catalog, current)
+            verify_coverage_matrix_metadata(coverage_matrix, current)
+            verify_acceptance_checklist_metadata(acceptance_checklist, current)
+            verify_evidence_review_sequence_metadata(evidence_review_sequence, current)
+            verify_evidence_escalation_matrix_metadata(evidence_escalation_matrix, current)
+            print(
+                "Phase 18 release-readiness metadata with Phase 19 history, "
+                "Phase 20 review, Phase 21 boundary matrix, Phase 22 handoff packet, "
+                "Phase 23 risk register, Phase 24 decision summary, and "
+                "Phase 25 operator runbook, Phase 26 troubleshooting index, and "
+                "Phase 27 glossary, Phase 28 evidence catalog, and "
+                "Phase 29 coverage matrix, Phase 30 acceptance checklist, "
+                "Phase 31 review sequence, and Phase 32 escalation matrix is synchronized."
+            )
+            return 0
         if current != rendered:
             raise SystemExit(
                 "releaseReadiness.ts is out of sync; run the Phase 18 metadata generator "
@@ -3260,7 +3532,7 @@ def main() -> int:
                 "--include-runbook --include-troubleshooting --include-glossary "
                 "--include-evidence-catalog --include-coverage-matrix "
                 "--include-acceptance-checklist --include-evidence-review-sequence "
-                "--include-evidence-escalation-matrix."
+                "--include-evidence-escalation-matrix --include-evidence-drill-script."
             )
         verify_decision_metadata(decision, current)
         verify_runbook_metadata(runbook, current)
@@ -3271,6 +3543,7 @@ def main() -> int:
         verify_acceptance_checklist_metadata(acceptance_checklist, current)
         verify_evidence_review_sequence_metadata(evidence_review_sequence, current)
         verify_evidence_escalation_matrix_metadata(evidence_escalation_matrix, current)
+        verify_evidence_drill_script_metadata(evidence_drill_script, current)
         print(
             "Phase 18 release-readiness metadata with Phase 19 history, "
             "Phase 20 review, Phase 21 boundary matrix, Phase 22 handoff packet, "
@@ -3278,7 +3551,8 @@ def main() -> int:
             "Phase 25 operator runbook, Phase 26 troubleshooting index, and "
             "Phase 27 glossary, Phase 28 evidence catalog, and "
             "Phase 29 coverage matrix, Phase 30 acceptance checklist, "
-            "Phase 31 review sequence, and Phase 32 escalation matrix is synchronized."
+            "Phase 31 review sequence, Phase 32 escalation matrix, and "
+            "Phase 33 drill script is synchronized."
         )
         return 0
 

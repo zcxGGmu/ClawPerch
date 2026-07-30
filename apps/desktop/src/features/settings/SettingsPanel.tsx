@@ -665,6 +665,24 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
               ))}
             </ul>
           </section>
+          <section aria-label="发布就绪证据演练脚本">
+            <h4>发布证据演练脚本</h4>
+            <p>{releaseReadiness.drillScriptCountLabel}</p>
+            <ul className="settings-panel__readiness-list">
+              {releaseReadiness.drillScriptItems.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.label}</strong>
+                  <span>{`顺序 ${item.drillOrder}`}</span>
+                  <span>{`升级 ${item.escalationMatrixItemId}`}</span>
+                  <span>{item.drillCue}</span>
+                  <span>{item.expectedOutcome}</span>
+                  {item.evidenceCommands.map((command) => (
+                    <code key={command}>{command}</code>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </section>
       <section className="settings-panel__sources" aria-label={copy.settings.sourcesTitle}>

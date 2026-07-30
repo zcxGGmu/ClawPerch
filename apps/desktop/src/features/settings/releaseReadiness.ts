@@ -14,7 +14,8 @@
 // Source: docs/release/clawperch-v5-release-evidence-acceptance-checklist.json.
 // Source: docs/release/clawperch-v5-release-evidence-review-sequence.json.
 // Source: docs/release/clawperch-v5-release-evidence-escalation-matrix.json.
-// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist --include-evidence-review-sequence --include-evidence-escalation-matrix`.
+// Source: docs/release/clawperch-v5-release-evidence-drill-script.json.
+// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist --include-evidence-review-sequence --include-evidence-escalation-matrix --include-evidence-drill-script`.
 
 export interface ReleaseReadinessGate {
   phase: number;
@@ -144,6 +145,16 @@ export interface ReleaseReadinessEscalationMatrixItem {
   evidenceCommands: string[];
 }
 
+export interface ReleaseReadinessDrillScriptItem {
+  id: string;
+  label: string;
+  escalationMatrixItemId: string;
+  drillOrder: number;
+  drillCue: string;
+  expectedOutcome: string;
+  evidenceCommands: string[];
+}
+
 export interface ReleaseReadinessStatus {
   title: string;
   body: string;
@@ -197,6 +208,9 @@ export interface ReleaseReadinessStatus {
   escalationMatrixSchemaVersion: string;
   escalationMatrixUpdatedAt: string;
   escalationMatrixCountLabel: string;
+  drillScriptSchemaVersion: string;
+  drillScriptUpdatedAt: string;
+  drillScriptCountLabel: string;
   gates: ReleaseReadinessGate[];
   historyEntries: ReleaseReadinessHistoryEntry[];
   reviewItems: ReleaseReadinessReviewItem[];
@@ -212,6 +226,7 @@ export interface ReleaseReadinessStatus {
   acceptanceChecklistItems: ReleaseReadinessAcceptanceChecklistItem[];
   reviewSequenceItems: ReleaseReadinessReviewSequenceItem[];
   escalationMatrixItems: ReleaseReadinessEscalationMatrixItem[];
+  drillScriptItems: ReleaseReadinessDrillScriptItem[];
   blockedScopes: string[];
   redactionFlags: string[];
 }
@@ -269,6 +284,9 @@ export const releaseReadiness: ReleaseReadinessStatus = {
   escalationMatrixSchemaVersion: "clawperch.release-evidence-escalation-matrix.v1",
   escalationMatrixUpdatedAt: "2026-07-30",
   escalationMatrixCountLabel: "升级矩阵 6 项",
+  drillScriptSchemaVersion: "clawperch.release-evidence-drill-script.v1",
+  drillScriptUpdatedAt: "2026-07-30",
+  drillScriptCountLabel: "演练脚本 6 项",
   gates: [
     {
       phase: 16,
@@ -1154,6 +1172,82 @@ export const releaseReadiness: ReleaseReadinessStatus = {
       safeResponse: "Pause handoff evidence review and refresh startup status before continuing.",
       evidenceCommands: [
         "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+        "pnpm verify:phase15-safety-handoff-gate",
+      ],
+    },
+  ],
+  drillScriptItems: [
+    {
+      id: "runtime-evidence-drill",
+      label: "Runtime evidence drill",
+      escalationMatrixItemId: "runtime-evidence-escalation",
+      drillOrder: 1,
+      drillCue: "Read the runtime escalation row and confirm the bounded gate labels before review continues.",
+      expectedOutcome: "Reviewer can explain that runtime evidence stays static and fixture-safe.",
+      evidenceCommands: [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+      ],
+    },
+    {
+      id: "scanner-evidence-drill",
+      label: "Scanner evidence drill",
+      escalationMatrixItemId: "scanner-evidence-escalation",
+      drillOrder: 2,
+      drillCue: "Read the scanner escalation row and confirm the allowlist-only evidence labels.",
+      expectedOutcome: "Reviewer can explain that scanner evidence remains metadata-only and sanitized.",
+      evidenceCommands: [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:phase8-release-gate",
+        "pnpm verify:sensitive",
+      ],
+    },
+    {
+      id: "command-evidence-drill",
+      label: "Command evidence drill",
+      escalationMatrixItemId: "command-evidence-escalation",
+      drillOrder: 3,
+      drillCue: "Read the command escalation row and confirm the dangerous-command block evidence labels.",
+      expectedOutcome: "Reviewer can explain that command evidence proves shell execution remains blocked.",
+      evidenceCommands: [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:phase16-safety-index-gate",
+      ],
+    },
+    {
+      id: "privacy-evidence-drill",
+      label: "Privacy evidence drill",
+      escalationMatrixItemId: "privacy-evidence-escalation",
+      drillOrder: 4,
+      drillCue: "Read the privacy escalation row and confirm the redaction evidence labels.",
+      expectedOutcome: "Reviewer can explain that raw payloads, paths, logs, and command output stay absent.",
+      evidenceCommands: [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:sensitive",
+        "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+      ],
+    },
+    {
+      id: "artifact-evidence-drill",
+      label: "Artifact evidence drill",
+      escalationMatrixItemId: "artifact-evidence-escalation",
+      drillOrder: 5,
+      drillCue: "Read the artifact escalation row and confirm checked-in evidence remains text-only.",
+      expectedOutcome: "Reviewer can explain that export, archive, upload, link, and file-open behavior remain blocked.",
+      evidenceCommands: [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:phase22-release-handoff-packet-gate",
+      ],
+    },
+    {
+      id: "handoff-evidence-drill",
+      label: "Handoff evidence drill",
+      escalationMatrixItemId: "handoff-evidence-escalation",
+      drillOrder: 6,
+      drillCue: "Read the handoff escalation row and confirm startup status evidence before closing review.",
+      expectedOutcome: "Reviewer can explain the current startup prompt and status docs without storing review progress.",
+      evidenceCommands: [
+        "pnpm verify:phase33-release-evidence-drill-script-gate",
         "pnpm verify:phase15-safety-handoff-gate",
       ],
     },
