@@ -34,6 +34,9 @@ EVIDENCE_DRILL_SCRIPT = (
 EVIDENCE_GATE_DEPENDENCY_MAP = (
     ROOT / "docs" / "release" / "clawperch-v5-release-evidence-gate-dependency-map.json"
 )
+EVIDENCE_GATE_FAILURE_TRIAGE = (
+    ROOT / "docs" / "release" / "clawperch-v5-release-evidence-gate-failure-triage.json"
+)
 OUTPUT = ROOT / "apps" / "desktop" / "src" / "features" / "settings" / "releaseReadiness.ts"
 
 GENERATED_BY = "scripts/generate_phase18_release_readiness_metadata.py"
@@ -54,6 +57,7 @@ EVIDENCE_REVIEW_SEQUENCE_SCHEMA_VERSION = "clawperch.release-evidence-review-seq
 EVIDENCE_ESCALATION_MATRIX_SCHEMA_VERSION = "clawperch.release-evidence-escalation-matrix.v1"
 EVIDENCE_DRILL_SCRIPT_SCHEMA_VERSION = "clawperch.release-evidence-drill-script.v1"
 EVIDENCE_GATE_DEPENDENCY_MAP_SCHEMA_VERSION = "clawperch.release-evidence-gate-dependency-map.v1"
+EVIDENCE_GATE_FAILURE_TRIAGE_SCHEMA_VERSION = "clawperch.release-evidence-gate-failure-triage.v1"
 
 GATE_LABELS = {
     "phase16-safety-index": "Phase 16 / Safety gate index",
@@ -502,6 +506,49 @@ EXPECTED_GATE_DEPENDENCY_UPSTREAM_COMMANDS = [
     ],
     [
         "pnpm verify:phase33-release-evidence-drill-script-gate",
+        "pnpm verify:phase15-safety-handoff-gate",
+    ],
+]
+EXPECTED_GATE_FAILURE_TRIAGE_IDS = [
+    "runtime-gate-triage",
+    "scanner-gate-triage",
+    "command-gate-triage",
+    "privacy-gate-triage",
+    "artifact-gate-triage",
+    "handoff-gate-triage",
+]
+EXPECTED_GATE_FAILURE_TRIAGE_DEPENDENCY_IDS = EXPECTED_GATE_DEPENDENCY_IDS
+EXPECTED_GATE_FAILURE_TRIAGE_ORDERS = [1, 2, 3, 4, 5, 6]
+EXPECTED_GATE_FAILURE_TRIAGE_COMMANDS = [
+    [
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+        "pnpm verify:phase8-release-gate",
+    ],
+    [
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+        "pnpm verify:phase8-release-gate",
+        "pnpm verify:sensitive",
+    ],
+    [
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+        "pnpm verify:phase16-safety-index-gate",
+    ],
+    [
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+        "pnpm verify:sensitive",
+    ],
+    [
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+        "pnpm verify:phase22-release-handoff-packet-gate",
+    ],
+    [
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
         "pnpm verify:phase15-safety-handoff-gate",
     ],
 ]
@@ -1603,6 +1650,90 @@ def read_evidence_gate_dependency_map(
     return dependency_map
 
 
+def read_evidence_gate_failure_triage(
+    index: dict[str, Any],
+    evidence_gate_dependency_map: dict[str, Any],
+) -> dict[str, Any]:
+    triage = json.loads(EVIDENCE_GATE_FAILURE_TRIAGE.read_text(encoding="utf-8"))
+    if not isinstance(triage, dict):
+        raise AssertionError("Release evidence gate failure triage must be a JSON object")
+    if triage.get("schemaVersion") != EVIDENCE_GATE_FAILURE_TRIAGE_SCHEMA_VERSION:
+        raise AssertionError("Release evidence gate failure triage schema version mismatch")
+    if triage.get("generatedFrom") != [
+        "docs/release/clawperch-v5-safety-gate-index.json",
+        "docs/release/clawperch-v5-release-evidence-gate-dependency-map.json",
+    ]:
+        raise AssertionError("Release evidence gate failure triage generatedFrom mismatch")
+    if not isinstance(triage.get("updatedAt"), str):
+        raise AssertionError("Release evidence gate failure triage must include updatedAt")
+    for label, source in [
+        ("safety index", index),
+        ("gate dependency map", evidence_gate_dependency_map),
+    ]:
+        if triage.get("blockedScopes") != source.get("blockedScopes"):
+            raise AssertionError(f"Release evidence gate failure triage blocked scopes must match {label}")
+        if triage.get("redaction") != source.get("redaction"):
+            raise AssertionError(f"Release evidence gate failure triage redaction flags must match {label}")
+
+    dependency_ids = {
+        item.get("id")
+        for item in evidence_gate_dependency_map.get("items", [])
+        if isinstance(item, dict)
+    }
+    items = triage.get("items")
+    if not isinstance(items, list):
+        raise AssertionError("Release evidence gate failure triage items must be a list")
+    ids = [item.get("id") for item in items if isinstance(item, dict)]
+    dependency_refs = [item.get("gateDependencyMapItemId") for item in items if isinstance(item, dict)]
+    orders = [item.get("triageOrder") for item in items if isinstance(item, dict)]
+    commands = [item.get("evidenceCommands") for item in items if isinstance(item, dict)]
+    if ids != EXPECTED_GATE_FAILURE_TRIAGE_IDS:
+        raise AssertionError(f"Release evidence gate failure triage item order mismatch: {ids}")
+    if dependency_refs != EXPECTED_GATE_FAILURE_TRIAGE_DEPENDENCY_IDS:
+        raise AssertionError(
+            f"Release evidence gate failure triage dependency reference mismatch: {dependency_refs}"
+        )
+    if orders != EXPECTED_GATE_FAILURE_TRIAGE_ORDERS:
+        raise AssertionError(f"Release evidence gate failure triage order mismatch: {orders}")
+    if commands != EXPECTED_GATE_FAILURE_TRIAGE_COMMANDS:
+        raise AssertionError(f"Release evidence gate failure triage command mismatch: {commands}")
+    for item in items:
+        if not isinstance(item, dict):
+            raise AssertionError("Release evidence gate failure triage items must be objects")
+        for key in [
+            "id",
+            "label",
+            "gateDependencyMapItemId",
+            "triageOrder",
+            "failureSymptom",
+            "firstSafeCheck",
+            "escalationCue",
+            "blockedResponse",
+            "evidenceCommands",
+        ]:
+            if key not in item:
+                raise AssertionError(f"Release evidence gate failure triage item missing {key}")
+        dependency_ref = item.get("gateDependencyMapItemId")
+        if dependency_ref not in dependency_ids:
+            raise AssertionError(
+                "Release evidence gate failure triage references unknown dependency map id: "
+                f"{dependency_ref}"
+            )
+        if not isinstance(item.get("triageOrder"), int):
+            raise AssertionError("Release evidence gate failure triage triageOrder must be an integer")
+        for key in ["failureSymptom", "firstSafeCheck", "escalationCue", "blockedResponse"]:
+            value = item.get(key)
+            if not isinstance(value, str) or not value:
+                raise AssertionError(f"Release evidence gate failure triage {key} must be a non-empty string")
+        evidence_commands = item.get("evidenceCommands")
+        if not isinstance(evidence_commands, list) or not evidence_commands:
+            raise AssertionError("Release evidence gate failure triage evidenceCommands must be a non-empty list")
+        for command in evidence_commands:
+            if not isinstance(command, str) or not command.startswith("pnpm verify:"):
+                raise AssertionError("Release evidence gate failure triage commands must be pnpm verify labels")
+    return triage
+
+
 def gate_rows(index: dict[str, Any]) -> list[dict[str, Any]]:
     gates = index.get("gates")
     if not isinstance(gates, list) or not gates:
@@ -1992,6 +2123,30 @@ def render_evidence_gate_dependency_map_array(items: list[dict[str, Any]]) -> li
     return lines
 
 
+def render_evidence_gate_failure_triage_array(items: list[dict[str, Any]]) -> list[str]:
+    lines = ["  gateFailureTriageItems: ["]
+    for item in items:
+        lines.extend(
+            [
+                "    {",
+                f"      id: {js(str(item['id']))},",
+                f"      label: {js(str(item['label']))},",
+                f"      gateDependencyMapItemId: {js(str(item['gateDependencyMapItemId']))},",
+                f"      triageOrder: {item['triageOrder']},",
+                f"      failureSymptom: {js(str(item['failureSymptom']))},",
+                f"      firstSafeCheck: {js(str(item['firstSafeCheck']))},",
+                f"      escalationCue: {js(str(item['escalationCue']))},",
+                f"      blockedResponse: {js(str(item['blockedResponse']))},",
+                "      evidenceCommands: [",
+                *[f"        {js(str(value))}," for value in item["evidenceCommands"]],
+                "      ],",
+                "    },",
+            ]
+        )
+    lines.append("  ],")
+    return lines
+
+
 
 def render_metadata(
     index: dict[str, Any],
@@ -2011,6 +2166,7 @@ def render_metadata(
     evidence_escalation_matrix: dict[str, Any] | None = None,
     evidence_drill_script: dict[str, Any] | None = None,
     evidence_gate_dependency_map: dict[str, Any] | None = None,
+    evidence_gate_failure_triage: dict[str, Any] | None = None,
 ) -> str:
     gates = gate_rows(index)
     latest_phase = gates[0]["phase"]
@@ -2033,6 +2189,9 @@ def render_metadata(
     drill_script_items = evidence_drill_script["items"] if evidence_drill_script is not None else []
     gate_dependency_items = (
         evidence_gate_dependency_map["items"] if evidence_gate_dependency_map is not None else []
+    )
+    gate_failure_triage_items = (
+        evidence_gate_failure_triage["items"] if evidence_gate_failure_triage is not None else []
     )
     command_mode = " --include-history --include-review" if review is not None else ""
     if boundary is not None:
@@ -2122,6 +2281,16 @@ def render_metadata(
             "--include-evidence-escalation-matrix --include-evidence-drill-script "
             "--include-evidence-gate-dependency-map"
         )
+    if evidence_gate_failure_triage is not None:
+        command_mode = (
+            " --include-history --include-review --include-boundary "
+            "--include-handoff --include-risk --include-decision "
+            "--include-runbook --include-troubleshooting --include-glossary "
+            "--include-evidence-catalog --include-coverage-matrix "
+            "--include-acceptance-checklist --include-evidence-review-sequence "
+            "--include-evidence-escalation-matrix --include-evidence-drill-script "
+            "--include-evidence-gate-dependency-map --include-evidence-gate-failure-triage"
+        )
     if history is not None and review is None:
         command_mode = " --include-history"
     lines = [
@@ -2205,6 +2374,11 @@ def render_metadata(
         *(
             ["// Source: docs/release/clawperch-v5-release-evidence-gate-dependency-map.json."]
             if evidence_gate_dependency_map is not None
+            else []
+        ),
+        *(
+            ["// Source: docs/release/clawperch-v5-release-evidence-gate-failure-triage.json."]
+            if evidence_gate_failure_triage is not None
             else []
         ),
         *(
@@ -2464,6 +2638,24 @@ def render_metadata(
             if evidence_gate_dependency_map is not None
             else []
         ),
+        *(
+            [
+                "export interface ReleaseReadinessGateFailureTriageItem {",
+                "  id: string;",
+                "  label: string;",
+                "  gateDependencyMapItemId: string;",
+                "  triageOrder: number;",
+                "  failureSymptom: string;",
+                "  firstSafeCheck: string;",
+                "  escalationCue: string;",
+                "  blockedResponse: string;",
+                "  evidenceCommands: string[];",
+                "}",
+                "",
+            ]
+            if evidence_gate_failure_triage is not None
+            else []
+        ),
         "export interface ReleaseReadinessStatus {",
         "  title: string;",
         "  body: string;",
@@ -2619,6 +2811,15 @@ def render_metadata(
             if evidence_gate_dependency_map is not None
             else []
         ),
+        *(
+            [
+                "  gateFailureTriageSchemaVersion: string;",
+                "  gateFailureTriageUpdatedAt: string;",
+                "  gateFailureTriageCountLabel: string;",
+            ]
+            if evidence_gate_failure_triage is not None
+            else []
+        ),
         "  gates: ReleaseReadinessGate[];",
         *(["  historyEntries: ReleaseReadinessHistoryEntry[];"] if history is not None else []),
         *(["  reviewItems: ReleaseReadinessReviewItem[];"] if review is not None else []),
@@ -2666,6 +2867,11 @@ def render_metadata(
         *(
             ["  gateDependencyMapItems: ReleaseReadinessGateDependencyMapItem[];"]
             if evidence_gate_dependency_map is not None
+            else []
+        ),
+        *(
+            ["  gateFailureTriageItems: ReleaseReadinessGateFailureTriageItem[];"]
+            if evidence_gate_failure_triage is not None
             else []
         ),
         "  blockedScopes: string[];",
@@ -2827,6 +3033,15 @@ def render_metadata(
             if evidence_gate_dependency_map is not None
             else []
         ),
+        *(
+            [
+                f"  gateFailureTriageSchemaVersion: {js(str(evidence_gate_failure_triage['schemaVersion']))},",
+                f"  gateFailureTriageUpdatedAt: {js(str(evidence_gate_failure_triage['updatedAt']))},",
+                f"  gateFailureTriageCountLabel: {js(f'失败分诊 {len(gate_failure_triage_items)} 项')},",
+            ]
+            if evidence_gate_failure_triage is not None
+            else []
+        ),
         *render_gate_array(gates),
         *(render_history_array(history_entries) if history is not None else []),
         *(render_review_array(review_items) if review is not None else []),
@@ -2870,6 +3085,11 @@ def render_metadata(
         *(
             render_evidence_gate_dependency_map_array(gate_dependency_items)
             if evidence_gate_dependency_map is not None
+            else []
+        ),
+        *(
+            render_evidence_gate_failure_triage_array(gate_failure_triage_items)
+            if evidence_gate_failure_triage is not None
             else []
         ),
         *render_array("blockedScopes", blocked_scope_labels(index)),
@@ -3249,6 +3469,29 @@ def verify_evidence_gate_dependency_map_metadata(dependency_map: dict[str, Any],
         raise AssertionError(f"Phase 34 generated metadata is missing token(s): {', '.join(missing)}")
 
 
+def verify_evidence_gate_failure_triage_metadata(triage: dict[str, Any], text: str) -> None:
+    triage_count_label = f"失败分诊 {len(triage['items'])} 项"
+    expected_tokens = [
+        "Source: docs/release/clawperch-v5-release-evidence-gate-failure-triage.json",
+        "ReleaseReadinessGateFailureTriageItem",
+        "gateFailureTriageSchemaVersion",
+        "gateFailureTriageUpdatedAt",
+        "gateFailureTriageCountLabel",
+        f"gateFailureTriageSchemaVersion: {js(str(triage['schemaVersion']))}",
+        f"gateFailureTriageUpdatedAt: {js(str(triage['updatedAt']))}",
+        f"gateFailureTriageCountLabel: {js(triage_count_label)}",
+        *[f"id: {js(str(item['id']))}" for item in triage["items"]],
+        *[f"label: {js(str(item['label']))}" for item in triage["items"]],
+        *[
+            f"gateDependencyMapItemId: {js(str(item['gateDependencyMapItemId']))}"
+            for item in triage["items"]
+        ],
+    ]
+    missing = [token for token in expected_tokens if token not in text]
+    if missing:
+        raise AssertionError(f"Phase 35 generated metadata is missing token(s): {', '.join(missing)}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate Settings release-readiness static metadata.")
     parser.add_argument("--check", action="store_true", help="Fail when generated metadata differs from the file.")
@@ -3332,6 +3575,11 @@ def main() -> int:
         action="store_true",
         help="Include the optional Phase 34 release evidence gate dependency map.",
     )
+    parser.add_argument(
+        "--include-evidence-gate-failure-triage",
+        action="store_true",
+        help="Include the optional Phase 35 release evidence gate failure triage guide.",
+    )
     args = parser.parse_args()
     if args.include_review and not args.include_history:
         raise SystemExit("--include-review requires --include-history")
@@ -3413,6 +3661,15 @@ def main() -> int:
             "--include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist "
             "--include-evidence-review-sequence --include-evidence-escalation-matrix "
             "--include-evidence-drill-script"
+        )
+    if args.include_evidence_gate_failure_triage and not args.include_evidence_gate_dependency_map:
+        raise SystemExit(
+            "--include-evidence-gate-failure-triage requires --include-history --include-review "
+            "--include-boundary --include-handoff --include-risk --include-decision "
+            "--include-runbook --include-troubleshooting --include-glossary "
+            "--include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist "
+            "--include-evidence-review-sequence --include-evidence-escalation-matrix "
+            "--include-evidence-drill-script --include-evidence-gate-dependency-map"
         )
 
     index = read_index()
@@ -3543,6 +3800,11 @@ def main() -> int:
         if args.include_evidence_gate_dependency_map and evidence_drill_script is not None
         else None
     )
+    evidence_gate_failure_triage = (
+        read_evidence_gate_failure_triage(index, evidence_gate_dependency_map)
+        if args.include_evidence_gate_failure_triage and evidence_gate_dependency_map is not None
+        else None
+    )
     rendered = render_metadata(
         index,
         history,
@@ -3561,6 +3823,7 @@ def main() -> int:
         evidence_escalation_matrix,
         evidence_drill_script,
         evidence_gate_dependency_map,
+        evidence_gate_failure_triage,
     )
     if args.check:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.is_file() else ""
@@ -3823,6 +4086,35 @@ def main() -> int:
                 "Phase 33 drill script is synchronized."
             )
             return 0
+        if evidence_gate_failure_triage is None and evidence_gate_dependency_map is not None:
+            verify_base_metadata(index, current)
+            verify_history_metadata(history, current)
+            verify_review_metadata(review, current)
+            verify_boundary_metadata(boundary, current)
+            verify_handoff_metadata(handoff, current)
+            verify_risk_metadata(risk, current)
+            verify_decision_metadata(decision, current)
+            verify_runbook_metadata(runbook, current)
+            verify_troubleshooting_metadata(troubleshooting, current)
+            verify_glossary_metadata(glossary, current)
+            verify_evidence_catalog_metadata(evidence_catalog, current)
+            verify_coverage_matrix_metadata(coverage_matrix, current)
+            verify_acceptance_checklist_metadata(acceptance_checklist, current)
+            verify_evidence_review_sequence_metadata(evidence_review_sequence, current)
+            verify_evidence_escalation_matrix_metadata(evidence_escalation_matrix, current)
+            verify_evidence_drill_script_metadata(evidence_drill_script, current)
+            verify_evidence_gate_dependency_map_metadata(evidence_gate_dependency_map, current)
+            print(
+                "Phase 18 release-readiness metadata with Phase 19 history, "
+                "Phase 20 review, Phase 21 boundary matrix, Phase 22 handoff packet, "
+                "Phase 23 risk register, Phase 24 decision summary, and "
+                "Phase 25 operator runbook, Phase 26 troubleshooting index, and "
+                "Phase 27 glossary, Phase 28 evidence catalog, and "
+                "Phase 29 coverage matrix, Phase 30 acceptance checklist, "
+                "Phase 31 review sequence, Phase 32 escalation matrix, "
+                "Phase 33 drill script, and Phase 34 gate dependency map is synchronized."
+            )
+            return 0
         if current != rendered:
             raise SystemExit(
                 "releaseReadiness.ts is out of sync; run the Phase 18 metadata generator "
@@ -3832,7 +4124,7 @@ def main() -> int:
                 "--include-evidence-catalog --include-coverage-matrix "
                 "--include-acceptance-checklist --include-evidence-review-sequence "
                 "--include-evidence-escalation-matrix --include-evidence-drill-script "
-                "--include-evidence-gate-dependency-map."
+                "--include-evidence-gate-dependency-map --include-evidence-gate-failure-triage."
             )
         verify_decision_metadata(decision, current)
         verify_runbook_metadata(runbook, current)
@@ -3845,6 +4137,7 @@ def main() -> int:
         verify_evidence_escalation_matrix_metadata(evidence_escalation_matrix, current)
         verify_evidence_drill_script_metadata(evidence_drill_script, current)
         verify_evidence_gate_dependency_map_metadata(evidence_gate_dependency_map, current)
+        verify_evidence_gate_failure_triage_metadata(evidence_gate_failure_triage, current)
         print(
             "Phase 18 release-readiness metadata with Phase 19 history, "
             "Phase 20 review, Phase 21 boundary matrix, Phase 22 handoff packet, "
@@ -3853,7 +4146,8 @@ def main() -> int:
             "Phase 27 glossary, Phase 28 evidence catalog, and "
             "Phase 29 coverage matrix, Phase 30 acceptance checklist, "
             "Phase 31 review sequence, Phase 32 escalation matrix, "
-            "Phase 33 drill script, and Phase 34 gate dependency map is synchronized."
+            "Phase 33 drill script, Phase 34 gate dependency map, and "
+            "Phase 35 gate failure triage is synchronized."
         )
         return 0
 

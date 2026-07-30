@@ -702,6 +702,26 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
               ))}
             </ul>
           </section>
+          <section aria-label="发布就绪证据门禁失败分诊">
+            <h4>发布证据门禁失败分诊</h4>
+            <p>{releaseReadiness.gateFailureTriageCountLabel}</p>
+            <ul className="settings-panel__readiness-list">
+              {releaseReadiness.gateFailureTriageItems.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.label}</strong>
+                  <span>{`顺序 ${item.triageOrder}`}</span>
+                  <span>{`依赖 ${item.gateDependencyMapItemId}`}</span>
+                  <span>{item.failureSymptom}</span>
+                  <span>{item.firstSafeCheck}</span>
+                  <span>{item.escalationCue}</span>
+                  <span>{item.blockedResponse}</span>
+                  {item.evidenceCommands.map((command) => (
+                    <code key={command}>{command}</code>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </section>
       <section className="settings-panel__sources" aria-label={copy.settings.sourcesTitle}>

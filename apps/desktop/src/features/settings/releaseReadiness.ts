@@ -16,7 +16,8 @@
 // Source: docs/release/clawperch-v5-release-evidence-escalation-matrix.json.
 // Source: docs/release/clawperch-v5-release-evidence-drill-script.json.
 // Source: docs/release/clawperch-v5-release-evidence-gate-dependency-map.json.
-// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist --include-evidence-review-sequence --include-evidence-escalation-matrix --include-evidence-drill-script --include-evidence-gate-dependency-map`.
+// Source: docs/release/clawperch-v5-release-evidence-gate-failure-triage.json.
+// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist --include-evidence-review-sequence --include-evidence-escalation-matrix --include-evidence-drill-script --include-evidence-gate-dependency-map --include-evidence-gate-failure-triage`.
 
 export interface ReleaseReadinessGate {
   phase: number;
@@ -167,6 +168,18 @@ export interface ReleaseReadinessGateDependencyMapItem {
   isolationBoundary: string;
 }
 
+export interface ReleaseReadinessGateFailureTriageItem {
+  id: string;
+  label: string;
+  gateDependencyMapItemId: string;
+  triageOrder: number;
+  failureSymptom: string;
+  firstSafeCheck: string;
+  escalationCue: string;
+  blockedResponse: string;
+  evidenceCommands: string[];
+}
+
 export interface ReleaseReadinessStatus {
   title: string;
   body: string;
@@ -226,6 +239,9 @@ export interface ReleaseReadinessStatus {
   gateDependencyMapSchemaVersion: string;
   gateDependencyMapUpdatedAt: string;
   gateDependencyMapCountLabel: string;
+  gateFailureTriageSchemaVersion: string;
+  gateFailureTriageUpdatedAt: string;
+  gateFailureTriageCountLabel: string;
   gates: ReleaseReadinessGate[];
   historyEntries: ReleaseReadinessHistoryEntry[];
   reviewItems: ReleaseReadinessReviewItem[];
@@ -243,6 +259,7 @@ export interface ReleaseReadinessStatus {
   escalationMatrixItems: ReleaseReadinessEscalationMatrixItem[];
   drillScriptItems: ReleaseReadinessDrillScriptItem[];
   gateDependencyMapItems: ReleaseReadinessGateDependencyMapItem[];
+  gateFailureTriageItems: ReleaseReadinessGateFailureTriageItem[];
   blockedScopes: string[];
   redactionFlags: string[];
 }
@@ -306,6 +323,9 @@ export const releaseReadiness: ReleaseReadinessStatus = {
   gateDependencyMapSchemaVersion: "clawperch.release-evidence-gate-dependency-map.v1",
   gateDependencyMapUpdatedAt: "2026-07-30",
   gateDependencyMapCountLabel: "门禁依赖 6 项",
+  gateFailureTriageSchemaVersion: "clawperch.release-evidence-gate-failure-triage.v1",
+  gateFailureTriageUpdatedAt: "2026-07-30",
+  gateFailureTriageCountLabel: "失败分诊 6 项",
   gates: [
     {
       phase: 16,
@@ -1352,6 +1372,99 @@ export const releaseReadiness: ReleaseReadinessStatus = {
       ],
       dependencyCheck: "Confirm handoff drill evidence is protected by startup and freshness gates.",
       isolationBoundary: "Settings shows restart guidance labels only and does not store dependency state, review state, or drill progress.",
+    },
+  ],
+  gateFailureTriageItems: [
+    {
+      id: "runtime-gate-triage",
+      label: "Runtime gate triage",
+      gateDependencyMapItemId: "runtime-gate-dependency",
+      triageOrder: 1,
+      failureSymptom: "Runtime evidence gate dependency reports static metadata drift.",
+      firstSafeCheck: "Compare the Phase 34 dependency row and Phase 8 gate label without reading runtime payloads.",
+      escalationCue: "Escalate with the dependency row id and sanitized gate label only.",
+      blockedResponse: "Do not run runtime providers, read raw payloads, or store gate output.",
+      evidenceCommands: [
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+        "pnpm verify:phase8-release-gate",
+      ],
+    },
+    {
+      id: "scanner-gate-triage",
+      label: "Scanner gate triage",
+      gateDependencyMapItemId: "scanner-gate-dependency",
+      triageOrder: 2,
+      failureSymptom: "Scanner evidence gate dependency reports allowlist or redaction drift.",
+      firstSafeCheck: "Compare the Phase 34 scanner row with Phase 8 and sensitive-marker gate labels only.",
+      escalationCue: "Escalate with the scanner dependency row id and sanitized command labels.",
+      blockedResponse: "Do not open local roots, broaden scanner access, or retain scanner file contents.",
+      evidenceCommands: [
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+        "pnpm verify:phase8-release-gate",
+        "pnpm verify:sensitive",
+      ],
+    },
+    {
+      id: "command-gate-triage",
+      label: "Command gate triage",
+      gateDependencyMapItemId: "command-gate-dependency",
+      triageOrder: 3,
+      failureSymptom: "Command evidence gate dependency reports dangerous-command boundary drift.",
+      firstSafeCheck: "Compare the Phase 34 command row with the Phase 16 safety index gate label.",
+      escalationCue: "Escalate with the command dependency row id and blocked command-boundary label.",
+      blockedResponse: "Do not build shell strings, execute commands, or retain raw command output.",
+      evidenceCommands: [
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+        "pnpm verify:phase16-safety-index-gate",
+      ],
+    },
+    {
+      id: "privacy-gate-triage",
+      label: "Privacy gate triage",
+      gateDependencyMapItemId: "privacy-gate-dependency",
+      triageOrder: 4,
+      failureSymptom: "Privacy evidence gate dependency reports sensitive-marker or redaction drift.",
+      firstSafeCheck: "Compare the Phase 34 privacy row with sensitive-marker and escalation gate labels.",
+      escalationCue: "Escalate with the privacy dependency row id and sanitized redaction label.",
+      blockedResponse: "Do not retain raw payloads, paths, prompts, logs, adapter output, or scanner contents.",
+      evidenceCommands: [
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+        "pnpm verify:sensitive",
+      ],
+    },
+    {
+      id: "artifact-gate-triage",
+      label: "Artifact gate triage",
+      gateDependencyMapItemId: "artifact-gate-dependency",
+      triageOrder: 5,
+      failureSymptom: "Artifact evidence gate dependency reports release handoff artifact drift.",
+      firstSafeCheck: "Compare the Phase 34 artifact row with the Phase 22 handoff packet gate label.",
+      escalationCue: "Escalate with the artifact dependency row id and static handoff label.",
+      blockedResponse: "Do not export files, create archives, upload artifacts, open links, or open local files.",
+      evidenceCommands: [
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+        "pnpm verify:phase22-release-handoff-packet-gate",
+      ],
+    },
+    {
+      id: "handoff-gate-triage",
+      label: "Handoff gate triage",
+      gateDependencyMapItemId: "handoff-gate-dependency",
+      triageOrder: 6,
+      failureSymptom: "Handoff evidence gate dependency reports startup or freshness drift.",
+      firstSafeCheck: "Compare the Phase 34 handoff row with the Phase 15 handoff freshness gate label.",
+      escalationCue: "Escalate with the handoff dependency row id and next-startup label only.",
+      blockedResponse: "Do not store review state, drill progress, dependency state, or failure state.",
+      evidenceCommands: [
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+        "pnpm verify:phase15-safety-handoff-gate",
+      ],
     },
   ],
   blockedScopes: [

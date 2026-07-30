@@ -41,7 +41,8 @@
     "verify:phase31-release-evidence-review-sequence-gate": "python3 scripts/verify_phase31_release_evidence_review_sequence.py",
     "verify:phase32-release-evidence-escalation-matrix-gate": "python3 scripts/verify_phase32_release_evidence_escalation_matrix.py",
     "verify:phase33-release-evidence-drill-script-gate": "python3 scripts/verify_phase33_release_evidence_drill_script.py",
-    "verify:phase34-release-evidence-gate-dependency-map-gate": "python3 scripts/verify_phase34_release_evidence_gate_dependency_map.py"
+    "verify:phase34-release-evidence-gate-dependency-map-gate": "python3 scripts/verify_phase34_release_evidence_gate_dependency_map.py",
+    "verify:phase35-release-evidence-gate-failure-triage-gate": "python3 scripts/verify_phase35_release_evidence_gate_failure_triage.py"
   },
   "devDependencies": {}
 }
