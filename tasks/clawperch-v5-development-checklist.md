@@ -97,6 +97,7 @@ Current branch state:
 - Phase 33 Release Evidence Drill Script is complete at `cfa990b feat: 添加 Phase 33 发布证据演练脚本`; planning/Red checkpoint is `eff523e docs: 规划 Phase 33 发布证据演练脚本`. Scope: sanitized checked-in release evidence drill script metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress behavior changes.
 - Phase 34 Release Evidence Gate Dependency Map is complete at `db86457 feat: 添加 Phase 34 发布证据门禁依赖图`; planning/Red checkpoint is `1e23727 docs: 规划 Phase 34 发布证据门禁依赖图`; planning status checkpoint is `612248f docs: 记录 Phase 34 规划状态`. Scope: sanitized checked-in release evidence gate dependency metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress/dependency-state behavior changes.
 - Phase 35 Release Evidence Gate Failure Triage is complete at `52571af feat: 添加 Phase 35 发布证据门禁失败分诊`; planning/Red checkpoint is `cd1da4c docs: 规划 Phase 35 发布证据门禁失败分诊`. Scope: sanitized checked-in release evidence gate failure triage metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress/dependency-state/failure-state behavior changes.
+- Phase 36 Release Evidence Gate Reviewer FAQ planning/Red is complete pending checkpoint commit. Scope: sanitized checked-in release evidence gate reviewer FAQ metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state behavior changes.
 
 Completed:
 
@@ -176,7 +177,7 @@ Not completed:
 
 Recommended next action:
 
-- Phase 35 is complete. The next post-MVP slice must start with a fresh ADR/spec/implementation plan plus Red tests, and must not expand runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress/dependency-state/failure-state capability from the static release metadata chain.
+- Finish the Phase 36 planning/Red checkpoint, then implement only the static release evidence gate reviewer FAQ slice. Do not expand runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state capability from the static release metadata chain.
 - Do not enable logs ingestion, local-guarded mutation, dangerous commands, broad scanner access, new retention behavior, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local file-open behavior, review-state persistence, drill-progress persistence, dependency-state persistence, failure-state persistence, or raw provider payload persistence without a future planning checkpoint.
 
 Restart prompt:
@@ -2101,6 +2102,41 @@ Phase 33 exit criteria:
   - Evidence: Phase 33 package gate passed and invoked `pnpm verify:phase32-release-evidence-escalation-matrix-gate`.
 - [x] Phase 33 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, drill-progress persistence, or any runtime capability.
   - Evidence: Phase 33 artifacts are static metadata, generated Settings metadata, inert UI rendering, docs, tests, and verifier/package-gate code only.
+
+## Phase 36: Release Evidence Gate Reviewer FAQ
+
+Goal: add a static reviewer FAQ for existing Phase 35 triage rows.
+
+Dependencies:
+
+- ADR 0033
+- Phase 36 design spec
+- Phase 36 implementation plan
+- Phase 35 gate failure triage metadata and verifier
+
+Checklist:
+
+- [x] Confirm startup state.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `97a2fc2 docs: 记录 Phase 35 发布证据门禁失败分诊状态`.
+- [x] Create ADR 0033, Phase 36 spec, and Phase 36 implementation plan.
+  - Evidence: `docs/architecture/adr-0033-release-evidence-gate-reviewer-faq.md`, `docs/superpowers/specs/2026-07-31-clawperch-v5-release-evidence-gate-reviewer-faq-design.md`, and `docs/superpowers/plans/2026-07-31-clawperch-v5-phase36-release-evidence-gate-reviewer-faq.md`.
+- [x] Add Phase 36 Red tests before implementation.
+  - Evidence: `apps/desktop/src/features/settings/releaseReadiness.test.ts`, `apps/desktop/src/features/settings/SettingsPanel.test.tsx`, and `scripts/tests/test_phase36_release_evidence_gate_reviewer_faq.py`.
+- [x] Run Phase 36 Red tests and record expected failure.
+  - Red evidence: focused frontend tests failed for missing `gateReviewerFaqSchemaVersion` / `发布证据门禁评审 FAQ`; pytest failed because the Phase 36 verifier did not exist.
+- [ ] Commit the Phase 36 planning/Red checkpoint.
+- [ ] Implement static FAQ JSON, generator extension, generated metadata, inert Settings rendering, verifier, package gate, and README docs.
+- [ ] Run Phase 36 Green verification and final gate chain.
+- [ ] Commit Phase 36 implementation and status handoff.
+
+Phase 36 exit criteria:
+
+- [x] Red tests failed first for missing FAQ metadata/UI/verifier.
+  - Evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` and `python3 -m pytest scripts/tests/test_phase36_release_evidence_gate_reviewer_faq.py -q` failed for the expected missing implementation reasons.
+- [ ] FAQ metadata is sanitized checked-in JSON only.
+- [ ] Settings renders `发布证据门禁评审 FAQ` as text only.
+- [ ] Phase 36 gate passes and calls upstream Phase 35.
+- [ ] No runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state capability is added.
 
 ## Phase 35: Release Evidence Gate Failure Triage
 

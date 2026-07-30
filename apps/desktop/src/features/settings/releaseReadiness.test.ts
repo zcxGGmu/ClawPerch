@@ -624,4 +624,40 @@ describe("releaseReadiness generated metadata", () => {
       }),
     );
   });
+
+  it("records sanitized release evidence gate reviewer FAQ provenance", () => {
+    expect(releaseReadiness.gateReviewerFaqSchemaVersion).toBe(
+      "clawperch.release-evidence-gate-reviewer-faq.v1",
+    );
+    expect(releaseReadiness.gateReviewerFaqCountLabel).toBe("评审 FAQ 6 项");
+    expect(releaseReadiness.gateReviewerFaqItems.map((item) => item.id)).toEqual([
+      "runtime-gate-reviewer-faq",
+      "scanner-gate-reviewer-faq",
+      "command-gate-reviewer-faq",
+      "privacy-gate-reviewer-faq",
+      "artifact-gate-reviewer-faq",
+      "handoff-gate-reviewer-faq",
+    ]);
+    expect(releaseReadiness.gateReviewerFaqItems[0]).toEqual(
+      expect.objectContaining({
+        label: "Runtime gate reviewer FAQ",
+        gateFailureTriageItemId: "runtime-gate-triage",
+        faqOrder: 1,
+      }),
+    );
+    expect(
+      releaseReadiness.gateReviewerFaqItems[
+        releaseReadiness.gateReviewerFaqItems.length - 1
+      ],
+    ).toEqual(
+      expect.objectContaining({
+        label: "Handoff gate reviewer FAQ",
+        evidenceCommands: [
+          "pnpm verify:phase36-release-evidence-gate-reviewer-faq-gate",
+          "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+          "pnpm verify:phase15-safety-handoff-gate",
+        ],
+      }),
+    );
+  });
 });

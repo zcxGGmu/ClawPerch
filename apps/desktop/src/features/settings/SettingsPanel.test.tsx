@@ -363,6 +363,10 @@ describe("SettingsPanel", () => {
     expect(screen.getByText("失败分诊 6 项")).toBeInTheDocument();
     expect(screen.getByText("Runtime gate triage")).toBeInTheDocument();
     expect(screen.getByText("Privacy gate triage")).toBeInTheDocument();
+    expect(screen.getByText("发布证据门禁评审 FAQ")).toBeInTheDocument();
+    expect(screen.getByText("评审 FAQ 6 项")).toBeInTheDocument();
+    expect(screen.getByText("Runtime gate reviewer FAQ")).toBeInTheDocument();
+    expect(screen.getByText("Privacy gate reviewer FAQ")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行安全门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行历史门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行核对门禁" })).not.toBeInTheDocument();
@@ -400,5 +404,8 @@ describe("SettingsPanel", () => {
     expect(screen.queryByRole("button", { name: "导出失败分诊" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行失败分诊门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "记录失败状态" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "导出评审 FAQ" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "运行评审 FAQ 门禁" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "记录 FAQ 状态" })).not.toBeInTheDocument();
   });
 });
