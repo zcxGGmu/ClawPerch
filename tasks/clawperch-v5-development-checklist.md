@@ -96,6 +96,7 @@ Current branch state:
 - Phase 32 Release Evidence Escalation Matrix is complete at `37d9497 feat: 添加 Phase 32 发布证据升级矩阵`; planning/Red checkpoint is `33bdeb5 docs: 规划 Phase 32 发布证据升级矩阵`. Scope: sanitized checked-in release evidence escalation metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
 - Phase 33 Release Evidence Drill Script is complete at `cfa990b feat: 添加 Phase 33 发布证据演练脚本`; planning/Red checkpoint is `eff523e docs: 规划 Phase 33 发布证据演练脚本`. Scope: sanitized checked-in release evidence drill script metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress behavior changes.
 - Phase 34 Release Evidence Gate Dependency Map is complete at `db86457 feat: 添加 Phase 34 发布证据门禁依赖图`; planning/Red checkpoint is `1e23727 docs: 规划 Phase 34 发布证据门禁依赖图`; planning status checkpoint is `612248f docs: 记录 Phase 34 规划状态`. Scope: sanitized checked-in release evidence gate dependency metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress/dependency-state behavior changes.
+- Phase 35 Release Evidence Gate Failure Triage planning/Red is in progress. Scope: sanitized checked-in release evidence gate failure triage metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress/dependency-state/failure-state behavior changes.
 
 Completed:
 
@@ -175,8 +176,8 @@ Not completed:
 
 Recommended next action:
 
-- Phase 0 through Phase 34 are complete. Choose the next low-risk post-MVP slice only after a fresh ADR/spec/implementation plan and Red tests; do not expand runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress/dependency-state capability from the Phase 34 static dependency map slice.
-- Do not enable logs ingestion, local-guarded mutation, dangerous commands, broad scanner access, new retention behavior, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local file-open behavior, review-state persistence, drill-progress persistence, dependency-state persistence, or raw provider payload persistence without a future planning checkpoint.
+- Complete the Phase 35 planning/Red checkpoint, then implement only after the Red failures are recorded and committed. Do not expand runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress/dependency-state/failure-state capability from the Phase 35 static triage slice.
+- Do not enable logs ingestion, local-guarded mutation, dangerous commands, broad scanner access, new retention behavior, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local file-open behavior, review-state persistence, drill-progress persistence, dependency-state persistence, failure-state persistence, or raw provider payload persistence without a future planning checkpoint.
 
 Restart prompt:
 
@@ -2100,6 +2101,44 @@ Phase 33 exit criteria:
   - Evidence: Phase 33 package gate passed and invoked `pnpm verify:phase32-release-evidence-escalation-matrix-gate`.
 - [x] Phase 33 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, drill-progress persistence, or any runtime capability.
   - Evidence: Phase 33 artifacts are static metadata, generated Settings metadata, inert UI rendering, docs, tests, and verifier/package-gate code only.
+
+## Phase 35: Release Evidence Gate Failure Triage
+
+Goal: add a sanitized static release evidence gate failure triage guide so release reviewers can inspect safe symptoms, first checks, escalation cues, and blocked responses for each Phase 34 dependency row without enabling new runtime, source, command, scanner, retention, export, archive, external-link, local-file-open, review-state, drill-progress, dependency-state, failure-state, or persistence behavior.
+
+Dependencies:
+
+- Phase 34 Release Evidence Gate Dependency Map complete.
+
+Checklist:
+
+- [x] Select Phase 35 scope after Phase 34 completion.
+  - Evidence: selected a static release evidence gate failure triage guide because Phase 34 defines dependency rows, but reviewers still need safe failure response labels that do not run gates, store output, or persist state.
+- [x] Create ADR 0032 for release evidence gate failure triage.
+  - Evidence: `docs/architecture/adr-0032-release-evidence-gate-failure-triage.md`.
+- [x] Create the Phase 35 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-30-clawperch-v5-release-evidence-gate-failure-triage-design.md`.
+- [x] Create the Phase 35 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-30-clawperch-v5-phase35-release-evidence-gate-failure-triage.md`.
+- [x] Start Phase 35 with Red frontend and pytest checks before implementation.
+  - Evidence: `releaseReadiness.test.ts`, `SettingsPanel.test.tsx`, and `scripts/tests/test_phase35_release_evidence_gate_failure_triage.py` now expect future failure triage metadata, UI, and verifier.
+- [x] Run Phase 35 Red tests and record expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.gateFailureTriageSchemaVersion` was `undefined` and Settings did not render `发布证据门禁失败分诊`; `python3 -m pytest scripts/tests/test_phase35_release_evidence_gate_failure_triage.py -q` failed because `scripts/verify_phase35_release_evidence_gate_failure_triage.py` does not exist.
+- [ ] Commit the Phase 35 planning and Red-test checkpoint.
+- [ ] Implement triage JSON, generator extension, generated metadata, Settings triage UI, focused verifier, root package script, README documentation, and handoff doc checks.
+- [ ] Run Phase 35 Green verification.
+- [ ] Run final Phase 35/34/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+- [ ] Commit Phase 35 implementation checkpoint.
+
+Phase 35 exit criteria:
+
+- [ ] ADR 0032, Phase 35 spec, and Phase 35 plan exist and contain no placeholders.
+- [x] Red tests fail for the expected missing triage metadata/UI/verifier reasons before implementation.
+  - Evidence: focused frontend Red tests failed for missing `gateFailureTriageSchemaVersion` / `发布证据门禁失败分诊`; pytest failed because the Phase 35 verifier did not exist.
+- [ ] `docs/release/clawperch-v5-release-evidence-gate-failure-triage.json` contains sanitized triage rows only.
+- [ ] Generated Settings metadata and Settings UI render `发布证据门禁失败分诊` as read-only text.
+- [ ] `pnpm verify:phase35-release-evidence-gate-failure-triage-gate` passes and calls the upstream Phase 34 gate.
+- [ ] Phase 35 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, drill-progress persistence, dependency-state persistence, failure-state persistence, or any runtime capability.
 
 ## Phase 34: Release Evidence Gate Dependency Map
 

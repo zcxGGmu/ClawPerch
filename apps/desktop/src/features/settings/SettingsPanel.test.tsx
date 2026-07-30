@@ -359,6 +359,10 @@ describe("SettingsPanel", () => {
     expect(screen.getByText("门禁依赖 6 项")).toBeInTheDocument();
     expect(screen.getByText("Runtime gate dependency")).toBeInTheDocument();
     expect(screen.getByText("Privacy gate dependency")).toBeInTheDocument();
+    expect(screen.getByText("发布证据门禁失败分诊")).toBeInTheDocument();
+    expect(screen.getByText("失败分诊 6 项")).toBeInTheDocument();
+    expect(screen.getByText("Runtime gate triage")).toBeInTheDocument();
+    expect(screen.getByText("Privacy gate triage")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行安全门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行历史门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行核对门禁" })).not.toBeInTheDocument();
@@ -393,5 +397,8 @@ describe("SettingsPanel", () => {
     expect(screen.queryByRole("button", { name: "导出依赖图" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "运行依赖门禁" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "记录依赖状态" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "导出失败分诊" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "运行失败分诊门禁" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "记录失败状态" })).not.toBeInTheDocument();
   });
 });

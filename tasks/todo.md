@@ -6,6 +6,35 @@
 - [x] Complete Phase 32 release evidence escalation matrix.
 - [x] Complete Phase 33 release evidence drill script.
 - [x] Complete Phase 34 release evidence gate dependency map.
+- [ ] Complete Phase 35 release evidence gate failure triage.
+
+## Phase 35 Release Evidence Gate Failure Triage Checkpoint
+
+Status: planning/Red in progress. Scope: add sanitized static release evidence gate failure triage metadata and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress/dependency-state/failure-state behavior changes.
+
+- [x] Confirm startup git status, current branch, and latest status commit.
+  - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `a9fdaf6 docs: 记录 Phase 34 发布证据门禁依赖图状态`.
+- [x] Review project lessons, todo, V5 checklist, next-startup prompt, requested Phase 8-34 specs/plans, ADR 0001-0031, Phase 34 generated metadata, SettingsPanel, generator, verifier, README gate docs, and workflow boundaries.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative.
+- [x] Choose the next low-risk post-MVP slice.
+  - Evidence: selected Phase 35 Release Evidence Gate Failure Triage because it maps existing Phase 34 dependency rows to sanitized failure symptoms, first safe checks, escalation cues, and blocked responses without expanding runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state/drill-progress/dependency-state/failure-state capability.
+- [x] Write ADR 0032.
+  - Evidence: `docs/architecture/adr-0032-release-evidence-gate-failure-triage.md`.
+- [x] Write Phase 35 design spec.
+  - Evidence: `docs/superpowers/specs/2026-07-30-clawperch-v5-release-evidence-gate-failure-triage-design.md`.
+- [x] Write Phase 35 implementation plan.
+  - Evidence: `docs/superpowers/plans/2026-07-30-clawperch-v5-phase35-release-evidence-gate-failure-triage.md`.
+- [x] Add Phase 35 Red tests before implementation.
+  - Evidence: `releaseReadiness.test.ts` expects generated gate failure triage fields; `SettingsPanel.test.tsx` expects the `发布证据门禁失败分诊` section; `scripts/tests/test_phase35_release_evidence_gate_failure_triage.py` runs the future Phase 35 verifier.
+- [x] Run Phase 35 Red tests and record expected failure.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.gateFailureTriageSchemaVersion` was `undefined` and Settings did not render `发布证据门禁失败分诊`; `python3 -m pytest scripts/tests/test_phase35_release_evidence_gate_failure_triage.py -q` failed because `scripts/verify_phase35_release_evidence_gate_failure_triage.py` does not exist.
+- [ ] Commit the Phase 35 planning and Red-test checkpoint.
+- [ ] Implement triage metadata, generator extension, Settings UI, verifier, README docs, and package gate.
+- [ ] Run Phase 35 Green verification.
+- [ ] Run final Phase 35 verification chain.
+- [ ] Commit Phase 35 implementation checkpoint and status handoff.
+
+Review: Phase 35 is currently planning/Red only. The Red failures prove the new tests are active and fail for the intended missing generated metadata/UI/verifier reasons. It must remain static release metadata and read-only Settings UI only. It must keep fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and must not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, drill-progress persistence, dependency-state persistence, failure-state persistence, or any runtime capability.
 
 ## Phase 34 Release Evidence Gate Dependency Map Checkpoint
 

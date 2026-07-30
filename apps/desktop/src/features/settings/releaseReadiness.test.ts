@@ -588,4 +588,40 @@ describe("releaseReadiness generated metadata", () => {
       }),
     );
   });
+
+  it("records sanitized release evidence gate failure triage provenance", () => {
+    expect(releaseReadiness.gateFailureTriageSchemaVersion).toBe(
+      "clawperch.release-evidence-gate-failure-triage.v1",
+    );
+    expect(releaseReadiness.gateFailureTriageCountLabel).toBe("失败分诊 6 项");
+    expect(releaseReadiness.gateFailureTriageItems.map((item) => item.id)).toEqual([
+      "runtime-gate-triage",
+      "scanner-gate-triage",
+      "command-gate-triage",
+      "privacy-gate-triage",
+      "artifact-gate-triage",
+      "handoff-gate-triage",
+    ]);
+    expect(releaseReadiness.gateFailureTriageItems[0]).toEqual(
+      expect.objectContaining({
+        label: "Runtime gate triage",
+        gateDependencyMapItemId: "runtime-gate-dependency",
+        triageOrder: 1,
+      }),
+    );
+    expect(
+      releaseReadiness.gateFailureTriageItems[
+        releaseReadiness.gateFailureTriageItems.length - 1
+      ],
+    ).toEqual(
+      expect.objectContaining({
+        label: "Handoff gate triage",
+        evidenceCommands: [
+          "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+          "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+          "pnpm verify:phase15-safety-handoff-gate",
+        ],
+      }),
+    );
+  });
 });
