@@ -722,6 +722,26 @@ export function SettingsPanel({ service, sourceConfigService, diagnosticsService
               ))}
             </ul>
           </section>
+          <section aria-label="发布就绪证据门禁评审 FAQ">
+            <h4>发布证据门禁评审 FAQ</h4>
+            <p>{releaseReadiness.gateReviewerFaqCountLabel}</p>
+            <ul className="settings-panel__readiness-list">
+              {releaseReadiness.gateReviewerFaqItems.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.label}</strong>
+                  <span>{`顺序 ${item.faqOrder}`}</span>
+                  <span>{`分诊 ${item.gateFailureTriageItemId}`}</span>
+                  <span>{item.reviewerQuestion}</span>
+                  <span>{item.reviewerAnswer}</span>
+                  <span>{item.safeEvidenceCue}</span>
+                  <span>{item.blockedAction}</span>
+                  {item.evidenceCommands.map((command) => (
+                    <code key={command}>{command}</code>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </section>
       <section className="settings-panel__sources" aria-label={copy.settings.sourcesTitle}>

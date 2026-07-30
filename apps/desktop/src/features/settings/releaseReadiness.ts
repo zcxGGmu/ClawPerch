@@ -17,7 +17,8 @@
 // Source: docs/release/clawperch-v5-release-evidence-drill-script.json.
 // Source: docs/release/clawperch-v5-release-evidence-gate-dependency-map.json.
 // Source: docs/release/clawperch-v5-release-evidence-gate-failure-triage.json.
-// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist --include-evidence-review-sequence --include-evidence-escalation-matrix --include-evidence-drill-script --include-evidence-gate-dependency-map --include-evidence-gate-failure-triage`.
+// Source: docs/release/clawperch-v5-release-evidence-gate-reviewer-faq.json.
+// Do not edit by hand; run `python3 scripts/generate_phase18_release_readiness_metadata.py --include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist --include-evidence-review-sequence --include-evidence-escalation-matrix --include-evidence-drill-script --include-evidence-gate-dependency-map --include-evidence-gate-failure-triage --include-evidence-gate-reviewer-faq`.
 
 export interface ReleaseReadinessGate {
   phase: number;
@@ -180,6 +181,18 @@ export interface ReleaseReadinessGateFailureTriageItem {
   evidenceCommands: string[];
 }
 
+export interface ReleaseReadinessGateReviewerFaqItem {
+  id: string;
+  label: string;
+  gateFailureTriageItemId: string;
+  faqOrder: number;
+  reviewerQuestion: string;
+  reviewerAnswer: string;
+  safeEvidenceCue: string;
+  blockedAction: string;
+  evidenceCommands: string[];
+}
+
 export interface ReleaseReadinessStatus {
   title: string;
   body: string;
@@ -242,6 +255,9 @@ export interface ReleaseReadinessStatus {
   gateFailureTriageSchemaVersion: string;
   gateFailureTriageUpdatedAt: string;
   gateFailureTriageCountLabel: string;
+  gateReviewerFaqSchemaVersion: string;
+  gateReviewerFaqUpdatedAt: string;
+  gateReviewerFaqCountLabel: string;
   gates: ReleaseReadinessGate[];
   historyEntries: ReleaseReadinessHistoryEntry[];
   reviewItems: ReleaseReadinessReviewItem[];
@@ -260,6 +276,7 @@ export interface ReleaseReadinessStatus {
   drillScriptItems: ReleaseReadinessDrillScriptItem[];
   gateDependencyMapItems: ReleaseReadinessGateDependencyMapItem[];
   gateFailureTriageItems: ReleaseReadinessGateFailureTriageItem[];
+  gateReviewerFaqItems: ReleaseReadinessGateReviewerFaqItem[];
   blockedScopes: string[];
   redactionFlags: string[];
 }
@@ -326,6 +343,9 @@ export const releaseReadiness: ReleaseReadinessStatus = {
   gateFailureTriageSchemaVersion: "clawperch.release-evidence-gate-failure-triage.v1",
   gateFailureTriageUpdatedAt: "2026-07-30",
   gateFailureTriageCountLabel: "失败分诊 6 项",
+  gateReviewerFaqSchemaVersion: "clawperch.release-evidence-gate-reviewer-faq.v1",
+  gateReviewerFaqUpdatedAt: "2026-07-31",
+  gateReviewerFaqCountLabel: "评审 FAQ 6 项",
   gates: [
     {
       phase: 16,
@@ -1463,6 +1483,99 @@ export const releaseReadiness: ReleaseReadinessStatus = {
       evidenceCommands: [
         "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
         "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+        "pnpm verify:phase15-safety-handoff-gate",
+      ],
+    },
+  ],
+  gateReviewerFaqItems: [
+    {
+      id: "runtime-gate-reviewer-faq",
+      label: "Runtime gate reviewer FAQ",
+      gateFailureTriageItemId: "runtime-gate-triage",
+      faqOrder: 1,
+      reviewerQuestion: "What should I check when runtime gate triage reports drift?",
+      reviewerAnswer: "Use the static triage row and Phase 8 gate label only.",
+      safeEvidenceCue: "Read the sanitized command label and dependency row id.",
+      blockedAction: "Do not run providers, read raw payloads, or store gate output.",
+      evidenceCommands: [
+        "pnpm verify:phase36-release-evidence-gate-reviewer-faq-gate",
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase8-release-gate",
+      ],
+    },
+    {
+      id: "scanner-gate-reviewer-faq",
+      label: "Scanner gate reviewer FAQ",
+      gateFailureTriageItemId: "scanner-gate-triage",
+      faqOrder: 2,
+      reviewerQuestion: "What should I check when scanner gate triage reports drift?",
+      reviewerAnswer: "Compare only the static scanner triage row and allowlist gate labels.",
+      safeEvidenceCue: "Use Phase 8 and sensitive-marker command labels without opening local roots.",
+      blockedAction: "Do not broaden scanner access, open roots, or retain scanner file contents.",
+      evidenceCommands: [
+        "pnpm verify:phase36-release-evidence-gate-reviewer-faq-gate",
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase8-release-gate",
+        "pnpm verify:sensitive",
+      ],
+    },
+    {
+      id: "command-gate-reviewer-faq",
+      label: "Command gate reviewer FAQ",
+      gateFailureTriageItemId: "command-gate-triage",
+      faqOrder: 3,
+      reviewerQuestion: "What should I check when command gate triage reports drift?",
+      reviewerAnswer: "Confirm the static command-boundary triage row and Phase 16 safety index label.",
+      safeEvidenceCue: "Use the blocked command-boundary label and safe verifier command names.",
+      blockedAction: "Do not build shell strings, execute commands, or retain raw command output.",
+      evidenceCommands: [
+        "pnpm verify:phase36-release-evidence-gate-reviewer-faq-gate",
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase16-safety-index-gate",
+      ],
+    },
+    {
+      id: "privacy-gate-reviewer-faq",
+      label: "Privacy gate reviewer FAQ",
+      gateFailureTriageItemId: "privacy-gate-triage",
+      faqOrder: 4,
+      reviewerQuestion: "What should I check when privacy gate triage reports drift?",
+      reviewerAnswer: "Confirm the static privacy triage row and redaction command labels only.",
+      safeEvidenceCue: "Use sanitized redaction labels and sensitive-marker verifier names.",
+      blockedAction: "Do not retain raw payloads, prompts, logs, paths, adapter output, or scanner contents.",
+      evidenceCommands: [
+        "pnpm verify:phase36-release-evidence-gate-reviewer-faq-gate",
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:sensitive",
+      ],
+    },
+    {
+      id: "artifact-gate-reviewer-faq",
+      label: "Artifact gate reviewer FAQ",
+      gateFailureTriageItemId: "artifact-gate-triage",
+      faqOrder: 5,
+      reviewerQuestion: "What should I check when artifact gate triage reports drift?",
+      reviewerAnswer: "Use the static artifact triage row and Phase 22 handoff packet gate label.",
+      safeEvidenceCue: "Read only checked-in artifact labels and sanitized handoff focus text.",
+      blockedAction: "Do not export files, create archives, upload artifacts, open links, or open local files.",
+      evidenceCommands: [
+        "pnpm verify:phase36-release-evidence-gate-reviewer-faq-gate",
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase22-release-handoff-packet-gate",
+      ],
+    },
+    {
+      id: "handoff-gate-reviewer-faq",
+      label: "Handoff gate reviewer FAQ",
+      gateFailureTriageItemId: "handoff-gate-triage",
+      faqOrder: 6,
+      reviewerQuestion: "What should I check when handoff gate triage reports drift?",
+      reviewerAnswer: "Compare the static handoff triage row and Phase 15 freshness gate label.",
+      safeEvidenceCue: "Use next-startup freshness labels without storing review or failure progress.",
+      blockedAction: "Do not store FAQ state, review state, drill progress, dependency state, or failure state.",
+      evidenceCommands: [
+        "pnpm verify:phase36-release-evidence-gate-reviewer-faq-gate",
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
         "pnpm verify:phase15-safety-handoff-gate",
       ],
     },

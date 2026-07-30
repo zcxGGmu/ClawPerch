@@ -37,6 +37,9 @@ EVIDENCE_GATE_DEPENDENCY_MAP = (
 EVIDENCE_GATE_FAILURE_TRIAGE = (
     ROOT / "docs" / "release" / "clawperch-v5-release-evidence-gate-failure-triage.json"
 )
+EVIDENCE_GATE_REVIEWER_FAQ = (
+    ROOT / "docs" / "release" / "clawperch-v5-release-evidence-gate-reviewer-faq.json"
+)
 OUTPUT = ROOT / "apps" / "desktop" / "src" / "features" / "settings" / "releaseReadiness.ts"
 
 GENERATED_BY = "scripts/generate_phase18_release_readiness_metadata.py"
@@ -58,6 +61,7 @@ EVIDENCE_ESCALATION_MATRIX_SCHEMA_VERSION = "clawperch.release-evidence-escalati
 EVIDENCE_DRILL_SCRIPT_SCHEMA_VERSION = "clawperch.release-evidence-drill-script.v1"
 EVIDENCE_GATE_DEPENDENCY_MAP_SCHEMA_VERSION = "clawperch.release-evidence-gate-dependency-map.v1"
 EVIDENCE_GATE_FAILURE_TRIAGE_SCHEMA_VERSION = "clawperch.release-evidence-gate-failure-triage.v1"
+EVIDENCE_GATE_REVIEWER_FAQ_SCHEMA_VERSION = "clawperch.release-evidence-gate-reviewer-faq.v1"
 
 GATE_LABELS = {
     "phase16-safety-index": "Phase 16 / Safety gate index",
@@ -549,6 +553,49 @@ EXPECTED_GATE_FAILURE_TRIAGE_COMMANDS = [
     [
         "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
         "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+        "pnpm verify:phase15-safety-handoff-gate",
+    ],
+]
+EXPECTED_GATE_REVIEWER_FAQ_IDS = [
+    "runtime-gate-reviewer-faq",
+    "scanner-gate-reviewer-faq",
+    "command-gate-reviewer-faq",
+    "privacy-gate-reviewer-faq",
+    "artifact-gate-reviewer-faq",
+    "handoff-gate-reviewer-faq",
+]
+EXPECTED_GATE_REVIEWER_FAQ_TRIAGE_IDS = EXPECTED_GATE_FAILURE_TRIAGE_IDS
+EXPECTED_GATE_REVIEWER_FAQ_ORDERS = [1, 2, 3, 4, 5, 6]
+EXPECTED_GATE_REVIEWER_FAQ_COMMANDS = [
+    [
+        "pnpm verify:phase36-release-evidence-gate-reviewer-faq-gate",
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase8-release-gate",
+    ],
+    [
+        "pnpm verify:phase36-release-evidence-gate-reviewer-faq-gate",
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase8-release-gate",
+        "pnpm verify:sensitive",
+    ],
+    [
+        "pnpm verify:phase36-release-evidence-gate-reviewer-faq-gate",
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase16-safety-index-gate",
+    ],
+    [
+        "pnpm verify:phase36-release-evidence-gate-reviewer-faq-gate",
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:sensitive",
+    ],
+    [
+        "pnpm verify:phase36-release-evidence-gate-reviewer-faq-gate",
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase22-release-handoff-packet-gate",
+    ],
+    [
+        "pnpm verify:phase36-release-evidence-gate-reviewer-faq-gate",
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
         "pnpm verify:phase15-safety-handoff-gate",
     ],
 ]
@@ -1734,6 +1781,87 @@ def read_evidence_gate_failure_triage(
     return triage
 
 
+def read_evidence_gate_reviewer_faq(
+    index: dict[str, Any],
+    evidence_gate_failure_triage: dict[str, Any],
+) -> dict[str, Any]:
+    faq = json.loads(EVIDENCE_GATE_REVIEWER_FAQ.read_text(encoding="utf-8"))
+    if not isinstance(faq, dict):
+        raise AssertionError("Release evidence gate reviewer FAQ must be a JSON object")
+    if faq.get("schemaVersion") != EVIDENCE_GATE_REVIEWER_FAQ_SCHEMA_VERSION:
+        raise AssertionError("Release evidence gate reviewer FAQ schema version mismatch")
+    if faq.get("generatedFrom") != [
+        "docs/release/clawperch-v5-safety-gate-index.json",
+        "docs/release/clawperch-v5-release-evidence-gate-failure-triage.json",
+    ]:
+        raise AssertionError("Release evidence gate reviewer FAQ generatedFrom mismatch")
+    if not isinstance(faq.get("updatedAt"), str):
+        raise AssertionError("Release evidence gate reviewer FAQ must include updatedAt")
+    for label, source in [
+        ("safety index", index),
+        ("gate failure triage", evidence_gate_failure_triage),
+    ]:
+        if faq.get("blockedScopes") != source.get("blockedScopes"):
+            raise AssertionError(f"Release evidence gate reviewer FAQ blocked scopes must match {label}")
+        if faq.get("redaction") != source.get("redaction"):
+            raise AssertionError(f"Release evidence gate reviewer FAQ redaction flags must match {label}")
+
+    triage_ids = {
+        item.get("id")
+        for item in evidence_gate_failure_triage.get("items", [])
+        if isinstance(item, dict)
+    }
+    items = faq.get("items")
+    if not isinstance(items, list):
+        raise AssertionError("Release evidence gate reviewer FAQ items must be a list")
+    ids = [item.get("id") for item in items if isinstance(item, dict)]
+    triage_refs = [item.get("gateFailureTriageItemId") for item in items if isinstance(item, dict)]
+    orders = [item.get("faqOrder") for item in items if isinstance(item, dict)]
+    commands = [item.get("evidenceCommands") for item in items if isinstance(item, dict)]
+    if ids != EXPECTED_GATE_REVIEWER_FAQ_IDS:
+        raise AssertionError(f"Release evidence gate reviewer FAQ item order mismatch: {ids}")
+    if triage_refs != EXPECTED_GATE_REVIEWER_FAQ_TRIAGE_IDS:
+        raise AssertionError(f"Release evidence gate reviewer FAQ triage reference mismatch: {triage_refs}")
+    if orders != EXPECTED_GATE_REVIEWER_FAQ_ORDERS:
+        raise AssertionError(f"Release evidence gate reviewer FAQ order mismatch: {orders}")
+    if commands != EXPECTED_GATE_REVIEWER_FAQ_COMMANDS:
+        raise AssertionError(f"Release evidence gate reviewer FAQ command mismatch: {commands}")
+    for item in items:
+        if not isinstance(item, dict):
+            raise AssertionError("Release evidence gate reviewer FAQ items must be objects")
+        for key in [
+            "id",
+            "label",
+            "gateFailureTriageItemId",
+            "faqOrder",
+            "reviewerQuestion",
+            "reviewerAnswer",
+            "safeEvidenceCue",
+            "blockedAction",
+            "evidenceCommands",
+        ]:
+            if key not in item:
+                raise AssertionError(f"Release evidence gate reviewer FAQ item missing {key}")
+        triage_ref = item.get("gateFailureTriageItemId")
+        if triage_ref not in triage_ids:
+            raise AssertionError(
+                f"Release evidence gate reviewer FAQ references unknown triage id: {triage_ref}"
+            )
+        if not isinstance(item.get("faqOrder"), int):
+            raise AssertionError("Release evidence gate reviewer FAQ faqOrder must be an integer")
+        for key in ["reviewerQuestion", "reviewerAnswer", "safeEvidenceCue", "blockedAction"]:
+            value = item.get(key)
+            if not isinstance(value, str) or not value:
+                raise AssertionError(f"Release evidence gate reviewer FAQ {key} must be a non-empty string")
+        evidence_commands = item.get("evidenceCommands")
+        if not isinstance(evidence_commands, list) or not evidence_commands:
+            raise AssertionError("Release evidence gate reviewer FAQ evidenceCommands must be a non-empty list")
+        for command in evidence_commands:
+            if not isinstance(command, str) or not command.startswith("pnpm verify:"):
+                raise AssertionError("Release evidence gate reviewer FAQ commands must be pnpm verify labels")
+    return faq
+
+
 def gate_rows(index: dict[str, Any]) -> list[dict[str, Any]]:
     gates = index.get("gates")
     if not isinstance(gates, list) or not gates:
@@ -2147,6 +2275,30 @@ def render_evidence_gate_failure_triage_array(items: list[dict[str, Any]]) -> li
     return lines
 
 
+def render_evidence_gate_reviewer_faq_array(items: list[dict[str, Any]]) -> list[str]:
+    lines = ["  gateReviewerFaqItems: ["]
+    for item in items:
+        lines.extend(
+            [
+                "    {",
+                f"      id: {js(str(item['id']))},",
+                f"      label: {js(str(item['label']))},",
+                f"      gateFailureTriageItemId: {js(str(item['gateFailureTriageItemId']))},",
+                f"      faqOrder: {item['faqOrder']},",
+                f"      reviewerQuestion: {js(str(item['reviewerQuestion']))},",
+                f"      reviewerAnswer: {js(str(item['reviewerAnswer']))},",
+                f"      safeEvidenceCue: {js(str(item['safeEvidenceCue']))},",
+                f"      blockedAction: {js(str(item['blockedAction']))},",
+                "      evidenceCommands: [",
+                *[f"        {js(str(value))}," for value in item["evidenceCommands"]],
+                "      ],",
+                "    },",
+            ]
+        )
+    lines.append("  ],")
+    return lines
+
+
 
 def render_metadata(
     index: dict[str, Any],
@@ -2167,6 +2319,7 @@ def render_metadata(
     evidence_drill_script: dict[str, Any] | None = None,
     evidence_gate_dependency_map: dict[str, Any] | None = None,
     evidence_gate_failure_triage: dict[str, Any] | None = None,
+    evidence_gate_reviewer_faq: dict[str, Any] | None = None,
 ) -> str:
     gates = gate_rows(index)
     latest_phase = gates[0]["phase"]
@@ -2192,6 +2345,9 @@ def render_metadata(
     )
     gate_failure_triage_items = (
         evidence_gate_failure_triage["items"] if evidence_gate_failure_triage is not None else []
+    )
+    gate_reviewer_faq_items = (
+        evidence_gate_reviewer_faq["items"] if evidence_gate_reviewer_faq is not None else []
     )
     command_mode = " --include-history --include-review" if review is not None else ""
     if boundary is not None:
@@ -2291,6 +2447,17 @@ def render_metadata(
             "--include-evidence-escalation-matrix --include-evidence-drill-script "
             "--include-evidence-gate-dependency-map --include-evidence-gate-failure-triage"
         )
+    if evidence_gate_reviewer_faq is not None:
+        command_mode = (
+            " --include-history --include-review --include-boundary "
+            "--include-handoff --include-risk --include-decision "
+            "--include-runbook --include-troubleshooting --include-glossary "
+            "--include-evidence-catalog --include-coverage-matrix "
+            "--include-acceptance-checklist --include-evidence-review-sequence "
+            "--include-evidence-escalation-matrix --include-evidence-drill-script "
+            "--include-evidence-gate-dependency-map --include-evidence-gate-failure-triage "
+            "--include-evidence-gate-reviewer-faq"
+        )
     if history is not None and review is None:
         command_mode = " --include-history"
     lines = [
@@ -2379,6 +2546,11 @@ def render_metadata(
         *(
             ["// Source: docs/release/clawperch-v5-release-evidence-gate-failure-triage.json."]
             if evidence_gate_failure_triage is not None
+            else []
+        ),
+        *(
+            ["// Source: docs/release/clawperch-v5-release-evidence-gate-reviewer-faq.json."]
+            if evidence_gate_reviewer_faq is not None
             else []
         ),
         *(
@@ -2656,6 +2828,24 @@ def render_metadata(
             if evidence_gate_failure_triage is not None
             else []
         ),
+        *(
+            [
+                "export interface ReleaseReadinessGateReviewerFaqItem {",
+                "  id: string;",
+                "  label: string;",
+                "  gateFailureTriageItemId: string;",
+                "  faqOrder: number;",
+                "  reviewerQuestion: string;",
+                "  reviewerAnswer: string;",
+                "  safeEvidenceCue: string;",
+                "  blockedAction: string;",
+                "  evidenceCommands: string[];",
+                "}",
+                "",
+            ]
+            if evidence_gate_reviewer_faq is not None
+            else []
+        ),
         "export interface ReleaseReadinessStatus {",
         "  title: string;",
         "  body: string;",
@@ -2820,6 +3010,15 @@ def render_metadata(
             if evidence_gate_failure_triage is not None
             else []
         ),
+        *(
+            [
+                "  gateReviewerFaqSchemaVersion: string;",
+                "  gateReviewerFaqUpdatedAt: string;",
+                "  gateReviewerFaqCountLabel: string;",
+            ]
+            if evidence_gate_reviewer_faq is not None
+            else []
+        ),
         "  gates: ReleaseReadinessGate[];",
         *(["  historyEntries: ReleaseReadinessHistoryEntry[];"] if history is not None else []),
         *(["  reviewItems: ReleaseReadinessReviewItem[];"] if review is not None else []),
@@ -2872,6 +3071,11 @@ def render_metadata(
         *(
             ["  gateFailureTriageItems: ReleaseReadinessGateFailureTriageItem[];"]
             if evidence_gate_failure_triage is not None
+            else []
+        ),
+        *(
+            ["  gateReviewerFaqItems: ReleaseReadinessGateReviewerFaqItem[];"]
+            if evidence_gate_reviewer_faq is not None
             else []
         ),
         "  blockedScopes: string[];",
@@ -3042,6 +3246,15 @@ def render_metadata(
             if evidence_gate_failure_triage is not None
             else []
         ),
+        *(
+            [
+                f"  gateReviewerFaqSchemaVersion: {js(str(evidence_gate_reviewer_faq['schemaVersion']))},",
+                f"  gateReviewerFaqUpdatedAt: {js(str(evidence_gate_reviewer_faq['updatedAt']))},",
+                f"  gateReviewerFaqCountLabel: {js(f'评审 FAQ {len(gate_reviewer_faq_items)} 项')},",
+            ]
+            if evidence_gate_reviewer_faq is not None
+            else []
+        ),
         *render_gate_array(gates),
         *(render_history_array(history_entries) if history is not None else []),
         *(render_review_array(review_items) if review is not None else []),
@@ -3090,6 +3303,11 @@ def render_metadata(
         *(
             render_evidence_gate_failure_triage_array(gate_failure_triage_items)
             if evidence_gate_failure_triage is not None
+            else []
+        ),
+        *(
+            render_evidence_gate_reviewer_faq_array(gate_reviewer_faq_items)
+            if evidence_gate_reviewer_faq is not None
             else []
         ),
         *render_array("blockedScopes", blocked_scope_labels(index)),
@@ -3492,6 +3710,29 @@ def verify_evidence_gate_failure_triage_metadata(triage: dict[str, Any], text: s
         raise AssertionError(f"Phase 35 generated metadata is missing token(s): {', '.join(missing)}")
 
 
+def verify_evidence_gate_reviewer_faq_metadata(faq: dict[str, Any], text: str) -> None:
+    faq_count_label = f"评审 FAQ {len(faq['items'])} 项"
+    expected_tokens = [
+        "Source: docs/release/clawperch-v5-release-evidence-gate-reviewer-faq.json",
+        "ReleaseReadinessGateReviewerFaqItem",
+        "gateReviewerFaqSchemaVersion",
+        "gateReviewerFaqUpdatedAt",
+        "gateReviewerFaqCountLabel",
+        f"gateReviewerFaqSchemaVersion: {js(str(faq['schemaVersion']))}",
+        f"gateReviewerFaqUpdatedAt: {js(str(faq['updatedAt']))}",
+        f"gateReviewerFaqCountLabel: {js(faq_count_label)}",
+        *[f"id: {js(str(item['id']))}" for item in faq["items"]],
+        *[f"label: {js(str(item['label']))}" for item in faq["items"]],
+        *[
+            f"gateFailureTriageItemId: {js(str(item['gateFailureTriageItemId']))}"
+            for item in faq["items"]
+        ],
+    ]
+    missing = [token for token in expected_tokens if token not in text]
+    if missing:
+        raise AssertionError(f"Phase 36 generated metadata is missing token(s): {', '.join(missing)}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate Settings release-readiness static metadata.")
     parser.add_argument("--check", action="store_true", help="Fail when generated metadata differs from the file.")
@@ -3579,6 +3820,11 @@ def main() -> int:
         "--include-evidence-gate-failure-triage",
         action="store_true",
         help="Include the optional Phase 35 release evidence gate failure triage guide.",
+    )
+    parser.add_argument(
+        "--include-evidence-gate-reviewer-faq",
+        action="store_true",
+        help="Include the optional Phase 36 release evidence gate reviewer FAQ.",
     )
     args = parser.parse_args()
     if args.include_review and not args.include_history:
@@ -3670,6 +3916,16 @@ def main() -> int:
             "--include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist "
             "--include-evidence-review-sequence --include-evidence-escalation-matrix "
             "--include-evidence-drill-script --include-evidence-gate-dependency-map"
+        )
+    if args.include_evidence_gate_reviewer_faq and not args.include_evidence_gate_failure_triage:
+        raise SystemExit(
+            "--include-evidence-gate-reviewer-faq requires --include-history --include-review "
+            "--include-boundary --include-handoff --include-risk --include-decision "
+            "--include-runbook --include-troubleshooting --include-glossary "
+            "--include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist "
+            "--include-evidence-review-sequence --include-evidence-escalation-matrix "
+            "--include-evidence-drill-script --include-evidence-gate-dependency-map "
+            "--include-evidence-gate-failure-triage"
         )
 
     index = read_index()
@@ -3805,6 +4061,11 @@ def main() -> int:
         if args.include_evidence_gate_failure_triage and evidence_gate_dependency_map is not None
         else None
     )
+    evidence_gate_reviewer_faq = (
+        read_evidence_gate_reviewer_faq(index, evidence_gate_failure_triage)
+        if args.include_evidence_gate_reviewer_faq and evidence_gate_failure_triage is not None
+        else None
+    )
     rendered = render_metadata(
         index,
         history,
@@ -3824,6 +4085,7 @@ def main() -> int:
         evidence_drill_script,
         evidence_gate_dependency_map,
         evidence_gate_failure_triage,
+        evidence_gate_reviewer_faq,
     )
     if args.check:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.is_file() else ""
@@ -4115,6 +4377,37 @@ def main() -> int:
                 "Phase 33 drill script, and Phase 34 gate dependency map is synchronized."
             )
             return 0
+        if evidence_gate_reviewer_faq is None and evidence_gate_failure_triage is not None:
+            verify_base_metadata(index, current)
+            verify_history_metadata(history, current)
+            verify_review_metadata(review, current)
+            verify_boundary_metadata(boundary, current)
+            verify_handoff_metadata(handoff, current)
+            verify_risk_metadata(risk, current)
+            verify_decision_metadata(decision, current)
+            verify_runbook_metadata(runbook, current)
+            verify_troubleshooting_metadata(troubleshooting, current)
+            verify_glossary_metadata(glossary, current)
+            verify_evidence_catalog_metadata(evidence_catalog, current)
+            verify_coverage_matrix_metadata(coverage_matrix, current)
+            verify_acceptance_checklist_metadata(acceptance_checklist, current)
+            verify_evidence_review_sequence_metadata(evidence_review_sequence, current)
+            verify_evidence_escalation_matrix_metadata(evidence_escalation_matrix, current)
+            verify_evidence_drill_script_metadata(evidence_drill_script, current)
+            verify_evidence_gate_dependency_map_metadata(evidence_gate_dependency_map, current)
+            verify_evidence_gate_failure_triage_metadata(evidence_gate_failure_triage, current)
+            print(
+                "Phase 18 release-readiness metadata with Phase 19 history, "
+                "Phase 20 review, Phase 21 boundary matrix, Phase 22 handoff packet, "
+                "Phase 23 risk register, Phase 24 decision summary, and "
+                "Phase 25 operator runbook, Phase 26 troubleshooting index, and "
+                "Phase 27 glossary, Phase 28 evidence catalog, and "
+                "Phase 29 coverage matrix, Phase 30 acceptance checklist, "
+                "Phase 31 review sequence, Phase 32 escalation matrix, "
+                "Phase 33 drill script, Phase 34 gate dependency map, and "
+                "Phase 35 gate failure triage is synchronized."
+            )
+            return 0
         if current != rendered:
             raise SystemExit(
                 "releaseReadiness.ts is out of sync; run the Phase 18 metadata generator "
@@ -4124,7 +4417,8 @@ def main() -> int:
                 "--include-evidence-catalog --include-coverage-matrix "
                 "--include-acceptance-checklist --include-evidence-review-sequence "
                 "--include-evidence-escalation-matrix --include-evidence-drill-script "
-                "--include-evidence-gate-dependency-map --include-evidence-gate-failure-triage."
+                "--include-evidence-gate-dependency-map --include-evidence-gate-failure-triage "
+                "--include-evidence-gate-reviewer-faq."
             )
         verify_decision_metadata(decision, current)
         verify_runbook_metadata(runbook, current)
@@ -4138,6 +4432,7 @@ def main() -> int:
         verify_evidence_drill_script_metadata(evidence_drill_script, current)
         verify_evidence_gate_dependency_map_metadata(evidence_gate_dependency_map, current)
         verify_evidence_gate_failure_triage_metadata(evidence_gate_failure_triage, current)
+        verify_evidence_gate_reviewer_faq_metadata(evidence_gate_reviewer_faq, current)
         print(
             "Phase 18 release-readiness metadata with Phase 19 history, "
             "Phase 20 review, Phase 21 boundary matrix, Phase 22 handoff packet, "
@@ -4147,7 +4442,7 @@ def main() -> int:
             "Phase 29 coverage matrix, Phase 30 acceptance checklist, "
             "Phase 31 review sequence, Phase 32 escalation matrix, "
             "Phase 33 drill script, Phase 34 gate dependency map, and "
-            "Phase 35 gate failure triage is synchronized."
+            "Phase 35 gate failure triage, and Phase 36 gate reviewer FAQ is synchronized."
         )
         return 0
 
