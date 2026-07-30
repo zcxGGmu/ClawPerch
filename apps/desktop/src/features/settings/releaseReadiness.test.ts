@@ -487,4 +487,39 @@ describe("releaseReadiness generated metadata", () => {
       }),
     );
   });
+
+  it("records sanitized release evidence escalation matrix provenance", () => {
+    expect(releaseReadiness.escalationMatrixSchemaVersion).toBe(
+      "clawperch.release-evidence-escalation-matrix.v1",
+    );
+    expect(releaseReadiness.escalationMatrixCountLabel).toBe("升级矩阵 6 项");
+    expect(releaseReadiness.escalationMatrixItems.map((item) => item.id)).toEqual([
+      "runtime-evidence-escalation",
+      "scanner-evidence-escalation",
+      "command-evidence-escalation",
+      "privacy-evidence-escalation",
+      "artifact-evidence-escalation",
+      "handoff-evidence-escalation",
+    ]);
+    expect(releaseReadiness.escalationMatrixItems[0]).toEqual(
+      expect.objectContaining({
+        label: "Runtime evidence escalation",
+        reviewSequenceItemId: "runtime-evidence-review",
+        escalationOrder: 1,
+      }),
+    );
+    expect(
+      releaseReadiness.escalationMatrixItems[
+        releaseReadiness.escalationMatrixItems.length - 1
+      ],
+    ).toEqual(
+      expect.objectContaining({
+        label: "Handoff evidence escalation",
+        evidenceCommands: [
+          "pnpm verify:phase32-release-evidence-escalation-matrix-gate",
+          "pnpm verify:phase15-safety-handoff-gate",
+        ],
+      }),
+    );
+  });
 });
