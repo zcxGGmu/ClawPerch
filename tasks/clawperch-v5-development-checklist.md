@@ -92,7 +92,7 @@ Current branch state:
 - Phase 28 Release Evidence Catalog is complete at `ac4878d feat: 添加 Phase 28 发布证据目录`; planning/Red checkpoint is `6652ab7 docs: 规划 Phase 28 发布证据目录`. Scope: sanitized checked-in release evidence catalog metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open behavior changes.
 - Phase 29 Release Evidence Coverage Matrix is complete at `89b0a4d feat: 添加 Phase 29 发布证据覆盖矩阵`; planning/Red checkpoint is `5af621e docs: 规划 Phase 29 发布证据覆盖矩阵`. Scope: sanitized checked-in release evidence coverage metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open behavior changes.
 - Phase 30 Release Evidence Acceptance Checklist is complete at `3222e03 feat: 添加 Phase 30 发布证据验收清单`; planning/Red checkpoint is `5553632 docs: 规划 Phase 30 发布证据验收清单`. Scope: sanitized checked-in release evidence acceptance metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
-- Phase 31 Release Evidence Review Sequence planning/Red is in progress. Scope: sanitized checked-in release evidence review sequence metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
+- Phase 31 Release Evidence Review Sequence is complete at `e112742 feat: 添加 Phase 31 发布证据评审顺序`; planning/Red checkpoint is `ba9ce32 docs: 规划 Phase 31 发布证据评审顺序`. Scope: sanitized checked-in release evidence review sequence metadata and read-only Settings rendering only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
 
 Completed:
 
@@ -172,7 +172,7 @@ Not completed:
 
 Recommended next action:
 
-- Continue Phase 31 Release Evidence Review Sequence from the planning/Red checkpoint: run the Red tests, commit the planning checkpoint, then implement the static metadata slice. Do not expand runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state capability from the Phase 30 static acceptance checklist slice.
+- Phase 0 through Phase 31 are complete. Choose the next low-risk post-MVP slice only after a fresh ADR/spec/implementation plan and Red tests; do not expand runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state capability from the Phase 31 static review sequence slice.
 - Do not enable logs ingestion, local-guarded mutation, dangerous commands, broad scanner access, new retention behavior, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local file-open behavior, or raw provider payload persistence without a future planning checkpoint.
 
 Restart prompt:
@@ -1977,18 +1977,27 @@ Checklist:
 - [x] Run Phase 31 Red tests and record expected failure.
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.reviewSequenceSchemaVersion` was `undefined` and Settings did not render `发布证据评审顺序`; `python3 -m pytest scripts/tests/test_phase31_release_evidence_review_sequence.py -q` failed because `scripts/verify_phase31_release_evidence_review_sequence.py` does not exist.
 - [x] Commit the Phase 31 planning and Red-test checkpoint.
-  - Evidence: this planning/Red checkpoint commit records ADR 0028, Phase 31 spec/plan, Red tests, Red failure output, and unchanged blocked scopes.
-- [ ] Implement review sequence JSON, generator extension, generated metadata, Settings review sequence UI, focused verifier, root package script, README documentation, and handoff doc checks.
-- [ ] Run Phase 31 Green verification.
-- [ ] Run final Phase 31/30/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
-- [ ] Commit Phase 31 implementation checkpoint.
+  - Evidence: `ba9ce32 docs: 规划 Phase 31 发布证据评审顺序` records ADR 0028, Phase 31 spec/plan, Red tests, Red failure output, and unchanged blocked scopes.
+- [x] Implement review sequence JSON, generator extension, generated metadata, Settings review sequence UI, focused verifier, root package script, README documentation, and handoff doc checks.
+  - Evidence: implementation checkpoint `e112742 feat: 添加 Phase 31 发布证据评审顺序` adds `docs/release/clawperch-v5-release-evidence-review-sequence.json`, `--include-evidence-review-sequence`, generated Settings metadata, inert `发布证据评审顺序` rendering, Phase 31 verifier, package gate, and README docs.
+- [x] Run Phase 31 Green verification.
+  - Evidence: generator write/check, focused frontend tests, Phase 31 pytest, and `pnpm verify:phase31-release-evidence-review-sequence-gate` passed; Phase 31 pytest and package gate were run serially because the verifier temporarily renames the review sequence JSON to prove Phase 30 independence.
+- [x] Run final Phase 31/30/13/12/11/10/9/8 gates plus desktop typecheck, Python compile, sensitive-marker scan, and `git diff --check`.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase31_release_evidence_review_sequence.py -q`, `pnpm verify:phase31-release-evidence-review-sequence-gate`, explicit Phase 13/12/11/10/9/8 gates, desktop typecheck, Phase 31 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 31 gate also invoked the upstream Phase 30/29/28/27/26/25/24/23/22/21/20/19/18/17/16/15/14 gate chain.
+- [x] Commit Phase 31 implementation checkpoint.
+  - Evidence: `e112742 feat: 添加 Phase 31 发布证据评审顺序`; this status handoff commit records completed scope and next-startup guidance.
 
 Phase 31 exit criteria:
 
-- [ ] ADR 0028, Phase 31 spec, and Phase 31 plan exist and contain no placeholders.
+- [x] ADR 0028, Phase 31 spec, and Phase 31 plan exist and contain no placeholders.
+  - Evidence: planning docs were committed in `ba9ce32 docs: 规划 Phase 31 发布证据评审顺序`; Phase 31 verifier scans planning docs for required scope and gate tokens.
 - [x] Red tests fail for the expected missing review sequence metadata/UI/verifier reasons before implementation.
   - Evidence: focused frontend Red tests failed for missing `reviewSequenceSchemaVersion` / `发布证据评审顺序`; pytest failed because the Phase 31 verifier did not exist.
-- [ ] `docs/release/clawperch-v5-release-evidence-review-sequence.json` contains sanitized review sequence rows only.
-- [ ] Generated Settings metadata and Settings UI render `发布证据评审顺序` as read-only text.
-- [ ] `pnpm verify:phase31-release-evidence-review-sequence-gate` passes and calls the upstream Phase 30 gate.
-- [ ] Phase 31 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, or any runtime capability.
+- [x] `docs/release/clawperch-v5-release-evidence-review-sequence.json` contains sanitized review sequence rows only.
+  - Evidence: Phase 31 verifier validates schema, exact item order, review order, acceptance checklist references, `pnpm verify:*` labels, blocked scopes, redaction flags, and forbidden markers.
+- [x] Generated Settings metadata and Settings UI render `发布证据评审顺序` as read-only text.
+  - Evidence: focused Settings tests passed and Phase 31 verifier scans `SettingsPanel.tsx` for forbidden action markers such as export, gate-run, link, file-open, and review-progress actions.
+- [x] `pnpm verify:phase31-release-evidence-review-sequence-gate` passes and calls the upstream Phase 30 gate.
+  - Evidence: Phase 31 package gate passed and invoked `pnpm verify:phase30-release-evidence-acceptance-checklist-gate`.
+- [x] Phase 31 does not enable logs ingestion, local-guarded mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, or any runtime capability.
+  - Evidence: Phase 31 artifacts are static metadata, generated Settings metadata, inert UI rendering, docs, tests, and verifier/package-gate code only.

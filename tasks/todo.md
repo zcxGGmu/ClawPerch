@@ -2,11 +2,11 @@
 
 ## Plan
 
-- [ ] Continue Phase 31 release evidence review sequence.
+- [x] Complete Phase 31 release evidence review sequence.
 
 ## Phase 31 Release Evidence Review Sequence Checkpoint
 
-Status: planning/Red in progress. Scope: add a sanitized static release evidence review sequence and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
+Status: complete. Planning/Red checkpoint: `ba9ce32 docs: 规划 Phase 31 发布证据评审顺序`. Implementation checkpoint: `e112742 feat: 添加 Phase 31 发布证据评审顺序`. Status handoff: this docs refresh commit; confirm with `git log -1 --oneline`. Scope: add a sanitized static release evidence review sequence and render it in Settings from generated metadata only; no runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/review-state behavior changes.
 
 - [x] Confirm startup git status, current branch, and latest status commit.
   - Evidence: `git status --short --branch` returned `## codex/phase4-runtime-adapter`; `git branch --show-current` returned `codex/phase4-runtime-adapter`; `git log -1 --oneline` returned `438020d docs: 记录 Phase 30 发布证据验收清单状态`.
@@ -25,13 +25,17 @@ Status: planning/Red in progress. Scope: add a sanitized static release evidence
 - [x] Run Phase 31 Red tests and record expected failure.
   - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.reviewSequenceSchemaVersion` was `undefined` and Settings did not render `发布证据评审顺序`; `python3 -m pytest scripts/tests/test_phase31_release_evidence_review_sequence.py -q` failed because `scripts/verify_phase31_release_evidence_review_sequence.py` does not exist.
 - [x] Commit the Phase 31 planning and Red-test checkpoint.
-  - Evidence: this planning/Red checkpoint commit records ADR 0028, Phase 31 spec/plan, Red tests, Red failure output, and unchanged blocked scopes.
-- [ ] Implement review sequence metadata, generator extension, Settings UI, verifier, README docs, and package gate.
-- [ ] Run Phase 31 Green verification.
-- [ ] Run final Phase 31 verification chain.
-- [ ] Commit Phase 31 implementation checkpoint and status handoff.
+  - Evidence: `ba9ce32 docs: 规划 Phase 31 发布证据评审顺序` records ADR 0028, Phase 31 spec/plan, Red tests, Red failure output, and unchanged blocked scopes.
+- [x] Implement review sequence metadata, generator extension, Settings UI, verifier, README docs, and package gate.
+  - Evidence: added `docs/release/clawperch-v5-release-evidence-review-sequence.json`, extended `scripts/generate_phase18_release_readiness_metadata.py` with `--include-evidence-review-sequence`, regenerated `releaseReadiness.ts`, rendered `发布证据评审顺序`, added `scripts/verify_phase31_release_evidence_review_sequence.py`, added root `pnpm verify:phase31-release-evidence-review-sequence-gate`, and documented Phase 31 in README.
+- [x] Run Phase 31 Green verification.
+  - Evidence: generator `--include-history --include-review --include-boundary --include-handoff --include-risk --include-decision --include-runbook --include-troubleshooting --include-glossary --include-evidence-catalog --include-coverage-matrix --include-acceptance-checklist --include-evidence-review-sequence`, focused `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel`, generator `--check`, `python3 -m pytest scripts/tests/test_phase31_release_evidence_review_sequence.py -q`, and `pnpm verify:phase31-release-evidence-review-sequence-gate` passed. Phase 31 pytest and package gate were run serially because the verifier temporarily renames the Phase 31 review sequence JSON while proving Phase 30 independence.
+- [x] Run final Phase 31 verification chain.
+  - Evidence: `python3 -m pytest scripts/tests/test_phase31_release_evidence_review_sequence.py -q`, `pnpm verify:phase31-release-evidence-review-sequence-gate`, explicit `pnpm verify:phase13-ci-safety-refresh-gate`, `pnpm verify:phase12-safety-manifest-gate`, `pnpm verify:phase11-age-retention-gate`, `pnpm verify:phase10-ci-gate`, `pnpm verify:phase9-diagnostics-gate`, `pnpm verify:phase8-release-gate`, `pnpm --filter @clawperch/desktop typecheck`, Phase 31 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed. Phase 31 gate also ran Phase 30/29/28/27/26/25/24/23/22/21/20/19/18/17/16/15/14 upstream gates.
+- [x] Commit Phase 31 implementation checkpoint and status handoff.
+  - Evidence: implementation checkpoint `e112742 feat: 添加 Phase 31 发布证据评审顺序`; this status handoff docs refresh commit records the final checkpoint and next-startup prompt.
 
-Review: Phase 31 is selected as static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, or any runtime capability.
+Review: Phase 31 is complete as static release metadata and read-only Settings UI only. It keeps fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, and does not enable logs ingestion, `local-guarded` mutations, dangerous commands, broad scanner access, new retention behavior, raw provider payload persistence, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local-file-open behavior, review-state persistence, or any runtime capability. Phase 31 verifier checks should run serially with the pytest wrapper because the verifier temporarily renames the review sequence JSON while validating Phase 30 independence.
 
 ## Phase 30 Release Evidence Acceptance Checklist Checkpoint
 
