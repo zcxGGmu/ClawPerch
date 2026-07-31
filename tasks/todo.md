@@ -10,6 +10,23 @@
 - [x] Complete Phase 36 release evidence gate reviewer FAQ.
 - [x] Complete Phase 37 release evidence glossary crosswalk.
 
+## Product Homepage UI Polish Checkpoint
+
+Status: complete. Checkpoint: this docs refresh commit; confirm with `git log -1 --oneline`. Scope: use the `ui-ux-pro-max` guidance to refine `docs/product-homepage.html` as a static product homepage only; do not change the desktop app runtime UI and do not expand runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state behavior.
+
+- [x] Confirm repository state and create an isolated docs branch.
+  - Evidence: startup state was clean on `main...origin/main` at `37ae2cb docs: 优化 README 并添加产品主页`; branch `codex/product-homepage-ui-polish` was created for this docs/static-site update.
+- [x] Run UI design-system lookup before implementation.
+  - Evidence: `ui-ux-pro-max` recommended a Real-Time / Operations Landing pattern, Bento Box Grid structure, dark developer-tool palette, Inter typography, visible trust signals, 44px targets, focus states, reduced-motion support, and 375/768/1024/1440 responsive verification.
+- [x] Improve homepage visual hierarchy and trust-signal density.
+  - Evidence: added the hero safety-status strip, expanded the feature section into a bento-style operations grid, added fleet proof points, and added a three-step operational workflow.
+- [x] Improve accessibility, focus, mobile layout, and image behavior.
+  - Evidence: added a skip link, visible focus rings, pointer affordances, active button feedback, responsive image sizing, mobile-specific grid collapse, and `prefers-reduced-motion` remains supported.
+- [x] Verify screenshots, no horizontal overflow, static parsing, sensitive scan, Phase 37 gate, and diff hygiene.
+  - Evidence: HTML parser accepted `docs/product-homepage.html`; Playwright overflow checks passed at 320/375/390/768/1024/1440 widths; screenshots were captured at `/tmp/clawperch-product-homepage-ui-polish-desktop-v2.png`, `/tmp/clawperch-product-homepage-ui-polish-mobile-v2.png`, `/tmp/clawperch-product-homepage-ui-polish-desktop-full.png`, and `/tmp/clawperch-product-homepage-ui-polish-mobile-full.png`; `pnpm --filter @clawperch/desktop typecheck`, `pnpm verify:sensitive`, `pnpm verify:phase37-release-evidence-glossary-crosswalk-gate`, and `git diff --check` passed.
+
+Review: This task is a static product-homepage UI polish only. The homepage now follows the Real-Time / Operations Landing and Bento Box Grid direction from `ui-ux-pro-max`, keeps 8px card radius per project UI guardrails, and leaves all runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state capabilities blocked.
+
 ## README and Product Homepage Refresh Checkpoint
 
 Status: complete. Checkpoint: this docs refresh commit; confirm with `git log -1 --oneline`. Scope: improve the root README and add a standalone static product homepage inspired by the high-level README/product narrative patterns in `code-yeongyu/oh-my-openagent` and `lazycodex.ai`, without copying external text/assets and without changing the desktop runtime UI or expanding runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state behavior.
