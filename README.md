@@ -1,57 +1,138 @@
 # ClawPerch
-ClawPerch is a lightweight desktop widget for monitoring and managing OpenClaw and Codex agents.
 
-## V5 Desktop MVP
+> Local-first Agent Mission Control for OpenClaw and Codex operators.
 
-V5 starts the real local desktop app under `apps/desktop/`. The current scaffold uses Tauri, React, TypeScript, Vite, Vitest, and pnpm workspaces.
+[![Desktop MVP](https://img.shields.io/badge/Desktop_MVP-Phase_0--37_complete-22c55e)](#current-status)
+[![Runtime](https://img.shields.io/badge/runtime-fixture_first-38bdf8)](#runtime-modes)
+[![Safety](https://img.shields.io/badge/safety-dangerous_commands_blocked-f59e0b)](#safety-boundaries)
+[![Stack](https://img.shields.io/badge/stack-Tauri_+_React_+_SQLite-94a3b8)](#architecture)
 
-### Setup
+ClawPerch is a desktop control surface for developers running multiple local coding agents. It gives you a compact fleet view, source-health checks, release-readiness evidence, and a guarded Command Broker without letting the UI read raw provider data or execute dangerous commands directly.
+
+## Product Links
+
+- [Product homepage](docs/product-homepage.html)
+- [V5 desktop MVP plan](docs/clawperch-v5-desktop-mvp-development-plan.md)
+- [Release notes](docs/release/clawperch-v5-mvp-release-notes.md)
+- [Manual QA checklist](docs/release/clawperch-v5-mvp-qa.md)
+- [Real-source provider guidance](docs/operations/clawperch-v5-real-source-provider-guidance.md)
+
+## TL;DR
+
+```bash
+pnpm install
+pnpm --filter @clawperch/desktop dev
+pnpm verify:phase37-release-evidence-glossary-crosswalk-gate
+```
+
+Open the local desktop app in fixture mode first. Fixture mode is the verified baseline: deterministic Runtime Snapshot data, compact Agent rows, read-only release evidence, and blocked dangerous-command paths.
+
+## Why ClawPerch
+
+| Need | What ClawPerch provides |
+| --- | --- |
+| Watch many agents without losing context | Compact Agent Mission Control rows, filters, detail drawer, task pipeline, and activity stream. |
+| Keep local runtime data behind a boundary | A Runtime Adapter emits validated `clawperch.agent-runtime-state.v2` snapshots after privacy cleaning. |
+| Preview operator actions safely | Command Broker classifies safe, guarded, unknown, and dangerous commands; dangerous commands stay blocked. |
+| Prove release readiness without raw artifacts | Phase 8-37 gates generate and verify sanitized static evidence instead of storing raw logs, prompts, or provider payloads. |
+
+## Current Status
+
+- Phase 0 through Phase 37 are complete on `main`.
+- The latest release-readiness slice is Phase 37 Release Evidence Glossary Crosswalk.
+- The active product surface is a local Tauri desktop MVP under `apps/desktop/`.
+- The default runtime path remains fixture mode; real providers are disabled by default.
+
+## Install
+
+Prerequisites:
+
+- Node.js with `pnpm@9.15.0`
+- Rust toolchain for Tauri/Cargo checks
+- Python 3 for adapter and release-gate verifiers
+- Playwright Chromium dependencies for E2E/release checks
 
 ```bash
 pnpm install
 ```
 
-### Desktop Scaffold Commands
+## Run Locally
 
 ```bash
-pnpm --filter @clawperch/desktop test -- --run app-shell
-pnpm --filter @clawperch/desktop typecheck
-pnpm --filter @clawperch/desktop build
-cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
-pnpm --filter @clawperch/desktop tauri build --debug --no-bundle --ci
-pnpm verify:scaffold
+pnpm --filter @clawperch/desktop dev
 ```
 
-The scaffold renders a minimal ClawPerch shell in `fixture` mode. Runtime Snapshot validation, adapter promotion, SQLite persistence, and Command Broker behavior remain in later V5 phases.
-
-### Runtime Contract Commands
+Useful local checks:
 
 ```bash
-pnpm --filter @clawperch/runtime-contract test -- --run runtime-snapshot-schema
-pnpm --filter @clawperch/runtime-contract typecheck
+pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel
+pnpm --filter @clawperch/desktop typecheck
+pnpm --filter @clawperch/desktop build
+python3 -m pytest packages/runtime-adapter/py/tests -q
 pnpm validate:runtime-fixtures
 ```
 
-The shared `@clawperch/runtime-contract` package validates the V4.8 `clawperch.agent-runtime-state.v2` fixture and rejects malformed privacy, status, command risk, source health, heartbeat, event, cost, dangerous-command, and major-version cases.
+## Architecture
 
-### Runtime Adapter Package Commands
-
-```bash
-python3 -m pytest packages/runtime-adapter/py/tests -q
-PYTHONPATH=packages/runtime-adapter/py python3 -m clawperch_adapter.cli generate --sources packages/runtime-adapter/fixtures/source-config.fixture.json --output /tmp/clawperch-runtime-snapshot.json --mode fixture --privacy strict
+```text
+Tauri Desktop App
+├─ React Mission Control UI
+├─ Runtime Snapshot contract validation
+├─ Local SQLite persistence for sanitized state
+├─ Python Runtime Adapter package
+├─ Command Broker safety boundary
+└─ Release-readiness evidence gates
 ```
 
-The promoted adapter package reads fixture providers from `packages/runtime-adapter/fixtures/`, generates a schema-valid `clawperch.agent-runtime-state.v2` Runtime Snapshot, maps degraded source runs to exit code `10`, and blocks privacy probe markers before output is written.
+The frontend consumes validated Runtime Snapshots. It does not directly read OpenClaw, Codex session stores, local scanners, logs, or filesystem sources.
 
-### Real Source Provider Guidance
+## Runtime Modes
 
-Phase 8 read-only provider setup and error-state guidance is documented at `docs/operations/clawperch-v5-real-source-provider-guidance.md`.
+| Mode | Status | Purpose |
+| --- | --- | --- |
+| `fixture` | Verified default | Deterministic MVP baseline for local development, E2E, release gates, and product demos. |
+| `local-readonly` | Documented / guarded | Future read-only source integration path with allowlisted local roots and metadata-only output. |
+| `local-guarded` | Documented / blocked for mutation | Future guarded-operations path; dangerous commands remain blocked. |
+
+## Safety Boundaries
+
+Blocked by design:
+
+- Logs ingestion beyond checked-in fixture summaries.
+- Local guarded mutations and dangerous command execution.
+- Broad scanner access and local file-open behavior.
+- Raw prompt, provider payload, command output, log body, secret, or unauthorized file-content retention.
+- Export/archive behavior, external-link behavior, CI artifact upload, review-state persistence, drill-progress persistence, dependency-state persistence, FAQ-state persistence, and failure-state persistence.
+
+## Verification
+
+Primary release-readiness gate:
 
 ```bash
-pnpm verify:source-guidance
+pnpm verify:phase37-release-evidence-glossary-crosswalk-gate
 ```
 
-The guidance keeps real providers disabled by default, Local Scanner roots allowlist-only, provider output metadata/summaries-only, fixture mode deterministic, and Command Broker dangerous commands blocked.
+Broader release candidate checks:
+
+```bash
+pnpm verify:v5-local
+pnpm verify:v5-release
+pnpm verify:phase8-release-gate
+pnpm verify:sensitive
+```
+
+## Repository Map
+
+| Path | Purpose |
+| --- | --- |
+| `apps/desktop/` | Tauri + React desktop app. |
+| `packages/runtime-contract/` | Runtime Snapshot schema, types, and validators. |
+| `packages/runtime-adapter/` | Python adapter package and deterministic fixtures. |
+| `docs/release/` | Sanitized release metadata, evidence, QA, and notes. |
+| `docs/superpowers/` | Phase specs and implementation plans. |
+| `scripts/` | Verification gates and metadata generators. |
+
+## Detailed Release Gate Reference
 
 ### Phase 8 Real-Source Release Gate
 

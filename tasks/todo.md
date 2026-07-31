@@ -10,6 +10,27 @@
 - [x] Complete Phase 36 release evidence gate reviewer FAQ.
 - [x] Complete Phase 37 release evidence glossary crosswalk.
 
+## README and Product Homepage Refresh Checkpoint
+
+Status: complete. Checkpoint: this docs refresh commit; confirm with `git log -1 --oneline`. Scope: improve the root README and add a standalone static product homepage inspired by the high-level README/product narrative patterns in `code-yeongyu/oh-my-openagent` and `lazycodex.ai`, without copying external text/assets and without changing the desktop runtime UI or expanding runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state behavior.
+
+- [x] Confirm repository state before finishing the docs refresh.
+  - Evidence: `git status --short --branch` returned `## codex/readme-product-homepage`; `git branch --show-current` returned `codex/readme-product-homepage`; `git log -1 --oneline` returned `49aae68 merge: 合并 Phase 37 发布证据术语交叉索引`.
+- [x] Review current task context, project lessons, status trackers, README, and homepage implementation.
+  - Evidence: repo-local `AGENTS.md` is not present, so the user-provided AGENTS instructions are authoritative; reviewed `tasks/lessons.md`, this file, `tasks/clawperch-v5-development-checklist.md`, `tasks/next-startup-prompt.md`, `README.md`, and `docs/product-homepage.html`.
+- [x] Refresh README positioning and entry path.
+  - Evidence: `README.md` now opens with product positioning, badges, product links, TL;DR setup, why-it-exists matrix, current status, runtime modes, safety boundaries, verification commands, and repository map while preserving the detailed Phase 8-37 gate reference.
+- [x] Add standalone product homepage.
+  - Evidence: added `docs/product-homepage.html` with a responsive local-first Agent Mission Control narrative, hero visual using the existing prototype asset, workflow/safety/evidence sections, and README CTAs.
+- [x] Align prototype branding for the homepage asset.
+  - Evidence: `docs/prototypes/agent-widget-desktop.svg` title now reads `ClawPerch` instead of the older `ClawDock` prototype label.
+- [x] Verify syntax, key docs tokens, responsive layout, and mobile overflow.
+  - Evidence: HTML parser accepted `docs/product-homepage.html`; key README/homepage token `rg` checks passed; desktop and 390px mobile screenshots were captured at `/tmp/clawperch-product-homepage-desktop-final.png` and `/tmp/clawperch-product-homepage-mobile-final.png`; Playwright overflow check returned `{"scrollWidth":390,"clientWidth":390,"bodyScrollWidth":390,"bodyClientWidth":390}`.
+- [x] Run final repo safety and release-gate checks.
+  - Evidence: `pnpm --filter @clawperch/desktop typecheck`, `pnpm verify:sensitive`, `pnpm verify:phase37-release-evidence-glossary-crosswalk-gate`, `git diff --check`, and a direct trailing-whitespace scan of the new untracked homepage passed.
+
+Review: This task is documentation/static-site only. The README now reads as a product entry point before the detailed release-gate reference, and the homepage can be opened directly from `docs/product-homepage.html` without a dev server. It does not create a PR, does not alter app runtime behavior, and keeps all previously blocked Phase 8-37 capability areas blocked.
+
 ## Phase 37 Release Evidence Glossary Crosswalk Checkpoint
 
 Status: complete. Planning/Red checkpoint: `fcda12f docs: 规划 Phase 37 发布证据术语交叉索引`. Implementation checkpoint: `8b99813 feat: 添加 Phase 37 发布证据术语交叉索引`. Status handoff: this docs refresh commit; confirm with `git log -1 --oneline`. Scope: added sanitized static release evidence glossary crosswalk metadata and rendered it in Settings from generated metadata only; did not continue the Phase 36 FAQ chain, and did not expand runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state behavior.

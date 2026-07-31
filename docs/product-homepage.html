@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ClawPerch | Local Agent Mission Control</title>
+    <meta
+      name="description"
+      content="ClawPerch is a local-first desktop mission control surface for OpenClaw and Codex agents."
+    />
+    <style>
+      :root {
+        --bg: #071018;
+        --surface: #0d1722;
+        --surface-2: #111f2d;
+        --ink: #f8fafc;
+        --muted: #b7c2d0;
+        --quiet: #7d8da0;
+        --line: rgba(148, 163, 184, 0.28);
+        --green: #22c55e;
+        --cyan: #38bdf8;
+        --amber: #f59e0b;
+        --red: #ef4444;
+        --shadow: rgba(0, 0, 0, 0.34);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        line-height: 1.5;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .site-nav {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 18px clamp(18px, 4vw, 56px);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+        background: rgba(7, 16, 24, 0.82);
+        backdrop-filter: blur(18px);
+      }
+
+      .brand {
+        display: inline-grid;
+        gap: 2px;
+      }
+
+      .brand strong {
+        font-size: 17px;
+        line-height: 1;
+      }
+
+      .brand span,
+      .nav-links a,
+      .eyebrow,
+      .metric span,
+      .section-kicker,
+      .proof-row span {
+        color: var(--quiet);
+        font-size: 12px;
+        letter-spacing: 0;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+
+      .nav-links a {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .nav-links a:hover,
+      .nav-links a:focus-visible {
+        color: var(--ink);
+      }
+
+      .button {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        padding: 0 18px;
+        border: 1px solid rgba(34, 197, 94, 0.52);
+        background: #1fbf67;
+        color: #04110a;
+        font-weight: 800;
+        box-shadow: 0 14px 36px rgba(34, 197, 94, 0.22);
+        transition:
+          transform 180ms ease,
+          border-color 180ms ease,
+          background 180ms ease;
+      }
+
+      .button:hover,
+      .button:focus-visible {
+        transform: translateY(-1px);
+        background: #36d879;
+      }
+
+      .button--secondary {
+        border-color: rgba(148, 163, 184, 0.38);
+        background: rgba(13, 23, 34, 0.78);
+        color: var(--ink);
+        box-shadow: none;
+      }
+
+      .hero {
+        min-height: min(900px, 94dvh);
+        display: grid;
+        align-items: end;
+        padding: 112px clamp(20px, 5vw, 72px) 62px;
+        background:
+          linear-gradient(90deg, rgba(7, 16, 24, 0.96) 0%, rgba(7, 16, 24, 0.78) 48%, rgba(7, 16, 24, 0.42) 100%),
+          linear-gradient(0deg, rgba(7, 16, 24, 0.98) 0%, rgba(7, 16, 24, 0.08) 40%),
+          url("./prototypes/agent-widget-desktop.svg") center right / cover no-repeat;
+      }
+
+      .hero__content {
+        max-width: 740px;
+      }
+
+      .eyebrow {
+        margin: 0 0 14px;
+        color: var(--cyan);
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        max-width: 720px;
+        margin-bottom: 22px;
+        font-size: clamp(44px, 7vw, 92px);
+        line-height: 0.96;
+        letter-spacing: 0;
+      }
+
+      .hero__lede {
+        max-width: 660px;
+        margin-bottom: 28px;
+        color: #d8e2ee;
+        font-size: clamp(18px, 2.2vw, 24px);
+      }
+
+      .hero__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 30px;
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        max-width: 720px;
+      }
+
+      .metric,
+      .feature-card,
+      .evidence-card,
+      .command-panel,
+      .snippet {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(13, 23, 34, 0.82);
+        box-shadow: 0 20px 50px var(--shadow);
+      }
+
+      .metric {
+        padding: 16px;
+      }
+
+      .metric strong {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 24px;
+      }
+
+      section {
+        padding: 80px clamp(20px, 5vw, 72px);
+      }
+
+      .section-inner {
+        max-width: 1180px;
+        margin: 0 auto;
+      }
+
+      .section-kicker {
+        margin-bottom: 10px;
+        color: var(--green);
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      h2 {
+        max-width: 780px;
+        margin-bottom: 18px;
+        font-size: clamp(30px, 4vw, 54px);
+        line-height: 1.05;
+        letter-spacing: 0;
+      }
+
+      .section-copy {
+        max-width: 760px;
+        margin-bottom: 32px;
+        color: var(--muted);
+        font-size: 18px;
+      }
+
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .feature-card,
+      .evidence-card {
+        padding: 22px;
+      }
+
+      .feature-card h3,
+      .evidence-card h3 {
+        margin-bottom: 10px;
+        font-size: 20px;
+      }
+
+      .feature-card p,
+      .evidence-card p,
+      .command-panel p {
+        color: var(--muted);
+      }
+
+      .signal {
+        width: 34px;
+        height: 6px;
+        margin-bottom: 18px;
+        border-radius: 999px;
+        background: var(--green);
+      }
+
+      .signal--cyan {
+        background: var(--cyan);
+      }
+
+      .signal--amber {
+        background: var(--amber);
+      }
+
+      .workflow {
+        background: #09131d;
+      }
+
+      .workflow-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .snippet {
+        overflow: hidden;
+      }
+
+      .snippet__bar {
+        display: flex;
+        gap: 8px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--red);
+      }
+
+      .dot:nth-child(2) {
+        background: var(--amber);
+      }
+
+      .dot:nth-child(3) {
+        background: var(--green);
+      }
+
+      pre {
+        margin: 0;
+        max-width: 100%;
+        padding: 22px;
+        overflow-x: auto;
+        color: #d7fbe3;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      code {
+        font-family:
+          "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      }
+
+      .proof-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .proof-row {
+        display: grid;
+        grid-template-columns: 90px 1fr;
+        gap: 16px;
+        padding: 14px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .proof-row > *,
+      .command-item > * {
+        min-width: 0;
+      }
+
+      .proof-row strong,
+      .command-item span {
+        overflow-wrap: anywhere;
+      }
+
+      .command-panel {
+        padding: 24px;
+      }
+
+      .command-list {
+        display: grid;
+        gap: 12px;
+        margin-top: 22px;
+      }
+
+      .command-item {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        gap: 14px;
+        align-items: start;
+        padding: 14px;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.025);
+      }
+
+      .command-item strong {
+        color: var(--green);
+      }
+
+      .command-item:nth-child(2) strong {
+        color: var(--amber);
+      }
+
+      .command-item:nth-child(3) strong {
+        color: var(--red);
+      }
+
+      .homepage-shot {
+        width: 100%;
+        margin-top: 28px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: 0 28px 80px var(--shadow);
+      }
+
+      .cta {
+        background: #0f1b12;
+      }
+
+      .cta-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        align-items: center;
+      }
+
+      .cta-row p {
+        max-width: 620px;
+        color: var(--muted);
+      }
+
+      footer {
+        padding: 28px clamp(20px, 5vw, 72px);
+        border-top: 1px solid var(--line);
+        color: var(--quiet);
+        background: #061018;
+      }
+
+      @media (max-width: 900px) {
+        .site-nav {
+          position: static;
+          align-items: flex-start;
+        }
+
+        .nav-links {
+          display: none;
+        }
+
+        .hero {
+          min-height: auto;
+          padding-top: 72px;
+          background:
+            linear-gradient(0deg, rgba(7, 16, 24, 0.96) 0%, rgba(7, 16, 24, 0.72) 100%),
+            url("./prototypes/agent-widget-desktop.svg") center / cover no-repeat;
+        }
+
+        .metrics,
+        .feature-grid,
+        .workflow-grid,
+        .proof-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .cta-row {
+          display: grid;
+        }
+
+        .proof-row,
+        .command-item {
+          grid-template-columns: 1fr;
+          gap: 6px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        html {
+          scroll-behavior: auto;
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a class="brand" href="#top" aria-label="ClawPerch home">
+        <strong>ClawPerch</strong>
+        <span>Local Agent Mission Control</span>
+      </a>
+      <div class="nav-links">
+        <a href="#workflow">Workflow</a>
+        <a href="#safety">Safety</a>
+        <a href="#evidence">Evidence</a>
+        <a class="button" href="../README.md">Read README</a>
+      </div>
+    </nav>
+
+    <header id="top" class="hero">
+      <div class="hero__content">
+        <p class="eyebrow">OpenClaw + Codex desktop operations</p>
+        <h1>Run agent fleets with local proof, not guesswork.</h1>
+        <p class="hero__lede">
+          ClawPerch turns local coding-agent activity into a compact desktop
+          mission control surface with fixture-first runtime data, guarded
+          command previews, and release evidence that never stores raw payloads.
+        </p>
+        <div class="hero__actions" aria-label="Primary actions">
+          <a class="button" href="../README.md#run-locally">Run locally</a>
+          <a class="button button--secondary" href="../README.md#verification">View gates</a>
+        </div>
+        <div class="metrics" aria-label="Current project status">
+          <div class="metric">
+            <strong>37</strong>
+            <span>completed MVP phases</span>
+          </div>
+          <div class="metric">
+            <strong>0</strong>
+            <span>dangerous commands enabled</span>
+          </div>
+          <div class="metric">
+            <strong>1</strong>
+            <span>fixture-first source of truth</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <div class="section-inner">
+          <p class="section-kicker">Why it exists</p>
+          <h2>A control plane for the part of agent work that usually hides in terminals.</h2>
+          <p class="section-copy">
+            ClawPerch is built for developers who run multiple agents and need
+            fast answers: which task is blocked, which source is stale, which
+            command is safe, and which release gate proves the current state.
+          </p>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <div class="signal"></div>
+              <h3>Fleet scanning</h3>
+              <p>
+                Compact rows keep 20-50 agents readable while expanded context
+                moves into a detail drawer, pipeline, and activity stream.
+              </p>
+            </article>
+            <article class="feature-card">
+              <div class="signal signal--cyan"></div>
+              <h3>Runtime boundary</h3>
+              <p>
+                The UI consumes validated Runtime Snapshots instead of reaching
+                into OpenClaw, Codex, filesystem scanners, or log bodies.
+              </p>
+            </article>
+            <article class="feature-card">
+              <div class="signal signal--amber"></div>
+              <h3>Evidence-first release</h3>
+              <p>
+                Phase gates document what is safe, what is blocked, and what
+                has been verified without retaining raw command output.
+              </p>
+            </article>
+          </div>
+          <img
+            class="homepage-shot"
+            src="./prototypes/agent-widget-desktop.svg"
+            width="1280"
+            height="780"
+            alt="ClawPerch desktop prototype showing agent status rows and mission control panels"
+            loading="lazy"
+          />
+        </div>
+      </section>
+
+      <section id="workflow" class="workflow">
+        <div class="section-inner workflow-grid">
+          <div>
+            <p class="section-kicker">Workflow</p>
+            <h2>Start with a goal, inspect the fleet, then act through a boundary.</h2>
+            <p class="section-copy">
+              The operating model is deliberate: fixture data first, sanitized
+              snapshots second, guarded command previews third. Real-source
+              integrations stay read-only until explicit future gates unlock them.
+            </p>
+          </div>
+          <div class="snippet" aria-label="Local run commands">
+            <div class="snippet__bar" aria-hidden="true">
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </div>
+            <pre><code>pnpm install
+pnpm --filter @clawperch/desktop dev
+pnpm verify:phase37-release-evidence-glossary-crosswalk-gate
+
+# deterministic first run:
+# fixture mode + validated Runtime Snapshot</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="safety">
+        <div class="section-inner">
+          <p class="section-kicker">Safety model</p>
+          <h2>Useful by default. Dangerous by exception. Blocked until proven.</h2>
+          <p class="section-copy">
+            ClawPerch treats local agent operations like production operations:
+            clear affordances, explicit command classes, sanitized audit
+            metadata, and no UI shortcuts around the runtime boundary.
+          </p>
+          <div class="command-panel">
+            <h3>Command Broker states</h3>
+            <p>
+              Operator actions are classified before execution. Unknown and
+              dangerous command IDs are blocked and audited with sanitized metadata.
+            </p>
+            <div class="command-list">
+              <div class="command-item">
+                <strong>Safe</strong>
+                <span>Previewable actions with bounded behavior and sanitized audit rows.</span>
+              </div>
+              <div class="command-item">
+                <strong>Guarded</strong>
+                <span>Requires explicit approval and fresh Runtime Snapshot context.</span>
+              </div>
+              <div class="command-item">
+                <strong>Dangerous</strong>
+                <span>Always blocked in the current MVP; no shell escape hatch.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="evidence" class="workflow">
+        <div class="section-inner">
+          <p class="section-kicker">Release evidence</p>
+          <h2>Phase 37 closes the loop between terms, gates, and reviewer evidence.</h2>
+          <p class="section-copy">
+            The latest slice adds a static glossary crosswalk so reviewers can
+            map runtime, scanner, command, privacy, metadata, and handoff terms
+            back to the exact evidence surfaces that prove them.
+          </p>
+          <div class="proof-grid">
+            <article class="evidence-card">
+              <h3>Static metadata only</h3>
+              <div class="proof-row">
+                <span>Input</span>
+                <strong>Checked-in release JSON</strong>
+              </div>
+              <div class="proof-row">
+                <span>Output</span>
+                <strong>Read-only Settings evidence</strong>
+              </div>
+              <div class="proof-row">
+                <span>Blocked</span>
+                <strong>No raw payload, log, command, or local file retention</strong>
+              </div>
+            </article>
+            <article class="evidence-card">
+              <h3>Gate chain</h3>
+              <div class="proof-row">
+                <span>Latest</span>
+                <strong>Phase 37 glossary crosswalk gate</strong>
+              </div>
+              <div class="proof-row">
+                <span>Upstream</span>
+                <strong>Phase 28 through Phase 14 release gates</strong>
+              </div>
+              <div class="proof-row">
+                <span>Boundary</span>
+                <strong>Runtime/source/command/scanner expansion remains blocked</strong>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta">
+        <div class="section-inner cta-row">
+          <div>
+            <p class="section-kicker">Local-first MVP</p>
+            <h2>Clone, install, run fixture mode, then inspect the evidence.</h2>
+            <p>
+              The current MVP is intentionally conservative: it proves the
+              control surface and release gates before broad real-source access.
+            </p>
+          </div>
+          <a class="button" href="../README.md#install">Start from README</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>ClawPerch V5 Desktop MVP. Fixture mode deterministic. Dangerous commands blocked.</span>
+    </footer>
+  </body>
+</html>
