@@ -1,11 +1,56 @@
+import { useEffect, useMemo, useState } from "react";
 import type { RuntimeSnapshot } from "@clawperch/runtime-contract";
+import {
+  createSourceHealthHistoryService,
+  sanitizeHistoryText,
+  type SourceHealthHistoryEntry,
+  type SourceHealthHistoryService,
+} from "../../services/sourceHealthService";
 import { copy, formatUsd } from "../copy";
 
 interface GovernancePanelProps {
   snapshot: RuntimeSnapshot;
+  sourceHealthHistoryService?: SourceHealthHistoryService;
 }
 
-export function GovernancePanel({ snapshot }: GovernancePanelProps) {
+export function GovernancePanel({
+  snapshot,
+  sourceHealthHistoryService,
+}: GovernancePanelProps) {
+  const historyService = useMemo(
+    () => sourceHealthHistoryService ?? createSourceHealthHistoryService(),
+    [sourceHealthHistoryService],
+  );
+  const [history, setHistory] = useState<SourceHealthHistoryEntry[]>([]);
+  const [historyStatus, setHistoryStatus] = useState("来源健康历史正在加载");
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadHistory() {
+      const result = await historyService.load({ limit: 12 });
+
+      if (!mounted) {
+        return;
+      }
+
+      if (result.ok) {
+        setHistory(result.history);
+        setHistoryStatus(result.history.length ? "来源健康历史已加载" : "暂无来源健康历史");
+        return;
+      }
+
+      setHistory([]);
+      setHistoryStatus(sanitizeHistoryText(result.error.message));
+    }
+
+    void loadHistory();
+
+    return () => {
+      mounted = false;
+    };
+  }, [historyService]);
+
   const counts = snapshot.governanceSignals.reduce<Record<string, number>>((accumulator, signal) => {
     accumulator[signal.state] = (accumulator[signal.state] ?? 0) + 1;
     return accumulator;
@@ -30,7 +75,7 @@ export function GovernancePanel({ snapshot }: GovernancePanelProps) {
           </li>
         ))}
       </ul>
-      <div className="governance-panel__source-health">
+      <div className="governance-panel__source-health" data-testid="source-health-panel">
         <h3>来源健康</h3>
         <ul>
           {Object.entries(snapshot.sourceHealth).map(([provider, health]) => (
@@ -41,6 +86,26 @@ export function GovernancePanel({ snapshot }: GovernancePanelProps) {
           ))}
         </ul>
       </div>
+      <section className="governance-panel__source-history" aria-label="来源健康历史">
+        <h3>来源健康历史</h3>
+        <p role="status" aria-label="来源健康历史状态">{historyStatus}</p>
+        {history.length ? (
+          <ol>
+            {history.map((entry) => (
+              <li key={`${entry.runId}-${entry.provider}-${entry.startedAt}`}>
+                <div>
+                  <strong>{sanitizeHistoryText(entry.label)}</strong>
+                  <span>{entry.state}</span>
+                </div>
+                <p>
+                  {sanitizeHistoryText(entry.provider)} · {sanitizeHistoryText(entry.status)} · {sanitizeHistoryText(entry.startedAt)}
+                </p>
+                {entry.reason ? <p>{sanitizeHistoryText(entry.reason)}</p> : null}
+              </li>
+            ))}
+          </ol>
+        ) : null}
+      </section>
       <div className="governance-panel__cost">
         <h3>成本阈值</h3>
         <p>

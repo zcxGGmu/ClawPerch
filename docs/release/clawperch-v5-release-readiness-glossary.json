@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "clawperch.release-readiness-glossary.v1",
+  "generatedFrom": [
+    "docs/release/clawperch-v5-safety-gate-index.json",
+    "docs/release/clawperch-v5-release-readiness-history.json",
+    "docs/release/clawperch-v5-release-readiness-review.json",
+    "docs/release/clawperch-v5-release-readiness-boundary-matrix.json",
+    "docs/release/clawperch-v5-release-handoff-packet.json",
+    "docs/release/clawperch-v5-release-risk-register.json",
+    "docs/release/clawperch-v5-release-decision-summary.json",
+    "docs/release/clawperch-v5-release-operator-runbook.json",
+    "docs/release/clawperch-v5-release-troubleshooting-index.json"
+  ],
+  "updatedAt": "2026-07-29",
+  "items": [
+    {
+      "id": "fixture-mode",
+      "term": "Fixture mode",
+      "meaning": "The deterministic default runtime path that uses checked-in fixture snapshots instead of live provider reads.",
+      "safeUse": "Use it as the baseline review mode unless a future ADR explicitly approves broader runtime access.",
+      "evidenceCommand": "pnpm verify:phase8-release-gate"
+    },
+    {
+      "id": "local-readonly-provider",
+      "term": "Local-readonly provider",
+      "meaning": "A real-source provider mode that remains disabled by default and maps only sanitized provider summaries into release checks.",
+      "safeUse": "Review provider evidence through existing gates; do not treat it as approval for live ingestion or mutation.",
+      "evidenceCommand": "pnpm verify:phase8-release-gate"
+    },
+    {
+      "id": "local-scanner-allowlist",
+      "term": "Local Scanner allowlist",
+      "meaning": "The scanner boundary that limits local inspection to explicitly allowed roots and metadata or summaries only.",
+      "safeUse": "Keep scanner review tied to allowlist evidence and never add broad filesystem access in release metadata.",
+      "evidenceCommand": "pnpm verify:phase8-release-gate"
+    },
+    {
+      "id": "command-broker-dangerous-block",
+      "term": "Command Broker dangerous block",
+      "meaning": "The safety boundary that prevents dangerous command execution and keeps UI command labels behind the broker model.",
+      "safeUse": "Use existing broker evidence labels to confirm dangerous commands remain blocked before release review.",
+      "evidenceCommand": "pnpm verify:phase16-safety-index-gate"
+    },
+    {
+      "id": "raw-payload-redaction",
+      "term": "Raw payload redaction",
+      "meaning": "The rule that raw provider payloads, command output, prompts, logs, local paths, scanner contents, and adapter stdout or stderr are not retained.",
+      "safeUse": "Use sanitized labels and counts only; remove raw evidence text from checked-in metadata.",
+      "evidenceCommand": "pnpm verify:sensitive"
+    },
+    {
+      "id": "static-release-metadata",
+      "term": "Static release metadata",
+      "meaning": "Checked-in JSON and generated TypeScript release-readiness metadata that Settings renders without runtime reads.",
+      "safeUse": "Regenerate from checked-in release JSON only and keep earlier generator include modes independent.",
+      "evidenceCommand": "pnpm verify:phase26-release-troubleshooting-index-gate"
+    },
+    {
+      "id": "handoff-freshness",
+      "term": "Handoff freshness",
+      "meaning": "The requirement that task status, checklist progress, and next-startup instructions match the latest checkpoint.",
+      "safeUse": "Confirm startup state with the documented git commands before choosing or reviewing a new phase.",
+      "evidenceCommand": "pnpm verify:phase15-safety-handoff-gate"
+    }
+  ],
+  "blockedScopes": {
+    "logsIngestion": "blocked",
+    "localGuardedMutations": "blocked",
+    "dangerousCommands": "blocked",
+    "broadScannerAccess": "blocked",
+    "newRetentionBehavior": "blocked",
+    "rawProviderPayloadPersistence": "blocked",
+    "rawCommandOutputRetention": "blocked",
+    "ciArtifactUpload": "blocked"
+  },
+  "redaction": {
+    "rawCommandOutputRetained": false,
+    "rawProviderPayloadRetained": false,
+    "localPathsRetained": false,
+    "promptsRetained": false,
+    "logsRetained": false,
+    "adapterStdoutStderrRetained": false,
+    "scannerFileContentsRetained": false
+  }
+}

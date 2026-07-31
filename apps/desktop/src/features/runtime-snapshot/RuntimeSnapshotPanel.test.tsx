@@ -18,6 +18,7 @@ function readyState(overrides: Partial<RuntimeSnapshotState> = {}): RuntimeSnaps
 }
 
 const handlers = {
+  onCommandResult: vi.fn(),
   onSearchQueryChange: vi.fn(),
   onSelectAgent: vi.fn(),
   onStatusFilterChange: vi.fn(),

@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "clawperch.release-readiness-history.v1",
+  "generatedFrom": "docs/release/clawperch-v5-safety-gate-index.json",
+  "updatedAt": "2026-07-27",
+  "entries": [
+    {
+      "phase": 18,
+      "label": "Phase 18 / Release readiness metadata sync",
+      "category": "static-metadata-sync",
+      "checkpoint": "222c145 feat: 同步 Phase 18 发布就绪元数据",
+      "gateCommand": "pnpm verify:phase18-release-readiness-sync-gate",
+      "status": "complete"
+    },
+    {
+      "phase": 17,
+      "label": "Phase 17 / Settings release readiness panel",
+      "category": "read-only-settings-ui",
+      "checkpoint": "368fa65 feat: 添加 Phase 17 发布就绪面板",
+      "gateCommand": "pnpm verify:phase17-release-readiness-gate",
+      "status": "complete"
+    },
+    {
+      "phase": 16,
+      "label": "Phase 16 / Safety gate index",
+      "category": "release-hardening",
+      "checkpoint": "32e40ae test: 添加 Phase 16 安全门禁索引一致性",
+      "gateCommand": "pnpm verify:phase16-safety-index-gate",
+      "status": "complete"
+    },
+    {
+      "phase": 15,
+      "label": "Phase 15 / Safety handoff freshness",
+      "category": "handoff-freshness",
+      "checkpoint": "e9f9895 test: 添加 Phase 15 安全交接新鲜度门禁",
+      "gateCommand": "pnpm verify:phase15-safety-handoff-gate",
+      "status": "complete"
+    },
+    {
+      "phase": 14,
+      "label": "Phase 14 / Safety evidence chain",
+      "category": "evidence-chain",
+      "checkpoint": "a55581c test: 对齐 Phase 14 安全门禁证据链",
+      "gateCommand": "pnpm verify:phase14-safety-chain-gate",
+      "status": "complete"
+    },
+    {
+      "phase": 13,
+      "label": "Phase 13 / CI safety refresh",
+      "category": "ci-wiring",
+      "checkpoint": "c1ba964 ci: 刷新 Phase 13 安全门禁链路",
+      "gateCommand": "pnpm verify:phase13-ci-safety-refresh-gate",
+      "status": "complete"
+    },
+    {
+      "phase": 12,
+      "label": "Phase 12 / Safety manifest",
+      "category": "sanitized-evidence",
+      "checkpoint": "1a7f71d feat: 添加 Phase 12 安全门禁证据清单",
+      "gateCommand": "pnpm verify:phase12-safety-manifest-gate",
+      "status": "complete"
+    },
+    {
+      "phase": 11,
+      "label": "Phase 11 / Age retention",
+      "category": "diagnostic-retention",
+      "checkpoint": "533dcf9 feat: 添加 Phase 11 诊断年龄保留策略",
+      "gateCommand": "pnpm verify:phase11-age-retention-gate",
+      "status": "complete"
+    },
+    {
+      "phase": 10,
+      "label": "Phase 10 / CI gate",
+      "category": "ci-release-gate",
+      "checkpoint": "81ba141 ci: 添加 Phase 10 发布门禁自动化",
+      "gateCommand": "pnpm verify:phase10-ci-gate",
+      "status": "complete"
+    },
+    {
+      "phase": 9,
+      "label": "Phase 9 / Diagnostic retention",
+      "category": "diagnostic-status",
+      "checkpoint": "ff51673 feat: 添加诊断保留发布门禁",
+      "gateCommand": "pnpm verify:phase9-diagnostics-gate",
+      "status": "complete"
+    },
+    {
+      "phase": 8,
+      "label": "Phase 8 / Read-only real-source release gate",
+      "category": "read-only-real-source",
+      "checkpoint": "493a086 test: 巩固 Phase 8 真实来源发布门禁",
+      "gateCommand": "pnpm verify:phase8-release-gate",
+      "status": "complete"
+    }
+  ],
+  "blockedScopes": {
+    "logsIngestion": "blocked",
+    "localGuardedMutations": "blocked",
+    "dangerousCommands": "blocked",
+    "broadScannerAccess": "blocked",
+    "newRetentionBehavior": "blocked",
+    "rawProviderPayloadPersistence": "blocked",
+    "rawCommandOutputRetention": "blocked",
+    "ciArtifactUpload": "blocked"
+  },
+  "redaction": {
+    "rawCommandOutputRetained": false,
+    "rawProviderPayloadRetained": false,
+    "localPathsRetained": false,
+    "promptsRetained": false,
+    "logsRetained": false,
+    "adapterStdoutStderrRetained": false,
+    "scannerFileContentsRetained": false
+  }
+}

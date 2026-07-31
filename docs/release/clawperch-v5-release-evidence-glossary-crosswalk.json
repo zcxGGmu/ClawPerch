@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "clawperch.release-evidence-glossary-crosswalk.v1",
+  "generatedFrom": [
+    "docs/release/clawperch-v5-safety-gate-index.json",
+    "docs/release/clawperch-v5-release-readiness-glossary.json",
+    "docs/release/clawperch-v5-release-evidence-catalog.json"
+  ],
+  "updatedAt": "2026-07-31",
+  "items": [
+    {
+      "id": "runtime-term-crosswalk",
+      "label": "Runtime evidence term crosswalk",
+      "glossaryTermId": "fixture-mode",
+      "evidenceCatalogItemId": "gate-chain-evidence",
+      "crosswalkOrder": 1,
+      "safeInterpretation": "Fixture mode remains the deterministic release baseline.",
+      "evidenceSurface": "Use the checked-in gate chain evidence label only.",
+      "blockedMisread": "Do not treat the term as approval for live provider reads.",
+      "evidenceCommands": [
+        "pnpm verify:phase37-release-evidence-glossary-crosswalk-gate",
+        "pnpm verify:phase28-release-evidence-catalog-gate"
+      ]
+    },
+    {
+      "id": "scanner-term-crosswalk",
+      "label": "Scanner evidence term crosswalk",
+      "glossaryTermId": "local-scanner-allowlist",
+      "evidenceCatalogItemId": "sensitive-boundary-evidence",
+      "crosswalkOrder": 2,
+      "safeInterpretation": "Scanner review remains allowlist-only and metadata-only.",
+      "evidenceSurface": "Use sensitive-boundary evidence labels without opening local roots.",
+      "blockedMisread": "Do not treat the term as approval for broad scanner access.",
+      "evidenceCommands": [
+        "pnpm verify:phase37-release-evidence-glossary-crosswalk-gate",
+        "pnpm verify:phase28-release-evidence-catalog-gate",
+        "pnpm verify:sensitive"
+      ]
+    },
+    {
+      "id": "command-term-crosswalk",
+      "label": "Command evidence term crosswalk",
+      "glossaryTermId": "command-broker-dangerous-block",
+      "evidenceCatalogItemId": "troubleshooting-evidence",
+      "crosswalkOrder": 3,
+      "safeInterpretation": "Command Broker review remains tied to static blocked-command labels.",
+      "evidenceSurface": "Use troubleshooting evidence labels and existing safety gate names only.",
+      "blockedMisread": "Do not treat the term as approval to execute shell commands.",
+      "evidenceCommands": [
+        "pnpm verify:phase37-release-evidence-glossary-crosswalk-gate",
+        "pnpm verify:phase28-release-evidence-catalog-gate",
+        "pnpm verify:phase16-safety-index-gate"
+      ]
+    },
+    {
+      "id": "privacy-term-crosswalk",
+      "label": "Privacy evidence term crosswalk",
+      "glossaryTermId": "raw-payload-redaction",
+      "evidenceCatalogItemId": "sensitive-boundary-evidence",
+      "crosswalkOrder": 4,
+      "safeInterpretation": "Privacy review remains sanitized and excludes raw payload retention.",
+      "evidenceSurface": "Use sensitive-boundary evidence labels and redaction gate names only.",
+      "blockedMisread": "Do not treat the term as approval to retain raw payloads or command output.",
+      "evidenceCommands": [
+        "pnpm verify:phase37-release-evidence-glossary-crosswalk-gate",
+        "pnpm verify:phase28-release-evidence-catalog-gate",
+        "pnpm verify:sensitive"
+      ]
+    },
+    {
+      "id": "metadata-term-crosswalk",
+      "label": "Metadata evidence term crosswalk",
+      "glossaryTermId": "static-release-metadata",
+      "evidenceCatalogItemId": "static-metadata-evidence",
+      "crosswalkOrder": 5,
+      "safeInterpretation": "Release metadata remains generated from checked-in JSON only.",
+      "evidenceSurface": "Use the static generated metadata evidence label only.",
+      "blockedMisread": "Do not treat the term as approval for runtime source reads.",
+      "evidenceCommands": [
+        "pnpm verify:phase37-release-evidence-glossary-crosswalk-gate",
+        "pnpm verify:phase28-release-evidence-catalog-gate",
+        "pnpm verify:phase18-release-readiness-sync-gate"
+      ]
+    },
+    {
+      "id": "handoff-term-crosswalk",
+      "label": "Handoff evidence term crosswalk",
+      "glossaryTermId": "handoff-freshness",
+      "evidenceCatalogItemId": "handoff-evidence",
+      "crosswalkOrder": 6,
+      "safeInterpretation": "Handoff review remains a static startup-status freshness check.",
+      "evidenceSurface": "Use the checked-in next-startup prompt evidence label only.",
+      "blockedMisread": "Do not treat the term as approval to persist reviewer state.",
+      "evidenceCommands": [
+        "pnpm verify:phase37-release-evidence-glossary-crosswalk-gate",
+        "pnpm verify:phase28-release-evidence-catalog-gate",
+        "pnpm verify:phase15-safety-handoff-gate"
+      ]
+    }
+  ],
+  "blockedScopes": {
+    "logsIngestion": "blocked",
+    "localGuardedMutations": "blocked",
+    "dangerousCommands": "blocked",
+    "broadScannerAccess": "blocked",
+    "newRetentionBehavior": "blocked",
+    "rawProviderPayloadPersistence": "blocked",
+    "rawCommandOutputRetention": "blocked",
+    "ciArtifactUpload": "blocked"
+  },
+  "redaction": {
+    "rawCommandOutputRetained": false,
+    "rawProviderPayloadRetained": false,
+    "localPathsRetained": false,
+    "promptsRetained": false,
+    "logsRetained": false,
+    "adapterStdoutStderrRetained": false,
+    "scannerFileContentsRetained": false
+  }
+}

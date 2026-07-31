@@ -471,6 +471,7 @@ select {
 .task-pipeline__list,
 .governance-panel__signals,
 .governance-panel__source-health ul,
+.governance-panel__source-history ol,
 .command-dock__buttons {
   margin: 0;
   padding: 0;
@@ -479,7 +480,8 @@ select {
 
 .task-pipeline__list,
 .governance-panel__signals,
-.governance-panel__source-health ul {
+.governance-panel__source-health ul,
+.governance-panel__source-history ol {
   display: grid;
   gap: 10px;
 }
@@ -561,7 +563,8 @@ select {
 }
 
 .governance-panel__signals li,
-.governance-panel__source-health li {
+.governance-panel__source-health li,
+.governance-panel__source-history li {
   display: grid;
   gap: 4px;
   border-top: 1px solid rgba(148, 163, 184, 0.14);
@@ -569,6 +572,7 @@ select {
 }
 
 .governance-panel__source-health,
+.governance-panel__source-history,
 .governance-panel__cost {
   margin-top: 16px;
 }
@@ -576,6 +580,18 @@ select {
 .governance-panel__source-health li {
   grid-template-columns: minmax(0, 1fr) auto;
   color: #cbd5e1;
+}
+
+.governance-panel__source-history li div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.governance-panel__source-history p {
+  margin: 0;
+  color: #93a4bd;
+  font-size: 12px;
 }
 
 .panel-heading {
@@ -592,6 +608,59 @@ select {
 
 .command-dock .command-preview-chip small {
   color: #93a4bd;
+}
+
+.command-dock .command-preview-chip button,
+.command-preview-dialog__actions button {
+  min-height: 30px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 7px;
+  background: rgba(14, 165, 233, 0.1);
+  color: #e0f2fe;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.command-preview-dialog {
+  margin-top: 14px;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 8px;
+  background: rgba(8, 18, 33, 0.82);
+  padding: 14px;
+}
+
+.command-preview-dialog dl {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+}
+
+.command-preview-dialog dl div {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.command-preview-dialog dt {
+  color: #93a4bd;
+}
+
+.command-preview-dialog dd {
+  margin: 0;
+  color: #f8fafc;
+}
+
+.command-preview-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.command-preview-dialog__actions button {
+  padding: 0 10px;
 }
 
 .settings-panel dt {
@@ -613,4 +682,149 @@ select {
   padding: 0 10px;
   color: #cbd5e1;
   background: rgba(148, 163, 184, 0.08);
+}
+
+.settings-panel__field {
+  display: grid;
+  gap: 7px;
+  color: #93a4bd;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.settings-panel__field input {
+  width: 100%;
+  height: 36px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 8px;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.92);
+  padding: 0 10px;
+}
+
+.settings-panel__sources {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  padding-top: 16px;
+}
+
+.settings-panel__sources h3 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 16px;
+}
+
+.settings-panel__source-list {
+  display: grid;
+  gap: 8px;
+}
+
+.settings-panel__source-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+  color: #dbeafe;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.settings-panel__source-row input {
+  width: 16px;
+  height: 16px;
+  accent-color: #50cba5;
+}
+
+.settings-panel__path-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.settings-panel__path-row button {
+  min-height: 36px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 8px;
+  color: #dbeafe;
+  background: rgba(30, 41, 59, 0.72);
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.settings-panel__actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.settings-panel__actions button {
+  min-height: 34px;
+  border: 1px solid rgba(80, 203, 165, 0.36);
+  border-radius: 8px;
+  color: #d1fae5;
+  background: rgba(20, 184, 166, 0.12);
+  cursor: pointer;
+}
+
+.settings-panel__actions button:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+.settings-panel__status {
+  margin-top: 12px !important;
+  color: #8ff0cc !important;
+  font-size: 13px;
+}
+
+.settings-panel__release-readiness {
+  border-color: rgba(80, 203, 165, 0.24);
+}
+
+.settings-panel__readiness-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.settings-panel__readiness-grid h4 {
+  margin: 0 0 8px;
+  color: #e0f2fe;
+  font-size: 13px;
+}
+
+.settings-panel__readiness-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-panel__readiness-list li {
+  display: grid;
+  gap: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.58);
+  padding: 9px 10px;
+  color: #dbeafe;
+  font-size: 12px;
+}
+
+.settings-panel__readiness-list strong {
+  color: #f8fafc;
+}
+
+.settings-panel__readiness-list code {
+  color: #8ff0cc;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.settings-panel__readiness-list--compact {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 }

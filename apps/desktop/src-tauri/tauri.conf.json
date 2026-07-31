@@ -24,8 +24,15 @@
     }
   },
   "bundle": {
-    "active": false,
-    "targets": "all",
-    "icon": []
+    "active": true,
+    "targets": [
+      "app"
+    ],
+    "icon": [
+      "icons/icon.png"
+    ],
+    "category": "DeveloperTool",
+    "shortDescription": "Local Agent Mission Control for OpenClaw and Codex runtime snapshots.",
+    "longDescription": "ClawPerch V5 MVP is a local-first desktop release candidate for monitoring validated Runtime Snapshots, reviewing agent state, previewing safe commands through Command Broker, and exercising fixture-mode release smoke checks without enabling dangerous execution."
   }
 }

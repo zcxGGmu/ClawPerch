@@ -1,6 +1,6 @@
 import { type RuntimeSnapshot } from "@clawperch/runtime-contract";
 import {
-  createFixtureRuntimeSnapshotService,
+  createRuntimeSnapshotService,
   type RuntimeSnapshotError,
   type RuntimeSnapshotService,
 } from "../../services/runtimeSnapshotService";
@@ -35,7 +35,7 @@ export class RuntimeSnapshotStore {
   private state: RuntimeSnapshotState;
 
   constructor(options: RuntimeSnapshotStoreOptions = {}) {
-    this.service = options.service ?? createFixtureRuntimeSnapshotService();
+    this.service = options.service ?? createRuntimeSnapshotService();
     this.now = options.now ?? (() => new Date().toISOString());
     this.state = {
       status: "idle",
@@ -71,9 +71,21 @@ export class RuntimeSnapshotStore {
         return this.state;
       }
 
+      if (result.snapshot && result.error.code === "SourceDegraded") {
+        this.state = {
+          ...this.state,
+          status: "stale",
+          snapshot: result.snapshot,
+          adapterError: result.error,
+          lastRefreshCompletedAt: result.completedAt,
+        };
+        return this.state;
+      }
+
       this.state = {
         ...this.state,
         status: "error",
+        snapshot: result.snapshot ?? this.state.snapshot,
         adapterError: result.error,
         lastRefreshCompletedAt: result.completedAt,
       };

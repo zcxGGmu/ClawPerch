@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "clawperch.release-readiness-boundary-matrix.v1",
+  "generatedFrom": [
+    "docs/release/clawperch-v5-safety-gate-index.json",
+    "docs/release/clawperch-v5-release-readiness-history.json",
+    "docs/release/clawperch-v5-release-readiness-review.json"
+  ],
+  "updatedAt": "2026-07-28",
+  "items": [
+    {
+      "id": "fixture-determinism",
+      "label": "Fixture mode deterministic",
+      "allowedState": "checked-in fixture metadata only",
+      "blockedState": "real providers disabled by default",
+      "evidenceCommand": "pnpm verify:phase8-release-gate"
+    },
+    {
+      "id": "local-scanner-boundary",
+      "label": "Local Scanner allowlist-only",
+      "allowedState": "metadata/summaries-only",
+      "blockedState": "broad scanner access blocked",
+      "evidenceCommand": "pnpm verify:phase8-release-gate"
+    },
+    {
+      "id": "command-broker-boundary",
+      "label": "Command Broker dangerous commands blocked",
+      "allowedState": "typed safe/guarded previews only",
+      "blockedState": "dangerous commands blocked",
+      "evidenceCommand": "pnpm verify:phase16-safety-index-gate"
+    },
+    {
+      "id": "raw-payload-boundary",
+      "label": "Raw payload retention blocked",
+      "allowedState": "sanitized metadata only",
+      "blockedState": "raw provider payload and raw command output blocked",
+      "evidenceCommand": "pnpm verify:sensitive"
+    },
+    {
+      "id": "release-metadata-boundary",
+      "label": "Release readiness remains static",
+      "allowedState": "checked-in JSON and generated TypeScript only",
+      "blockedState": "runtime gate execution blocked",
+      "evidenceCommand": "pnpm verify:phase20-release-readiness-review-gate"
+    },
+    {
+      "id": "ci-artifact-boundary",
+      "label": "CI artifact upload blocked",
+      "allowedState": "local gate labels only",
+      "blockedState": "CI artifact upload blocked",
+      "evidenceCommand": "pnpm verify:phase13-ci-safety-refresh-gate"
+    }
+  ],
+  "blockedScopes": {
+    "logsIngestion": "blocked",
+    "localGuardedMutations": "blocked",
+    "dangerousCommands": "blocked",
+    "broadScannerAccess": "blocked",
+    "newRetentionBehavior": "blocked",
+    "rawProviderPayloadPersistence": "blocked",
+    "rawCommandOutputRetention": "blocked",
+    "ciArtifactUpload": "blocked"
+  },
+  "redaction": {
+    "rawCommandOutputRetained": false,
+    "rawProviderPayloadRetained": false,
+    "localPathsRetained": false,
+    "promptsRetained": false,
+    "logsRetained": false,
+    "adapterStdoutStderrRetained": false,
+    "scannerFileContentsRetained": false
+  }
+}

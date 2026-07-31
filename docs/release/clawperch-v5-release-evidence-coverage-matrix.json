@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "clawperch.release-evidence-coverage-matrix.v1",
+  "generatedFrom": [
+    "docs/release/clawperch-v5-safety-gate-index.json",
+    "docs/release/clawperch-v5-release-readiness-boundary-matrix.json",
+    "docs/release/clawperch-v5-release-readiness-glossary.json",
+    "docs/release/clawperch-v5-release-evidence-catalog.json"
+  ],
+  "updatedAt": "2026-07-29",
+  "items": [
+    {
+      "id": "runtime-boundary-coverage",
+      "label": "Runtime boundary coverage",
+      "coveredBoundary": "fixture default and disabled real providers",
+      "evidenceItemIds": ["gate-chain-evidence", "static-metadata-evidence"],
+      "gateCommands": [
+        "pnpm verify:phase8-release-gate",
+        "pnpm verify:phase16-safety-index-gate"
+      ],
+      "reviewerCheck": "Confirm fixture mode remains deterministic and real providers stay disabled by default."
+    },
+    {
+      "id": "scanner-boundary-coverage",
+      "label": "Scanner boundary coverage",
+      "coveredBoundary": "Local Scanner allowlist-only and metadata summaries only",
+      "evidenceItemIds": ["gate-chain-evidence", "sensitive-boundary-evidence"],
+      "gateCommands": [
+        "pnpm verify:phase8-release-gate",
+        "pnpm verify:sensitive"
+      ],
+      "reviewerCheck": "Confirm scanner coverage stays tied to allowlisted roots and never records file contents."
+    },
+    {
+      "id": "command-boundary-coverage",
+      "label": "Command boundary coverage",
+      "coveredBoundary": "Command Broker dangerous command block",
+      "evidenceItemIds": ["gate-chain-evidence", "troubleshooting-evidence"],
+      "gateCommands": [
+        "pnpm verify:phase16-safety-index-gate",
+        "pnpm verify:phase26-release-troubleshooting-index-gate"
+      ],
+      "reviewerCheck": "Confirm command evidence stays as labels only and dangerous execution remains blocked."
+    },
+    {
+      "id": "privacy-redaction-coverage",
+      "label": "Privacy redaction coverage",
+      "coveredBoundary": "raw payload and raw command output redaction",
+      "evidenceItemIds": ["sensitive-boundary-evidence", "static-metadata-evidence"],
+      "gateCommands": [
+        "pnpm verify:sensitive",
+        "pnpm verify:phase28-release-evidence-catalog-gate"
+      ],
+      "reviewerCheck": "Confirm checked-in metadata contains only sanitized labels, counts, and repository-relative artifact names."
+    },
+    {
+      "id": "artifact-boundary-coverage",
+      "label": "Artifact boundary coverage",
+      "coveredBoundary": "export archive upload external link and local file-open blocked",
+      "evidenceItemIds": ["handoff-evidence", "release-candidate-evidence"],
+      "gateCommands": [
+        "pnpm verify:phase22-release-handoff-packet-gate",
+        "pnpm verify:v5-release"
+      ],
+      "reviewerCheck": "Confirm release evidence remains checked-in and does not create downloads, archives, uploads, or link actions."
+    },
+    {
+      "id": "handoff-coverage",
+      "label": "Handoff coverage",
+      "coveredBoundary": "restart handoff and operator troubleshooting continuity",
+      "evidenceItemIds": ["handoff-evidence", "troubleshooting-evidence"],
+      "gateCommands": [
+        "pnpm verify:phase15-safety-handoff-gate",
+        "pnpm verify:phase26-release-troubleshooting-index-gate"
+      ],
+      "reviewerCheck": "Confirm restart instructions and safe failure response stay synchronized with the latest checkpoint."
+    }
+  ],
+  "blockedScopes": {
+    "logsIngestion": "blocked",
+    "localGuardedMutations": "blocked",
+    "dangerousCommands": "blocked",
+    "broadScannerAccess": "blocked",
+    "newRetentionBehavior": "blocked",
+    "rawProviderPayloadPersistence": "blocked",
+    "rawCommandOutputRetention": "blocked",
+    "ciArtifactUpload": "blocked"
+  },
+  "redaction": {
+    "rawCommandOutputRetained": false,
+    "rawProviderPayloadRetained": false,
+    "localPathsRetained": false,
+    "promptsRetained": false,
+    "logsRetained": false,
+    "adapterStdoutStderrRetained": false,
+    "scannerFileContentsRetained": false
+  }
+}

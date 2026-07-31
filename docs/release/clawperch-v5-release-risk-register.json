@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "clawperch.release-risk-register.v1",
+  "generatedFrom": [
+    "docs/release/clawperch-v5-safety-gate-index.json",
+    "docs/release/clawperch-v5-release-readiness-history.json",
+    "docs/release/clawperch-v5-release-readiness-review.json",
+    "docs/release/clawperch-v5-release-readiness-boundary-matrix.json",
+    "docs/release/clawperch-v5-release-handoff-packet.json",
+    "docs/release/clawperch-v5-mvp-release-notes.md",
+    "docs/release/clawperch-v5-mvp-qa.md"
+  ],
+  "updatedAt": "2026-07-28",
+  "items": [
+    {
+      "id": "fixture-mode-release-default",
+      "label": "Fixture mode remains release default",
+      "category": "runtime-boundary",
+      "severity": "medium",
+      "riskStatement": "Operators may mistake fixture-safe release behavior for enabled real-source operation.",
+      "mitigation": "Keep real providers disabled by default and verify fixture determinism before handoff.",
+      "evidenceCommand": "pnpm verify:phase8-release-gate"
+    },
+    {
+      "id": "local-scanner-scope",
+      "label": "Local Scanner scope remains narrow",
+      "category": "scanner-boundary",
+      "severity": "high",
+      "riskStatement": "Scanner scope drift could expose local file content or broad workspace metadata.",
+      "mitigation": "Keep Local Scanner allowlist-only and metadata/summaries-only.",
+      "evidenceCommand": "pnpm verify:phase8-release-gate"
+    },
+    {
+      "id": "command-boundary",
+      "label": "Dangerous command execution remains blocked",
+      "category": "command-boundary",
+      "severity": "high",
+      "riskStatement": "Command Broker drift could make unsafe command paths look operationally available.",
+      "mitigation": "Keep dangerous commands blocked and expose only safe labels in release metadata.",
+      "evidenceCommand": "pnpm verify:phase16-safety-index-gate"
+    },
+    {
+      "id": "raw-payload-boundary",
+      "label": "Raw payload retention remains blocked",
+      "category": "privacy-boundary",
+      "severity": "high",
+      "riskStatement": "Raw provider payloads, prompts, logs, scanner contents, or command output could leak into checked-in artifacts.",
+      "mitigation": "Keep all release metadata sanitized and run the sensitive marker gate.",
+      "evidenceCommand": "pnpm verify:sensitive"
+    },
+    {
+      "id": "release-metadata-drift",
+      "label": "Release readiness metadata can drift",
+      "category": "metadata-sync",
+      "severity": "medium",
+      "riskStatement": "Settings release-readiness copy can become stale if generated metadata is not refreshed.",
+      "mitigation": "Use the offline generator check and Phase 22 handoff gate before release review.",
+      "evidenceCommand": "pnpm verify:phase22-release-handoff-packet-gate"
+    },
+    {
+      "id": "export-artifact-boundary",
+      "label": "Export/archive behavior remains blocked",
+      "category": "artifact-boundary",
+      "severity": "medium",
+      "riskStatement": "A release handoff could accidentally become an export, archive, or upload workflow.",
+      "mitigation": "Keep handoff and risk metadata static, repository-relative, and read-only.",
+      "evidenceCommand": "pnpm verify:phase22-release-handoff-packet-gate"
+    }
+  ],
+  "blockedScopes": {
+    "logsIngestion": "blocked",
+    "localGuardedMutations": "blocked",
+    "dangerousCommands": "blocked",
+    "broadScannerAccess": "blocked",
+    "newRetentionBehavior": "blocked",
+    "rawProviderPayloadPersistence": "blocked",
+    "rawCommandOutputRetention": "blocked",
+    "ciArtifactUpload": "blocked"
+  },
+  "redaction": {
+    "rawCommandOutputRetained": false,
+    "rawProviderPayloadRetained": false,
+    "localPathsRetained": false,
+    "promptsRetained": false,
+    "logsRetained": false,
+    "adapterStdoutStderrRetained": false,
+    "scannerFileContentsRetained": false
+  }
+}

@@ -15,6 +15,8 @@ Persistence must not store raw prompts, secrets, full commands, full log bodies,
 
 Use local SQLite with versioned migrations from the first persistence milestone.
 
+V5 MVP implements this through Rust `rusqlite` with bundled SQLite so the Tauri runtime owns storage access without adding a frontend database dependency or relying on a system SQLite install.
+
 Initial tables:
 
 ```text

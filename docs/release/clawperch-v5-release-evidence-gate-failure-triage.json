@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "clawperch.release-evidence-gate-failure-triage.v1",
+  "generatedFrom": [
+    "docs/release/clawperch-v5-safety-gate-index.json",
+    "docs/release/clawperch-v5-release-evidence-gate-dependency-map.json"
+  ],
+  "updatedAt": "2026-07-30",
+  "items": [
+    {
+      "id": "runtime-gate-triage",
+      "label": "Runtime gate triage",
+      "gateDependencyMapItemId": "runtime-gate-dependency",
+      "triageOrder": 1,
+      "failureSymptom": "Runtime evidence gate dependency reports static metadata drift.",
+      "firstSafeCheck": "Compare the Phase 34 dependency row and Phase 8 gate label without reading runtime payloads.",
+      "escalationCue": "Escalate with the dependency row id and sanitized gate label only.",
+      "blockedResponse": "Do not run runtime providers, read raw payloads, or store gate output.",
+      "evidenceCommands": [
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+        "pnpm verify:phase8-release-gate"
+      ]
+    },
+    {
+      "id": "scanner-gate-triage",
+      "label": "Scanner gate triage",
+      "gateDependencyMapItemId": "scanner-gate-dependency",
+      "triageOrder": 2,
+      "failureSymptom": "Scanner evidence gate dependency reports allowlist or redaction drift.",
+      "firstSafeCheck": "Compare the Phase 34 scanner row with Phase 8 and sensitive-marker gate labels only.",
+      "escalationCue": "Escalate with the scanner dependency row id and sanitized command labels.",
+      "blockedResponse": "Do not open local roots, broaden scanner access, or retain scanner file contents.",
+      "evidenceCommands": [
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+        "pnpm verify:phase8-release-gate",
+        "pnpm verify:sensitive"
+      ]
+    },
+    {
+      "id": "command-gate-triage",
+      "label": "Command gate triage",
+      "gateDependencyMapItemId": "command-gate-dependency",
+      "triageOrder": 3,
+      "failureSymptom": "Command evidence gate dependency reports dangerous-command boundary drift.",
+      "firstSafeCheck": "Compare the Phase 34 command row with the Phase 16 safety index gate label.",
+      "escalationCue": "Escalate with the command dependency row id and blocked command-boundary label.",
+      "blockedResponse": "Do not build shell strings, execute commands, or retain raw command output.",
+      "evidenceCommands": [
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+        "pnpm verify:phase16-safety-index-gate"
+      ]
+    },
+    {
+      "id": "privacy-gate-triage",
+      "label": "Privacy gate triage",
+      "gateDependencyMapItemId": "privacy-gate-dependency",
+      "triageOrder": 4,
+      "failureSymptom": "Privacy evidence gate dependency reports sensitive-marker or redaction drift.",
+      "firstSafeCheck": "Compare the Phase 34 privacy row with sensitive-marker and escalation gate labels.",
+      "escalationCue": "Escalate with the privacy dependency row id and sanitized redaction label.",
+      "blockedResponse": "Do not retain raw payloads, paths, prompts, logs, adapter output, or scanner contents.",
+      "evidenceCommands": [
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+        "pnpm verify:sensitive"
+      ]
+    },
+    {
+      "id": "artifact-gate-triage",
+      "label": "Artifact gate triage",
+      "gateDependencyMapItemId": "artifact-gate-dependency",
+      "triageOrder": 5,
+      "failureSymptom": "Artifact evidence gate dependency reports release handoff artifact drift.",
+      "firstSafeCheck": "Compare the Phase 34 artifact row with the Phase 22 handoff packet gate label.",
+      "escalationCue": "Escalate with the artifact dependency row id and static handoff label.",
+      "blockedResponse": "Do not export files, create archives, upload artifacts, open links, or open local files.",
+      "evidenceCommands": [
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+        "pnpm verify:phase22-release-handoff-packet-gate"
+      ]
+    },
+    {
+      "id": "handoff-gate-triage",
+      "label": "Handoff gate triage",
+      "gateDependencyMapItemId": "handoff-gate-dependency",
+      "triageOrder": 6,
+      "failureSymptom": "Handoff evidence gate dependency reports startup or freshness drift.",
+      "firstSafeCheck": "Compare the Phase 34 handoff row with the Phase 15 handoff freshness gate label.",
+      "escalationCue": "Escalate with the handoff dependency row id and next-startup label only.",
+      "blockedResponse": "Do not store review state, drill progress, dependency state, or failure state.",
+      "evidenceCommands": [
+        "pnpm verify:phase35-release-evidence-gate-failure-triage-gate",
+        "pnpm verify:phase34-release-evidence-gate-dependency-map-gate",
+        "pnpm verify:phase15-safety-handoff-gate"
+      ]
+    }
+  ],
+  "blockedScopes": {
+    "logsIngestion": "blocked",
+    "localGuardedMutations": "blocked",
+    "dangerousCommands": "blocked",
+    "broadScannerAccess": "blocked",
+    "newRetentionBehavior": "blocked",
+    "rawProviderPayloadPersistence": "blocked",
+    "rawCommandOutputRetention": "blocked",
+    "ciArtifactUpload": "blocked"
+  },
+  "redaction": {
+    "rawCommandOutputRetained": false,
+    "rawProviderPayloadRetained": false,
+    "localPathsRetained": false,
+    "promptsRetained": false,
+    "logsRetained": false,
+    "adapterStdoutStderrRetained": false,
+    "scannerFileContentsRetained": false
+  }
+}

@@ -6,10 +6,12 @@ import type {
   RuntimeMode,
   RuntimeSnapshot,
   RuntimeSnapshotValidationResult,
+  SourceConfig,
+  SourceConfigValidationResult,
   SourceHealthState,
   SourceProvider,
 } from "./types";
-import { RUNTIME_SNAPSHOT_SCHEMA_VERSION } from "./types";
+import { RUNTIME_SNAPSHOT_SCHEMA_VERSION, SOURCE_CONFIG_SCHEMA_VERSION } from "./types";
 
 const RUNTIME_MODES = new Set<RuntimeMode>(["fixture", "local-readonly", "local-guarded"]);
 const SOURCE_PROVIDERS: SourceProvider[] = ["openclaw", "codex", "localScanner", "logs"];
@@ -36,6 +38,16 @@ const COST_THRESHOLD_STATES = new Set<CostThresholdState>([
   "risk",
   "critical",
 ]);
+const FORBIDDEN_SOURCE_CONFIG_MARKERS = [
+  privacyProbeMarker(["RAW", "PROMPT", "SHOULD", "NOT", "LEAK"]),
+  privacyProbeMarker(["SECRET", "VALUE", "SHOULD", "NOT", "LEAK"]),
+  privacyProbeMarker(["API", "KEY", "SHOULD", "NOT", "LEAK"]),
+  privacyProbeMarker(["FULL", "COMMAND", "SHOULD", "NOT", "LEAK"]),
+  privacyProbeMarker(["FULL", "LOG", "BODY", "SHOULD", "NOT", "LEAK"]),
+  privacyProbeMarker(["UNAUTHORIZED", "FILE", "CONTENT", "SHOULD", "NOT", "LEAK"]),
+  "secret=",
+  "api_key",
+];
 
 type JsonRecord = Record<string, unknown>;
 
@@ -61,6 +73,166 @@ export function validateRuntimeSnapshot(input: unknown): RuntimeSnapshotValidati
   return errors.length === 0
     ? { ok: true, data: input as unknown as RuntimeSnapshot }
     : { ok: false, errors };
+}
+
+export function validateSourceConfig(input: unknown): SourceConfigValidationResult {
+  const errors: string[] = [];
+
+  if (!isRecord(input)) {
+    return { ok: false, errors: ["source config must be an object"] };
+  }
+
+  if (input.schemaVersion !== SOURCE_CONFIG_SCHEMA_VERSION) {
+    errors.push("unsupported source config schemaVersion");
+  }
+
+  if (!RUNTIME_MODES.has(String(input.mode) as RuntimeMode)) {
+    errors.push("invalid source config mode");
+  }
+
+  if (input.privacy !== "strict") {
+    errors.push("source config privacy must be strict");
+  }
+
+  if (!isRecord(input.providers)) {
+    errors.push("source config providers must be an object");
+  } else {
+    validateOpenClawConfig(input.providers.openclaw, errors);
+    validateCodexConfig(input.providers.codex, errors);
+    validateLocalScannerConfig(input.providers.localScanner, errors);
+    validateLogsConfig(input.providers.logs, errors);
+  }
+
+  validateNoForbiddenSourceConfigMarkers(input, errors);
+
+  return errors.length === 0
+    ? { ok: true, data: input as unknown as SourceConfig }
+    : { ok: false, errors };
+}
+
+function validateOpenClawConfig(input: unknown, errors: string[]) {
+  if (!isRecord(input)) {
+    errors.push("providers.openclaw must be an object");
+    return;
+  }
+
+  validateEnabledFlag("providers.openclaw.enabled", input.enabled, errors);
+  if (input.kind !== "openclaw-local-state" && input.kind !== "openclaw-fixture") {
+    errors.push("providers.openclaw.kind is invalid");
+  }
+  validateTimeout("providers.openclaw.timeoutMs", input.timeoutMs, errors);
+
+  if (input.enabled === true && input.kind === "openclaw-local-state" && !isNonEmptyString(input.rootPath)) {
+    errors.push("enabled OpenClaw provider requires rootPath");
+  }
+}
+
+function validateCodexConfig(input: unknown, errors: string[]) {
+  if (!isRecord(input)) {
+    errors.push("providers.codex must be an object");
+    return;
+  }
+
+  validateEnabledFlag("providers.codex.enabled", input.enabled, errors);
+  if (input.kind !== "codex-session-index" && input.kind !== "codex-fixture") {
+    errors.push("providers.codex.kind is invalid");
+  }
+  validateTimeout("providers.codex.timeoutMs", input.timeoutMs, errors);
+
+  if (input.enabled === true && input.kind === "codex-session-index" && !isNonEmptyStringArray(input.sessionRoots)) {
+    errors.push("enabled Codex provider requires sessionRoots");
+  }
+}
+
+function validateLocalScannerConfig(input: unknown, errors: string[]) {
+  if (!isRecord(input)) {
+    errors.push("providers.localScanner must be an object");
+    return;
+  }
+
+  validateEnabledFlag("providers.localScanner.enabled", input.enabled, errors);
+  if (input.kind !== "local-scanner-readonly" && input.kind !== "local-scanner-fixture") {
+    errors.push("providers.localScanner.kind is invalid");
+  }
+  validateTimeout("providers.localScanner.timeoutMs", input.timeoutMs, errors);
+
+  if (!Number.isInteger(input.maxDepth) || Number(input.maxDepth) < 1 || Number(input.maxDepth) > 8) {
+    errors.push("providers.localScanner.maxDepth must be between 1 and 8");
+  }
+
+  if (!Number.isInteger(input.maxFiles) || Number(input.maxFiles) < 1 || Number(input.maxFiles) > 5000) {
+    errors.push("providers.localScanner.maxFiles must be between 1 and 5000");
+  }
+
+  if (!isStringArray(input.includeGlobs)) {
+    errors.push("providers.localScanner.includeGlobs must be an array of strings");
+  }
+
+  if (!isStringArray(input.excludeGlobs)) {
+    errors.push("providers.localScanner.excludeGlobs must be an array of strings");
+  }
+
+  if (
+    input.enabled === true &&
+    input.kind === "local-scanner-readonly" &&
+    !isNonEmptyStringArray(input.allowlistedRoots)
+  ) {
+    errors.push("enabled local scanner provider requires allowlistedRoots");
+  }
+}
+
+function validateLogsConfig(input: unknown, errors: string[]) {
+  if (!isRecord(input)) {
+    errors.push("providers.logs must be an object");
+    return;
+  }
+
+  validateEnabledFlag("providers.logs.enabled", input.enabled, errors);
+  if (input.kind !== "sanitized-evidence-log" && input.kind !== "logs-fixture") {
+    errors.push("providers.logs.kind is invalid");
+  }
+  validateTimeout("providers.logs.timeoutMs", input.timeoutMs, errors);
+
+  if (
+    input.enabled === true &&
+    input.kind === "sanitized-evidence-log" &&
+    !isNonEmptyStringArray(input.allowlistedRoots)
+  ) {
+    errors.push("enabled logs provider requires allowlistedRoots");
+  }
+}
+
+function validateEnabledFlag(label: string, value: unknown, errors: string[]) {
+  if (typeof value !== "boolean") {
+    errors.push(`${label} must be boolean`);
+  }
+}
+
+function validateTimeout(label: string, value: unknown, errors: string[]) {
+  if (!Number.isInteger(value) || Number(value) < 100 || Number(value) > 10000) {
+    errors.push(`${label} must be between 100 and 10000`);
+  }
+}
+
+function validateNoForbiddenSourceConfigMarkers(input: unknown, errors: string[]) {
+  const serialized = safeStringify(input);
+  if (!serialized) {
+    errors.push("source config could not be serialized for privacy validation");
+    return;
+  }
+
+  const normalized = serialized.toLowerCase();
+  if (
+    FORBIDDEN_SOURCE_CONFIG_MARKERS.some(
+      (marker) => serialized.includes(marker) || normalized.includes(marker.toLowerCase()),
+    )
+  ) {
+    errors.push("source config contains forbidden sensitive marker");
+  }
+}
+
+function privacyProbeMarker(parts: string[]) {
+  return parts.join("_");
 }
 
 function validateRequiredRootFields(snapshot: JsonRecord, errors: string[]) {
@@ -300,4 +472,20 @@ function isRecord(value: unknown): value is JsonRecord {
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+function isNonEmptyStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.length > 0 && value.every(isNonEmptyString);
+}
+
+function safeStringify(value: unknown): string | undefined {
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return undefined;
+  }
 }

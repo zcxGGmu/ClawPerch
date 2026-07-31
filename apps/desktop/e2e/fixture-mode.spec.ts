@@ -56,6 +56,63 @@ test.describe("ClawPerch fixture mode journeys", () => {
     await expect(page.getByRole("list", { name: "可用命令预览" })).toContainText(
       "Guarded · 无需审批",
     );
+
+    await page.getByRole("button", { name: "预览 查看日志" }).click();
+    await expect(page.getByRole("dialog", { name: "命令预览" })).toContainText(
+      "打开摘要化日志证据",
+    );
+    await expect(page.getByTestId("command-preview-dialog")).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "命令预览" })).not.toContainText(
+      "FULL_COMMAND_SHOULD_NOT_LEAK",
+    );
+    await saveDom(page, "command-preview");
+    await page.screenshot({
+      fullPage: true,
+      path: `${ARTIFACT_ROOT}/screenshots/command-preview.png`,
+    });
+  });
+
+  test("shows guarded command block state without exposing shell command text", async ({ page }) => {
+    await page.getByRole("button", { name: /选择 ROUTER/ }).click();
+    await page.getByRole("button", { name: "预览 重试命令" }).click();
+
+    const previewDialog = page.getByTestId("command-preview-dialog");
+    await expect(previewDialog).toContainText("Guarded · 需要审批");
+    await expect(previewDialog).toContainText("回滚动作：rollback_last_command");
+
+    await page.getByRole("button", { name: "记录审批并继续" }).click();
+
+    const resultDialog = page.getByTestId("command-preview-dialog");
+    await expect(resultDialog).toContainText("已阻止");
+    await expect(resultDialog).toContainText("CommandBlocked");
+    await expect(resultDialog).not.toContainText("execute_shell_command");
+    await expect(resultDialog).not.toContainText("FULL_COMMAND_SHOULD_NOT_LEAK");
+
+    await saveDom(page, "guarded-command-blocked");
+    await page.screenshot({
+      fullPage: true,
+      path: `${ARTIFACT_ROOT}/screenshots/guarded-command-blocked.png`,
+    });
+  });
+
+  test("persists refresh interval settings after a page reload", async ({ page }) => {
+    await expect(page.getByTestId("settings-panel")).toBeVisible();
+
+    const refreshInput = page.getByRole("spinbutton", { name: "刷新间隔（秒）" });
+    await expect(refreshInput).toHaveValue("60");
+    await refreshInput.fill("180");
+    await page.getByRole("button", { name: "保存设置" }).click();
+    await expect(page.getByRole("status", { name: "设置状态" })).toContainText("设置已保存");
+
+    await saveDom(page, "settings-persisted");
+    await page.screenshot({
+      fullPage: true,
+      path: `${ARTIFACT_ROOT}/screenshots/settings-persisted.png`,
+    });
+
+    await page.reload();
+    await expect(page.getByRole("region", { name: "Agent Fleet" })).toBeVisible();
+    await expect(page.getByRole("spinbutton", { name: "刷新间隔（秒）" })).toHaveValue("180");
   });
 
   test("preserves selected detail when a filter hides the selected Agent", async ({ page }) => {
@@ -72,5 +129,13 @@ test.describe("ClawPerch fixture mode journeys", () => {
 
 async function saveDom(page: Page, name: string) {
   await mkdir(`${ARTIFACT_ROOT}/dom`, { recursive: true });
-  await writeFile(`${ARTIFACT_ROOT}/dom/${name}.html`, await page.content(), "utf8");
+  const sanitizedDom = sanitizeDomArtifact(await page.content());
+  await writeFile(`${ARTIFACT_ROOT}/dom/${name}.html`, sanitizedDom, "utf8");
+}
+
+function sanitizeDomArtifact(content: string) {
+  return content
+    .replace(/data-vite-dev-id="[^"]+"/g, 'data-vite-dev-id="[redacted-dev-source]"')
+    .replace(/\/Users\/[^"'<> )]+/g, "[redacted-local-path]")
+    .replace(/\/home\/[^"'<> )]+/g, "[redacted-local-path]");
 }

@@ -23,7 +23,11 @@ export function AgentDetailDrawer({
 }: AgentDetailDrawerProps) {
   if (!detail) {
     return (
-      <aside className="agent-detail-drawer" aria-label={copy.agentFleet.drawerAriaLabel}>
+      <aside
+        className="agent-detail-drawer"
+        aria-label={copy.agentFleet.drawerAriaLabel}
+        data-testid="agent-detail-drawer"
+      >
         <h2>{copy.agentFleet.drawerEmptyTitle}</h2>
         <p>{copy.agentFleet.drawerEmptyBody}</p>
       </aside>
@@ -36,6 +40,7 @@ export function AgentDetailDrawer({
     <aside
       className="agent-detail-drawer"
       aria-label={copy.agentFleet.drawerAriaLabel}
+      data-testid="agent-detail-drawer"
       role="complementary"
     >
       {isHiddenByFilter ? (

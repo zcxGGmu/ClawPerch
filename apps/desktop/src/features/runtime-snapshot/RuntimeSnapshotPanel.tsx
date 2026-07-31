@@ -31,17 +31,7 @@ export function RuntimeSnapshotPanel() {
     let mounted = true;
 
     async function refreshFixtureSnapshot() {
-      const refresh = storeRef.current!.refresh();
-
-      if (mounted) {
-        setState({ ...storeRef.current!.getState() });
-      }
-
-      const nextState = await refresh;
-
-      if (mounted) {
-        setState({ ...nextState });
-      }
+      await refreshRuntimeSnapshot(mounted);
     }
 
     void refreshFixtureSnapshot();
@@ -50,6 +40,20 @@ export function RuntimeSnapshotPanel() {
       mounted = false;
     };
   }, []);
+
+  async function refreshRuntimeSnapshot(mounted = true) {
+    const refresh = storeRef.current!.refresh();
+
+    if (mounted) {
+      setState({ ...storeRef.current!.getState() });
+    }
+
+    const nextState = await refresh;
+
+    if (mounted) {
+      setState({ ...nextState });
+    }
+  }
 
   function syncState(nextState: RuntimeSnapshotState) {
     setState({ ...nextState, filter: { ...nextState.filter } });
@@ -77,6 +81,9 @@ export function RuntimeSnapshotPanel() {
   return (
     <RuntimeSnapshotSurface
       state={state}
+      onCommandResult={() => {
+        void refreshRuntimeSnapshot();
+      }}
       onSearchQueryChange={handleSearchQueryChange}
       onSelectAgent={handleSelectAgent}
       onStatusFilterChange={handleStatusFilterChange}
@@ -87,6 +94,7 @@ export function RuntimeSnapshotPanel() {
 
 export interface RuntimeSnapshotSurfaceProps {
   state: RuntimeSnapshotState;
+  onCommandResult(): void;
   onSearchQueryChange(searchQuery: string): void;
   onSelectAgent(agentId: string): void;
   onStatusFilterChange(statuses: string[]): void;
@@ -95,6 +103,7 @@ export interface RuntimeSnapshotSurfaceProps {
 
 export function RuntimeSnapshotSurface({
   state,
+  onCommandResult,
   onSearchQueryChange,
   onSelectAgent,
   onStatusFilterChange,
@@ -176,7 +185,11 @@ export function RuntimeSnapshotSurface({
               <ActivityStream snapshot={state.snapshot} />
             </FeatureErrorBoundary>
           </div>
-          <CommandDock detail={selectedDetail} />
+          <CommandDock
+            detail={selectedDetail}
+            onCommandResult={onCommandResult}
+            snapshotId={state.snapshot.snapshotId ?? state.snapshot.updatedAt}
+          />
         </div>
         <div className="runtime-snapshot__side">
           <AgentDetailDrawer
@@ -187,10 +200,7 @@ export function RuntimeSnapshotSurface({
           <FeatureErrorBoundary featureName={copy.controlPlane.governancePanel}>
             <GovernancePanel snapshot={state.snapshot} />
           </FeatureErrorBoundary>
-          <SettingsPanel
-            mode={runtimeHealth.mode}
-            privacyEvidence={runtimeHealth.privacyEvidence}
-          />
+          <SettingsPanel />
         </div>
       </div>
     </section>

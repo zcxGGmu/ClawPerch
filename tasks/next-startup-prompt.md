@@ -1,32 +1,58 @@
 # ClawPerch Next Startup Prompt
 
-Last updated: 2026-07-25.
+Last updated: 2026-07-31.
 
 ## Current Status
 
-- Phase 0 architecture checkpoint: `51f834b docs: 编写 ClawPerch V5 Phase 0 架构规划`.
-- Previous handoff/status checkpoint before the Phase 3 parity code checkpoint: `caff17c docs: 记录 ClawPerch V5 Task 4 审查修复`; run `git log -1 --oneline` at startup to confirm the newest status commit.
-- Completed: V4.8 Runtime Adapter spike, V5 development plan, detailed V5 engineering plan, V5 tracking checklist, Phase 0 ADRs, Phase 0 integration spec, Phase 0 implementation plan, Phase 1 desktop scaffold, Phase 2 runtime contract package, Phase 3 Task 3 Runtime Snapshot Store and Fixture Service, Phase 3 Task 4 React Agent Mission Control UI vertical slice, Task 4 review fixes, and Phase 3 fixture UI parity.
-- Phase 1 checkpoint: `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`.
-- Phase 1 verification passed: `pnpm verify:scaffold`, including Tauri no-bundle build and prototype-import guard.
-- Phase 2 checkpoint: `1c0e59d feat: 提升 Runtime Snapshot 共享契约`.
-- Phase 2 verification passed before checkpoint commit: focused contract tests, `pnpm validate:runtime-fixtures`, root `pnpm test`, and `pnpm typecheck`.
-- Phase 3 Task 3 checkpoint: `9b1cf5e feat: 接入 fixture Runtime Snapshot store`.
-- Phase 3 Task 3 verification passed before checkpoint commit: focused runtimeSnapshot tests, root `pnpm test`, root `pnpm typecheck`, and `git diff --check`.
-- Phase 3 Task 4 checkpoint: `7a9c77d feat: 迁移 Agent Mission Control 前端`.
-- Phase 3 Task 4 verification passed before checkpoint commit: Red focused Agent tests failed before implementation because `AgentRow` and `AgentDetailDrawer` did not exist; post-implementation focused Agent tests passed with 3 tests, desktop suite passed with 17 tests, desktop build passed, root `pnpm test` passed with 27 total tests, root `pnpm typecheck` passed, and `git diff --check` passed.
-- Phase 3 Task 4 review-fix checkpoint: `97255c2 fix: 改进 Agent 行可访问性与命令预览`.
-- Phase 3 Task 4 review-fix verification passed before checkpoint commit: focused review-fix tests passed with 11 tests, desktop suite passed with 19 tests, desktop build passed, root `pnpm test` passed with 29 total tests, root `pnpm typecheck` passed, and `git diff --check` passed.
-- Phase 3 fixture UI parity checkpoint: `e5d8430 feat: 补齐 Phase 3 fixture UI parity`.
-- Phase 3 parity verification passed before checkpoint commit: focused parity tests passed with 8 tests, desktop suite passed with 26 tests, desktop build passed, root `pnpm test`, root `pnpm typecheck`, root `pnpm build`, Playwright fixture journeys passed with 4 tests, `python3 scripts/verify_sensitive_markers.py`, and `git diff --check` passed.
-- Phase 3 screenshot evidence: `apps/desktop/e2e/.artifacts/screenshots/fixture-base.png` and `apps/desktop/e2e/.artifacts/screenshots/agent-density-50.png`; visual review confirmed compact rows stay single-line/collapsed by default and 50-Agent density does not leak expanded content.
-- Pending: Phase 4 Task 5 Runtime Adapter Package Promotion.
-- Not started: Phase 4 local runtime service, Phase 5 SQLite settings, Phase 6 Command Broker, Phase 7 release candidate, Phase 8 real-source integration.
+- Phase 0 through Phase 37 are complete.
+- Phase 37 Release Evidence Glossary Crosswalk is complete.
+  - Planning/Red checkpoint: `fcda12f docs: 规划 Phase 37 发布证据术语交叉索引`.
+  - Implementation checkpoint: `8b99813 feat: 添加 Phase 37 发布证据术语交叉索引`.
+  - Status handoff: this docs refresh commit; confirm with `git log -1 --oneline`.
+  - Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.evidenceGlossaryCrosswalkSchemaVersion` was `undefined` and Settings did not render `发布证据术语交叉索引`; `python3 -m pytest scripts/tests/test_phase37_release_evidence_glossary_crosswalk.py -q` failed because `scripts/verify_phase37_release_evidence_glossary_crosswalk.py` does not exist.
+  - Green/final evidence: Phase 37 pytest, Phase 37 package gate, explicit Phase 13/12/11/10/9/8 gates, desktop typecheck, Phase 37 Python compile, sensitive scan, and `git diff --check` passed.
+  - Scope: sanitized checked-in release evidence glossary crosswalk metadata, generated static Settings metadata, and inert `发布证据术语交叉索引` rendering only.
+  - Gate command: `pnpm verify:phase37-release-evidence-glossary-crosswalk-gate`.
+  - Serial note: run Phase 37 pytest and package gate serially because the verifier temporarily renames the crosswalk JSON while proving Phase 28 independence.
+- Phase 36 Release Evidence Gate Reviewer FAQ is complete. Planning/Red checkpoint: `933366c docs: 规划 Phase 36 发布证据门禁评审 FAQ`; implementation checkpoint: `bb64816 feat: 添加 Phase 36 发布证据门禁评审 FAQ`; status handoff: `223270c docs: 记录 Phase 36 发布证据门禁评审 FAQ 状态`.
+- Phase 35 Release Evidence Gate Failure Triage is complete. Planning/Red checkpoint: `cd1da4c docs: 规划 Phase 35 发布证据门禁失败分诊`; implementation checkpoint: `52571af feat: 添加 Phase 35 发布证据门禁失败分诊`.
+- Phase 34 Release Evidence Gate Dependency Map is complete. Planning/Red checkpoint: `1e23727 docs: 规划 Phase 34 发布证据门禁依赖图`; implementation checkpoint: `db86457 feat: 添加 Phase 34 发布证据门禁依赖图`.
+- Phase 8-37 boundaries remain unchanged: fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, no logs ingestion, no local-guarded mutations, no dangerous commands, no broad scanner access, no new retention behavior, no raw command output retention, no CI artifact upload, no export/archive behavior, no external-link behavior, no local file-open behavior, no FAQ-state persistence, no review-state persistence, no drill-progress persistence, no dependency-state persistence, no failure-state persistence, and no raw provider payload persistence.
+- Not completed: next post-MVP slice is not selected; logs ingestion beyond checked-in fixture summaries, local-guarded mutations, dangerous command execution, broad scanner access, new retention behavior beyond Phase 11, raw command output retention, CI artifact upload, export/archive behavior, external-link behavior, local file-open behavior, FAQ-state persistence, review-state persistence, drill-progress persistence, dependency-state persistence, failure-state persistence, and raw provider payload persistence remain blocked.
+- Working habit remains mandatory: after every future stage-level checkpoint, update status docs, refresh this prompt, record completed/unfinished scope and verification evidence, commit the handoff docs in Chinese, and return a directly copyable next-startup prompt.
 
 ## Prompt To Use Next Time
 
 ```text
-继续 ClawPerch V5 Desktop MVP 开发。请先阅读并遵循 AGENTS.md 指令，然后复习 tasks/lessons.md、tasks/todo.md、tasks/clawperch-v5-development-checklist.md、tasks/next-startup-prompt.md、docs/superpowers/specs/2026-07-24-clawperch-v5-desktop-shell-runtime-integration-design.md、docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md，以及 docs/architecture/adr-0001 到 adr-0005。
+继续 ClawPerch V5 Desktop MVP 开发。请先阅读并遵循 AGENTS.md 指令，然后复习：
 
-当前状态：Phase 0 ADR/spec/implementation-plan、Phase 1 desktop scaffold、Phase 2 runtime contract package、Phase 3 Task 3 Runtime Snapshot Store and Fixture Service、Phase 3 Task 4 React Agent Mission Control vertical slice 与 Phase 3 fixture UI parity 均已完成。Phase 1 code checkpoint 为 `d53c4ed feat: 搭建 ClawPerch V5 桌面壳`；Phase 2 checkpoint 为 `1c0e59d feat: 提升 Runtime Snapshot 共享契约`；Phase 3 Task 3 checkpoint 为 `9b1cf5e feat: 接入 fixture Runtime Snapshot store`；Phase 3 Task 4 UI checkpoint 为 `7a9c77d feat: 迁移 Agent Mission Control 前端`；Task 4 review-fix checkpoint 为 `97255c2 fix: 改进 Agent 行可访问性与命令预览`；Phase 3 parity checkpoint 为 `e5d8430 feat: 补齐 Phase 3 fixture UI parity`。Phase 3 parity 已补 TaskPipeline、ActivityStream、GovernancePanel、feature-level error boundary、stale snapshot UI、Agent row keyboard navigation、command availability tests、Playwright fixture journeys、DOM sensitive-marker scan 与 screenshot review。验证 focused parity tests、desktop suite、desktop build、root `pnpm test`、root `pnpm typecheck`、root `pnpm build`、Playwright fixture journeys、`python3 scripts/verify_sensitive_markers.py` 和 `git diff --check` 均通过；截图证据位于 `apps/desktop/e2e/.artifacts/screenshots/fixture-base.png` 与 `apps/desktop/e2e/.artifacts/screenshots/agent-density-50.png`。请先确认 git status、当前分支和 `git log -1 --oneline`，然后继续 Phase 4：从 `docs/superpowers/plans/2026-07-24-clawperch-v5-desktop-mvp.md` 的 Task 5 开始，提升 V4.8 Runtime Adapter 为 `packages/runtime-adapter/` 本地包，先写 failing adapter package tests，再迁移 fixtures/CLI/provider/sanitize/map/summary，并持续更新 tasks/clawperch-v5-development-checklist.md、tasks/todo.md、tasks/next-startup-prompt.md 和必要的 lessons。每个阶段性 checkpoint 完成后，自动更新开发状态文档、记录完成/未完成项、运行验证、提交中文 commit，并给出下一次启动可直接使用的续跑提示词。
+- `tasks/lessons.md`
+- `tasks/todo.md`
+- `tasks/clawperch-v5-development-checklist.md`
+- `tasks/next-startup-prompt.md`
+- Phase 8-37 specs/plans under `docs/superpowers/specs/` and `docs/superpowers/plans/`
+- `docs/architecture/adr-0001` through `docs/architecture/adr-0034`
+
+当前状态：Phase 0 through Phase 37 均已完成。下一步请选择新的低风险 post-MVP slice，并先完成 fresh ADR/spec/implementation plan/Red tests。
+- Phase 37 Planning/Red: `fcda12f docs: 规划 Phase 37 发布证据术语交叉索引`
+- Phase 37 Implementation: `8b99813 feat: 添加 Phase 37 发布证据术语交叉索引`
+- Phase 37 Status handoff: 本次 docs refresh commit；请用 `git log -1 --oneline` 确认最新状态提交。
+- Phase 37 Red evidence: `pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel` failed because `releaseReadiness.evidenceGlossaryCrosswalkSchemaVersion` was `undefined` and Settings did not render `发布证据术语交叉索引`; `python3 -m pytest scripts/tests/test_phase37_release_evidence_glossary_crosswalk.py -q` failed because `scripts/verify_phase37_release_evidence_glossary_crosswalk.py` does not exist.
+- Phase 37 Green/final evidence: `python3 -m pytest scripts/tests/test_phase37_release_evidence_glossary_crosswalk.py -q`, `pnpm verify:phase37-release-evidence-glossary-crosswalk-gate`, explicit Phase 13/12/11/10/9/8 gates, desktop typecheck, Phase 37 Python compile, `pnpm verify:sensitive`, and `git diff --check` passed.
+- Phase 37 Scope: sanitized checked-in release evidence glossary crosswalk metadata, generated static Settings metadata, and inert `发布证据术语交叉索引` rendering only.
+- Phase 37 gate command: `pnpm verify:phase37-release-evidence-glossary-crosswalk-gate`.
+- Serial note: run Phase 37 pytest and package gate serially because the verifier temporarily renames the crosswalk JSON while proving Phase 28 independence.
+
+最新 Phase 36 checkpoints:
+- Planning/Red: `933366c docs: 规划 Phase 36 发布证据门禁评审 FAQ`
+- Implementation: `bb64816 feat: 添加 Phase 36 发布证据门禁评审 FAQ`
+- Status handoff: `223270c docs: 记录 Phase 36 发布证据门禁评审 FAQ 状态`
+
+Phase 8-37 boundaries remain unchanged: fixture mode deterministic, real providers disabled by default, Local Scanner allowlist-only and metadata/summaries-only, privacy probe tests required, Command Broker dangerous commands blocked, `rawPayloadRetention` blocked, no logs ingestion, no local-guarded mutations, no dangerous commands, no broad scanner access, no new retention behavior, no raw command output retention, no CI artifact upload, no export/archive behavior, no external-link behavior, no local file-open behavior, no FAQ-state persistence, no review-state persistence, no drill-progress persistence, no dependency-state persistence, no failure-state persistence, and no raw provider payload persistence.
+
+请先确认 `git status --short --branch`, `git branch --show-current`, and `git log -1 --oneline`. 下一步选择新的低风险 post-MVP slice；先写 fresh ADR/spec/implementation plan/Red tests，再实现。不要扩展 runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state 能力。
+
+可用 gates：Phase 36 reviewer FAQ `pnpm verify:phase36-release-evidence-gate-reviewer-faq-gate`; Phase 35 failure triage `pnpm verify:phase35-release-evidence-gate-failure-triage-gate`; Phase 34 dependency map `pnpm verify:phase34-release-evidence-gate-dependency-map-gate`; Phase 33 drill script `pnpm verify:phase33-release-evidence-drill-script-gate`; Phase 32 escalation matrix `pnpm verify:phase32-release-evidence-escalation-matrix-gate`; Phase 31 review sequence `pnpm verify:phase31-release-evidence-review-sequence-gate`; Phase 30 acceptance checklist `pnpm verify:phase30-release-evidence-acceptance-checklist-gate`; Phase 29 coverage matrix `pnpm verify:phase29-release-evidence-coverage-matrix-gate`; Phase 28 evidence catalog `pnpm verify:phase28-release-evidence-catalog-gate`; Phase 27 glossary `pnpm verify:phase27-release-readiness-glossary-gate`; Phase 26 troubleshooting index `pnpm verify:phase26-release-troubleshooting-index-gate`; Phase 25 operator runbook `pnpm verify:phase25-release-operator-runbook-gate`; Phase 24 decision summary `pnpm verify:phase24-release-decision-summary-gate`; Phase 23 risk register `pnpm verify:phase23-release-risk-register-gate`; Phase 22 handoff packet `pnpm verify:phase22-release-handoff-packet-gate`; Phase 21 boundary matrix `pnpm verify:phase21-release-boundary-matrix-gate`; Phase 20 review checklist `pnpm verify:phase20-release-readiness-review-gate`; Phase 19 history `pnpm verify:phase19-release-readiness-history-gate`; Phase 18 sync `pnpm verify:phase18-release-readiness-sync-gate`; Phase 17 release readiness `pnpm verify:phase17-release-readiness-gate`; Phase 16 safety index `pnpm verify:phase16-safety-index-gate`; Phase 15 handoff `pnpm verify:phase15-safety-handoff-gate`; Phase 14 chain `pnpm verify:phase14-safety-chain-gate`; Phase 13 CI safety `pnpm verify:phase13-ci-safety-refresh-gate`; Phase 12 manifest `pnpm verify:phase12-safety-manifest-gate`; Phase 11 age retention `pnpm verify:phase11-age-retention-gate`; Phase 10 CI `pnpm verify:phase10-ci-gate`; Phase 9 diagnostics `pnpm verify:phase9-diagnostics-gate`; Phase 8 real-source `pnpm verify:phase8-release-gate`.
+
+每个阶段性 checkpoint 完成后，自动更新开发状态文档、记录完成/未完成项、运行验证、提交中文 commit，并给出下一次启动可直接使用的续跑提示词。
 ```

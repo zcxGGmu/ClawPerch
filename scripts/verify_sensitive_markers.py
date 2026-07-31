@@ -16,6 +16,8 @@ FORBIDDEN_MARKERS = [
 DEFAULT_ROOTS = [
     Path("apps/desktop/e2e/.artifacts"),
     Path("apps/desktop/dist"),
+    Path("apps/desktop/src-tauri/tests/.artifacts/storage"),
+    Path("apps/desktop/src-tauri/tests/.artifacts/command-broker"),
     Path("packages/runtime-adapter/fixtures"),
     Path("packages/runtime-adapter/py/tests/.artifacts"),
 ]

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "clawperch.release-evidence-catalog.v1",
+  "generatedFrom": [
+    "docs/release/clawperch-v5-safety-gate-index.json",
+    "docs/release/clawperch-v5-release-readiness-history.json",
+    "docs/release/clawperch-v5-release-readiness-review.json",
+    "docs/release/clawperch-v5-release-readiness-boundary-matrix.json",
+    "docs/release/clawperch-v5-release-handoff-packet.json",
+    "docs/release/clawperch-v5-release-risk-register.json",
+    "docs/release/clawperch-v5-release-decision-summary.json",
+    "docs/release/clawperch-v5-release-operator-runbook.json",
+    "docs/release/clawperch-v5-release-troubleshooting-index.json",
+    "docs/release/clawperch-v5-release-readiness-glossary.json"
+  ],
+  "updatedAt": "2026-07-29",
+  "items": [
+    {
+      "id": "gate-chain-evidence",
+      "label": "Gate chain evidence",
+      "artifactPath": "docs/release/clawperch-v5-safety-gate-index.json",
+      "reviewPurpose": "Confirm release gate order and blocked high-risk scopes.",
+      "evidenceCommand": "pnpm verify:phase16-safety-index-gate"
+    },
+    {
+      "id": "static-metadata-evidence",
+      "label": "Static metadata evidence",
+      "artifactPath": "apps/desktop/src/features/settings/releaseReadiness.ts",
+      "reviewPurpose": "Confirm Settings release metadata is generated from checked-in release JSON only.",
+      "evidenceCommand": "pnpm verify:phase27-release-readiness-glossary-gate"
+    },
+    {
+      "id": "handoff-evidence",
+      "label": "Handoff evidence",
+      "artifactPath": "tasks/next-startup-prompt.md",
+      "reviewPurpose": "Confirm startup instructions match the newest checkpoint and blocked scope list.",
+      "evidenceCommand": "pnpm verify:phase15-safety-handoff-gate"
+    },
+    {
+      "id": "release-candidate-evidence",
+      "label": "Release candidate evidence",
+      "artifactPath": "docs/release/clawperch-v5-mvp-qa.md",
+      "reviewPurpose": "Confirm bounded manual QA and release candidate checks remain repository-local.",
+      "evidenceCommand": "pnpm verify:v5-release"
+    },
+    {
+      "id": "sensitive-boundary-evidence",
+      "label": "Sensitive boundary evidence",
+      "artifactPath": "scripts/verify_sensitive_markers.py",
+      "reviewPurpose": "Confirm raw payloads, prompts, logs, local paths, command output, and scanner contents remain absent from checked-in artifacts.",
+      "evidenceCommand": "pnpm verify:sensitive"
+    },
+    {
+      "id": "troubleshooting-evidence",
+      "label": "Troubleshooting evidence",
+      "artifactPath": "docs/release/clawperch-v5-release-troubleshooting-index.json",
+      "reviewPurpose": "Confirm safe failure handling remains mapped to existing gate labels.",
+      "evidenceCommand": "pnpm verify:phase26-release-troubleshooting-index-gate"
+    }
+  ],
+  "blockedScopes": {
+    "logsIngestion": "blocked",
+    "localGuardedMutations": "blocked",
+    "dangerousCommands": "blocked",
+    "broadScannerAccess": "blocked",
+    "newRetentionBehavior": "blocked",
+    "rawProviderPayloadPersistence": "blocked",
+    "rawCommandOutputRetention": "blocked",
+    "ciArtifactUpload": "blocked"
+  },
+  "redaction": {
+    "rawCommandOutputRetained": false,
+    "rawProviderPayloadRetained": false,
+    "localPathsRetained": false,
+    "promptsRetained": false,
+    "logsRetained": false,
+    "adapterStdoutStderrRetained": false,
+    "scannerFileContentsRetained": false
+  }
+}
