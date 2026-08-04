@@ -10,6 +10,25 @@
 - [x] Complete Phase 36 release evidence gate reviewer FAQ.
 - [x] Complete Phase 37 release evidence glossary crosswalk.
 
+## GitHub Pages Product Homepage Checkpoint
+
+Status: complete. Checkpoint: this docs refresh commit; confirm with `git log -1 --oneline`. Scope: publish the ClawPerch product homepage with the same static `web/` + GitHub Pages workflow pattern used by `zcxGGmu/CodeInsights`, without changing the desktop app runtime UI or expanding runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state behavior.
+
+- [x] Confirm repository state and create an isolated branch.
+  - Evidence: startup state was clean on `main...origin/main` at `da05f5b docs: 优化产品主页视觉体验`; branch `codex/github-pages-homepage` was created for the Pages update.
+- [x] Inspect CodeInsights Pages pattern.
+  - Evidence: GitHub metadata reports CodeInsights homepage as `https://zcxggmu.github.io/CodeInsights`; repository file tree includes `web/`; `.github/workflows/deploy-pages.yml` configures Pages, tests the static homepage, uploads `./web`, and deploys with `actions/deploy-pages@v4`.
+- [x] Add ClawPerch static Pages artifact.
+  - Evidence: added `web/index.html`, `web/assets/screenshots/agent-widget-desktop.svg`, and `web/README.md`; `docs/product-homepage.html` now redirects local readers to `../web/index.html`.
+- [x] Add Pages deploy workflow and homepage structure test.
+  - Evidence: added `.github/workflows/deploy-pages.yml` and `web/tests/test_homepage_structure.py`; root `package.json` now exposes `pnpm verify:pages-homepage`.
+- [x] Update README product links.
+  - Evidence: README now points the product homepage to `https://zcxggmu.github.io/ClawPerch/` and links `web/index.html` as the static homepage source.
+- [x] Verify local structure, responsive rendering, safety gates, GitHub Pages settings, and push to `main`.
+  - Evidence: `pnpm verify:pages-homepage` passed with 6 tests; HTML parser accepted `web/index.html` and `docs/product-homepage.html`; Playwright overflow checks passed at 320/375/390/768/1024/1440 widths; screenshots were captured at `/tmp/clawperch-pages-homepage-desktop.png` and `/tmp/clawperch-pages-homepage-mobile.png`; `pnpm --filter @clawperch/desktop typecheck`, `pnpm verify:sensitive`, `pnpm verify:phase37-release-evidence-glossary-crosswalk-gate`, and `git diff --check` passed. ClawPerch Pages did not exist before this update (`gh api repos/zcxGGmu/ClawPerch/pages` returned 404), so the workflow deploy plus Pages setup is the enabling step after merge to `main`.
+
+Review: This task adds the CodeInsights-style static `web/` homepage artifact, GitHub Pages Actions workflow, README public homepage link, and structure verifier only. It does not create a PR, does not alter the desktop runtime UI, and keeps all previously blocked Phase 8-37 capability areas blocked.
+
 ## Product Homepage UI Polish Checkpoint
 
 Status: complete. Checkpoint: this docs refresh commit; confirm with `git log -1 --oneline`. Scope: use the `ui-ux-pro-max` guidance to refine `docs/product-homepage.html` as a static product homepage only; do not change the desktop app runtime UI and do not expand runtime/source/command/scanner/retention/export/archive/external-link/local-file-open/FAQ-state/review-state/drill-progress/dependency-state/failure-state behavior.

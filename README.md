@@ -11,7 +11,8 @@ ClawPerch is a desktop control surface for developers running multiple local cod
 
 ## Product Links
 
-- [Product homepage](docs/product-homepage.html)
+- [Product homepage](https://zcxggmu.github.io/ClawPerch/)
+- [Static homepage source](web/index.html)
 - [V5 desktop MVP plan](docs/clawperch-v5-desktop-mvp-development-plan.md)
 - [Release notes](docs/release/clawperch-v5-mvp-release-notes.md)
 - [Manual QA checklist](docs/release/clawperch-v5-mvp-qa.md)
@@ -69,6 +70,7 @@ pnpm --filter @clawperch/desktop test -- --run releaseReadiness SettingsPanel
 pnpm --filter @clawperch/desktop typecheck
 pnpm --filter @clawperch/desktop build
 python3 -m pytest packages/runtime-adapter/py/tests -q
+pnpm verify:pages-homepage
 pnpm validate:runtime-fixtures
 ```
 
